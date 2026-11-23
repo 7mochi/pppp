@@ -316,16 +316,22 @@ namespace fosu {
             // osu.Game SliderPath / osu.Framework PathApproximator:
             //   amount = 2 * r <= 0.1f ? 2 : Math.Max(2, (int)Math.Ceiling(range / (2 * Math.Acos(1 - 0.1f /
             //   r))))
-            // For a huge radius `1 - 0.1f / r` is exactly 1f, the divisor is 0 and the quotient is
-            // infinite (or NaN); .NET 8 on x64 converts that (and any out-of-range value) to
-            // int.MinValue, which Math.Max clamps to 2 — a two-vertex chord, not a bezier fallback.
+            // .NET 9 and later convert an infinite quotient to int.MaxValue.
             int amount;
             if (2 * radius <= 0.1f) {
                 amount = 2;
             } else {
                 const double raw = std::ceil(range / (2 * std::acos(static_cast<double>(1 - 0.1f / radius))));
-                const int converted =
-                    (raw >= -2147483648.0 && raw < 2147483648.0) ? static_cast<int>(raw) : kMinInt;
+                int converted;
+                if (raw != raw) {
+                    converted = 0;
+                } else if (raw >= 2147483648.0) {
+                    converted = 2147483647;
+                } else if (raw <= -2147483648.0) {
+                    converted = kMinInt;
+                } else {
+                    converted = static_cast<int>(raw);
+                }
                 amount = std::max(2, converted);
             }
             // SliderPath.calculateSubPath: 1000 or more sub-points fall back to a bezier approximation.

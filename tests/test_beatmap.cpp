@@ -166,6 +166,26 @@ TEST_CASE("from_parsed copies what the parser produced") {
     }
 }
 
+TEST_CASE("a perfect curve of huge radius takes the bezier fallback") {
+    static const char map[] = "osu file format v14\n"
+                              "[Difficulty]\n"
+                              "SliderMultiplier:1.4\n"
+                              "SliderTickRate:1\n"
+                              "[HitObjects]\n"
+                              "0,0,1000,6,0,P|131072:1|131071:1,1,200\n";
+
+    pppp::Beatmap beatmap;
+
+    REQUIRE(beatmap.load_buffer(map, sizeof(map) - 1).ok());
+    REQUIRE(beatmap.sliders.size() == 1);
+
+    const std::vector<utils::Vector2>& path = beatmap.sliders[0].path;
+
+    REQUIRE(path.size() == 2);
+    CHECK(path[1].x == 200.0f);
+    CHECK(path[1].y == doctest::Approx(0.0015258789).epsilon(1e-6));
+}
+
 TEST_CASE("bad input is rejected") {
     pppp::Beatmap beatmap;
 

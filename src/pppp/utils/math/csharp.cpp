@@ -1,6 +1,8 @@
 #include "pppp/utils/math/csharp.h"
 #include "pppp/config.h"
+#include "pppp/utils/math/uint128.h"
 #include "pppp/utils/precision.h"
+#include <cfloat>
 #include <cmath>
 #include <cstring>
 #include <limits>
@@ -166,6 +168,187 @@ namespace pppp { namespace utils { namespace math {
             return (n - p) - product_error(q, d, p);
         }
 
+        int leading_zeros64(pppp_uint64 x) {
+            int n = 0;
+            if (x == 0) {
+                return 64;
+            }
+            while ((x & (static_cast<pppp_uint64>(1) << 63)) == 0) {
+                x <<= 1;
+                ++n;
+            }
+            return n;
+        }
+
+        struct FmaNum {
+            pppp_uint64 m;
+            int e;
+            int sign;
+        };
+
+        FmaNum fma_normalize(double x) {
+            pppp_uint64 ix = asuint64(x);
+            int e = static_cast<int>(ix >> 52);
+            int sign = e & 0x800;
+            e &= 0x7ff;
+            if (e == 0) {
+                ix = asuint64(x * std::ldexp(1.0, 63));
+                e = static_cast<int>((ix >> 52) & 0x7ff);
+                e = e != 0 ? e - 63 : 0x800;
+            }
+            ix &= (static_cast<pppp_uint64>(1) << 52) - 1;
+            ix |= static_cast<pppp_uint64>(1) << 52;
+            ix <<= 1;
+            e -= 0x3ff + 52 + 1;
+            FmaNum r = {ix, e, sign};
+            return r;
+        }
+
+        double fused_multiply_add(double x, double y, double z) {
+            const int zero_inf_nan = 0x7ff - 0x3ff - 52 - 1;
+
+            // Normalize so top 10bits and last bit are 0
+            FmaNum nx = fma_normalize(x);
+            FmaNum ny = fma_normalize(y);
+            FmaNum nz = fma_normalize(z);
+
+            if (nx.e >= zero_inf_nan || ny.e >= zero_inf_nan) {
+                return x * y + z;
+            }
+            if (nz.e >= zero_inf_nan) {
+                if (nz.e > zero_inf_nan) { // z == 0
+                    return x * y;
+                }
+                return z;
+            }
+
+            // mul: r = x*y
+            const Uint128 product = u128_mul64(nx.m, ny.m);
+            pppp_uint64 rhi = product.hi;
+            pppp_uint64 rlo = product.lo;
+            // Either top 20 or 21 bits of rhi and last 2 bits of rlo are 0
+
+            // Align exponents
+            pppp_uint64 zhi, zlo;
+            int e = nx.e + ny.e;
+            int d = nz.e - e;
+            // Shift bits z<<=kz, r>>=kr, so kz+kr == d, set e = e+kr (== ez-kz)
+            if (d > 0) {
+                if (d < 64) {
+                    zlo = nz.m << d;
+                    zhi = nz.m >> (64 - d);
+                } else {
+                    zlo = 0;
+                    zhi = nz.m;
+                    e = nz.e - 64;
+                    d -= 64;
+                    if (d == 0) {
+                    } else if (d < 64) {
+                        rlo = (rhi << (64 - d)) | (rlo >> d) | ((rlo << (64 - d)) != 0 ? 1u : 0u);
+                        rhi = rhi >> d;
+                    } else {
+                        rlo = 1;
+                        rhi = 0;
+                    }
+                }
+            } else {
+                zhi = 0;
+                d = -d;
+                if (d == 0) {
+                    zlo = nz.m;
+                } else if (d < 64) {
+                    zlo = (nz.m >> d) | ((nz.m << (64 - d)) != 0 ? 1u : 0u);
+                } else {
+                    zlo = 1;
+                }
+            }
+
+            // Add
+            int sign = nx.sign ^ ny.sign;
+            const bool same_sign = (sign ^ nz.sign) == 0;
+            bool nonzero = true;
+            if (same_sign) {
+                // r += z
+                rlo += zlo;
+                rhi += zhi + (rlo < zlo ? 1u : 0u);
+            } else {
+                // r -= z
+                const pppp_uint64 t = rlo;
+                rlo -= zlo;
+                rhi = rhi - zhi - (t < rlo ? 1u : 0u);
+                if ((rhi >> 63) != 0) {
+                    rlo = static_cast<pppp_uint64>(0) - rlo;
+                    rhi = static_cast<pppp_uint64>(0) - rhi - (rlo != 0 ? 1u : 0u);
+                    sign = sign == 0 ? 1 : 0;
+                }
+                nonzero = rhi != 0;
+            }
+
+            // Set rhi to top 63bit of the result (last bit is sticky)
+            if (nonzero) {
+                e += 64;
+                d = leading_zeros64(rhi) - 1;
+                /* note: d > 0 */
+                // NOLINTNEXTLINE(clang-analyzer-core.BitwiseShift)
+                rhi = (rhi << d) | (rlo >> (64 - d)) | ((rlo << d) != 0 ? 1u : 0u);
+            } else if (rlo != 0) {
+                d = leading_zeros64(rlo) - 1;
+                if (d < 0) {
+                    rhi = (rlo >> 1) | (rlo & 1);
+                } else {
+                    rhi = rlo << d;
+                }
+            } else {
+                // Exact +-0
+                return x * y + z;
+            }
+            e -= d;
+
+            // Convert to double
+            double r = static_cast<double>(rhi); // rhi is in [1<<62,(1<<63)-1]
+            if (sign != 0) {
+                r = -r; // |r| is in [0x1p62,0x1p63]
+            }
+
+            if (e < -1022 - 62) {
+                // Result is subnormal before rounding
+                if (e == -1022 - 63) {
+                    double c = std::ldexp(1.0, 63);
+                    if (sign != 0) {
+                        c = -c;
+                    }
+                    if (r == c) {
+                        // Min normal after rounding, underflow depends on arch behaviour which can
+                        // be imitated by a double to float conversion
+                        const float fltmin = static_cast<float>(std::ldexp(1.0 - std::ldexp(1.0, -25), -63) *
+                                                                static_cast<double>(FLT_MIN) * r);
+                        return static_cast<double>(DBL_MIN) / static_cast<double>(FLT_MIN) * fltmin;
+                    }
+                    // One bit is lost when scaled, add another top bit to only round once at
+                    // conversion if it is inexact
+                    if ((rhi << 53) != 0) {
+                        r = static_cast<double>((rhi >> 1) | (rhi & 1) | (static_cast<pppp_uint64>(1) << 62));
+                        if (sign != 0) {
+                            r = -r;
+                        }
+                        r = 2 * r - c; // remove top bit
+
+                        // Raise underflow portably, such that it cannot be optimized away
+                        const double tiny = static_cast<double>(DBL_MIN) / static_cast<double>(FLT_MIN) * r;
+                        r += (tiny * tiny) * (r - r);
+                    }
+                } else {
+                    // Only round once when scaled
+                    d = 10;
+                    r = static_cast<double>(((rhi >> d) | ((rhi << (64 - d)) != 0 ? 1u : 0u)) << d);
+                    if (sign != 0) {
+                        r = -r;
+                    }
+                }
+            }
+            return std::ldexp(r, e);
+        }
+
         // Copyright (c) 2022-2024 Alexei Sibidanov and Paul Zimmermann.
         //
         // The original version of this file was copied from the CORE-MATH
@@ -259,7 +442,7 @@ namespace pppp { namespace utils { namespace math {
     double lerp(double a, double b, double t) { return a + (b - a) * t; }
 
     double lerp_dotnet(double value1, double value2, double amount) {
-        return (value1 * (1.0 - amount)) + (value2 * amount);
+        return fused_multiply_add(value1, 1.0 - amount, value2 * amount);
     }
 
     double degrees_to_radians(double degrees) { return (degrees * PI_D) / 180.0; }

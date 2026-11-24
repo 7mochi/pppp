@@ -40,6 +40,8 @@ function pppp_library_flags(parser)
         add_cxflags("-Wshadow", "-Wundef", "-Wcast-align", "-Wno-long-long")
         -- Turn off fused multiply-add because it changes the results.
         add_cxflags("-ffp-contract=off")
+        -- The math functions stop setting errno. The results are the same.
+        add_cxflags("-fno-math-errno")
 
         if is_arch("x86") then
             -- 32-bit x86 without SSE2 uses x87 and gives different numbers.
@@ -70,7 +72,7 @@ function pppp_test_flags(parser)
     if not is_plat("windows") then
         -- The library's warning and floating-point flags, but exceptions stay on.
         add_cxflags("-Wshadow", "-Wundef", "-Wcast-align", "-Wno-long-long")
-        add_cxflags("-ffp-contract=off")
+        add_cxflags("-ffp-contract=off", "-fno-math-errno")
 
         if is_arch("x86") then
             add_cxflags("-msse2", "-mfpmath=sse")
@@ -94,7 +96,7 @@ function pppp_parser_test_flags()
     end
 
     if not is_plat("windows") then
-        add_cxflags("-ffp-contract=off")
+        add_cxflags("-ffp-contract=off", "-fno-math-errno")
 
         if is_arch("x86") then
             add_cxflags("-msse2", "-mfpmath=sse")

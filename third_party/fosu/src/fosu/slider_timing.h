@@ -25,6 +25,7 @@ namespace fosu { namespace internal {
         double tick_distance;
         double catch_tick_distance;
         double span_duration;
+        double catch_span_duration;
         int spans;
     };
 
@@ -64,6 +65,8 @@ namespace fosu { namespace internal {
                 }
             } while (i < map.timing_points.size() && map.timing_points[i].time == time);
             const TimingPoint& speed = green ? *green : *red;
+            // The loop is empty when changes is null.
+            // NOLINTNEXTLINE(clang-analyzer-core.NullDereference)
             SliderTimingChange& change = changes[count++];
             change.time = time;
             change.beat_length =
@@ -160,7 +163,8 @@ namespace fosu { namespace internal {
             // osu! suppresses repeats on effectively zero-length paths. Keep the
             // encoded span count on Slider, but use the effective count for duration.
             const int spans = distance <= 1e-7 ? 1 : slider.slides;
-            object.end_time = object.time + spans * distance / pixels_per_millisecond;
+            const double duration = spans * distance / pixels_per_millisecond;
+            object.end_time = object.time + duration;
             if (!stacking_end_times.empty()) {
                 // Standard stacking uses the osu! ruleset slider velocity, including its
                 // legacy float precision adjustment. Keep the public end time as the
@@ -181,7 +185,8 @@ namespace fosu { namespace internal {
                 timing.velocity = pixels_per_millisecond;
                 timing.tick_distance = tick_distance;
                 timing.catch_tick_distance = catch_tick_distance;
-                timing.span_duration = (spans * distance / pixels_per_millisecond) / spans;
+                timing.span_duration = (object.end_time - object.time) / spans;
+                timing.catch_span_duration = duration / spans;
                 timing.spans = spans;
             }
         }

@@ -186,6 +186,32 @@ TEST_CASE("a perfect curve of huge radius takes the bezier fallback") {
     CHECK(path[1].y == doctest::Approx(0.0015258789).epsilon(1e-6));
 }
 
+TEST_CASE("a slider's ticks are computed from its end time") {
+    pppp::Beatmap beatmap;
+
+    pppp_test::load(beatmap, PPPP_TEST_RESOURCES "/osu/control-points-redundant-after-sorting.osu");
+
+    size_t found = beatmap.hit_objects.size();
+    for (size_t i = 0; i < beatmap.hit_objects.size(); i++) {
+        if (beatmap.hit_objects[i].start_time == 4830) {
+            found = i;
+        }
+    }
+
+    REQUIRE(found < beatmap.hit_objects.size());
+    REQUIRE(beatmap.hit_objects[found].slider >= 0);
+
+    const beatmaps::Slider& slider = beatmap.sliders[beatmap.hit_objects[found].slider];
+    double last_tick = 0;
+    for (size_t i = 0; i < slider.events.size(); i++) {
+        if (slider.events[i].type == beatmaps::SLIDER_EVENT_TICK && slider.events[i].time > last_tick) {
+            last_tick = slider.events[i].time;
+        }
+    }
+
+    CHECK(last_tick == 5161.333333333332);
+}
+
 TEST_CASE("bad input is rejected") {
     pppp::Beatmap beatmap;
 

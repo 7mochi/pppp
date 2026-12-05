@@ -2,42 +2,46 @@
 // See the LICENCE file in the repository root for full licence text.
 
 #include "pppp/utils/logistic_sum.h"
-#include "pppp/utils/harmonic_sum.h"
+#include "pppp/utils/cpu_features.h"
 #include "pppp/utils/difficulty_calculation_utils.h"
+#include "pppp/utils/harmonic_sum.h"
 #include "pppp/utils/linq/csharp.h"
 #include <cmath>
 #include <cstdlib>
 #include <cstring>
-#include <fosu/engine/runtime/sse_support.h>
 
 // Preserve the original x87 scalar path when the baseline does not require SSE2.
-#if defined(__SSE2__) || (defined(_M_X64) && !defined(_M_ARM64EC)) || \
-    (defined(_M_IX86_FP) && _M_IX86_FP >= 2)
+#if defined(__SSE2__) || (defined(_M_X64) && !defined(_M_ARM64EC)) || (defined(_M_IX86_FP) && _M_IX86_FP >= 2)
 #define PPPP_LOGISTIC_BINARY64
 #endif
 
 namespace pppp { namespace utils {
-    typedef void (*HarmonicKernel)(const std::vector<double>&, const std::vector<double>&, size_t, double&, double&);
-    typedef double (*LogisticKernel)(const std::vector<double>&, double, double, double, double,
-                                    size_t, double, double*);
+    typedef void (*HarmonicKernel)(const std::vector<double>&, const std::vector<double>&, size_t, double&,
+                                   double&);
+    typedef double (*LogisticKernel)(const std::vector<double>&, double, double, double, double, size_t,
+                                     double, double*);
 
 #if defined(PPPP_MATH_SSE2)
     void harmonic_sum_sse2(const std::vector<double>&, const std::vector<double>&, size_t, double&, double&);
-    double logistic_sum_sse2(const std::vector<double>&, double, double, double, double, size_t, double, double*);
+    double logistic_sum_sse2(const std::vector<double>&, double, double, double, double, size_t, double,
+                             double*);
 #endif
 
 #if defined(PPPP_MATH_AVX)
     void harmonic_sum_avx(const std::vector<double>&, const std::vector<double>&, size_t, double&, double&);
-    double logistic_sum_avx(const std::vector<double>&, double, double, double, double, size_t, double, double*);
+    double logistic_sum_avx(const std::vector<double>&, double, double, double, double, size_t, double,
+                            double*);
 #endif
 
 #if defined(PPPP_MATH_AVX512)
-    double logistic_sum_avx512(const std::vector<double>&, double, double, double, double, size_t, double, double*);
+    double logistic_sum_avx512(const std::vector<double>&, double, double, double, double, size_t, double,
+                               double*);
 #endif
 
     namespace {
         double logistic_sum_scalar(const std::vector<double>& values, double normalization, double midpoint,
-                                   double multiplier, double max_value, size_t i, double sum, double* prefix_sum) {
+                                   double multiplier, double max_value, size_t i, double sum,
+                                   double* prefix_sum) {
 #ifdef PPPP_LOGISTIC_BINARY64
             for (; i < values.size(); i++) {
                 sum += max_value / (1.0 + std::exp(multiplier * (midpoint - values[i] / normalization)));
@@ -50,8 +54,8 @@ namespace pppp { namespace utils {
             (void)i;
             (void)sum;
             (void)prefix_sum;
-            return linq::from(values).sum(linq::bind(&logistic, linq::_1 / normalization, midpoint,
-                                                    multiplier, max_value));
+            return linq::from(values).sum(
+                linq::bind(&logistic, linq::_1 / normalization, midpoint, multiplier, max_value));
 #endif
         }
 
@@ -62,15 +66,22 @@ namespace pppp { namespace utils {
             const char* harmonic_requested;
             const char* name;
             const char* requested;
-            const fosu_dispatch::CpuFeatures features;
+            const cpu::cpu_features features;
             const bool sse2_supported;
             size_t width;
             bool reuse;
 
-            MathDispatch() : kernel(logistic_sum_scalar), harmonic_kernel(0), harmonic_name("scalar"),
-                             harmonic_requested("auto"), name("scalar"), requested("auto"),
-                             features(fosu_dispatch::detect_cpu_features()),
-                             sse2_supported(fosu_dispatch::host_supports_sse2(features)), width(1), reuse(false) {
+            MathDispatch()
+                : kernel(logistic_sum_scalar),
+                  harmonic_kernel(0),
+                  harmonic_name("scalar"),
+                  harmonic_requested("auto"),
+                  name("scalar"),
+                  requested("auto"),
+                  features(cpu::detect_cpu_features()),
+                  sse2_supported(cpu::host_supports_sse2(features)),
+                  width(1),
+                  reuse(false) {
 #ifdef PPPP_LOGISTIC_BINARY64
                 const char* reuse_request = std::getenv("PPPP_LOGISTIC_REUSE");
                 reuse = reuse_request && std::strcmp(reuse_request, "1") == 0;
@@ -90,7 +101,7 @@ namespace pppp { namespace utils {
                     } else if (std::strcmp(harmonic_request, "avx") == 0) {
                         harmonic_requested = "avx";
 #if defined(PPPP_MATH_AVX)
-                        if (sse2_supported && fosu_dispatch::supports_avx(features)) {
+                        if (sse2_supported && cpu::supports_avx(features)) {
                             harmonic_kernel = harmonic_sum_avx;
                             harmonic_name = "avx";
                         }
@@ -125,15 +136,14 @@ namespace pppp { namespace utils {
 #endif
 #if defined(PPPP_MATH_AVX)
                 // AVX is experimental: SSE2 remains the measured default for now.
-                if (std::strcmp(requested, "avx") == 0 && sse2_supported &&
-                    fosu_dispatch::supports_avx(features)) {
+                if (std::strcmp(requested, "avx") == 0 && sse2_supported && cpu::supports_avx(features)) {
                     kernel = logistic_sum_avx;
                     width = 4;
                     name = "avx";
                 }
 #endif
 #if defined(PPPP_MATH_AVX512)
-                if (std::strcmp(requested, "avx512") == 0 && fosu_dispatch::supports_avx512_kernel(features)) {
+                if (std::strcmp(requested, "avx512") == 0 && cpu::supports_avx512_kernel(features)) {
                     kernel = logistic_sum_avx512;
                     width = 8;
                     name = "avx512";
@@ -152,7 +162,7 @@ namespace pppp { namespace utils {
     }
 
     double IncrementalLogisticSum::calculate(const std::vector<double>& values, double norm, double mid,
-                                               double scale, double maximum) {
+                                             double scale, double maximum) {
         if (!math_dispatch.reuse) {
             return logistic_sum(values, norm, mid, scale, maximum);
         }
@@ -187,7 +197,7 @@ namespace pppp { namespace utils {
     }
 
     void write_math_profile(std::FILE* file) {
-        const fosu_dispatch::CpuFeatures& f = math_dispatch.features;
+        const cpu::cpu_features& f = math_dispatch.features;
 #ifdef PPPP_LOGISTIC_BINARY64
         std::fprintf(file, "Math compiler baseline: SSE2 or newer\n");
 #elif defined(_M_IX86) || defined(__i386__)
@@ -195,24 +205,17 @@ namespace pppp { namespace utils {
 #else
         std::fprintf(file, "Math compiler baseline: scalar\n");
 #endif
-        std::fprintf(file, "Math kernel: %s (requested: %s)\n", math_dispatch.name,
-                     math_dispatch.requested);
+        std::fprintf(file, "Math kernel: %s (requested: %s)\n", math_dispatch.name, math_dispatch.requested);
         std::fprintf(file, "Logistic prefix reuse: %s\n", math_dispatch.reuse ? "enabled" : "disabled");
         std::fprintf(file, "Harmonic kernel: %s (requested: %s)\n", math_dispatch.harmonic_name,
                      math_dispatch.harmonic_requested);
         std::fprintf(file, "CPU features (SSE hardware, AVX OS-enabled):%s%s%s%s%s%s%s%s%s%s%s%s\n",
-                     fosu_dispatch::cpu_has_mmx(f) ? " MMX" : "",
-                     fosu_dispatch::cpu_has_sse(f) ? " SSE" : "",
-                     fosu_dispatch::cpu_has_sse2(f) ? " SSE2" : "",
-                     fosu_dispatch::cpu_has_sse3(f) ? " SSE3" : "",
-                     fosu_dispatch::cpu_has_ssse3(f) ? " SSSE3" : "",
-                     fosu_dispatch::cpu_has_sse41(f) ? " SSE4.1" : "",
-                     fosu_dispatch::cpu_has_sse42(f) ? " SSE4.2" : "",
-                     fosu_dispatch::supports_avx(f) ? " AVX" : "",
-                     fosu_dispatch::supports_avx2_instructions(f) ? " AVX2" : "",
-                     fosu_dispatch::supports_fma(f) ? " FMA3" : "",
-                     fosu_dispatch::supports_avx512f(f) ? " AVX512F" : "",
-                     fosu_dispatch::host_supports_neon() ? " NEON" : "");
+                     cpu::cpu_has_mmx(f) ? " MMX" : "", cpu::cpu_has_sse(f) ? " SSE" : "",
+                     cpu::cpu_has_sse2(f) ? " SSE2" : "", cpu::cpu_has_sse3(f) ? " SSE3" : "",
+                     cpu::cpu_has_ssse3(f) ? " SSSE3" : "", cpu::cpu_has_sse41(f) ? " SSE4.1" : "",
+                     cpu::cpu_has_sse42(f) ? " SSE4.2" : "", cpu::supports_avx(f) ? " AVX" : "",
+                     cpu::supports_avx2_instructions(f) ? " AVX2" : "", cpu::supports_fma(f) ? " FMA3" : "",
+                     cpu::supports_avx512f(f) ? " AVX512F" : "", cpu::host_supports_neon() ? " NEON" : "");
 #if defined(PPPP_MATH_SSE2)
         std::fprintf(file, "SSE2 math kernel eligibility: %s\n",
                      math_dispatch.sse2_supported ? "supported" : "unsupported");
@@ -221,13 +224,13 @@ namespace pppp { namespace utils {
 #endif
 #if defined(PPPP_MATH_AVX)
         std::fprintf(file, "AVX math kernel eligibility: %s\n",
-                     math_dispatch.sse2_supported && fosu_dispatch::supports_avx(f) ? "supported" : "unsupported");
+                     math_dispatch.sse2_supported && cpu::supports_avx(f) ? "supported" : "unsupported");
 #else
         std::fprintf(file, "AVX math kernel eligibility: not built\n");
 #endif
 #if defined(PPPP_MATH_AVX512)
         std::fprintf(file, "AVX-512 math kernel eligibility: %s\n",
-                     fosu_dispatch::supports_avx512_kernel(f) ? "supported" : "unsupported");
+                     cpu::supports_avx512_kernel(f) ? "supported" : "unsupported");
 #else
         std::fprintf(file, "AVX-512 math kernel eligibility: not built\n");
 #endif

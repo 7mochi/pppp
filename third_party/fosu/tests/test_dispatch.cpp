@@ -2,8 +2,8 @@
 
 #include <fosu/engine/hit_objects/common_fields.h>
 #include <fosu/engine/parsing_engine.h>
-#include <fosu/engine/runtime/sse_support.h>
 #include <fosu/engine/runtime/loader.h>
+#include <fosu/engine/runtime/sse_support.h>
 #include <fosu/runtime.h>
 
 #include <cstdlib>
@@ -211,11 +211,11 @@ TEST_CASE("engine kinds resolve by name") {
     CHECK(nonstd::string_view(fosu::internal::engine_name(fosu::EngineKind::Neon)) ==
           nonstd::string_view("neon"));
     const fosu::EngineKind::Value* sse2 = fosu::internal::find_engine_kind("sse2");
-    REQUIRE(sse2 != 0);
+    REQUIRE_UNARY(sse2 != 0);
     CHECK(*sse2 == fosu::EngineKind::Sse2);
     CHECK(std::strcmp(fosu::internal::engine_name(*sse2), "sse2") == 0);
     const fosu::EngineKind::Value* ssse3 = fosu::internal::find_engine_kind("ssse3");
-    REQUIRE(ssse3 != 0);
+    REQUIRE_UNARY(ssse3 != 0);
     CHECK(*ssse3 == fosu::EngineKind::Ssse3);
     CHECK(std::strcmp(fosu::internal::engine_name(*ssse3), "ssse3") == 0);
     CHECK(fosu::internal::engine_available(fosu::EngineKind::Scalar));

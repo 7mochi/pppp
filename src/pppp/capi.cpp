@@ -4,9 +4,9 @@
 #include "pppp/difficulty.h"
 #include "pppp/mods/mods.h"
 #include "pppp/performance.h"
-#include <cstring>
 #include <cstdio>
 #include <cstdlib>
+#include <cstring>
 #include <new>
 
 struct PpppBeatmap {
@@ -1159,14 +1159,6 @@ PpppErrorCode Pppp_OsuDifficultyCalculator_CalculateTimed(PpppOsuDifficultyCalcu
     *out = 0;
 
     const PpppErrorCode result = calculate_timed_into(calculator, mods, out);
-    const char* profile = std::getenv("PPPP_TIMED_PROFILE");
-    if (result == Pppp_Success && profile && *profile) {
-        std::FILE* file = std::fopen(profile, "a");
-        if (file) {
-            std::fprintf(file, "Selected parser backend (C API): %s\n", Pppp_Backend());
-            std::fclose(file);
-        }
-    }
     return result;
 }
 

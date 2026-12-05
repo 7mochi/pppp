@@ -5,6 +5,25 @@ using Xunit;
 namespace Pppp.Tests {
     public sealed class PerformanceTests {
         [Fact]
+        public void DifficultyOverridesAreUsed() {
+            using (Beatmap beatmap = Beatmap.FromFile(TestResources.MapPath("osu/2785319.osu"))) {
+                OsuDifficultyAttributes difficulty =
+                    Assert.IsType<OsuDifficultyAttributes>(new Difficulty().Calculate(beatmap));
+                Performance score = CreateOsuScore(difficulty);
+                double original = score.Calculate(beatmap, difficulty).Total;
+
+                difficulty.StarRating *= 0.5;
+                difficulty.AimDifficulty *= 0.5;
+                difficulty.SpeedDifficulty *= 0.5;
+                difficulty.ReadingDifficulty *= 0.5;
+                difficulty.FlashlightDifficulty *= 0.5;
+                difficulty.MaxCombo += 1;
+
+                Assert.NotEqual(original, score.Calculate(beatmap, difficulty).Total);
+            }
+        }
+
+        [Fact]
         public void OsuPerformance() {
             using (Beatmap beatmap = Beatmap.FromFile(TestResources.MapPath("osu/2785319.osu"))) {
                 OsuDifficultyAttributes difficulty =

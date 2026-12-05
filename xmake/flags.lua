@@ -66,6 +66,8 @@ function pppp_library_flags(parser, engine_baseline)
         add_cxflags("-Wshadow", "-Wundef", "-Wcast-align", "-Wno-long-long")
         -- Turn off fused multiply-add because it changes the results.
         add_cxflags("-ffp-contract=off")
+        -- The math functions stop setting errno. The results are the same.
+        add_cxflags("-fno-math-errno")
 
         -- Turn off exceptions and RTTI. Sections for each function and data item let the linker
         -- drop unused code.
@@ -104,7 +106,7 @@ function pppp_test_flags(parser)
     if not is_plat("windows") then
         -- The library's warning and floating-point flags, but exceptions stay on.
         add_cxflags("-Wshadow", "-Wundef", "-Wcast-align", "-Wno-long-long")
-        add_cxflags("-ffp-contract=off")
+        add_cxflags("-ffp-contract=off", "-fno-math-errno")
     end
 end
 
@@ -125,7 +127,7 @@ function pppp_parser_test_flags()
     end
 
     if not is_plat("windows") then
-        add_cxflags("-ffp-contract=off")
+        add_cxflags("-ffp-contract=off", "-fno-math-errno")
     end
 end
 

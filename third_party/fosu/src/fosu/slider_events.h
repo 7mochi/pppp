@@ -15,22 +15,22 @@ namespace fosu { namespace internal {
     // Builds the events of one slider (upstream: a lambda capturing the object, timing and path).
     struct SliderEventFactory {
         const HitObject* object;
-        const SliderTiming* timing;
         const SliderPath* path;
+        double span_duration;
 
         SliderEvent operator()(SliderEventType::Value type, double time, int span, double progress) const {
             SliderEvent event;
             event.type = type;
             event.time = time;
             event.span_index = span;
-            event.span_start_time = object->time + span * timing->span_duration;
+            event.span_start_time = object->time + span * span_duration;
             event.path_progress = progress;
             event.position = slider_position_at(*path, progress);
             return event;
         }
     };
 
-    inline bool build_slider_events(const HitObject& object, const SliderTiming& timing,
+    inline bool build_slider_events(const HitObject& object, const SliderTiming& timing, double span_duration,
                                     const SliderPath& path, double raw_tick_distance, Arena* result_arena,
                                     size_t& remaining, nonstd::span<SliderEvent>& out) {
         const double length = std::min(100000.0, path.distance());
@@ -56,35 +56,34 @@ namespace fosu { namespace internal {
         size_t next = 0;
         SliderEventFactory event;
         event.object = &object;
-        event.timing = &timing;
         event.path = &path;
+        event.span_duration = span_duration;
         events[next++] = event(SliderEventType::Head, object.time, 0, 0);
         for (int span = 0; span < timing.spans; ++span) {
-            const double start = object.time + span * timing.span_duration;
+            const double start = object.time + span * span_duration;
             double d = tick_distance;
             for (size_t tick = 0; tick < tick_count; ++tick, d += tick_distance) {
                 const double progress = d / length;
                 const double time_progress = span % 2 ? 1 - progress : progress;
                 const size_t index_in_span = span % 2 ? tick_count - tick - 1 : tick;
-                events[next + index_in_span] = event(
-                    SliderEventType::Tick, start + time_progress * timing.span_duration, span, progress);
+                events[next + index_in_span] =
+                    event(SliderEventType::Tick, start + time_progress * span_duration, span, progress);
             }
             next += tick_count;
             if (span < timing.spans - 1) {
-                events[next++] =
-                    event(SliderEventType::Repeat, start + timing.span_duration, span, (span + 1) % 2);
+                events[next++] = event(SliderEventType::Repeat, start + span_duration, span, (span + 1) % 2);
             }
         }
         const int final_span = timing.spans - 1;
-        const double final_span_start = object.time + final_span * timing.span_duration;
-        const double duration = timing.spans * timing.span_duration;
+        const double final_span_start = object.time + final_span * span_duration;
+        const double duration = timing.spans * span_duration;
         const double legacy_time =
-            std::max(object.time + duration / 2, final_span_start + timing.span_duration - 36);
+            std::max(object.time + duration / 2, final_span_start + span_duration - 36);
         double legacy_progress;
-        if (timing.span_duration == 0) {
+        if (span_duration == 0) {
             legacy_progress = timing.spans % 2;
         } else {
-            legacy_progress = (legacy_time - final_span_start) / timing.span_duration;
+            legacy_progress = (legacy_time - final_span_start) / span_duration;
             if (timing.spans % 2 == 0) {
                 legacy_progress = 1 - legacy_progress;
             }
@@ -93,8 +92,8 @@ namespace fosu { namespace internal {
         // SliderEventGenerator gives the tail startTime + spanCount * SpanDuration, which is
         // not Slider.EndTime: EndTime folds the span count into the division and the two differ
         // by an ulp, enough to move a catch strain time off its neighbours'.
-        events[next++] = event(SliderEventType::Tail, object.time + timing.spans * timing.span_duration,
-                               final_span, timing.spans % 2);
+        events[next++] = event(SliderEventType::Tail, object.time + timing.spans * span_duration, final_span,
+                               timing.spans % 2);
         out = nonstd::span<SliderEvent>(events, count);
         return true;
     }
@@ -125,14 +124,16 @@ namespace fosu { namespace internal {
             }
             const SliderPath& path = map.slider_paths[object.slider];
             const SliderTiming& timing = timings[object.slider];
-            if (!build_slider_events(object, timing, path, timing.tick_distance, result_arena, remaining,
-                                     ranges[object.slider])) {
+            if (!build_slider_events(object, timing, timing.span_duration, path, timing.tick_distance,
+                                     result_arena, remaining, ranges[object.slider])) {
                 return false;
             }
             catch_ranges[object.slider] = nonstd::span<SliderEvent>();
-            if (timing.catch_tick_distance != timing.tick_distance &&
-                !build_slider_events(object, timing, path, timing.catch_tick_distance, result_arena,
-                                     remaining, catch_ranges[object.slider])) {
+            if ((timing.catch_tick_distance != timing.tick_distance ||
+                 timing.catch_span_duration != timing.span_duration) &&
+                !build_slider_events(object, timing, timing.catch_span_duration, path,
+                                     timing.catch_tick_distance, result_arena, remaining,
+                                     catch_ranges[object.slider])) {
                 return false;
             }
         }

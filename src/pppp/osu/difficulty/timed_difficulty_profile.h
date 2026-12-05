@@ -5,8 +5,8 @@
 #include "pppp/utils/logistic_sum.h"
 #include <cstdio>
 #include <cstdlib>
+#include <cstring>
 #include <ctime>
-#include <string>
 #if defined(_WIN32)
 #ifndef WIN32_LEAN_AND_MEAN
 #define WIN32_LEAN_AND_MEAN
@@ -59,6 +59,7 @@ namespace pppp { namespace osu { namespace difficulty {
 
         TimedDifficultyProfile()
             : started(0.0) {
+            output_path[0] = '\0';
 #if defined(_WIN32)
             frequency = 0.0;
 #endif
@@ -66,7 +67,8 @@ namespace pppp { namespace osu { namespace difficulty {
             if (!path || !*path) {
                 return;
             }
-            output_path = path;
+            std::strncpy(output_path, path, sizeof(output_path) - 1);
+            output_path[sizeof(output_path) - 1] = '\0';
 #if defined(_WIN32)
             LARGE_INTEGER value;
             if (QueryPerformanceFrequency(&value) && value.QuadPart > 0) {
@@ -76,7 +78,7 @@ namespace pppp { namespace osu { namespace difficulty {
             started = now();
         }
 
-        bool enabled() const { return !output_path.empty(); }
+        bool enabled() const { return output_path[0] != '\0'; }
 
         double now() const {
 #if defined(_WIN32)
@@ -157,19 +159,21 @@ namespace pppp { namespace osu { namespace difficulty {
                 "  Legacy score simulation",
                 "Append timed output",
             };
-            std::FILE* file = std::fopen(output_path.c_str(), "a");
+            std::FILE* file = std::fopen(output_path, "a");
             if (!file) {
-                std::fprintf(stderr, "PPPP: could not open timed difficulty profile: %s\n", output_path.c_str());
+                std::fprintf(stderr, "PPPP: could not open timed difficulty profile: %s\n", output_path);
                 return;
             }
             std::fprintf(file, "\nPPPP osu!standard timed difficulty profile\n");
             std::fprintf(file, "Objects: %lu, processed difficulty objects: %lu, mods: %lu\n",
                          static_cast<unsigned long>(objects), static_cast<unsigned long>(difficulty_objects),
                          static_cast<unsigned long>(mod_count));
-            std::fprintf(file, "Total: %.3f ms (native core, excludes parser and binding marshaling)\n", total);
+            std::fprintf(file, "Total: %.3f ms (native core, excludes parser and binding marshaling)\n",
+                         total);
             utils::write_math_profile(file);
             std::fprintf(file, "Indented rows are included in their parent; do not sum all rows.\n");
-            std::fprintf(file, "%-44s %12s %12s %10s %9s\n", "Stage", "Total ms", "Max ms", "Calls", "% total");
+            std::fprintf(file, "%-44s %12s %12s %10s %9s\n", "Stage", "Total ms", "Max ms", "Calls",
+                         "% total");
             for (int i = 0; i < STAGE_COUNT; i++) {
                 const Entry& entry = entries[i];
                 std::fprintf(file, "%-44s %12.3f %12.3f %10lu %8.2f%%\n", names[i], entry.total,
@@ -185,11 +189,14 @@ namespace pppp { namespace osu { namespace difficulty {
             double maximum;
             size_t calls;
 
-            Entry() : total(0.0), maximum(0.0), calls(0) {}
+            Entry()
+                : total(0.0),
+                  maximum(0.0),
+                  calls(0) {}
         };
 
         Entry entries[STAGE_COUNT];
-        std::string output_path;
+        char output_path[4096];
         double started;
 #if defined(_WIN32)
         double frequency;

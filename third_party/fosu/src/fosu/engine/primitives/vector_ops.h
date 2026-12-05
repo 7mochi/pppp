@@ -16,7 +16,23 @@
 #else
 #define FOSU_SIMD_NEON 0
 #endif
-#define FOSU_SIMD (FOSU_SIMD_X86 || FOSU_SIMD_NEON)
+#if (defined(FOSU_COMPILE_SSE2) || defined(FOSU_COMPILE_SSSE3)) && !defined(FOSU_DISABLE_SIMD)
+#define FOSU_SIMD_SSE2 1
+#include <emmintrin.h>
+#if defined(_MSC_VER)
+#include <intrin.h>
+#endif
+#else
+#define FOSU_SIMD_SSE2 0
+#endif
+#if FOSU_SIMD_SSE2 && defined(FOSU_COMPILE_SSSE3)
+#define FOSU_SIMD_SSSE3 1
+#include <tmmintrin.h>
+#else
+#define FOSU_SIMD_SSSE3 0
+#endif
+#define FOSU_SIMD (FOSU_SIMD_X86 || FOSU_SIMD_SSE2 || FOSU_SIMD_NEON)
+#define FOSU_SIMD_DIGITS (FOSU_SIMD_X86 || FOSU_SIMD_SSSE3 || FOSU_SIMD_NEON)
 
 // Shared home for the SIMD alignment macro (upstream spells `alignas`); used by
 // the hit-object and slider mask tables.
@@ -57,6 +73,13 @@ namespace fosu { namespace internal {
     inline T trailing_zeros(T v) {
 #if FOSU_SIMD_X86
         return trailing_zeros_impl<sizeof(T) == 4>::apply(v);
+#elif FOSU_SIMD_SSE2 && defined(_MSC_VER)
+        unsigned long index;
+        const u32 low = static_cast<u32>(v);
+        if (_BitScanForward(&index, low)) return static_cast<T>(index);
+        if (sizeof(T) > 4 && _BitScanForward(&index, static_cast<u32>(static_cast<u64>(v) >> 32)))
+            return static_cast<T>(32 + index);
+        return static_cast<T>(sizeof(T) * 8);
 #else
         // std::countr_zero is C++20; __builtin_ctzll preserves it, including countr_zero(0).
         return v == 0 ? static_cast<T>(sizeof(T) * 8) : static_cast<T>(__builtin_ctzll(static_cast<u64>(v)));
@@ -97,6 +120,34 @@ namespace fosu { namespace internal {
     inline u32 nondigit_mask32(Bytes32 v) {
         return static_cast<u32>(_mm256_movemask_epi8(
             _mm256_cmpgt_epi8(_mm256_add_epi8(v, broadcast_byte<80>()), broadcast_byte<137>())));
+    }
+#elif FOSU_SIMD_SSE2
+    typedef __m128i ByteVector;
+    struct Bytes32 { __m128i low, high; };
+    inline Bytes32 load32(const char* p) {
+        Bytes32 result;
+        result.low = _mm_loadu_si128(reinterpret_cast<const __m128i*>(p));
+        result.high = _mm_loadu_si128(reinterpret_cast<const __m128i*>(p + 16));
+        return result;
+    }
+    template <u8 Value>
+    inline ByteVector broadcast_byte() { return _mm_set1_epi8(static_cast<char>(Value)); }
+    inline ByteVector broadcast_byte(u8 value) { return _mm_set1_epi8(static_cast<char>(value)); }
+    inline u32 byte_mask32(__m128i low, __m128i high) {
+        return static_cast<u32>(_mm_movemask_epi8(low)) | (static_cast<u32>(_mm_movemask_epi8(high)) << 16);
+    }
+    inline u32 equal_mask32(Bytes32 v, ByteVector c) {
+        return byte_mask32(_mm_cmpeq_epi8(v.low, c), _mm_cmpeq_epi8(v.high, c));
+    }
+    inline u32 line_end_mask32(Bytes32 v) {
+        const ByteVector cr = broadcast_byte<'\r'>(), lf = broadcast_byte<'\n'>();
+        return byte_mask32(_mm_or_si128(_mm_cmpeq_epi8(v.low, cr), _mm_cmpeq_epi8(v.low, lf)),
+                           _mm_or_si128(_mm_cmpeq_epi8(v.high, cr), _mm_cmpeq_epi8(v.high, lf)));
+    }
+    inline u32 nondigit_mask32(Bytes32 v) {
+        const ByteVector bias = broadcast_byte<80>(), limit = broadcast_byte<137>();
+        return byte_mask32(_mm_cmpgt_epi8(_mm_add_epi8(v.low, bias), limit),
+                           _mm_cmpgt_epi8(_mm_add_epi8(v.high, bias), limit));
     }
 #elif FOSU_SIMD_NEON
     typedef uint8x16_t ByteVector;

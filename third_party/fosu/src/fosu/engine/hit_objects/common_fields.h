@@ -32,7 +32,7 @@
 #endif
 
 namespace fosu { namespace internal {
-#if !FOSU_SIMD
+#if !FOSU_SIMD_DIGITS
     struct HitObjectParseConstants {}; // the scalar path has no vector constants
 #endif
 
@@ -174,17 +174,25 @@ namespace fosu { namespace internal {
               word_weights(_mm_setr_epi16(100, 1, 100, 1, 0, 0, 0, 0)) {}
     };
 
-#elif FOSU_SIMD_NEON
+#elif FOSU_SIMD_NEON || FOSU_SIMD_SSSE3
     struct HitObjectParseConstants {
         ByteVector comma;
         ByteVector zero;
+#if FOSU_SIMD_SSSE3
+        __m128i pair_weights, word_weights;
+#endif
         HitObjectParseConstants()
             : comma(broadcast_byte<','>()),
-              zero(broadcast_byte<'0'>()) {}
+              zero(broadcast_byte<'0'>())
+#if FOSU_SIMD_SSSE3
+              , pair_weights(_mm_setr_epi8(10, 1, 10, 1, 10, 1, 10, 1, 0, 0, 0, 0, 0, 0, 0, 0)),
+              word_weights(_mm_setr_epi16(100, 1, 100, 1, 0, 0, 0, 0))
+#endif
+        {}
     };
 
-    // TBL directly addresses both 16-byte input registers. No lane permutation
-    // is needed, so each prefix shape occupies 32 bytes instead of AVX2's 64.
+    // Byte indices address both 16-byte input registers (NEON TBL or two SSSE3 shuffles).
+    // Each prefix shape occupies 32 bytes instead of AVX2's 64.
     // The first shuffle decodes x, y, type and hitSound; the second decodes time.
     struct FOSU_SIMD_ALIGN(32) PrefixShuffle {
         u8 bytes[32];

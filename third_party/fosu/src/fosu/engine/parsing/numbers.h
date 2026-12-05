@@ -17,7 +17,20 @@ namespace fosu { namespace internal {
 
     inline const char* parse_u64(const char* p, const char* end, fosu::u64& out) {
         const char* start = p;
-        fosu::u64 v = 0;
+        // Up to nine decimal digits fit in 32 bits, without overflow checks.
+        fosu::u32 small = 0;
+        while (p < end && p - start < 9 && is_digit(*p)) {
+            small = small * 10 + static_cast<fosu::u32>(*p - '0');
+            ++p;
+        }
+        if (p == start) {
+            return start;
+        }
+        if (p == end || !is_digit(*p)) {
+            out = small;
+            return p;
+        }
+        fosu::u64 v = small;
         const fosu::u64 max = uint64_max();
         while (p < end && is_digit(*p)) {
             const fosu::u64 digit = static_cast<unsigned>(*p - '0');
@@ -30,9 +43,6 @@ namespace fosu { namespace internal {
             }
             v = v * 10 + digit;
             ++p;
-        }
-        if (p == start) {
-            return start;
         }
         out = v;
         return p;

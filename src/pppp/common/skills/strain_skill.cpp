@@ -3,6 +3,7 @@
 
 #include "pppp/common/skills/strain_skill.h"
 #include "pppp/utils/difficulty_calculation_utils.h"
+#include "pppp/utils/logistic_sum.h"
 #include "pppp/utils/linq/csharp.h"
 #include <algorithm>
 #include <cmath>
@@ -82,7 +83,6 @@ namespace pppp { namespace common { namespace skills {
         }
 
         // Use a weighted sum of all strains. Constants are arbitrary and give nice values
-        return linq::from(object_difficulties)
-            .sum(linq::bind(&utils::logistic, linq::_1 / consistent_top_strain, 0.88, 10.0, 1.1));
+        return weighted_object_sum.calculate(object_difficulties, consistent_top_strain, 0.88, 10.0, 1.1);
     }
 }}} // namespace pppp::common::skills

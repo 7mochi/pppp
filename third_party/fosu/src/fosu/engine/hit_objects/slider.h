@@ -75,7 +75,7 @@ namespace fosu { namespace internal {
         }
     }
 
-#if FOSU_SIMD
+#if FOSU_SIMD_DIGITS
     // SIMD point decoding is an implementation detail of parsing the point list. The table is
     // indexed by the digit widths of x and y.
     struct FOSU_SIMD_ALIGN(16) SliderPointShuffle {
@@ -111,21 +111,30 @@ namespace fosu { namespace internal {
     FOSU_STATIC_ASSERT(slider_point_layout, sizeof(SliderPoint) == 8 && offsetof(SliderPoint, x) == 0 &&
                                                 offsetof(SliderPoint, y) == 4);
 
-#if FOSU_SIMD_X86
+#if FOSU_SIMD_X86 || FOSU_SIMD_SSSE3
     inline __m128i load16(const char* p) { return _mm_loadu_si128(reinterpret_cast<const __m128i*>(p)); }
 
     inline SliderPoint decode_slider_point(__m128i input, u32 x_digits, u32 y_digits,
                                            const HitObjectParseConstants& constants) {
         const SliderPointShuffle& shuffle = kSliderPointShuffles[(x_digits - 1) * 4 + y_digits - 1];
+#if FOSU_SIMD_X86
+        const __m128i zero = _mm256_castsi256_si128(constants.zero);
+#else
+        const __m128i zero = constants.zero;
+#endif
         const __m128i placed =
-            _mm_shuffle_epi8(_mm_sub_epi8(input, _mm256_castsi256_si128(constants.zero)),
+            _mm_shuffle_epi8(_mm_sub_epi8(input, zero),
                              _mm_load_si128(reinterpret_cast<const __m128i*>(shuffle.bytes)));
         const __m128i coordinates =
             _mm_madd_epi16(_mm_maddubs_epi16(placed, constants.pair_weights), constants.word_weights);
         const __m128 positions = _mm_cvtepi32_ps(coordinates);
         SliderPoint point;
+#if FOSU_SIMD_X86
         const u64 bits = static_cast<u64>(_mm_cvtsi128_si64(_mm_castps_si128(positions)));
         std::memcpy(&point, &bits, sizeof(point));
+#else
+        _mm_storel_epi64(reinterpret_cast<__m128i*>(&point), _mm_castps_si128(positions));
+#endif
         return point;
     }
 #else
@@ -390,7 +399,7 @@ namespace fosu { namespace internal {
         bool has_explicit_segments = false;
 
         while (p < end && *p == '|') {
-#if FOSU_SIMD
+#if FOSU_SIMD_DIGITS
             const char* ordinary_points_end =
                 parse_ordinary_slider_points(beatmap, counts.slider_points, p, constants);
             if (ordinary_points_end != p) {

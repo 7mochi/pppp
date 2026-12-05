@@ -30,9 +30,10 @@ namespace fosu { namespace internal {
 
     // Convert `len` (1..8) leading digits at `p`.
     inline fosu::u64 swar_parse_u64(const char* p, fosu::u32 len) {
-        fosu::u64 value = 0;
+        // Eight decimal digits fit in 32 bits, including on pre-SSE2 x86.
+        fosu::u32 value = 0;
         for (fosu::u32 i = 0; i < len; i++) {
-            value = value * 10 + static_cast<fosu::u64>(p[i] - '0');
+            value = value * 10 + static_cast<fosu::u32>(p[i] - '0');
         }
         return value;
     }

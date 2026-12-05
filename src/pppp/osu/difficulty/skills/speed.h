@@ -6,6 +6,7 @@
 
 #include "pppp/common/skills/harmonic_skill.h"
 #include "pppp/osu/difficulty/preprocessing/osu_difficulty_hit_object.h"
+#include "pppp/common/skills/weighted_strain_sum.h"
 #include <vector>
 
 namespace pppp { namespace osu { namespace difficulty { namespace skills {
@@ -18,6 +19,7 @@ namespace pppp { namespace osu { namespace difficulty { namespace skills {
     protected:
         double harmonic_scale() const { return 20; }
         double decay_exponent() const { return 0.9; }
+        size_t transformed_prefix_length() const { return 0; }
 
     public:
         Speed(const pppp::mods::Mod* mods_in, size_t mod_count_in);
@@ -29,7 +31,10 @@ namespace pppp { namespace osu { namespace difficulty { namespace skills {
 
     private:
         double current_strain;
+        double max_strain;
+        pppp::common::skills::WeightedStrainSum relevant_object_sum;
         std::vector<double> slider_strains;
+        utils::IncrementalLogisticSum weighted_slider_sum;
 
         double strain_decay(double ms) const;
         double calculate_adjusted_difficulty(const preprocessing::OsuDifficultyHitObject& current);

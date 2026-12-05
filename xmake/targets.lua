@@ -12,7 +12,7 @@ target_end()
 -- pppp_c is a shared library and can load at any address. The static libraries it links must also
 -- work at any address.
 local function pppp_pic()
-    if not is_plat("windows") then
+    if not pppp.windows then
         add_cxflags("-fPIC")
     end
 end
@@ -49,11 +49,45 @@ target("utils")
 
     add_includedirs(pppp.path("src"))
     pppp_pic()
-    add_files(pppp.path("src/pppp/utils/**.cpp"))
+    if pppp.x86_32 then
+        add_files(pppp.path("src/pppp/utils/**.cpp"), {force = {cxflags = pppp_x86_baseline_flags()}})
+    else
+        add_files(pppp.path("src/pppp/utils/**.cpp"))
+    end
+    add_sysincludedirs(pppp.path("third_party/fosu/src"))
+    -- Keep SIMD code out of the baseline object, including during LTO.
+    if pppp.x86_32 or is_arch("x64", "x86_64") then
+        add_defines("PPPP_MATH_SSE2", "PPPP_MATH_AVX")
+        if is_plat("windows") then
+            local sse2 = pppp.x86_32 and {"/arch:SSE2", "/GL-"} or {"/GL-"}
+            add_files(pppp.path("src/pppp/simd/logistic_sum_sse2.cpp"), pppp.path("src/pppp/simd/harmonic_sum_sse2.cpp"), {force = {cxflags = sse2}})
+            add_files(pppp.path("src/pppp/simd/logistic_sum_avx.cpp"), pppp.path("src/pppp/simd/harmonic_sum_avx.cpp"), {force = {cxflags = {"/arch:AVX", "/GL-"}}})
+        else
+            local sse2 = {"-msse2", "-mno-avx", "-fno-lto"}
+            local avx = {"-mavx", "-mno-avx2", "-mno-fma", "-fno-lto"}
+            if pppp.x86_32 then
+                for _, flags in ipairs({sse2, avx}) do
+                    table.insert(flags, 1, "-march=i586")
+                    table.insert(flags, "-mfpmath=sse")
+                    table.insert(flags, "-mstackrealign")
+                end
+            end
+            add_files(pppp.path("src/pppp/simd/logistic_sum_sse2.cpp"), pppp.path("src/pppp/simd/harmonic_sum_sse2.cpp"), {force = {cxflags = sse2}})
+            add_files(pppp.path("src/pppp/simd/logistic_sum_avx.cpp"), pppp.path("src/pppp/simd/harmonic_sum_avx.cpp"), {force = {cxflags = avx}})
+        end
+    end
+    if is_arch("x64", "x86_64") then
+        add_defines("PPPP_MATH_AVX512")
+        if is_plat("windows") then
+            add_files(pppp.path("src/pppp/simd/logistic_sum_avx512.cpp"), {force = {cxflags = {"/arch:AVX512", "/GL-"}}})
+        else
+            add_files(pppp.path("src/pppp/simd/logistic_sum_avx512.cpp"), {force = {cxflags = {"-mavx512f", "-mno-fma", "-fno-lto"}}})
+        end
+    end
 
     add_deps("pppp_options")
 
-    pppp_library_flags()
+    pppp_library_flags(nil, true)
 
     after_install(function (target)
         local dir = path.join(target:installdir(), "include", "nonstd")
@@ -177,10 +211,14 @@ target("fosu_parser")
     add_defines('FOSU_DEFAULT_BACKEND="auto"', 'FOSU_ENGINE_SUFFIX="' .. pppp.engine_suffix .. '"',
                 "FOSU_BUILDING_RUNTIME", "FOSU_DISABLE_SIMD")
 
-    if not is_plat("windows") and (is_arch("x86_64") or is_arch("x86")) then
+    if not is_plat("windows") and is_arch("x64", "x86_64") then
         add_cxflags("-march=x86-64")
     end
 
+    if pppp.sse2_engine or pppp.ssse3_engine then
+        add_defines("FOSU_HAS_SSE2")
+    end
+    if pppp.ssse3_engine then add_defines("FOSU_HAS_SSSE3") end
     if pppp.x86_engine then
         add_defines("FOSU_HAS_AVX2")
     elseif pppp.arm_engine then
@@ -210,6 +248,13 @@ target_end()
 local function fosu_engine(variant, defines, flags)
     target("fosu_engine_" .. variant)
         set_kind("shared")
+        if variant == "sse2" or variant == "ssse3" then
+            set_policy("build.optimization.lto", false)
+        end
+        if is_plat("mingw") then
+            set_filename("fosu_engine_" .. variant .. ".dll")
+        end
+        pppp_legacy_dll_flags()
 
         add_files(
             pppp.path("third_party/fosu/src/fosu/engine/runtime/entry.cc"),
@@ -224,14 +269,26 @@ local function fosu_engine(variant, defines, flags)
         if is_plat("windows") then
             if variant == "avx2" then
                 add_cxflags("/arch:AVX2")
+            elseif pppp.x86_32 and (variant == "sse2" or variant == "ssse3") then
+                add_cxflags("/arch:SSE2", {force = true})
             end
         else
+            if variant == "sse2" or variant == "ssse3" then
+                add_cxflags(pppp.x86_32 and "-march=i686" or "-march=x86-64", {force = true})
+            end
             add_cxflags(table.unpack(flags))
             add_ldflags("-Wl,--exclude-libs,ALL")
         end
 
-        pppp_library_flags(true)
+        pppp_library_flags(true, variant == "sse2" or variant == "ssse3")
     target_end()
+end
+
+if pppp.sse2_engine then
+    fosu_engine("sse2", {"FOSU_COMPILE_SSE2"}, {"-msse2", "-mfpmath=sse", "-mno-avx", "-fvisibility=hidden"})
+end
+if pppp.ssse3_engine then
+    fosu_engine("ssse3", {"FOSU_COMPILE_SSSE3"}, {"-mssse3", "-mfpmath=sse", "-mno-avx", "-fvisibility=hidden"})
 end
 
 if pppp.x86_engine then
@@ -253,6 +310,8 @@ target("fosu")
 
     pppp_library_flags(true)
 
+    if pppp.sse2_engine then add_deps("fosu_engine_sse2", {links = false}) end
+    if pppp.ssse3_engine then add_deps("fosu_engine_ssse3", {links = false}) end
     if pppp.x86_engine then
         -- Build and install the engine, but don't link it into the static `fosu` library. At run
         -- time, the loader finds it next to the library or program that uses it.
@@ -271,11 +330,17 @@ target_end()
 target("pppp_c")
     set_kind("shared")
     set_basename("pppp_c")
+    if is_plat("mingw") then
+        set_filename("pppp_c.dll")
+    end
+    pppp_legacy_dll_flags()
 
     add_includedirs(pppp.path("src"))
     add_files(pppp.path("src/pppp/capi.cpp"))
     add_deps("pppp", "fosu")
     -- Don't link the engine into the shared library because the loader opens it at run time.
+    if pppp.sse2_engine then add_deps("fosu_engine_sse2", {links = false}) end
+    if pppp.ssse3_engine then add_deps("fosu_engine_ssse3", {links = false}) end
     if pppp.x86_engine then
         add_deps("fosu_engine_avx2", {links = false})
     elseif pppp.arm_engine then
@@ -286,7 +351,7 @@ target("pppp_c")
 
     pppp_library_flags()
 
-    if not is_plat("windows") then
+    if not pppp.windows then
         add_cxflags("-fvisibility=hidden")
     end
 
@@ -305,26 +370,30 @@ target("pppp_c")
     -- engine next to `libpppp_c.so` in the build tree and in the install lib directory.
     after_build(function (target)
         import("core.project.project")
-        local engine = project.target("fosu_engine_avx2") or project.target("fosu_engine_neon")
-        if engine then
-            -- Copying a file onto itself would truncate it. Skip the copy when the directories
-            -- match.
-            local source = engine:targetfile()
-            local destdir = target:targetdir()
-            if path.absolute(path.directory(source)) ~= path.absolute(destdir) then
-                os.cp(source, destdir)
+        for _, variant in ipairs({"avx2", "neon", "sse2", "ssse3"}) do
+            local engine = project.target("fosu_engine_" .. variant)
+            if engine then
+                -- Copying a file onto itself would truncate it. Skip the copy when the directories
+                -- match.
+                local source = engine:targetfile()
+                local destdir = target:targetdir()
+                if path.absolute(path.directory(source)) ~= path.absolute(destdir) then
+                    os.cp(source, destdir)
+                end
             end
         end
     end)
 
     after_install(function (target)
         import("core.project.project")
-        local engine = project.target("fosu_engine_avx2") or project.target("fosu_engine_neon")
-        if engine then
-            local source = engine:targetfile()
-            local destdir = path.join(target:installdir(), "lib")
-            if path.absolute(path.directory(source)) ~= path.absolute(destdir) then
-                os.cp(source, destdir)
+        for _, variant in ipairs({"avx2", "neon", "sse2", "ssse3"}) do
+            local engine = project.target("fosu_engine_" .. variant)
+            if engine then
+                local source = engine:targetfile()
+                local destdir = path.join(target:installdir(), "lib")
+                if path.absolute(path.directory(source)) ~= path.absolute(destdir) then
+                    os.cp(source, destdir)
+                end
             end
         end
     end)

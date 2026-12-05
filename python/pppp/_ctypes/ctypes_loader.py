@@ -95,14 +95,16 @@ class LibraryLoader:
         """Given the name of a library, load it."""
         paths = self.getpaths(libname)
 
+        errors = []
         for path in paths:
-            # noinspection PyBroadException
             try:
                 return self.Lookup(path)
-            except Exception:  # pylint: disable=broad-except
-                pass
+            except OSError as error:
+                if os.path.isfile(path):
+                    errors.append(f"{path}: {error}")
 
-        raise ImportError("Could not load %s." % libname)
+        details = "\n" + "\n".join(errors) if errors else ""
+        raise ImportError("Could not load %s.%s" % (libname, details))
 
     def getpaths(self, libname):
         """Return a list of paths where the library might be found."""

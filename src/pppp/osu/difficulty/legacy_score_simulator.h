@@ -37,6 +37,35 @@ namespace pppp { namespace osu { namespace difficulty {
         LegacyScoreAttributes();
     };
 
+    class NestedScore {
+    public:
+        NestedScore();
+        void add(const OsuBeatmap& pb, const object::OsuHitObject& ho);
+        double per_object(int object_count) const;
+
+    private:
+        int big_ticks, small_ticks;
+        double spinner_score;
+    };
+
+    class LegacyScoreSimulator {
+    public:
+        explicit LegacyScoreSimulator(double multiplier);
+        void add(const OsuBeatmap& pb, const object::OsuHitObject& ho);
+        LegacyScoreAttributes result() const;
+
+    private:
+        int legacy_bonus_score;
+        int standardised_bonus_score;
+        int combo;
+        double score_multiplier;
+        LegacyScoreAttributes attributes;
+
+        void simulate_hit(int score_increase, bool increase_combo, bool add_score_combo_multiplier,
+                          bool is_bonus, int standardised_bonus);
+        void spinner(double duration_ms);
+    };
+
     /// Calculates the average amount of score per object that is caused by nested judgements such as
     /// slider-ticks and spinners.
     double calculate_nested_score_per_object(const OsuBeatmap& pb, int object_count);

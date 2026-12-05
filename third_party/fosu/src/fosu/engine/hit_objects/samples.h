@@ -11,7 +11,7 @@ namespace fosu { namespace internal {
     // The common editor spelling "d:d:d:d:" (the padding contract makes reading the 8 bytes at
     // once always safe).
     inline bool short_sample(const char* p) {
-#if FOSU_SIMD_X86
+#if FOSU_SIMD_X86 || FOSU_SIMD_SSE2
         const __m128i text = _mm_loadl_epi64(reinterpret_cast<const __m128i*>(p));
         // Digits become [-128, -119]; each ':' becomes -128. A single
         // comparison rejects both non-digits and misplaced separators.
@@ -26,7 +26,7 @@ namespace fosu { namespace internal {
 
     // The editor's edge sets for an unrepeated slider: "d:d|d:d".
     inline bool short_edge_sets(const char* s) {
-#if FOSU_SIMD_X86
+#if FOSU_SIMD_X86 || FOSU_SIMD_SSE2
         const __m128i text = _mm_loadl_epi64(reinterpret_cast<const __m128i*>(s));
         // _mm_set_epi64x(0, 0x0050465004504650) without a C++11 long-long literal.
         const __m128i biased = _mm_add_epi8(text, _mm_set_epi32(0, 0, 0x00504650, 0x04504650));

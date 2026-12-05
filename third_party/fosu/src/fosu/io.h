@@ -1,7 +1,7 @@
 #ifndef FOSU_IO_H
 #define FOSU_IO_H
 
-// File input through the OS (POSIX open/read/fstat, Windows CreateFileW), matching upstream's
+// File input through the OS (POSIX open/read/fstat, Windows CreateFile), matching upstream's
 // internal::InputFile API. The FileBuffer helpers below are port-only: the parser, the tests and
 // the tools use them for padded in-memory input.
 
@@ -21,6 +21,7 @@
 #define NOMINMAX
 #endif
 #include <windows.h>
+#include <fosu/windows_compat.h>
 #else
 #include <fcntl.h>
 #include <sys/stat.h>
@@ -52,7 +53,8 @@ namespace fosu {
             case ERROR_ACCESS_DENIED:
             case ERROR_SHARING_VIOLATION: errno = EACCES; break;
             case ERROR_INVALID_NAME:
-            case ERROR_INVALID_PARAMETER: errno = EINVAL; break;
+            case ERROR_INVALID_PARAMETER:
+            case ERROR_NO_UNICODE_TRANSLATION: errno = EINVAL; break;
             case ERROR_NOT_ENOUGH_MEMORY:
             case ERROR_OUTOFMEMORY: errno = ENOMEM; break;
             default: errno = EIO; break;
@@ -60,27 +62,38 @@ namespace fosu {
         }
 
         inline InputFile open_input_file(const char* path) {
-            const int length = MultiByteToWideChar(CP_UTF8, MB_ERR_INVALID_CHARS, path, -1, 0, 0);
-            if (!length) {
-                set_file_error(GetLastError());
-                return kInvalidInputFile;
-            }
-            wchar_t* wide = new (std::nothrow) wchar_t[length];
+            const bool ansi = windows_9x();
+            wchar_t* wide = utf8_to_wide(path, ansi);
             if (!wide) {
-                errno = ENOMEM;
-                return kInvalidInputFile;
-            }
-            if (!MultiByteToWideChar(CP_UTF8, MB_ERR_INVALID_CHARS, path, -1, wide, length)) {
                 set_file_error(GetLastError());
-                delete[] wide;
                 return kInvalidInputFile;
             }
-            InputFile file = CreateFileW(
-                wide, GENERIC_READ, FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE, 0, OPEN_EXISTING,
-                FILE_ATTRIBUTE_NORMAL | FILE_FLAG_SEQUENTIAL_SCAN | FILE_FLAG_BACKUP_SEMANTICS, 0);
+            InputFile file = kInvalidInputFile;
+            if (ansi) {
+                char* local = wide_to_ansi(wide);
+                if (local) {
+                    file = CreateFileA(local, GENERIC_READ, FILE_SHARE_READ | FILE_SHARE_WRITE, 0, OPEN_EXISTING,
+                                       FILE_ATTRIBUTE_NORMAL | FILE_FLAG_SEQUENTIAL_SCAN, 0);
+                    const DWORD error = GetLastError();
+                    delete[] local;
+                    SetLastError(error);
+                }
+            } else {
+                typedef HANDLE (WINAPI *CreateFileWide)(LPCWSTR, DWORD, DWORD, LPSECURITY_ATTRIBUTES, DWORD, DWORD,
+                                                       HANDLE);
+                CreateFileWide create_file = reinterpret_cast<CreateFileWide>(kernel_proc("CreateFileW"));
+                if (create_file) {
+                    file = create_file(wide, GENERIC_READ, FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE,
+                                       0, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL | FILE_FLAG_SEQUENTIAL_SCAN |
+                                       FILE_FLAG_BACKUP_SEMANTICS, 0);
+                } else {
+                    SetLastError(ERROR_CALL_NOT_IMPLEMENTED);
+                }
+            }
+            const DWORD error = GetLastError();
             delete[] wide;
             if (file == kInvalidInputFile) {
-                set_file_error(GetLastError());
+                set_file_error(error);
                 return file;
             }
             BY_HANDLE_FILE_INFORMATION info;
@@ -101,16 +114,14 @@ namespace fosu {
         inline void close_input_file(InputFile file) { CloseHandle(file); }
 
         inline bool input_file_size(InputFile file, u64& size) {
-            LARGE_INTEGER value;
-            if (!GetFileSizeEx(file, &value)) {
+            DWORD high = 0;
+            SetLastError(NO_ERROR);
+            const DWORD low = GetFileSize(file, &high);
+            if (low == INVALID_FILE_SIZE && GetLastError() != NO_ERROR) {
                 set_file_error(GetLastError());
                 return false;
             }
-            if (value.QuadPart < 0) {
-                errno = EIO;
-                return false;
-            }
-            size = static_cast<u64>(value.QuadPart);
+            size = (static_cast<u64>(high) << 32) | low;
             return true;
         }
 

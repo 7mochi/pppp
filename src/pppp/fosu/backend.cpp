@@ -10,6 +10,8 @@ namespace pppp {
         case fosu::EngineKind::Scalar: return EngineKind::SCALAR;
         case fosu::EngineKind::Avx2: return EngineKind::AVX2;
         case fosu::EngineKind::Neon: return EngineKind::NEON;
+        case fosu::EngineKind::Sse2: return EngineKind::SSE2;
+        case fosu::EngineKind::Ssse3: return EngineKind::SSSE3;
         }
         return EngineKind::SCALAR;
     }

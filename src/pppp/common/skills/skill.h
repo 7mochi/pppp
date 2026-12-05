@@ -6,6 +6,7 @@
 
 #include "pppp/common/preprocessing/difficulty_hit_object.h"
 #include "pppp/mods/mod.h"
+#include "pppp/utils/logistic_sum.h"
 #include <vector>
 namespace pppp { namespace common { namespace skills {
     /// A bare minimal abstract skill for fully custom skill implementations.
@@ -14,6 +15,7 @@ namespace pppp { namespace common { namespace skills {
     protected:
         /// List of calculated per-object difficulties, populated by process.
         std::vector<double> object_difficulties;
+        utils::IncrementalLogisticSum weighted_object_sum;
 
         /// Mods for use in skill calculations.
         const pppp::mods::Mod* mods;

@@ -656,6 +656,35 @@ TEST_CASE("read_into reuse") {
                 parser.error().code == ParseErrorCode::ReadFailed);
 }
 
+#if defined(_WIN32)
+TEST_CASE("legacy Windows UTF-8 paths") {
+    const char* valid[] = {"", "beatmap.osu", "\xc3\xa9.osu", "\xe6\x97\xa5.osu", "\xf0\x9f\x8e\xb5.osu"};
+    const wchar_t* expected[] = {L"", L"beatmap.osu", L"\x00e9.osu", L"\x65e5.osu", L"\xd83c\xdfb5.osu"};
+    for (size_t i = 0; i < sizeof(valid) / sizeof(valid[0]); ++i) {
+        wchar_t* wide = internal::legacy_utf8_to_wide(valid[i]);
+        CHECK_UNARY(wide != 0);
+        if (wide) {
+            CHECK(std::wcscmp(wide, expected[i]) == 0);
+        }
+        delete[] wide;
+    }
+    const char* invalid[] = {"\x80", "ok\xc0\xaf", "ok\xc2", "\xe0\x80\xaf", "\xed\xa0\x80",
+                             "\xf0\x80\x80\xaf", "\xf4\x90\x80\x80", "\xff", "ok\xe2x"};
+    for (size_t i = 0; i < sizeof(invalid) / sizeof(invalid[0]); ++i) {
+        wchar_t* wide = internal::legacy_utf8_to_wide(invalid[i]);
+        CHECK_UNARY(wide == 0);
+        CHECK(GetLastError() == ERROR_NO_UNICODE_TRANSLATION);
+        delete[] wide;
+    }
+    char* local = internal::wide_to_ansi(L"beatmap.osu");
+    CHECK_UNARY(local != 0);
+    if (local) {
+        CHECK(std::strcmp(local, "beatmap.osu") == 0);
+    }
+    delete[] local;
+}
+#endif
+
 TEST_CASE("input size overflow") {
     char byte = 0;
     Parser parser;

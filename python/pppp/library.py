@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import os
 import sys
+import sysconfig
 from pathlib import Path
 
 from pppp._ctypes import ctypes_loader
@@ -44,9 +45,18 @@ def library_path() -> Path:
         candidates.append(here / name)
 
     root = here.parents[1]
-    for mode in ("debug", "release"):
-        for name in _names():
-            candidates.extend(sorted(root.glob(f"build/**/{mode}/{name}"), reverse=True))
+    # Match the Python process architecture, not the host OS architecture.
+    if sys.platform == "win32":
+        arch = {"win32": "x86", "win-amd64": "x64", "win-arm64": "arm64"}.get(sysconfig.get_platform())
+        if arch:
+            for mode in ("release", "debug"):
+                for name in _names():
+                    candidates.append(root / "build" / "windows" / arch / mode / name)
+                    candidates.append(root / "build" / "mingw" / arch / mode / name)
+    else:
+        for mode in ("debug", "release"):
+            for name in _names():
+                candidates.extend(sorted(root.glob(f"build/**/{mode}/{name}"), reverse=True))
 
     for candidate in candidates:
         found = _candidate(candidate)
@@ -65,11 +75,14 @@ def search_directory() -> Path:
     return library_path().parent
 
 
+_dll_directory_handles = []
+
+
 def prepare(path: Path) -> None:
     """Register a directory for loading pppp_c."""
     if sys.platform == "win32":
         try:
-            _ = os.add_dll_directory(str(path))
+            _dll_directory_handles.append(os.add_dll_directory(str(path)))
         except (AttributeError, OSError):
             pass
     ctypes_loader.add_library_search_dirs([str(path)])  # type: ignore[no-untyped-call]

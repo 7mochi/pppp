@@ -9,7 +9,7 @@
 
 namespace fosu {
     struct EngineKind {
-        enum Value { Scalar, Avx2, Neon };
+        enum Value { Scalar, Avx2, Neon, Sse2, Ssse3 };
     };
 
     // Private core/engine ABI. Input excludes its readable zero padding.

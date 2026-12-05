@@ -6,6 +6,7 @@
 
 #include "pppp/common/skills/variable_length_strain_skill.h"
 #include "pppp/osu/difficulty/preprocessing/osu_difficulty_hit_object.h"
+#include "pppp/common/skills/weighted_strain_sum.h"
 #include <vector>
 
 namespace pppp { namespace osu { namespace difficulty { namespace skills {
@@ -30,7 +31,10 @@ namespace pppp { namespace osu { namespace difficulty { namespace skills {
 
     private:
         double current_strain;
+        double max_slider_strain;
+        pppp::common::skills::WeightedStrainSum difficult_slider_sum;
         std::vector<double> slider_strains;
+        utils::IncrementalLogisticSum weighted_slider_sum;
 
         double strain_decay(double ms) const;
         double calculate_adjusted_difficulty(const preprocessing::OsuDifficultyHitObject& current);

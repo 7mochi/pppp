@@ -56,7 +56,7 @@ target("utils")
     end
     add_sysincludedirs(pppp.path("third_party/fosu/src"))
     -- Keep SIMD code out of the baseline object, including during LTO.
-    if pppp.x86_32 or is_arch("x64", "x86_64") then
+    if pppp.isa ~= "scalar" and (pppp.x86_32 or is_arch("x64", "x86_64")) then
         add_defines("PPPP_MATH_SSE2", "PPPP_MATH_AVX")
         if is_plat("windows") then
             local sse2 = pppp.x86_32 and {"/arch:SSE2", "/GL-"} or {"/GL-"}
@@ -76,7 +76,7 @@ target("utils")
             add_files(pppp.path("src/pppp/simd/logistic_sum_avx.cpp"), pppp.path("src/pppp/simd/harmonic_sum_avx.cpp"), {force = {cxflags = avx}})
         end
     end
-    if is_arch("x64", "x86_64") then
+    if pppp.isa ~= "scalar" and is_arch("x64", "x86_64") then
         add_defines("PPPP_MATH_AVX512")
         if is_plat("windows") then
             add_files(pppp.path("src/pppp/simd/logistic_sum_avx512.cpp"), {force = {cxflags = {"/arch:AVX512", "/GL-"}}})

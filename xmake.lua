@@ -18,11 +18,15 @@ if is_mode("debug") then
 elseif is_mode("release") then
     set_optimize("fastest")
     add_defines("NDEBUG")
-    set_policy("build.optimization.lto", true)
-    -- Linux consumers that link with pkg-config don't use -flto. The static libraries include
-    -- both regular and LTO objects.
-    if is_plat("linux") then
-        add_cxflags("-ffat-lto-objects")
+    if is_plat("mingw") then
+        set_policy("build.optimization.lto", false)
+    else
+        set_policy("build.optimization.lto", true)
+        -- Linux consumers that link with pkg-config don't use -flto. The static libraries include
+        -- both regular and LTO objects.
+        if is_plat("linux") then
+            add_cxflags("-ffat-lto-objects")
+        end
     end
 end
 

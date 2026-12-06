@@ -4,6 +4,8 @@ CTYPESGEN   ?= ctypesgen
 UV          ?= uv
 CLANG_FORMAT ?= clang-format
 MINGW       ?=
+MINGW32     := $(if $(MINGW),$(MINGW),$(shell p=$$(command -v i686-w64-mingw32-gcc 2>/dev/null); [ -n "$$p" ] && dirname "$$(dirname "$$p")"))
+MINGW64     := $(if $(MINGW),$(MINGW),$(shell p=$$(command -v x86_64-w64-mingw32-gcc 2>/dev/null); [ -n "$$p" ] && dirname "$$(dirname "$$p")"))
 
 BUMP_VERSION ?= bump-my-version
 BUMP_AUTHOR_NAME ?= 7mochi-bot
@@ -32,13 +34,13 @@ configure-windows-2k:
 	@echo "Configuring pppp for Windows 2000 with xmake:"
 	$(XMAKE) f -y -c -p mingw -a i386 -m release \
 	  --pppp_legacy_windows=y --pppp_x86_baseline=x87 --pppp_isa=scalar --pppp_build_tests=n \
-	  $(if $(MINGW),--mingw="$(MINGW)")
+	  $(if $(MINGW32),--mingw="$(MINGW32)")
 
 configure-windows-xp-x64:
 	@echo "Configuring pppp for Windows XP x64 with xmake:"
 	$(XMAKE) f -y -c -p mingw -a x86_64 -m release \
 	  --pppp_legacy_windows=y --pppp_build_tests=n \
-	  $(if $(MINGW),--mingw="$(MINGW)")
+	  $(if $(MINGW64),--mingw="$(MINGW64)")
 
 build: configure
 	@echo "Building pppp:"

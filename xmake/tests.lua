@@ -66,12 +66,24 @@ local function pppp_test(name, deps, scalar, setup)
         if scalar then
             add_tests("scalar", { run_timeout = 300000, group = "library",
                                   runenvs = { FOSU_BACKEND = "scalar" } })
+            if pppp.sse2_engine then
+                add_tests("sse2", {run_timeout = 300000, group = "library", runenvs = {FOSU_BACKEND = "sse2"}})
+            end
+            if pppp.ssse3_engine then
+                add_tests("ssse3", {run_timeout = 300000, group = "library", runenvs = {FOSU_BACKEND = "ssse3"}})
+            end
         end
     target_end()
 end
 
 if pppp.build_tests then
-    pppp_test("linq", "pppp")
+    pppp_test("linq", "pppp", false, function()
+        for _, isa in ipairs({"scalar", "sse2", "avx", "avx512"}) do
+            add_tests("math_" .. isa, {run_timeout = 300000, group = "library",
+                                       runenvs = {PPPP_MATH_ISA = isa, PPPP_HARMONIC_ISA =
+                                                  isa == "avx512" and "avx" or isa}})
+        end
+    end)
 
     if pppp.with_fosu then
         pppp_test("beatmap", "fosu")

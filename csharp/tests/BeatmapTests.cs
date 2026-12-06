@@ -15,7 +15,7 @@ namespace Pppp.Tests {
         [Fact]
         public void BackendReportsTheEngine() {
             string name = Backend.Name;
-            Assert.Contains(name, new[] { "scalar", "avx2", "neon" });
+            Assert.Contains(name, new[] { "scalar", "avx2", "neon", "sse2", "ssse3" });
         }
 
         [Fact]

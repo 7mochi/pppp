@@ -37,7 +37,21 @@ namespace fosu { namespace internal {
     // delimiter is absent. The port keeps a runtime delimiter (upstream templates it); the SIMD
     // branch broadcasts that value instead.
     inline const char* find_byte(char delimiter, const char* p, const char* end) {
-#if FOSU_SIMD
+#if FOSU_SIMD_SSE2
+        const ByteVector delimiter_vector = broadcast_byte(static_cast<u8>(delimiter));
+        while (p < end) {
+            const __m128i bytes = _mm_loadu_si128(reinterpret_cast<const __m128i*>(p));
+            const u32 mask = static_cast<u32>(_mm_movemask_epi8(_mm_cmpeq_epi8(bytes, delimiter_vector)));
+            const size_t remaining = static_cast<size_t>(end - p);
+            if (mask) {
+                const u32 offset = trailing_zeros(mask);
+                return offset < remaining ? p + offset : end;
+            }
+            if (remaining <= 16) return end;
+            p += 16;
+        }
+        return end;
+#elif FOSU_SIMD
         const ByteVector delimiter_vector = broadcast_byte(static_cast<u8>(delimiter));
         while (p < end) {
             const u32 mask = equal_mask32(load32(p), delimiter_vector);
@@ -74,6 +88,20 @@ namespace fosu { namespace internal {
                 return end;
             }
             p += 32;
+        }
+#elif FOSU_SIMD_SSE2
+        const ByteVector cr = broadcast_byte<'\r'>(), lf = broadcast_byte<'\n'>();
+        while (p < end) {
+            const __m128i bytes = _mm_loadu_si128(reinterpret_cast<const __m128i*>(p));
+            const u32 mask = static_cast<u32>(_mm_movemask_epi8(
+                _mm_or_si128(_mm_cmpeq_epi8(bytes, cr), _mm_cmpeq_epi8(bytes, lf))));
+            const size_t remaining = static_cast<size_t>(end - p);
+            if (mask) {
+                const u32 offset = trailing_zeros(mask);
+                return offset < remaining ? p + offset : end;
+            }
+            if (remaining <= 16) return end;
+            p += 16;
         }
 #elif FOSU_SIMD
         while (p < end) {

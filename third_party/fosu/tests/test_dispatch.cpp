@@ -2,8 +2,8 @@
 
 #include <fosu/engine/hit_objects/common_fields.h>
 #include <fosu/engine/parsing_engine.h>
-#include <fosu/engine/runtime/cpu_features.h>
 #include <fosu/engine/runtime/loader.h>
+#include <fosu/engine/runtime/sse_support.h>
 #include <fosu/runtime.h>
 
 #include <cstdlib>
@@ -117,6 +117,74 @@ TEST_CASE("the AVX2 feature requirements") {
     }
 }
 
+TEST_CASE("individual CPU features and OS register state") {
+    using namespace fosu_dispatch;
+    CpuFeatures f;
+    CHECK_FALSE(cpu_has_mmx(f));
+    CHECK_FALSE(cpu_has_sse(f));
+    CHECK_FALSE(cpu_has_sse2(f));
+    CHECK_FALSE(host_supports_sse2(f));
+    CHECK_FALSE(supports_avx(f));
+    CHECK_FALSE(supports_avx2_instructions(f));
+    CHECK_FALSE(supports_avx512f(f));
+    f.leaf1_edx = (1u << 23) | (1u << 25) | (1u << 26);
+    CHECK(cpu_has_mmx(f));
+    CHECK(cpu_has_sse(f));
+    CHECK(cpu_has_sse2(f));
+    f.leaf1 = (1u << 0) | (1u << 9) | (1u << 19) | (1u << 20);
+    CHECK(cpu_has_sse3(f));
+    CHECK(cpu_has_ssse3(f));
+    CHECK(cpu_has_sse41(f));
+    CHECK(cpu_has_sse42(f));
+    f.leaf1 |= avx_leaf1 | (1u << 12);
+    f.leaf7 = (1u << 5) | (1u << 16);
+    CHECK_FALSE(supports_avx(f));
+    CHECK_FALSE(supports_fma(f));
+    f.xcr0 = 6;
+    CHECK(supports_avx(f));
+    CHECK(supports_fma(f));
+    CHECK(supports_avx2_instructions(f));
+    CHECK_FALSE(supports_avx512f(f));
+    f.xcr0 = 0xe6;
+    CHECK(supports_avx512f(f));
+    for (unsigned bit = 0; bit < 32; ++bit) {
+        CpuFeatures missing = f;
+        missing.leaf1 &= ~(1u << bit);
+        CHECK(supports_avx(missing) == !(avx_leaf1 & (1u << bit)));
+    }
+    for (unsigned bit = 0; bit < 8; ++bit) {
+        CpuFeatures missing = f;
+        missing.xcr0 &= ~(1u << bit);
+        CHECK(supports_avx512f(missing) == !(0xe6 & (1u << bit)));
+    }
+}
+
+TEST_CASE("AVX-512 math kernel requires all compiler target features and OS state") {
+    using namespace fosu_dispatch;
+    CpuFeatures full;
+    full.leaf1 = required_leaf1;
+    full.leaf7 = required_leaf7 | avx512_kernel_leaf7;
+    full.extended = required_extended;
+    full.xcr0 = 0xe6;
+    CHECK(supports_avx512_kernel(full));
+    for (unsigned bit = 0; bit < 32; ++bit) {
+        CpuFeatures missing = full;
+        missing.leaf7 &= ~(1u << bit);
+        CHECK(supports_avx512_kernel(missing) == !((required_leaf7 | avx512_kernel_leaf7) & (1u << bit)));
+        missing = full;
+        missing.leaf1 &= ~(1u << bit);
+        CHECK(supports_avx512_kernel(missing) == !(required_leaf1 & (1u << bit)));
+        missing = full;
+        missing.extended &= ~(1u << bit);
+        CHECK(supports_avx512_kernel(missing) == !(required_extended & (1u << bit)));
+    }
+    for (unsigned bit = 0; bit < 8; ++bit) {
+        CpuFeatures missing = full;
+        missing.xcr0 &= ~(1u << bit);
+        CHECK(supports_avx512_kernel(missing) == !(0xe6 & (1u << bit)));
+    }
+}
+
 // No engine library is built in this configuration, so the embedded scalar engine is the one the
 // runtime selects, whatever FOSU_BACKEND asks for.
 TEST_CASE("the runtime engine falls back to the embedded scalar") {
@@ -142,6 +210,14 @@ TEST_CASE("engine kinds resolve by name") {
           nonstd::string_view("avx2"));
     CHECK(nonstd::string_view(fosu::internal::engine_name(fosu::EngineKind::Neon)) ==
           nonstd::string_view("neon"));
+    const fosu::EngineKind::Value* sse2 = fosu::internal::find_engine_kind("sse2");
+    REQUIRE_UNARY(sse2 != 0);
+    CHECK(*sse2 == fosu::EngineKind::Sse2);
+    CHECK(std::strcmp(fosu::internal::engine_name(*sse2), "sse2") == 0);
+    const fosu::EngineKind::Value* ssse3 = fosu::internal::find_engine_kind("ssse3");
+    REQUIRE_UNARY(ssse3 != 0);
+    CHECK(*ssse3 == fosu::EngineKind::Ssse3);
+    CHECK(std::strcmp(fosu::internal::engine_name(*ssse3), "ssse3") == 0);
     CHECK(fosu::internal::engine_available(fosu::EngineKind::Scalar));
     CHECK_UNARY(fosu::internal::find_engine_kind("does-not-exist") == 0);
 }

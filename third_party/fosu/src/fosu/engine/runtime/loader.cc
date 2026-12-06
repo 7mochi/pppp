@@ -2,7 +2,7 @@
 #include <fosu/engine/parsing/string_lookup.h>
 #include <fosu/engine/parsing_engine.h>
 #include <fosu/engine/primitives/vector_ops.h>
-#include <fosu/engine/runtime/cpu_features.h>
+#include <fosu/engine/runtime/sse_support.h>
 #include <fosu/engine/runtime/loader.h>
 
 #include <cstdio>
@@ -17,6 +17,7 @@
 #endif
 #include <cwchar>
 #include <windows.h>
+#include <fosu/windows_compat.h>
 #else
 #include <dlfcn.h>
 #include <limits.h>
@@ -43,38 +44,111 @@ namespace fosu { namespace internal {
             {"scalar", EngineKind::Scalar},
             {"avx2", EngineKind::Avx2},
             {"neon", EngineKind::Neon},
+            {"sse2", EngineKind::Sse2},
+            {"ssse3", EngineKind::Ssse3},
         };
-        const StringLookup<EngineKind::Value> kEngineKinds(engine_kind_entries, 3);
+        const StringLookup<EngineKind::Value> kEngineKinds(engine_kind_entries, sizeof(engine_kind_entries) / sizeof(engine_kind_entries[0]));
 
 #if defined(_WIN32)
         const size_t kPathCapacity = 32768;
         int module_anchor;
 
-        bool engine_path(const char* name, wchar_t (&path)[kPathCapacity]) {
-            HMODULE module;
-            if (!GetModuleHandleExW(GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS |
-                                        GET_MODULE_HANDLE_EX_FLAG_UNCHANGED_REFCOUNT,
-                                    reinterpret_cast<const wchar_t*>(&module_anchor), &module)) {
+        struct EnginePath {
+            bool ansi;
+            char local[MAX_PATH];
+            wchar_t wide[kPathCapacity];
+        };
+
+        bool engine_path(const char* name, EnginePath& path) {
+            MEMORY_BASIC_INFORMATION info;
+            if (!VirtualQuery(&module_anchor, &info, sizeof(info))) {
                 return false;
             }
-            const DWORD length = GetModuleFileNameW(module, path, kPathCapacity);
+            HMODULE module = static_cast<HMODULE>(info.AllocationBase);
+            path.ansi = windows_9x();
+            if (path.ansi) {
+                const DWORD length = GetModuleFileNameA(module, path.local, MAX_PATH);
+                if (!length || length >= MAX_PATH) {
+                    return false;
+                }
+                char* slash = 0;
+                for (char* p = path.local; *p; ++p) {
+                    if (IsDBCSLeadByte(static_cast<BYTE>(*p)) && p[1]) {
+                        ++p;
+                    } else if (*p == '\\') {
+                        slash = p;
+                    }
+                }
+                if (!slash) {
+                    return false;
+                }
+                const char prefix[] = "fosu_engine_", suffix[] = ".dll";
+                char filename[32];
+                const size_t prefix_length = sizeof(prefix) - 1;
+                const size_t name_length = std::strlen(name);
+                if (prefix_length + name_length + sizeof(suffix) > sizeof(filename)) {
+                    return false;
+                }
+                std::memcpy(filename, prefix, prefix_length);
+                std::memcpy(filename + prefix_length, name, name_length);
+                std::memcpy(filename + prefix_length + name_length, suffix, sizeof(suffix));
+                const size_t directory_length = static_cast<size_t>(slash - path.local) + 1;
+                const size_t filename_length = std::strlen(filename) + 1;
+                if (directory_length + filename_length > MAX_PATH) {
+                    return false;
+                }
+                std::memcpy(path.local + directory_length, filename, filename_length);
+                return true;
+            }
+            typedef DWORD (WINAPI *ModuleFileNameWide)(HMODULE, LPWSTR, DWORD);
+            ModuleFileNameWide module_filename = reinterpret_cast<ModuleFileNameWide>(kernel_proc("GetModuleFileNameW"));
+            const DWORD length = module_filename ? module_filename(module, path.wide, kPathCapacity) : 0;
             if (!length || length >= kPathCapacity) {
                 return false;
             }
-            wchar_t* slash = std::wcsrchr(path, L'\\');
+            wchar_t* slash = std::wcsrchr(path.wide, L'\\');
             if (!slash) {
                 return false;
             }
-            const wchar_t* filename =
-                std::strcmp(name, "avx2") == 0 ? L"fosu_engine_avx2.dll" : L"fosu_engine_neon.dll";
-            const size_t directory_length = static_cast<size_t>(slash - path) + 1;
+            const wchar_t prefix[] = L"fosu_engine_", suffix[] = L".dll";
+            wchar_t filename[32];
+            size_t offset = sizeof(prefix) / sizeof(prefix[0]) - 1;
+            const size_t name_length = std::strlen(name);
+            if (offset + name_length + sizeof(suffix) / sizeof(suffix[0]) > sizeof(filename) / sizeof(filename[0])) {
+                return false;
+            }
+            std::wmemcpy(filename, prefix, offset);
+            for (size_t i = 0; i < name_length; ++i) {
+                filename[offset++] = static_cast<wchar_t>(name[i]);
+            }
+            std::wmemcpy(filename + offset, suffix, sizeof(suffix) / sizeof(suffix[0]));
+            const size_t directory_length = static_cast<size_t>(slash - path.wide) + 1;
             const size_t filename_length = std::wcslen(filename) + 1;
             if (directory_length + filename_length > kPathCapacity) {
                 return false;
             }
-            std::wmemcpy(path + directory_length, filename, filename_length);
+            std::wmemcpy(path.wide + directory_length, filename, filename_length);
             return true;
         }
+
+        HMODULE open_engine(const EnginePath& path) {
+            if (path.ansi) {
+                return LoadLibraryA(path.local);
+            }
+            typedef HMODULE (WINAPI *LoadLibraryWide)(LPCWSTR);
+            LoadLibraryWide load = reinterpret_cast<LoadLibraryWide>(kernel_proc("LoadLibraryW"));
+            return load ? load(path.wide) : 0;
+        }
+
+        bool engine_file_exists(const EnginePath& path) {
+            if (path.ansi) {
+                return GetFileAttributesA(path.local) != INVALID_FILE_ATTRIBUTES;
+            }
+            typedef DWORD (WINAPI *GetFileAttributesWide)(LPCWSTR);
+            GetFileAttributesWide attributes = reinterpret_cast<GetFileAttributesWide>(kernel_proc("GetFileAttributesW"));
+            return attributes && attributes(path.wide) != INVALID_FILE_ATTRIBUTES;
+        }
+
 #else
         bool engine_path(const char* name, char (&path)[PATH_MAX]) {
             Dl_info info = {};
@@ -93,11 +167,11 @@ namespace fosu { namespace internal {
 
         const ParsingEngine* load_engine_library(const char* name) {
 #if defined(_WIN32)
-            wchar_t path[kPathCapacity];
+            EnginePath path;
             if (!engine_path(name, path)) {
                 return 0;
             }
-            HMODULE loaded = LoadLibraryW(path);
+            HMODULE loaded = open_engine(path);
             if (!loaded) {
                 return 0;
             }
@@ -143,8 +217,8 @@ namespace fosu { namespace internal {
             }
 #endif
             if (std::strcmp(request, "auto") == 0) {
-                const EngineKind::Value kinds[2] = {EngineKind::Avx2, EngineKind::Neon};
-                for (size_t i = 0; i < 2; i++) {
+                const EngineKind::Value kinds[] = {EngineKind::Avx2, EngineKind::Neon, EngineKind::Ssse3};
+                for (size_t i = 0; i < sizeof(kinds) / sizeof(kinds[0]); i++) {
                     if (engine_available(kinds[i])) {
                         const ParsingEngine* engine = load_engine_library(engine_name(kinds[i]));
                         if (engine) {
@@ -159,7 +233,7 @@ namespace fosu { namespace internal {
                 return &embedded_scalar_engine;
             }
             if (engine_available(*kind)) {
-                const ParsingEngine* engine = load_engine_library(request);
+                const ParsingEngine* engine = load_engine_library(engine_name(*kind));
                 if (engine) {
                     return engine;
                 }
@@ -175,6 +249,8 @@ namespace fosu { namespace internal {
         case EngineKind::Scalar: return "scalar";
         case EngineKind::Avx2: return "avx2";
         case EngineKind::Neon: return "neon";
+        case EngineKind::Sse2: return "sse2";
+        case EngineKind::Ssse3: return "ssse3";
         }
         return 0;
     }
@@ -184,6 +260,19 @@ namespace fosu { namespace internal {
             return true;
         }
         bool supported = false;
+#ifdef FOSU_HAS_SSE2
+        if (kind == EngineKind::Sse2 || kind == EngineKind::Ssse3) {
+            const fosu_dispatch::CpuFeatures features = fosu_dispatch::detect_cpu_features();
+            supported = fosu_dispatch::host_supports_sse2(features);
+            if (kind == EngineKind::Ssse3) {
+#ifdef FOSU_HAS_SSSE3
+                supported = supported && fosu_dispatch::cpu_has_ssse3(features);
+#else
+                supported = false;
+#endif
+            }
+        }
+#endif
 #ifdef FOSU_HAS_AVX2
         if (kind == EngineKind::Avx2) {
             static const bool avx2 = fosu_dispatch::host_supports_avx2();
@@ -197,9 +286,8 @@ namespace fosu { namespace internal {
         }
 #endif
 #if defined(_WIN32)
-        wchar_t path[kPathCapacity];
-        return supported && engine_path(engine_name(kind), path) &&
-               GetFileAttributesW(path) != INVALID_FILE_ATTRIBUTES;
+        EnginePath path;
+        return supported && engine_path(engine_name(kind), path) && engine_file_exists(path);
 #else
         char path[PATH_MAX];
         return supported && engine_path(engine_name(kind), path) && access(path, R_OK) == 0;
@@ -210,7 +298,7 @@ namespace fosu { namespace internal {
     // before publishing `selected` to keep a concurrent selector on a weakly-ordered target from
     // observing a stale null. MSVC's clear() already emits a hardware barrier.
     void release_selected() {
-#if defined(_WIN32)
+#if defined(_MSC_VER)
         MemoryBarrier();
 #else
         __sync_synchronize();

@@ -2,13 +2,13 @@ namespace Pppp {
     public abstract class DifficultyAttributes {
         public abstract Ruleset Ruleset { get; }
 
-        public abstract double StarRating { get; }
+        public abstract double StarRating { get; set; }
 
-        public abstract int MaxCombo { get; }
+        public abstract int MaxCombo { get; set; }
     }
 
     public sealed class OsuDifficultyAttributes : DifficultyAttributes {
-        private readonly PpppOsuDifficultyAttributes value;
+        private PpppOsuDifficultyAttributes value;
 
         internal OsuDifficultyAttributes(PpppOsuDifficultyAttributes value) {
             this.value = value;
@@ -20,26 +20,32 @@ namespace Pppp {
 
         public override double StarRating {
             get { return value.star_rating; }
+            set { this.value.star_rating = value; }
         }
 
         public override int MaxCombo {
             get { return value.max_combo; }
+            set { this.value.max_combo = value; }
         }
 
         public double AimDifficulty {
             get { return value.aim_difficulty; }
+            set { this.value.aim_difficulty = value; }
         }
 
         public double SpeedDifficulty {
             get { return value.speed_difficulty; }
+            set { this.value.speed_difficulty = value; }
         }
 
         public double ReadingDifficulty {
             get { return value.reading_difficulty; }
+            set { this.value.reading_difficulty = value; }
         }
 
         public double FlashlightDifficulty {
             get { return value.flashlight_difficulty; }
+            set { this.value.flashlight_difficulty = value; }
         }
 
         public double SliderFactor {
@@ -108,7 +114,7 @@ namespace Pppp {
     }
 
     public sealed class TaikoDifficultyAttributes : DifficultyAttributes {
-        private readonly PpppTaikoDifficultyAttributes value;
+        private PpppTaikoDifficultyAttributes value;
 
         internal TaikoDifficultyAttributes(PpppTaikoDifficultyAttributes value) {
             this.value = value;
@@ -120,30 +126,37 @@ namespace Pppp {
 
         public override double StarRating {
             get { return value.star_rating; }
+            set { this.value.star_rating = value; }
         }
 
         public override int MaxCombo {
             get { return value.max_combo; }
+            set { this.value.max_combo = value; }
         }
 
         public double MechanicalDifficulty {
             get { return value.mechanical_difficulty; }
+            set { this.value.mechanical_difficulty = value; }
         }
 
         public double RhythmDifficulty {
             get { return value.rhythm_difficulty; }
+            set { this.value.rhythm_difficulty = value; }
         }
 
         public double ReadingDifficulty {
             get { return value.reading_difficulty; }
+            set { this.value.reading_difficulty = value; }
         }
 
         public double ColourDifficulty {
             get { return value.colour_difficulty; }
+            set { this.value.colour_difficulty = value; }
         }
 
         public double StaminaDifficulty {
             get { return value.stamina_difficulty; }
+            set { this.value.stamina_difficulty = value; }
         }
 
         public double MonoStaminaFactor {
@@ -164,7 +177,7 @@ namespace Pppp {
     }
 
     public sealed class CatchDifficultyAttributes : DifficultyAttributes {
-        private readonly PpppCatchDifficultyAttributes value;
+        private PpppCatchDifficultyAttributes value;
 
         internal CatchDifficultyAttributes(PpppCatchDifficultyAttributes value) {
             this.value = value;
@@ -176,10 +189,12 @@ namespace Pppp {
 
         public override double StarRating {
             get { return value.star_rating; }
+            set { this.value.star_rating = value; }
         }
 
         public override int MaxCombo {
             get { return value.max_combo; }
+            set { this.value.max_combo = value; }
         }
 
         internal PpppCatchDifficultyAttributes ToNative() {
@@ -188,7 +203,7 @@ namespace Pppp {
     }
 
     public sealed class ManiaDifficultyAttributes : DifficultyAttributes {
-        private readonly PpppManiaDifficultyAttributes value;
+        private PpppManiaDifficultyAttributes value;
 
         internal ManiaDifficultyAttributes(PpppManiaDifficultyAttributes value) {
             this.value = value;
@@ -200,10 +215,12 @@ namespace Pppp {
 
         public override double StarRating {
             get { return value.star_rating; }
+            set { this.value.star_rating = value; }
         }
 
         public override int MaxCombo {
             get { return value.max_combo; }
+            set { this.value.max_combo = value; }
         }
 
         internal PpppManiaDifficultyAttributes ToNative() {

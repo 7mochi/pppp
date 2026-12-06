@@ -6,7 +6,15 @@ pppp = {
     doctest_dir = get_config("doctest_dir") or "",
     cjson_dir = get_config("cjson_dir") or "",
     isa = get_config("pppp_isa") or "auto",
+    x86_baseline = get_config("pppp_x86_baseline") or "sse2",
+    legacy_windows = get_config("pppp_legacy_windows") == true,
+    windows = is_plat("windows", "mingw"),
+    x86_32 = is_arch("x86", "i386", "i486", "i586", "i686"),
 }
+
+if (pppp.isa == "sse2" or pppp.isa == "ssse3") and not (pppp.x86_32 or is_arch("x64", "x86_64")) then
+    raise("SSE parser engines need an x86 target")
+end
 
 if pppp.isa == "avx2" and not is_arch("x64", "x86_64") then
     raise("isa=avx2 needs an x86-64 target")
@@ -16,9 +24,20 @@ if pppp.isa == "neon" and not is_arch("arm64", "aarch64") then
     raise("isa=neon needs an AArch64 target")
 end
 
-pppp.engine_suffix = is_plat("windows") and ".dll" or is_plat("macosx") and ".dylib" or ".so"
+if pppp.legacy_windows then
+    if not is_plat("mingw") or not (pppp.x86_32 or is_arch("x64", "x86_64")) then
+        raise("legacy Windows requires an x86 or x64 MinGW toolchain built for the target OS")
+    end
+    if pppp.build_tests then
+        raise("configure the experimental legacy DLL with --pppp_build_tests=n")
+    end
+end
+
+pppp.engine_suffix = pppp.windows and ".dll" or is_plat("macosx") and ".dylib" or ".so"
 -- The AVX2 engine is x86-64 only.
 pppp.x86_engine = (pppp.isa == "auto" or pppp.isa == "avx2") and is_arch("x64", "x86_64")
+pppp.sse2_engine = (pppp.isa == "auto" or pppp.isa == "sse2") and (pppp.x86_32 or is_arch("x64", "x86_64"))
+pppp.ssse3_engine = (pppp.isa == "auto" or pppp.isa == "ssse3") and (pppp.x86_32 or is_arch("x64", "x86_64"))
 pppp.arm_engine = (pppp.isa == "auto" or pppp.isa == "neon") and is_arch("arm64", "aarch64")
 
 function pppp.as_list(value)

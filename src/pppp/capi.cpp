@@ -4,6 +4,8 @@
 #include "pppp/difficulty.h"
 #include "pppp/mods/mods.h"
 #include "pppp/performance.h"
+#include <cstdio>
+#include <cstdlib>
 #include <cstring>
 #include <new>
 
@@ -727,6 +729,8 @@ const char* Pppp_Backend(void) {
     case pppp::EngineKind::SCALAR: return "scalar";
     case pppp::EngineKind::AVX2: return "avx2";
     case pppp::EngineKind::NEON: return "neon";
+    case pppp::EngineKind::SSE2: return "sse2";
+    case pppp::EngineKind::SSSE3: return "ssse3";
     }
 
     return "scalar";
@@ -1154,7 +1158,8 @@ PpppErrorCode Pppp_OsuDifficultyCalculator_CalculateTimed(PpppOsuDifficultyCalcu
 
     *out = 0;
 
-    return calculate_timed_into(calculator, mods, out);
+    const PpppErrorCode result = calculate_timed_into(calculator, mods, out);
+    return result;
 }
 
 PpppErrorCode Pppp_OsuDifficultyCalculator_CalculateStrains(PpppOsuDifficultyCalculator* calculator,

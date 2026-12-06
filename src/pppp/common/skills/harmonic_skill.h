@@ -22,6 +22,20 @@ namespace pppp { namespace common { namespace skills {
         /// Values closer to 1 decay faster whilst lower values give more weight to lower object difficulties.
         virtual double decay_exponent() const { return 0.9; }
 
+        /// Number of leading positive difficulties affected by the transformation.
+        /// Changes to this value invalidate the sorted difficulties.
+        virtual size_t transformed_prefix_length() const { return object_difficulties.size(); }
+
+    private:
+        std::vector<double> sorted_difficulties;
+        size_t sorted_object_count;
+        size_t sorted_prefix_length;
+        std::vector<double> rank_weights;
+        double weight_scale;
+        double weight_exponent;
+
+        void update_sorted_difficulties();
+
     public:
         HarmonicSkill(const pppp::mods::Mod* mods_in, size_t mod_count_in);
 

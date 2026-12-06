@@ -6,6 +6,7 @@
 #include "pppp/osu/difficulty/evaluators/reading_evaluator.h"
 #include "pppp/osu/mods/osu_mod_hidden.h"
 #include "pppp/utils/difficulty_calculation_utils.h"
+#include "pppp/utils/logistic_sum.h"
 #include "pppp/utils/linq/csharp.h"
 #include "pppp/utils/math/csharp.h"
 #include <algorithm>
@@ -120,7 +121,6 @@ namespace pppp { namespace osu { namespace difficulty { namespace skills {
             return 0;
         }
 
-        return linq::from(object_difficulties)
-            .sum(linq::bind(&utils::logistic, linq::_1 / consistent_top_note, 1.15, 5.0, 1.1));
+        return weighted_object_sum.calculate(object_difficulties, consistent_top_note, 1.15, 5.0, 1.1);
     }
 }}}} // namespace pppp::osu::difficulty::skills

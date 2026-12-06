@@ -3,6 +3,7 @@
 
 #include "pppp/common/skills/variable_length_strain_skill.h"
 #include "pppp/utils/difficulty_calculation_utils.h"
+#include "pppp/utils/logistic_sum.h"
 #include "pppp/utils/linq/csharp.h"
 #include "pppp/utils/math/csharp.h"
 #include "pppp/utils/search/csharp.h"
@@ -82,8 +83,7 @@ namespace pppp { namespace common { namespace skills {
         }
 
         // Use a weighted sum of all strains. Constants are arbitrary and give nice values
-        return linq::from(object_difficulties)
-            .sum(linq::bind(&utils::logistic, linq::_1 / consistent_top_strain, 0.88, 10.0, 1.1));
+        return weighted_object_sum.calculate(object_difficulties, consistent_top_strain, 0.88, 10.0, 1.1);
     }
 
     const std::vector<StrainPeak>& VariableLengthStrainSkill::get_current_strain_peaks() {

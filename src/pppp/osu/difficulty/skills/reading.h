@@ -23,6 +23,8 @@ namespace pppp { namespace osu { namespace difficulty { namespace skills {
         double count_top_weighted_object_difficulties(double difficulty_value);
 
     private:
+        size_t transformed_prefix_length() const { return static_cast<size_t>(reduced_note_count); }
+
         bool has_hidden_mod;
         double current_strain;
         double reduced_note_count;

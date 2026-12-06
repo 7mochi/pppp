@@ -232,7 +232,7 @@ namespace fosu { namespace internal {
         return object;
     }
 
-#if FOSU_SIMD
+#if FOSU_SIMD_DIGITS
     // Publishes an object whose x,y,time,type,hitSound prefix is decoded. `rest` is everything
     // after the prefix: empty, or starting with ','.
     FOSU_ALWAYS_INLINE void accept_hitobject(Beatmap& beatmap, HitObjectCounts& counts,
@@ -385,6 +385,16 @@ namespace fosu { namespace internal {
             const __m128i packed = _mm_packus_epi32(time_groups, time_groups);
             const __m128i combined = _mm_madd_epi16(packed, _mm_setr_epi16(0, 0, 10000, 1, 0, 0, 0, 0));
             _mm_store_sd(&time, _mm_cvtepi32_pd(_mm_shuffle_epi32(combined, _MM_SHUFFLE(0, 0, 0, 1))));
+#elif FOSU_SIMD_SSSE3
+            Bytes32 digits;
+            digits.low = _mm_sub_epi8(ascii.low, constants.zero);
+            digits.high = _mm_sub_epi8(ascii.high, constants.zero);
+            const PrefixShuffle& masks = kPrefixShuffles[mask_index];
+            _mm_storeu_si128(reinterpret_cast<__m128i*>(fields), decimal_groups(shuffle32(digits, masks.bytes)));
+            u32 time_groups[4];
+            _mm_storeu_si128(reinterpret_cast<__m128i*>(time_groups),
+                             decimal_groups(shuffle32(digits, masks.bytes + 16)));
+            time = static_cast<double>(time_groups[2] * 10000u + time_groups[3]);
 #else
             Bytes32 digits;
             digits.val[0] = vsubq_u8(ascii.val[0], constants.zero);
@@ -433,7 +443,7 @@ namespace fosu { namespace internal {
         const HitObjectParseConstants constants;
         bool preceding_was_spinner = counts.preceding_was_spinner;
         while (p < file_end) {
-#if FOSU_SIMD
+#if FOSU_SIMD_DIGITS
             p = parse_hitobjects_fixed_time<1>(beatmap, counts, constants, preceding_was_spinner, p, file_end,
                                                lazer_format, client, time_offset);
             p = parse_hitobjects_fixed_time<2>(beatmap, counts, constants, preceding_was_spinner, p, file_end,

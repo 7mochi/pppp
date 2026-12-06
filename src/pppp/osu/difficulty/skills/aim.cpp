@@ -7,6 +7,7 @@
 #include "pppp/osu/difficulty/evaluators/aim/flow_aim_evaluator.h"
 #include "pppp/osu/difficulty/evaluators/aim/snap_aim_evaluator.h"
 #include "pppp/utils/difficulty_calculation_utils.h"
+#include "pppp/utils/logistic_sum.h"
 #include "pppp/utils/linq/csharp.h"
 #include "pppp/utils/math/csharp.h"
 #include <algorithm>
@@ -20,7 +21,8 @@ namespace pppp { namespace osu { namespace difficulty { namespace skills {
     Aim::Aim(const pppp::mods::Mod* mods_in, size_t mod_count_in, bool include_sliders_in)
         : VariableLengthStrainSkill(mods_in, mod_count_in, 0.9, 400),
           include_sliders(include_sliders_in),
-          current_strain(0.0) {}
+          current_strain(0.0),
+          max_slider_strain(0.0) {}
 
     double Aim::strain_decay(double ms) const { return utils::pow(0.2, ms / 1000.0); }
 
@@ -42,6 +44,10 @@ namespace pppp { namespace osu { namespace difficulty { namespace skills {
         current_strain += calculate_adjusted_difficulty(current) * (1.0 - decay);
 
         if (current.base_is_slider) {
+            if (slider_strains.empty() || max_slider_strain != max_slider_strain ||
+                current_strain > max_slider_strain) {
+                max_slider_strain = current_strain;
+            }
             slider_strains.push_back(current_strain);
         }
 
@@ -138,14 +144,11 @@ namespace pppp { namespace osu { namespace difficulty { namespace skills {
             return 0;
         }
 
-        double max_slider_strain = linq::from(slider_strains).max();
-
         if (max_slider_strain == 0) {
             return 0;
         }
 
-        return linq::from(slider_strains)
-            .sum(linq::bind(&utils::logistic, linq::_1 / max_slider_strain, 0.5, 12.0, 1.0));
+        return difficult_slider_sum.calculate(slider_strains, max_slider_strain);
     }
 
     double Aim::count_top_weighted_sliders(double difficulty_value) {
@@ -162,8 +165,13 @@ namespace pppp { namespace osu { namespace difficulty { namespace skills {
         }
 
         // Use a weighted sum of all strains. Constants are arbitrary and give nice values
-        return linq::from(slider_strains)
-            .sum(linq::bind(&utils::logistic, linq::_1 / consistent_top_strain, 0.88, 10.0, 1.1));
+        return weighted_slider_sum.calculate(slider_strains, consistent_top_strain, 0.88, 10.0, 1.1);
+    }
+
+    namespace {
+        bool strain_peak_greater(const StrainPeak& a, const StrainPeak& b) {
+            return a.compare_to(b) < 0;
+        }
     }
 
     std::vector<StrainPeak> Aim::get_reduced_strain_peaks() {
@@ -172,10 +180,16 @@ namespace pppp { namespace osu { namespace difficulty { namespace skills {
 
         // Sections with 0 strain are excluded to avoid worst-case time complexity of the following sort
         // (e.g. /b/2351871). These sections will not contribute to the difficulty.
-        std::vector<StrainPeak> strains = linq::from(get_current_strain_peaks())
-                                              .where(linq::bind(&StrainPeak::value, linq::_1) > 0)
-                                              .to_list();
+        const std::vector<StrainPeak>& peaks = get_current_strain_peaks();
+        std::vector<StrainPeak> strains;
+        strains.reserve(peaks.size());
+        for (size_t i = 0; i < peaks.size(); i++) {
+            if (peaks[i].value > 0) {
+                strains.push_back(peaks[i]);
+            }
+        }
 
+        const size_t original_count = strains.size();
         const int chunk_size = 20;
         double red_time = 0.0;
         int skip_count = 0;
@@ -203,15 +217,22 @@ namespace pppp { namespace osu { namespace difficulty { namespace skills {
             skip_count++;
         }
 
-        return linq::from(strains)
-            .skip(skip_count)
-            .order_by_descending(linq::bind(&StrainPeak::value, linq::_1))
-            .to_list();
+        strains.erase(strains.begin(), strains.begin() + skip_count);
+        // The surviving original peaks are already sorted. Preserve the original tie order.
+        const size_t prefix = original_count > static_cast<size_t>(skip_count) ?
+                              original_count - static_cast<size_t>(skip_count) : 0;
+        std::vector<StrainPeak>::iterator middle = strains.begin() + prefix;
+        std::stable_sort(middle, strains.end(), strain_peak_greater);
+        if (middle != strains.begin() && middle != strains.end()) {
+            std::inplace_merge(strains.begin(), middle, strains.end(), strain_peak_greater);
+        }
+        return strains;
     }
 
     double Aim::difficulty_value() {
         double difficulty = 0.0;
         double time = 0.0;
+        double start_weight = 1.0;
 
         const std::vector<StrainPeak>& reduced = get_reduced_strain_peaks();
 
@@ -233,13 +254,14 @@ namespace pppp { namespace osu { namespace difficulty { namespace skills {
             // This change makes it so that a map composed solely of MaxSectionLength chunks will have the
             // exact same value when summed in this class and StrainSkill. Doing this ensures the relationship
             // between strain values and difficulty values remains the same between the two classes.
-            double start_time = time;
             double end_time = time + reduced[i].section_length / max_section_length;
 
-            double weight = utils::pow(decay_weight, start_time) - utils::pow(decay_weight, end_time);
+            double end_weight = utils::pow(decay_weight, end_time);
+            double weight = start_weight - end_weight;
 
             difficulty += reduced[i].value * weight;
             time = end_time;
+            start_weight = end_weight;
         }
 
         return difficulty / (1.0 - decay_weight);

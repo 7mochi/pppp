@@ -18,7 +18,38 @@ local function pppp_compiler_suppressions(parser)
     end)
 end
 
-function pppp_library_flags(parser)
+-- Keep SSE2 as the default for reproducible x86 results. The optional x87 baseline
+-- enables testing on pre-SSE2 processors without changing other architectures.
+function pppp_x86_baseline_flags()
+    if not pppp.x86_32 then
+        return {}
+    end
+    if is_plat("windows") then
+        if pppp.x86_baseline == "x87" then
+            return {"/arch:IA32"}
+        else
+            return {"/arch:SSE2"}
+        end
+    elseif pppp.x86_baseline == "x87" then
+        return {"-march=i586", "-mno-mmx", "-mno-sse", "-mno-sse2", "-mfpmath=387"}
+    else
+        return {"-msse2", "-mfpmath=sse"}
+    end
+end
+
+local function pppp_x86_flags()
+    local flags = pppp_x86_baseline_flags()
+    if #flags > 0 then
+        add_cxflags(flags, {force = pppp.x86_baseline == "x87"})
+    end
+end
+
+function pppp_library_flags(parser, engine_baseline)
+    if not engine_baseline then pppp_x86_flags() end
+    if pppp.legacy_windows then
+        local version = pppp.x86_32 and "0x0400" or "0x0502"
+        add_defines("WINVER=" .. version, "_WIN32_WINNT=" .. version)
+    end
     set_warnings("allextra", "pedantic")
 
     if pppp.warnings_as_errors then
@@ -30,11 +61,6 @@ function pppp_library_flags(parser)
     if is_plat("windows") then
         -- Match the other compilers. Use precise floating point, and turn off exceptions and RTTI.
         add_cxflags("/fp:precise", "/GR-", "/EHs-c-")
-
-        if is_arch("x86") then
-            -- 32-bit x86 without SSE2 uses x87 and gives different numbers.
-            add_cxflags("/arch:SSE2")
-        end
     else
         -- The 64-bit code uses long long, which C++98 rejects.
         add_cxflags("-Wshadow", "-Wundef", "-Wcast-align", "-Wno-long-long")
@@ -42,11 +68,6 @@ function pppp_library_flags(parser)
         add_cxflags("-ffp-contract=off")
         -- The math functions stop setting errno. The results are the same.
         add_cxflags("-fno-math-errno")
-
-        if is_arch("x86") then
-            -- 32-bit x86 without SSE2 uses x87 and gives different numbers.
-            add_cxflags("-msse2", "-mfpmath=sse")
-        end
 
         -- Turn off exceptions and RTTI. Sections for each function and data item let the linker
         -- drop unused code.
@@ -60,7 +81,20 @@ function pppp_library_flags(parser)
     end
 end
 
+-- These flags set the PE header and keep the GCC/C++ runtime inside the DLL.
+-- The selected toolchain must itself use MSVCRT and support the target OS/CPU.
+function pppp_legacy_dll_flags()
+    if pppp.legacy_windows then
+        local major = pppp.x86_32 and "4" or "5"
+        local minor = pppp.x86_32 and "0" or "2"
+        add_shflags("-static", "-static-libgcc", "-static-libstdc++",
+                    "-Wl,--subsystem,windows:" .. major .. "." .. minor,
+                    "-Wl,--major-os-version," .. major, "-Wl,--minor-os-version," .. minor, {force = true})
+    end
+end
+
 function pppp_test_flags(parser)
+    pppp_x86_flags()
     set_warnings("allextra", "pedantic")
 
     if pppp.warnings_as_errors then
@@ -73,14 +107,11 @@ function pppp_test_flags(parser)
         -- The library's warning and floating-point flags, but exceptions stay on.
         add_cxflags("-Wshadow", "-Wundef", "-Wcast-align", "-Wno-long-long")
         add_cxflags("-ffp-contract=off", "-fno-math-errno")
-
-        if is_arch("x86") then
-            add_cxflags("-msse2", "-mfpmath=sse")
-        end
     end
 end
 
 function pppp_parser_test_flags()
+    pppp_x86_flags()
     set_warnings("allextra", "pedantic")
 
     if pppp.warnings_as_errors then
@@ -97,10 +128,6 @@ function pppp_parser_test_flags()
 
     if not is_plat("windows") then
         add_cxflags("-ffp-contract=off", "-fno-math-errno")
-
-        if is_arch("x86") then
-            add_cxflags("-msse2", "-mfpmath=sse")
-        end
     end
 end
 

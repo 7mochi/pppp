@@ -11,6 +11,7 @@
 #include "pppp/osu/difficulty/skills/flashlight.h"
 #include "pppp/osu/difficulty/skills/reading.h"
 #include "pppp/osu/difficulty/skills/speed.h"
+#include "pppp/osu/difficulty/timed_difficulty_profile.h"
 #include "pppp/osu/object/osu_hit_object.h"
 #include "pppp/utils/difficulty_calculation_utils.h"
 #include "pppp/utils/linq/csharp.h"
@@ -36,47 +37,69 @@ namespace pppp { namespace osu { namespace difficulty {
             return math::cbrt(base_performance * PERFORMANCE_BASE_MULTIPLIER);
         }
 
-        bool is_slider(const object::OsuHitObject& hit_object) { return hit_object.slider >= 0; }
+        void add_object_counts(OsuDifficultyAttributes& out, const OsuBeatmap& pb,
+                               const object::OsuHitObject& ho, TimedDifficultyProfile::Timer& timer) {
+            if (ho.slider >= 0) {
+                out.slider_count++;
+            } else if (ho.type & 8) {
+                out.spinner_count++;
+            } else {
+                out.hit_circle_count++;
+            }
+            timer.mark(TimedDifficultyProfile::OBJECT_COUNTS);
 
-        bool is_spinner(const object::OsuHitObject& hit_object) {
-            return hit_object.slider < 0 && (hit_object.type & 8) != 0;
-        }
-
-        bool is_hit_circle(const object::OsuHitObject& hit_object) {
-            return hit_object.slider < 0 && (hit_object.type & 8) == 0;
-        }
-
-        int count_large_ticks(const OsuBeatmap& pb) {
-            int large_ticks = 0;
-            for (size_t i = 0; i < pb.objects.size(); i++) {
-                const object::OsuHitObject& ho = pb.objects[i];
-                if (ho.slider >= 0) {
-                    const std::vector<beatmaps::SliderEventDescriptor>& events = pb.sliders[ho.slider].events;
-                    for (size_t j = 0; j < events.size(); j++) {
-                        if (events[j].type == beatmaps::SLIDER_EVENT_TICK ||
-                            events[j].type == beatmaps::SLIDER_EVENT_REPEAT) {
-                            large_ticks++;
-                        }
+            if (ho.slider >= 0) {
+                const std::vector<beatmaps::SliderEventDescriptor>& events = pb.sliders[ho.slider].events;
+                for (size_t j = 0; j < events.size(); j++) {
+                    if (events[j].type == beatmaps::SLIDER_EVENT_TICK ||
+                        events[j].type == beatmaps::SLIDER_EVENT_REPEAT) {
+                        out.large_tick_count++;
+                    }
+                    if (events[j].type != beatmaps::SLIDER_EVENT_LEGACY_LAST_TICK) {
+                        out.max_combo++;
                     }
                 }
+            } else {
+                out.max_combo++;
             }
-            return large_ticks;
+            timer.mark(TimedDifficultyProfile::TICKS);
         }
 
-        void create_difficulty_attributes(OsuDifficultyAttributes& out, const beatmaps::Beatmap& beatmap,
-                                          const OsuBeatmap& pb, skills::Aim& aim_with_sliders,
+        void calculate_object_attributes(OsuDifficultyAttributes& out, const beatmaps::Beatmap& beatmap,
+                                         const OsuBeatmap& pb) {
+            TimedDifficultyProfile::Timer timer(0);
+            for (size_t i = 0; i < pb.objects.size(); i++) {
+                add_object_counts(out, pb, pb.objects[i], timer);
+            }
+            out.nested_score_per_object =
+                calculate_nested_score_per_object(pb, static_cast<int>(pb.objects.size()));
+            out.legacy_score_base_multiplier = peppy_stars(beatmap);
+            out.maximum_legacy_combo_score = simulate(beatmap, pb).combo_score;
+        }
+
+        void create_difficulty_attributes(OsuDifficultyAttributes& out, skills::Aim& aim_with_sliders,
                                           skills::Aim& aim_no_sliders, skills::Speed& speed,
-                                          skills::Reading& reading, skills::Flashlight* flashlight) {
+                                          skills::Reading& reading, skills::Flashlight* flashlight,
+                                          TimedDifficultyProfile* profile = 0) {
+            TimedDifficultyProfile::Timer timer(profile);
             double aim_dv = aim_with_sliders.difficulty_value();
+            timer.mark(TimedDifficultyProfile::AIM);
             double aim_no_sliders_dv = aim_no_sliders.difficulty_value();
+            timer.mark(TimedDifficultyProfile::AIM_NO_SLIDERS);
             double speed_dv = speed.difficulty_value();
+            timer.mark(TimedDifficultyProfile::SPEED);
             double reading_dv = reading.difficulty_value();
+            timer.mark(TimedDifficultyProfile::READING);
 
             double aim_difficult_strain_count = aim_with_sliders.count_top_weighted_strains(aim_dv);
+            timer.mark(TimedDifficultyProfile::AIM_COUNTS);
             double speed_difficult_strain_count = speed.count_top_weighted_object_difficulties(speed_dv);
+            timer.mark(TimedDifficultyProfile::SPEED_COUNTS);
             double reading_difficult_note_count = reading.count_top_weighted_object_difficulties(reading_dv);
+            timer.mark(TimedDifficultyProfile::READING_COUNTS);
 
             double speed_note_count = speed.relevant_object_count();
+            timer.mark(TimedDifficultyProfile::SPEED_RELEVANT);
 
             double aim_no_sliders_top_weighted_slider_count =
                 aim_no_sliders.count_top_weighted_sliders(aim_no_sliders_dv);
@@ -86,11 +109,14 @@ namespace pppp { namespace osu { namespace difficulty {
                 aim_no_sliders_top_weighted_slider_count /
                 std::max(1.0,
                          aim_no_sliders_difficult_strain_count - aim_no_sliders_top_weighted_slider_count);
+            timer.mark(TimedDifficultyProfile::AIM_SLIDER_COUNTS);
             double speed_top_weighted_slider_count = speed.count_top_weighted_sliders(speed_dv);
             double speed_top_weighted_slider_factor =
                 speed_top_weighted_slider_count /
                 std::max(1.0, speed_difficult_strain_count - speed_top_weighted_slider_count);
+            timer.mark(TimedDifficultyProfile::SPEED_SLIDER_COUNTS);
             double difficult_sliders = aim_with_sliders.get_difficult_sliders();
+            timer.mark(TimedDifficultyProfile::DIFFICULT_SLIDERS);
 
             double aim_rating = calculate_aim_difficulty_rating(aim_dv);
             double aim_no_sliders_rating = calculate_aim_difficulty_rating(aim_no_sliders_dv);
@@ -99,11 +125,13 @@ namespace pppp { namespace osu { namespace difficulty {
 
             double speed_rating = calculate_difficulty_rating(speed_dv);
             double reading_rating = calculate_difficulty_rating(reading_dv);
+            timer.mark(TimedDifficultyProfile::RATINGS);
 
             double flashlight_rating = 0.0;
             if (flashlight) {
                 flashlight_rating = calculate_difficulty_rating(flashlight->difficulty_value());
             }
+            timer.mark(TimedDifficultyProfile::FLASHLIGHT);
 
             double base_aim_perf = difficulty_to_performance(aim_rating);
             double base_speed_perf = skills::HarmonicSkill::difficulty_to_performance(speed_rating);
@@ -113,11 +141,7 @@ namespace pppp { namespace osu { namespace difficulty {
 
             double base_performance = utils::norm(1.1, base_aim_perf, base_speed_perf, base_cognition_perf);
             double star_rating = calculate_star_rating(base_performance);
-
-            int hit_circle_count = linq::from(pb.objects).count(linq::bind(&is_hit_circle, linq::_1));
-            int slider_count = linq::from(pb.objects).count(linq::bind(&is_slider, linq::_1));
-            int spinner_count = linq::from(pb.objects).count(linq::bind(&is_spinner, linq::_1));
-            int large_tick_count = count_large_ticks(pb);
+            timer.mark(TimedDifficultyProfile::STAR_RATING);
 
             out.star_rating = star_rating;
             out.aim_difficulty = aim_rating;
@@ -132,17 +156,7 @@ namespace pppp { namespace osu { namespace difficulty {
             out.aim_top_weighted_slider_factor = aim_top_weighted_slider_factor;
             out.speed_top_weighted_slider_factor = speed_top_weighted_slider_factor;
             out.speed_note_count = speed_note_count;
-            out.hit_circle_count = hit_circle_count;
-            out.slider_count = slider_count;
-            out.large_tick_count = large_tick_count;
-            out.spinner_count = spinner_count;
-
-            out.max_combo = max_combo(pb);
-
-            out.nested_score_per_object =
-                calculate_nested_score_per_object(pb, static_cast<int>(pb.objects.size()));
-            out.legacy_score_base_multiplier = peppy_stars(beatmap);
-            out.maximum_legacy_combo_score = simulate(beatmap, pb).combo_score;
+            timer.mark(TimedDifficultyProfile::ASSIGN);
         }
 
         const double STRAIN_SECTION_LENGTH = 400;
@@ -247,15 +261,7 @@ namespace pppp { namespace osu { namespace difficulty {
                 out.slider_factor = 0.0;
                 return StatusCode::OK;
             }
-            out.hit_circle_count = linq::from(pb.objects).count(linq::bind(&is_hit_circle, linq::_1));
-            out.slider_count = linq::from(pb.objects).count(linq::bind(&is_slider, linq::_1));
-            out.spinner_count = linq::from(pb.objects).count(linq::bind(&is_spinner, linq::_1));
-            out.large_tick_count = count_large_ticks(pb);
-            out.max_combo = max_combo(pb);
-            out.nested_score_per_object =
-                calculate_nested_score_per_object(pb, static_cast<int>(pb.objects.size()));
-            out.legacy_score_base_multiplier = peppy_stars(beatmap);
-            out.maximum_legacy_combo_score = simulate(beatmap, pb).combo_score;
+            calculate_object_attributes(out, beatmap, pb);
             return StatusCode::OK;
         }
 
@@ -286,8 +292,9 @@ namespace pppp { namespace osu { namespace difficulty {
             }
         }
 
-        create_difficulty_attributes(out, beatmap, pb, aim_with_sliders, aim_no_sliders, speed, reading,
+        create_difficulty_attributes(out, aim_with_sliders, aim_no_sliders, speed, reading,
                                      has_flashlight ? &flashlight : 0);
+        calculate_object_attributes(out, beatmap, pb);
 
         return StatusCode::OK;
     }
@@ -302,13 +309,19 @@ namespace pppp { namespace osu { namespace difficulty {
             return StatusCode::INVALID_ARGUMENT;
         }
 
+        TimedDifficultyProfile profile;
+        TimedDifficultyProfile* active_profile = profile.enabled() ? &profile : 0;
+        TimedDifficultyProfile::Timer timer(active_profile);
+
         OsuBeatmap pb;
         Status rc = build(pb, beatmap, mods, mod_count);
+        timer.mark(TimedDifficultyProfile::BUILD);
         if (!rc.ok()) {
             return rc;
         }
 
         if (pb.objects.empty()) {
+            profile.write(0, 0, mod_count);
             return StatusCode::OK;
         }
 
@@ -321,37 +334,62 @@ namespace pppp { namespace osu { namespace difficulty {
         skills::Reading reading(mods, mod_count);
         skills::Flashlight flashlight(mods, mod_count, static_cast<int>(pb.objects.size()));
 
-        OsuBeatmap progressive = pb;
-        progressive.objects.clear();
+        times.reserve(pb.objects.size());
+        attributes.reserve(pb.objects.size());
+        timer.mark(TimedDifficultyProfile::SETUP);
+
+        // Object and score attributes accumulate over the beatmap prefix.
+        OsuDifficultyAttributes step;
+        step.legacy_score_base_multiplier = peppy_stars(beatmap);
+        LegacyScoreSimulator simulator(step.legacy_score_base_multiplier);
+        NestedScore nested_score;
+        timer.mark(TimedDifficultyProfile::PEPPY);
 
         std::vector<preprocessing::OsuDifficultyHitObject> dho_list;
         std::vector<preprocessing::DifficultyHitObject*> dho_ptrs;
         preprocessing::create_hit_objects(dho_list, dho_ptrs, pb);
+        timer.mark(TimedDifficultyProfile::PREPROCESS);
 
         size_t current = 0;
 
         for (size_t i = 0; i < pb.objects.size(); i++) {
-            progressive.objects.push_back(pb.objects[i]);
-
             while (current < dho_list.size() && pb.objects[current + 1].end_time <= pb.objects[i].end_time) {
+                TimedDifficultyProfile::Timer skill_timer(active_profile);
                 aim_with_sliders.process(dho_list[current]);
+                skill_timer.mark(TimedDifficultyProfile::PROCESS_AIM);
                 aim_no_sliders.process(dho_list[current]);
+                skill_timer.mark(TimedDifficultyProfile::PROCESS_AIM_NO_SLIDERS);
                 speed.process(dho_list[current]);
+                skill_timer.mark(TimedDifficultyProfile::PROCESS_SPEED);
                 reading.process(dho_list[current]);
+                skill_timer.mark(TimedDifficultyProfile::PROCESS_READING);
                 if (has_flashlight) {
                     flashlight.process(dho_list[current]);
+                    skill_timer.mark(TimedDifficultyProfile::PROCESS_FLASHLIGHT);
                 }
 
                 current++;
             }
 
-            OsuDifficultyAttributes step;
-            create_difficulty_attributes(step, beatmap, progressive, aim_with_sliders, aim_no_sliders, speed,
-                                         reading, has_flashlight ? &flashlight : 0);
+            timer.mark(TimedDifficultyProfile::PROCESS);
+
+            create_difficulty_attributes(step, aim_with_sliders, aim_no_sliders, speed, reading,
+                                         has_flashlight ? &flashlight : 0, active_profile);
+            TimedDifficultyProfile::Timer score_timer(active_profile);
+            add_object_counts(step, pb, pb.objects[i], score_timer);
+            nested_score.add(pb, pb.objects[i]);
+            step.nested_score_per_object = nested_score.per_object(static_cast<int>(i + 1));
+            score_timer.mark(TimedDifficultyProfile::NESTED_SCORE);
+            simulator.add(pb, pb.objects[i]);
+            step.maximum_legacy_combo_score = simulator.result().combo_score;
+            score_timer.mark(TimedDifficultyProfile::SIMULATE);
+            timer.mark(TimedDifficultyProfile::ATTRIBUTES);
             times.push_back(pb.objects[i].end_time);
             attributes.push_back(step);
+            timer.mark(TimedDifficultyProfile::OUTPUT);
         }
 
+        profile.write(pb.objects.size(), current, mod_count);
         return StatusCode::OK;
     }
 

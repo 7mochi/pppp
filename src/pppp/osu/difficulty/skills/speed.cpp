@@ -6,6 +6,7 @@
 #include "pppp/osu/difficulty/evaluators/speed/rhythm_evaluator.h"
 #include "pppp/osu/difficulty/evaluators/speed/speed_evaluator.h"
 #include "pppp/utils/difficulty_calculation_utils.h"
+#include "pppp/utils/logistic_sum.h"
 #include "pppp/utils/linq/csharp.h"
 
 namespace pppp { namespace osu { namespace difficulty { namespace skills {
@@ -14,7 +15,8 @@ namespace pppp { namespace osu { namespace difficulty { namespace skills {
 
     Speed::Speed(const pppp::mods::Mod* mods_in, size_t mod_count_in)
         : HarmonicSkill(mods_in, mod_count_in),
-          current_strain(0.0) {}
+          current_strain(0.0),
+          max_strain(0.0) {}
 
     double Speed::strain_decay(double ms) const { return utils::pow(0.3, ms / 1000.0); }
 
@@ -41,6 +43,10 @@ namespace pppp { namespace osu { namespace difficulty { namespace skills {
             slider_strains.push_back(total_strain);
         }
 
+        if (object_difficulties.empty() || max_strain != max_strain || total_strain > max_strain) {
+            max_strain = total_strain;
+        }
+
         return total_strain;
     }
 
@@ -60,14 +66,11 @@ namespace pppp { namespace osu { namespace difficulty { namespace skills {
             return 0;
         }
 
-        double max_strain = linq::from(object_difficulties).max();
-
         if (max_strain == 0) {
             return 0;
         }
 
-        return linq::from(object_difficulties)
-            .sum(linq::bind(&utils::logistic, linq::_1 / max_strain, 0.5, 12.0, 1.0));
+        return relevant_object_sum.calculate(object_difficulties, max_strain);
     }
 
     double Speed::count_top_weighted_sliders(double difficulty_value) {
@@ -88,7 +91,6 @@ namespace pppp { namespace osu { namespace difficulty { namespace skills {
         }
 
         // Use a weighted sum of all notes. Constants are arbitrary and give nice values
-        return linq::from(slider_strains)
-            .sum(linq::bind(&utils::logistic, linq::_1 / consistent_top_object, 0.88, 10.0, 1.1));
+        return weighted_slider_sum.calculate(slider_strains, consistent_top_object, 0.88, 10.0, 1.1);
     }
 }}}} // namespace pppp::osu::difficulty::skills

@@ -14,7 +14,7 @@ def test_version_format():
 
 
 def test_backend_name():
-    assert pppp.backend in {"scalar", "avx2", "neon"}
+    assert pppp.backend in {"scalar", "avx2", "neon", "sse2", "ssse3"}
 
 
 def test_library_path():

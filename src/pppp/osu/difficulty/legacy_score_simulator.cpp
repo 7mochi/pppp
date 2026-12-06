@@ -53,26 +53,37 @@ namespace pppp { namespace osu { namespace difficulty {
         }
     } // namespace
 
-    double calculate_nested_score_per_object(const OsuBeatmap& pb, int object_count) {
+    NestedScore::NestedScore()
+        : big_ticks(0),
+          small_ticks(0),
+          spinner_score(0.0) {}
+
+    void NestedScore::add(const OsuBeatmap& pb, const object::OsuHitObject& ho) {
+        if (ho.slider >= 0) {
+            const object::PlayableSlider& sl = pb.sliders[ho.slider];
+            // 1 for head, 1 for tail, plus repeats
+            big_ticks += 2 + (sl.slides - 1);
+            small_ticks +=
+                linq::from(sl.events).count(linq::bind(&beatmaps::SliderEventDescriptor::type,
+                                                       linq::_1) == beatmaps::SLIDER_EVENT_TICK);
+        } else if (ho.type & 8) {
+            spinner_score += calculate_spinner_score(ho.duration);
+        }
+    }
+
+    double NestedScore::per_object(int object_count) const {
         const double big_tick_score = 30;
         const double small_tick_score = 10;
-        int big_ticks = 0, small_ticks = 0;
-        double spinner_score = 0;
-        for (size_t i = 0; i < pb.objects.size(); i++) {
-            const object::OsuHitObject& ho = pb.objects[i];
-            if (ho.slider >= 0) {
-                const object::PlayableSlider& sl = pb.sliders[ho.slider];
-                // 1 for head, 1 for tail, plus repeats
-                big_ticks += 2 + (sl.slides - 1);
-                small_ticks +=
-                    linq::from(sl.events).count(linq::bind(&beatmaps::SliderEventDescriptor::type,
-                                                           linq::_1) == beatmaps::SLIDER_EVENT_TICK);
-            } else if (ho.type & 8) {
-                spinner_score += calculate_spinner_score(ho.duration);
-            }
-        }
         double slider_score = big_ticks * big_tick_score + small_ticks * small_tick_score;
         return (slider_score + spinner_score) / object_count;
+    }
+
+    double calculate_nested_score_per_object(const OsuBeatmap& pb, int object_count) {
+        NestedScore score;
+        for (size_t i = 0; i < pb.objects.size(); i++) {
+            score.add(pb, pb.objects[i]);
+        }
+        return score.per_object(object_count);
     }
 
     namespace {
@@ -172,94 +183,91 @@ namespace pppp { namespace osu { namespace difficulty {
                                                 object_count, drain_length);
     }
 
-    namespace {
-        struct Simulator {
-            int legacy_bonus_score;
-            int standardised_bonus_score;
-            int combo;
-            double score_multiplier;
-            LegacyScoreAttributes attributes;
+    LegacyScoreSimulator::LegacyScoreSimulator(double multiplier)
+        : legacy_bonus_score(0),
+          standardised_bonus_score(0),
+          combo(0),
+          score_multiplier(multiplier) {}
 
-            Simulator()
-                : legacy_bonus_score(0),
-                  standardised_bonus_score(0),
-                  combo(0),
-                  score_multiplier(0.0) {}
+    void LegacyScoreSimulator::simulate_hit(int score_increase, bool increase_combo,
+                                            bool add_score_combo_multiplier, bool is_bonus,
+                                            int standardised_bonus) {
+        if (add_score_combo_multiplier) {
+            int c = combo - 1 > 0 ? combo - 1 : 0;
+            // NOLINTNEXTLINE(bugprone-integer-division)
+            attributes.combo_score += static_cast<int>(c * (score_increase / 25 * score_multiplier));
+        }
+        if (is_bonus) {
+            legacy_bonus_score += score_increase;
+            standardised_bonus_score += standardised_bonus;
+        } else {
+            attributes.accuracy_score += score_increase;
+        }
+        if (increase_combo) {
+            combo++;
+        }
+    }
 
-            void simulate_hit(int score_increase, bool increase_combo, bool add_score_combo_multiplier,
-                              bool is_bonus, int standardised_bonus) {
-                if (add_score_combo_multiplier) {
-                    int c = combo - 1 > 0 ? combo - 1 : 0;
-                    // NOLINTNEXTLINE(bugprone-integer-division)
-                    attributes.combo_score += static_cast<int>(c * (score_increase / 25 * score_multiplier));
-                }
-                if (is_bonus) {
-                    legacy_bonus_score += score_increase;
-                    standardised_bonus_score += standardised_bonus;
-                } else {
-                    attributes.accuracy_score += score_increase;
-                }
-                if (increase_combo) {
-                    combo++;
-                }
-            }
-
-            void spinner(double duration_ms) {
-                // The spinner object applies a lenience because gameplay mechanics differ from osu-stable.
-                // We'll redo the calculations to match osu-stable here...
-                double seconds = duration_ms / 1000;
-                // The total amount of half spins possible for the entire spinner.
-                int total_half_spins_possible = static_cast<int>(seconds * MAXIMUM_ROTATIONS_PER_SECOND * 2);
-                // The amount of half spins that are required to successfully complete the spinner (i.e. get a
-                // 300).
-                int half_spins_required_for_completion =
-                    static_cast<int>(seconds * MINIMUM_ROTATIONS_PER_SECOND);
-                // To be able to receive bonus points, the spinner must be rotated another 1.5 times.
-                int half_spins_required_before_bonus = half_spins_required_for_completion + 3;
-                for (int i = 0; i <= total_half_spins_possible; i++) {
-                    if (i > half_spins_required_before_bonus &&
-                        (i - half_spins_required_before_bonus) % 2 == 0) {
-                        simulate_hit(1100, false, false, true, 50);
-                    } else if (i > 1 && i % 2 == 0) {
-                        simulate_hit(100, false, false, true, 10);
-                    }
-                }
-                simulate_hit(300, true, true, false, 0);
-            }
-        };
-    } // namespace
-
-    LegacyScoreAttributes simulate(const beatmaps::Beatmap& beatmap, const OsuBeatmap& pb) {
-        Simulator sim;
-        sim.score_multiplier = peppy_stars(beatmap);
-
-        for (size_t i = 0; i < pb.objects.size(); i++) {
-            const object::OsuHitObject& ho = pb.objects[i];
-            if (ho.slider >= 0) {
-                const object::PlayableSlider& sl = pb.sliders[ho.slider];
-                for (size_t e = 0; e < sl.events.size(); e++) {
-                    switch (sl.events[e].type) {
-                    case beatmaps::SLIDER_EVENT_HEAD:
-                    case beatmaps::SLIDER_EVENT_TAIL:
-                    case beatmaps::SLIDER_EVENT_REPEAT: sim.simulate_hit(30, true, false, false, 0); break;
-                    case beatmaps::SLIDER_EVENT_TICK: sim.simulate_hit(10, true, false, false, 0); break;
-                    case beatmaps::SLIDER_EVENT_LEGACY_LAST_TICK: break;
-                    }
-                }
-                sim.simulate_hit(300, false, true, false, 0);
-            } else if (ho.type & 8) {
-                sim.spinner(ho.duration);
-            } else {
-                sim.simulate_hit(300, true, true, false, 0);
+    void LegacyScoreSimulator::spinner(double duration_ms) {
+        // The spinner object applies a lenience because gameplay mechanics differ from osu-stable.
+        // We'll redo the calculations to match osu-stable here...
+        double seconds = duration_ms / 1000;
+        // The total amount of half spins possible for the entire spinner.
+        int total_half_spins_possible = static_cast<int>(seconds * MAXIMUM_ROTATIONS_PER_SECOND * 2);
+        // The amount of half spins that are required to successfully complete the spinner (i.e. get a
+        // 300).
+        int half_spins_required_for_completion =
+            static_cast<int>(seconds * MINIMUM_ROTATIONS_PER_SECOND);
+        // To be able to receive bonus points, the spinner must be rotated another 1.5 times.
+        int half_spins_required_before_bonus = half_spins_required_for_completion + 3;
+        for (int i = 0; i <= total_half_spins_possible; i++) {
+            if (i > half_spins_required_before_bonus &&
+                (i - half_spins_required_before_bonus) % 2 == 0) {
+                simulate_hit(1100, false, false, true, 50);
+            } else if (i > 1 && i % 2 == 0) {
+                simulate_hit(100, false, false, true, 10);
             }
         }
-        sim.attributes.bonus_score_ratio =
-            sim.legacy_bonus_score == 0
+        simulate_hit(300, true, true, false, 0);
+    }
+
+    void LegacyScoreSimulator::add(const OsuBeatmap& pb, const object::OsuHitObject& ho) {
+        if (ho.slider >= 0) {
+            const object::PlayableSlider& sl = pb.sliders[ho.slider];
+            for (size_t e = 0; e < sl.events.size(); e++) {
+                switch (sl.events[e].type) {
+                case beatmaps::SLIDER_EVENT_HEAD:
+                case beatmaps::SLIDER_EVENT_TAIL:
+                case beatmaps::SLIDER_EVENT_REPEAT: simulate_hit(30, true, false, false, 0); break;
+                case beatmaps::SLIDER_EVENT_TICK: simulate_hit(10, true, false, false, 0); break;
+                case beatmaps::SLIDER_EVENT_LEGACY_LAST_TICK: break;
+                }
+            }
+            simulate_hit(300, false, true, false, 0);
+        } else if (ho.type & 8) {
+            spinner(ho.duration);
+        } else {
+            simulate_hit(300, true, true, false, 0);
+        }
+    }
+
+    LegacyScoreAttributes LegacyScoreSimulator::result() const {
+        LegacyScoreAttributes result = attributes;
+        result.bonus_score_ratio =
+            legacy_bonus_score == 0
                 ? 0
-                : static_cast<double>(sim.standardised_bonus_score) / sim.legacy_bonus_score;
-        sim.attributes.bonus_score = sim.legacy_bonus_score;
-        sim.attributes.max_combo = sim.combo;
-        return sim.attributes;
+                : static_cast<double>(standardised_bonus_score) / legacy_bonus_score;
+        result.bonus_score = legacy_bonus_score;
+        result.max_combo = combo;
+        return result;
+    }
+
+    LegacyScoreAttributes simulate(const beatmaps::Beatmap& beatmap, const OsuBeatmap& pb) {
+        LegacyScoreSimulator sim(peppy_stars(beatmap));
+        for (size_t i = 0; i < pb.objects.size(); i++) {
+            sim.add(pb, pb.objects[i]);
+        }
+        return sim.result();
     }
 
     double get_legacy_score_multiplier(const pppp::mods::Mod* mods, size_t mod_count) {

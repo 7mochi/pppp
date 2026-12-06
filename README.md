@@ -29,9 +29,10 @@ c++ -std=c++98 $(pkg-config --cflags pppp_fosu) app.cpp $(pkg-config --libs pppp
 You don't need a separate package for each internal part. The two packages
 already include everything needed to build.
 
-The parser has an optional faster version. To use it, copy
-`libfosu_engine_avx2.so` (or the NEON one) from `<prefix>/lib` next to your
-program. If you leave it out, the parser uses the slower version.
+The parser has optional faster versions for SSE2, SSSE3, AVX2 and NEON. Copy
+the engine libraries (`libfosu_engine_*.so` or the corresponding DLLs) from
+the install directory next to the program or the shared PPPP library that
+loads them. If no supported engine is found, the parser uses the scalar version.
 
 ## Usage
 
@@ -64,7 +65,7 @@ if (!pppp::Performance(beatmap, diff_attrs).score(score).calculate(pp_attrs).ok(
 
 printf("%.2f* %.2fpp\n", diff_attrs.star_rating(), pp_attrs.total());
 
-// The parser version that was loaded: pppp::EngineKind::SCALAR, AVX2 or NEON.
+// The parser version that was loaded: pppp::EngineKind::SCALAR, SSE2, SSSE3, AVX2 or NEON.
 // pppp::backend() is pppp::EngineKind::AVX2 on an x86-64 host, for example.
 ```
 
@@ -73,11 +74,34 @@ printf("%.2f* %.2fpp\n", diff_attrs.star_rating(), pp_attrs.total());
 | xmake option | Default | What it does |
 | --- | --- | --- |
 | `--pppp_with_fosu=n` | ON | builds the `.osu` parser and the code that connects it |
-| `--pppp_isa=auto\|scalar\|avx2\|neon` | auto | selects the parser speed |
+| `--pppp_isa=auto\|scalar\|sse2\|ssse3\|avx2\|neon` | auto | selects the parser speed |
+| `--pppp_x86_baseline=sse2\|x87` | sse2 | selects the 32-bit x86 CPU baseline |
+| `--pppp_legacy_windows=y` | OFF | builds for older Windows with a compatible MinGW toolchain |
 | `--pppp_build_tests=n` | ON | builds the tests (downloads doctest and cJSON) |
 | `--pppp_warnings_as_errors=y` | OFF | treats compiler warnings as errors |
 | `--doctest_dir=<dir>` | empty | uses a local doctest.h |
 | `--cjson_dir=<dir>` | empty | uses local cJSON files |
+
+Set these environment variables before starting the program to override the
+runtime defaults or benchmark different versions:
+
+| Variable | Default | What it does |
+| --- | --- | --- |
+| `FOSU_BACKEND` | build option | selects `auto`, `scalar`, `sse2`, `ssse3`, `avx2` or `neon` |
+| `PPPP_MATH_ISA` | auto | selects `auto`, `scalar`, `sse2`, `avx` or `avx512` for logistic sums |
+| `PPPP_HARMONIC_ISA` | auto | selects `auto`, `scalar`, `sse2` or `avx` for harmonic sums |
+| `PPPP_LOGISTIC_REUSE` | 0 | set to `1` to reuse unchanged parts of logistic sums (not on x87) |
+| `PPPP_TIMED_PROFILE` | empty | appends an osu!standard timed difficulty profile to the given file |
+
+The automatic parser order is AVX2, NEON, SSSE3, then scalar. Automatic math
+selection currently uses SSE2 for logistic sums when supported and scalar for
+harmonic sums. Unsupported requests fall back to available kernels. The scalar
+setting does not lower the compiler's CPU baseline. Results can differ between
+x87 and SSE2 or between compilers.
+
+The x87 and legacy Windows build options are experimental. See
+[legacy Windows builds](tools/legacy_windows.md) for toolchain requirements and
+[the accuracy audit](tools/accuracy_audit.md) for regression testing.
 
 ## Working on the project
 

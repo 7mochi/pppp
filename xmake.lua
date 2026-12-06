@@ -18,11 +18,15 @@ if is_mode("debug") then
 elseif is_mode("release") then
     set_optimize("fastest")
     add_defines("NDEBUG")
-    set_policy("build.optimization.lto", true)
-    -- Linux consumers that link with pkg-config don't use -flto. The static libraries include
-    -- both regular and LTO objects.
-    if is_plat("linux") then
-        add_cxflags("-ffat-lto-objects")
+    if is_plat("mingw") then
+        set_policy("build.optimization.lto", false)
+    else
+        set_policy("build.optimization.lto", true)
+        -- Linux consumers that link with pkg-config don't use -flto. The static libraries include
+        -- both regular and LTO objects.
+        if is_plat("linux") then
+            add_cxflags("-ffat-lto-objects")
+        end
     end
 end
 
@@ -54,8 +58,21 @@ option("pppp_warnings_as_errors")
 option_end()
 option("pppp_isa")
     set_default("auto")
-    set_values("auto", "scalar", "avx2", "neon")
-    set_description("Set the parser engine: auto, scalar, avx2 or neon")
+    set_values("auto", "scalar", "sse2", "ssse3", "avx2", "neon")
+    set_description("Set the parser engine: auto, scalar, sse2, ssse3, avx2 or neon")
+option_end()
+
+option("pppp_x86_baseline")
+    set_default("sse2")
+    set_values("sse2", "x87")
+    set_showmenu(true)
+    set_description("32-bit x86 floating-point baseline (x87 is experimental)")
+option_end()
+
+option("pppp_legacy_windows")
+    set_default(false)
+    set_showmenu(true)
+    set_description("Use a legacy-compatible MSVCRT MinGW toolchain (experimental)")
 option_end()
 
 add_repositories("pppp-repo xmake")

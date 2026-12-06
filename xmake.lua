@@ -11,6 +11,11 @@ elseif is_plat("windows") then
     -- Git bash makes xmake select MinGW. Use MSVC for all Windows targets.
     -- https://github.com/xmake-io/xmake/blob/v3.1.1/xmake/modules/private/detect/find_platform.lua#L24-L39
     set_toolchains("msvc")
+    if is_mode("debug") then
+        set_runtimes("MTd")
+    else
+        set_runtimes("MT")
+    end
 end
 
 if is_mode("debug") then

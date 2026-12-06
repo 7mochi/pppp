@@ -3,6 +3,7 @@ PYTHON      ?= python3
 CTYPESGEN   ?= ctypesgen
 UV          ?= uv
 CLANG_FORMAT ?= clang-format
+MINGW       ?=
 
 BUMP_VERSION ?= bump-my-version
 BUMP_AUTHOR_NAME ?= 7mochi-bot
@@ -18,6 +19,7 @@ FORMAT_FILES = $(shell find $(FORMAT_DIRS) -type f \( -name '*.h' -o -name '*.cp
         test-auto test-scalar test-avx2 test-neon test-python test-csharp \
         fetch-mods generate-mods generate-parity-tests generate-python generate-csharp \
         format check check-format check-headers check-tidy \
+        configure-windows-2k configure-windows-xp-x64 \
         build-windows-2k build-windows-xp-x64
 
 all: build
@@ -26,8 +28,28 @@ configure:
 	@echo "Configuring pppp with xmake:"
 	$(XMAKE) f -y -c -m debug --pppp_warnings_as_errors=y
 
+configure-windows-2k:
+	@echo "Configuring pppp for Windows 2000 with xmake:"
+	$(XMAKE) f -y -c -p mingw -a i386 -m release \
+	  --pppp_legacy_windows=y --pppp_x86_baseline=x87 --pppp_isa=scalar --pppp_build_tests=n \
+	  $(if $(MINGW),--mingw="$(MINGW)")
+
+configure-windows-xp-x64:
+	@echo "Configuring pppp for Windows XP x64 with xmake:"
+	$(XMAKE) f -y -c -p mingw -a x86_64 -m release \
+	  --pppp_legacy_windows=y --pppp_build_tests=n \
+	  $(if $(MINGW),--mingw="$(MINGW)")
+
 build: configure
 	@echo "Building pppp:"
+	$(XMAKE) -y
+
+build-windows-2k: configure-windows-2k
+	@echo "Building pppp for Windows 2000:"
+	$(XMAKE) -y
+
+build-windows-xp-x64: configure-windows-xp-x64
+	@echo "Building pppp for Windows XP x64:"
 	$(XMAKE) -y
 
 release:
@@ -128,7 +150,3 @@ generate-csharp:
 	  -o csharp/Generated/Native.g.cs -l pppp_c -c codegen=compatible \
 	  -was "*=internal" -wu "*=System.Runtime.CompilerServices" \
 	  --resource-directory "$$(clang -print-resource-dir)" || test -s csharp/Generated/Native.g.cs
-
-build-windows-2k build-windows-xp-x64:
-	@echo "Legacy Windows cross-compilation is deferred to the xmake port; see docs/portability.md."
-	@false

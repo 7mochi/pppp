@@ -74,6 +74,7 @@
             pkgs.cmake
             pkgs.ninja
             pkgs.gnumake
+            pkgs.xmake
             (import ./lib/win32-threads.nix {
               inherit pkgs;
               cross = pkgs.pkgsCross.mingw32;
@@ -86,8 +87,8 @@
 
           shellHook = ''
             echo "pp++ / legacy Windows"
-            echo "  cross-compilation is deferred to the xmake port"
-            echo "  the MinGW-w64 compilers are provisioned for that follow-up"
+            echo "  make build-windows-2k                   # 32-bit DLL, Windows 2000 and later"
+            echo "  make build-windows-xp-x64               # 64-bit DLL, Windows XP x64 and later"
           '';
         };
       };

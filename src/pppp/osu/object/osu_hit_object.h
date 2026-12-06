@@ -4,6 +4,7 @@
 #ifndef PPPP_OSU_OBJECT_OSU_HIT_OBJECT_H
 #define PPPP_OSU_OBJECT_OSU_HIT_OBJECT_H
 
+#include "pppp/beatmaps/beatmap.h"
 #include "pppp/beatmaps/slider_event_descriptor.h"
 #include "pppp/utils/difficulty_range.h"
 #include "pppp/utils/vector2.h"
@@ -62,6 +63,24 @@ namespace pppp { namespace osu { namespace object {
         std::vector<pppp::utils::Vector2> path;
         std::vector<double> cumulative_lengths;
         std::vector<pppp::beatmaps::SliderEventDescriptor> events;
+
+        // Difficulty calculations may borrow immutable slider geometry from the source beatmap.
+        // The source must outlive the playable beatmap; geometry-changing mods use owned copies.
+        const pppp::beatmaps::Slider* borrowed_geometry;
+
+        PlayableSlider() : owner_object(0), slides(0), length(0.0), borrowed_geometry(0) {}
+
+        const std::vector<pppp::utils::Vector2>& path_vertices() const {
+            return borrowed_geometry ? borrowed_geometry->path : path;
+        }
+
+        const std::vector<double>& path_lengths() const {
+            return borrowed_geometry ? borrowed_geometry->cumulative_lengths : cumulative_lengths;
+        }
+
+        const std::vector<pppp::beatmaps::SliderEventDescriptor>& slider_events() const {
+            return borrowed_geometry ? borrowed_geometry->events : events;
+        }
     };
 }}} // namespace pppp::osu::object
 

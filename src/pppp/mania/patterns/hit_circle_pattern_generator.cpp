@@ -340,7 +340,7 @@ namespace pppp { namespace mania { namespace patterns {
     }
 
     void HitCirclePatternGenerator::generate(std::vector<Pattern>& out) {
-        const Pattern pattern = generate_core();
+        Pattern pattern = generate_core();
 
         for (size_t i = 0; i < pattern.hit_objects.size(); i++) {
             const int column = pattern.hit_objects[i].column;
@@ -353,6 +353,7 @@ namespace pppp { namespace mania { namespace patterns {
             }
         }
 
-        out.push_back(pattern);
+        out.push_back(Pattern());
+        out.back().swap(pattern);
     }
 }}} // namespace pppp::mania::patterns

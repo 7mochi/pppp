@@ -15,6 +15,9 @@ namespace pppp { namespace osu {
     Status convert(OsuBeatmap& pb, const pppp::beatmaps::Beatmap& beatmap,
                    const pppp::beatmaps::ObjectConverted<object::OsuHitObject>& object_converted =
                        pppp::beatmaps::ObjectConverted<object::OsuHitObject>());
+    Status convert(OsuBeatmap& pb, const pppp::beatmaps::Beatmap& beatmap,
+                   const pppp::beatmaps::ObjectConverted<object::OsuHitObject>& object_converted,
+                   bool borrow_slider_geometry);
     void apply_defaults(OsuBeatmap& pb);
     Status reflect(OsuBeatmap& pb, int axes);
     Status apply_beatmap_mods(OsuBeatmap& pb, pppp::mods::Mod* mods, size_t mod_count);

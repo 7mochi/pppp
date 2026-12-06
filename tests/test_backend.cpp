@@ -21,7 +21,12 @@ TEST_CASE("backend reports the selected engine") {
     CHECK(std::strcmp(actual, expected) == 0);
 
     const char* override = std::getenv("FOSU_BACKEND");
-    if (override != 0 && std::strcmp(override, "scalar") == 0) {
-        CHECK(kind == pppp::EngineKind::SCALAR);
+    if (override != 0 && *override && std::strcmp(override, "auto") != 0) {
+        const fosu::EngineKind::Value* requested = internal::find_engine_kind(override);
+        if (requested && internal::engine_available(*requested)) {
+            CHECK(std::strcmp(actual, override) == 0);
+        } else {
+            CHECK(kind == pppp::EngineKind::SCALAR);
+        }
     }
 }

@@ -313,6 +313,10 @@ PPPP_C_API PpppErrorCode Pppp_OsuDifficultyCalculator_Create(PpppRuleset* rulese
 PPPP_C_API PpppErrorCode Pppp_OsuDifficultyCalculator_Calculate(PpppOsuDifficultyCalculator* calculator,
                                                                 PpppMods* mods,
                                                                 PpppOsuDifficultyAttributes* out);
+/* Calculate only the star rating and maximum combo. Both outputs are required. */
+PPPP_C_API PpppErrorCode Pppp_OsuDifficultyCalculator_CalculateStars(PpppOsuDifficultyCalculator* calculator,
+                                                                     PpppMods* mods, double* stars,
+                                                                     PpppInt32* max_combo);
 PPPP_C_API PpppErrorCode Pppp_OsuDifficultyCalculator_CalculateTimed(PpppOsuDifficultyCalculator* calculator,
                                                                      PpppMods* mods, PpppTimedResult** out);
 PPPP_C_API PpppErrorCode Pppp_OsuDifficultyCalculator_CalculateStrains(
@@ -327,6 +331,10 @@ PPPP_C_API PpppErrorCode Pppp_TaikoDifficultyCalculator_Create(PpppRuleset* rule
 PPPP_C_API PpppErrorCode Pppp_TaikoDifficultyCalculator_Calculate(PpppTaikoDifficultyCalculator* calculator,
                                                                   PpppMods* mods,
                                                                   PpppTaikoDifficultyAttributes* out);
+/* Calculate only the star rating and maximum combo. Both outputs are required. */
+PPPP_C_API PpppErrorCode Pppp_TaikoDifficultyCalculator_CalculateStars(PpppTaikoDifficultyCalculator* calculator,
+                                                                     PpppMods* mods, double* stars,
+                                                                     PpppInt32* max_combo);
 PPPP_C_API PpppErrorCode Pppp_TaikoDifficultyCalculator_CalculateTimed(
     PpppTaikoDifficultyCalculator* calculator, PpppMods* mods, PpppTimedResult** out);
 PPPP_C_API PpppErrorCode Pppp_TaikoDifficultyCalculator_CalculateStrains(

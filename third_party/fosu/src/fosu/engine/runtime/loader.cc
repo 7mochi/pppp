@@ -217,7 +217,7 @@ namespace fosu { namespace internal {
             }
 #endif
             if (std::strcmp(request, "auto") == 0) {
-                const EngineKind::Value kinds[] = {EngineKind::Avx2, EngineKind::Neon, EngineKind::Ssse3};
+                const EngineKind::Value kinds[] = {EngineKind::Avx2, EngineKind::Neon, EngineKind::Ssse3, EngineKind::Sse2};
                 for (size_t i = 0; i < sizeof(kinds) / sizeof(kinds[0]); i++) {
                     if (engine_available(kinds[i])) {
                         const ParsingEngine* engine = load_engine_library(engine_name(kinds[i]));

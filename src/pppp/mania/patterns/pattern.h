@@ -54,6 +54,15 @@ namespace pppp { namespace mania { namespace patterns {
             }
         }
 
+        /// Exchanges the contents of two patterns without copying their hit objects.
+        void swap(Pattern& other) {
+            hit_objects.swap(other.hit_objects);
+            contained_columns.swap(other.contained_columns);
+            const int count = column_with_objects;
+            column_with_objects = other.column_with_objects;
+            other.column_with_objects = count;
+        }
+
         /// Clears this pattern, removing all hit objects.
         void clear() {
             hit_objects.clear();

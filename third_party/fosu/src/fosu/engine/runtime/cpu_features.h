@@ -68,7 +68,7 @@ namespace fosu_dispatch {
         return supports_avx(f) && (f.leaf7 & (1u << 16)) != 0 && (f.xcr0 & 0xe6) == 0xe6;
     }
 
-    // The existing parser engine requires all of x86-64-v3, not just AVX2.
+    // Keep the parser engine's conservative x86-64-v3 feature requirements, including on x86.
     const u32 required_leaf1 = (1u << 0) | (1u << 9) | (1u << 12) | (1u << 13) | (1u << 19) | (1u << 20) |
                                (1u << 22) | (1u << 23) | (1u << 26) | (1u << 27) | (1u << 28) | (1u << 29);
     const u32 required_leaf7 = (1u << 3) | (1u << 5) | (1u << 8);
@@ -134,10 +134,9 @@ namespace fosu_dispatch {
         return f;
     }
     inline bool host_supports_avx2() {
-#if defined(_M_X64) || defined(__x86_64__)
+#if defined(_M_X64) || defined(__x86_64__) || defined(_M_IX86) || defined(__i386__)
         return supports_avx2(detect_cpu_features());
 #else
-        // The parser's AVX2 library is still built only for x86-64.
         return false;
 #endif
     }

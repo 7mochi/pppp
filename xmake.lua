@@ -67,6 +67,12 @@ option("pppp_isa")
     set_description("Set the parser engine: auto, scalar, sse2, ssse3, avx2 or neon")
 option_end()
 
+option("pppp_x86_avx2")
+    set_default(false)
+    set_showmenu(true)
+    set_description("Build the AVX2 parser for 32-bit x86")
+option_end()
+
 option("pppp_x86_baseline")
     set_default("sse2")
     set_values("sse2", "x87")

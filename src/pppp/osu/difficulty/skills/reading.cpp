@@ -19,10 +19,22 @@ namespace pppp { namespace osu { namespace difficulty { namespace skills {
     Reading::Reading(const pppp::mods::Mod* mods_in, size_t mod_count_in)
         : HarmonicSkill(mods_in, mod_count_in),
           has_hidden_mod(false),
+          has_td_mod(false),
+          has_mg_mod(false),
+          has_rx_mod(false),
+          has_ap_mod(false),
+          magnetised_strength(0.0f),
           current_strain(0.0),
           reduced_note_count(0.0),
           reduced_duration() {
         has_hidden_mod = mods::has_hidden_body_fade(mods, mod_count);
+        has_td_mod = linq::from(mods, mod_count).any(linq::bind(&pppp::mods::Mod::id, linq::_1) == pppp::mods::MOD_TD);
+        has_mg_mod = linq::from(mods, mod_count).any(linq::bind(&pppp::mods::Mod::id, linq::_1) == pppp::mods::MOD_MG);
+        has_rx_mod = linq::from(mods, mod_count).any(linq::bind(&pppp::mods::Mod::id, linq::_1) == pppp::mods::MOD_RX);
+        has_ap_mod = linq::from(mods, mod_count).any(linq::bind(&pppp::mods::Mod::id, linq::_1) == pppp::mods::MOD_AP);
+        if (has_mg_mod) {
+            magnetised_strength = pppp::mods::mod_magnetised(linq::from(mods, mod_count).first(linq::bind(&pppp::mods::Mod::id, linq::_1) == pppp::mods::MOD_MG)).strength;
+        }
     }
 
     double Reading::strain_decay(double ms) const { return utils::pow(0.8, ms / 1000.0); }
@@ -57,28 +69,19 @@ namespace pppp { namespace osu { namespace difficulty { namespace skills {
     double Reading::calculate_adjusted_difficulty(const preprocessing::OsuDifficultyHitObject& current) {
         double difficulty = evaluators::ReadingEvaluator::evaluate_difficulty_of(current, has_hidden_mod);
 
-        if (linq::from(mods, mod_count)
-                .any(linq::bind(&pppp::mods::Mod::id, linq::_1) == pppp::mods::MOD_TD)) {
+        if (has_td_mod) {
             difficulty = utils::pow(difficulty, 0.89);
         }
 
-        if (linq::from(mods, mod_count)
-                .any(linq::bind(&pppp::mods::Mod::id, linq::_1) == pppp::mods::MOD_MG)) {
-            float magnetised_strength =
-                pppp::mods::mod_magnetised(
-                    linq::from(mods, mod_count)
-                        .first(linq::bind(&pppp::mods::Mod::id, linq::_1) == pppp::mods::MOD_MG))
-                    .strength;
+        if (has_mg_mod) {
             difficulty *= 1.0 - magnetised_strength;
         }
 
-        if (linq::from(mods, mod_count)
-                .any(linq::bind(&pppp::mods::Mod::id, linq::_1) == pppp::mods::MOD_RX)) {
+        if (has_rx_mod) {
             difficulty *= 0.4;
         }
 
-        if (linq::from(mods, mod_count)
-                .any(linq::bind(&pppp::mods::Mod::id, linq::_1) == pppp::mods::MOD_AP)) {
+        if (has_ap_mod) {
             difficulty *= 0.1;
         }
 

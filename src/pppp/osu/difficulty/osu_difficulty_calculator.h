@@ -16,6 +16,10 @@ namespace pppp { namespace osu { namespace difficulty {
     Status calculate_difficulty(OsuDifficultyAttributes& out, const pppp::beatmaps::Beatmap& beatmap,
                                 const pppp::mods::Mod* mods, size_t mod_count);
 
+    // Calculate only the star rating and maximum combo, without PP-specific attributes.
+    Status calculate_stars(double& stars, int& max_combo, const pppp::beatmaps::Beatmap& beatmap,
+                           const pppp::mods::Mod* mods, size_t mod_count);
+
     Status calculate_timed_difficulty(std::vector<double>& times,
                                       std::vector<OsuDifficultyAttributes>& attributes,
                                       const pppp::beatmaps::Beatmap& beatmap, const pppp::mods::Mod* mods,

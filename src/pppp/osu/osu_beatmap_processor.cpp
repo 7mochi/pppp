@@ -202,21 +202,25 @@ namespace pppp { namespace osu {
             return;
         }
 
-        std::vector<utils::Vector2> raw(n), end_pos(n), path_end_pos(n);
+        std::vector<utils::Vector2> raw(n), end_pos(n);
         for (int i = 0; i < n; i++) {
             raw[i] = pb.objects[i].position;
-            end_pos[i] = object_end_position(pb, i);
-            path_end_pos[i] = pb.objects[i].slider >= 0
-                                  ? raw[i] + slider_position_at(pb.sliders[pb.objects[i].slider], 1)
-                                  : raw[i];
         }
 
         const float stack_threshold = calculate_stack_threshold(pb);
 
         if (pb.format_version >= 6) {
+            for (int i = 0; i < n; i++) {
+                end_pos[i] = object_end_position(pb, i);
+            }
             apply_stacking_range(pb.objects, raw, end_pos, stack_threshold);
         } else {
-            apply_stacking_old(pb.objects, raw, path_end_pos, stack_threshold);
+            for (int i = 0; i < n; i++) {
+                end_pos[i] = pb.objects[i].slider >= 0
+                                 ? raw[i] + slider_position_at(pb.sliders[pb.objects[i].slider], 1)
+                                 : raw[i];
+            }
+            apply_stacking_old(pb.objects, raw, end_pos, stack_threshold);
         }
     }
 }} // namespace pppp::osu

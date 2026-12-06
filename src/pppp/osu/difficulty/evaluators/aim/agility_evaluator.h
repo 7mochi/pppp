@@ -10,6 +10,7 @@ namespace pppp { namespace osu { namespace difficulty { namespace evaluators { n
     struct AgilityEvaluator {
         /// Evaluates the difficulty of fast aiming
         static double evaluate_difficulty_of(const preprocessing::OsuDifficultyHitObject& current);
+        static double evaluate_difficulty_of(const preprocessing::OsuDifficultyHitObject& current, const double* decay);
     };
 }}}}} // namespace pppp::osu::difficulty::evaluators::aim
 

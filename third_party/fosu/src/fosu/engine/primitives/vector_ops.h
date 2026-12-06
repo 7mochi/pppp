@@ -62,7 +62,12 @@ namespace fosu { namespace internal {
     struct trailing_zeros_impl<false> {
         template <typename T>
         static T apply(T v) {
+#if defined(_M_X64) || defined(__x86_64__)
             return static_cast<T>(_tzcnt_u64(static_cast<u64>(v)));
+#else
+            const u32 low = static_cast<u32>(v);
+            return static_cast<T>(low ? _tzcnt_u32(low) : 32 + _tzcnt_u32(static_cast<u32>(static_cast<u64>(v) >> 32)));
+#endif
         }
     };
 #endif

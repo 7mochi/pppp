@@ -10,6 +10,11 @@
 namespace pppp { namespace mania { namespace difficulty { namespace evaluators {
     double
     OverallStrainEvaluator::evaluate_difficulty_of(const preprocessing::ManiaDifficultyHitObject& current) {
+        return evaluate_difficulty_of(current, 0);
+    }
+
+    double OverallStrainEvaluator::evaluate_difficulty_of(const preprocessing::ManiaDifficultyHitObject& current,
+                                                           double* individual_difficulty) {
         const double start_time = current.start_time;
         const double end_time = current.end_time;
         bool is_overlapping = false;
@@ -20,7 +25,7 @@ namespace pppp { namespace mania { namespace difficulty { namespace evaluators {
         double hold_addition =
             0; // Addition to the current note in case it's a hold and has to be released awkwardly
 
-        for (size_t i = 0; i < current.previous_in_columns.size(); i++) {
+        for (size_t i = 0; i < current.previous_in_column_count; i++) {
             const preprocessing::ManiaDifficultyHitObject* previous = current.previous_in_columns[i];
             if (!previous) {
                 continue;
@@ -56,6 +61,9 @@ namespace pppp { namespace mania { namespace difficulty { namespace evaluators {
             hold_addition = utils::logistic(closest_end_time, RELEASE_THRESHOLD, 0.27);
         }
 
+        if (individual_difficulty) {
+            *individual_difficulty = 2.0 * hold_factor;
+        }
         return (1 + hold_addition) * hold_factor;
     }
 }}}} // namespace pppp::mania::difficulty::evaluators

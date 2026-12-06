@@ -4,6 +4,7 @@
 #include "pppp/osu/difficulty/preprocessing/osu_difficulty_hit_object.h"
 #include "pppp/beatmaps/slider_event_descriptor.h"
 #include "pppp/osu/mods/osu_mod_hidden.h"
+#include "pppp/osu/difficulty/evaluators/reading_evaluator.h"
 #include "pppp/osu/object/osu_hit_object.h"
 #include "pppp/osu/osu_beatmap.h"
 #include "pppp/osu/osu_hit_windows.h"
@@ -15,6 +16,10 @@
 
 namespace pppp { namespace osu { namespace difficulty { namespace preprocessing {
     namespace math = ::pppp::utils::math;
+
+    utils::Vector2 PositionCtx::nested(size_t index, utils::Vector2 rel) const {
+        return (beatmap.objects[index].position + rel) + offset[index];
+    }
 
     namespace {
         double calculate_angle(utils::Vector2 current, utils::Vector2 last, utils::Vector2 last_last) {
@@ -29,9 +34,9 @@ namespace pppp { namespace osu { namespace difficulty { namespace preprocessing 
 
         const beatmaps::SliderEventDescriptor* find_event(const object::PlayableSlider& slider,
                                                           beatmaps::SliderEventType type) {
-            for (size_t j = 0; j < slider.events.size(); j++) {
-                if (slider.events[j].type == type) {
-                    return &slider.events[j];
+            for (size_t j = 0; j < slider.slider_events().size(); j++) {
+                if (slider.slider_events()[j].type == type) {
+                    return &slider.slider_events()[j];
                 }
             }
             return 0;
@@ -63,8 +68,8 @@ namespace pppp { namespace osu { namespace difficulty { namespace preprocessing 
 
             std::vector<const beatmaps::SliderEventDescriptor*> nested;
             const beatmaps::SliderEventDescriptor* last_real_tick = 0;
-            for (size_t j = 0; j < slider.events.size(); j++) {
-                const beatmaps::SliderEventDescriptor& evt = slider.events[j];
+            for (size_t j = 0; j < slider.slider_events().size(); j++) {
+                const beatmaps::SliderEventDescriptor& evt = slider.slider_events()[j];
                 if (evt.type == beatmaps::SLIDER_EVENT_LEGACY_LAST_TICK) {
                     continue;
                 }
@@ -262,7 +267,7 @@ namespace pppp { namespace osu { namespace difficulty { namespace preprocessing 
 
                             if (last_ho.slider >= 0) {
                                 const std::vector<beatmaps::SliderEventDescriptor>& events =
-                                    pb.sliders[last_ho.slider].events;
+                                    pb.sliders[last_ho.slider].slider_events();
                                 int last_non_tail_idx = -1;
                                 for (int e = static_cast<int>(events.size()) - 1; e >= 0; e--) {
                                     beatmaps::SliderEventType t = events[e].type;
@@ -404,6 +409,12 @@ namespace pppp { namespace osu { namespace difficulty { namespace preprocessing 
         }
 
         set_distances(*this, pb, pos, rate, cs);
+
+#if defined(__SSE2__) || (defined(_M_X64) && !defined(_M_ARM64EC)) || \
+    (defined(_M_IX86_FP) && _M_IX86_FP >= 2)
+        reading_distance_influence = utils::smootherstep(lazy_jump_distance, 15, evaluators::DISTANCE_INFLUENCE_THRESHOLD);
+        reading_stack_factor = utils::smootherstep(lazy_jump_distance, 0, NORMALISED_RADIUS);
+#endif
     }
 
     double

@@ -64,7 +64,7 @@ namespace pppp { namespace osu { namespace difficulty {
             // 1 for head, 1 for tail, plus repeats
             big_ticks += 2 + (sl.slides - 1);
             small_ticks +=
-                linq::from(sl.events).count(linq::bind(&beatmaps::SliderEventDescriptor::type,
+                linq::from(sl.slider_events()).count(linq::bind(&beatmaps::SliderEventDescriptor::type,
                                                        linq::_1) == beatmaps::SLIDER_EVENT_TICK);
         } else if (ho.type & 8) {
             spinner_score += calculate_spinner_score(ho.duration);
@@ -234,8 +234,8 @@ namespace pppp { namespace osu { namespace difficulty {
     void LegacyScoreSimulator::add(const OsuBeatmap& pb, const object::OsuHitObject& ho) {
         if (ho.slider >= 0) {
             const object::PlayableSlider& sl = pb.sliders[ho.slider];
-            for (size_t e = 0; e < sl.events.size(); e++) {
-                switch (sl.events[e].type) {
+            for (size_t e = 0; e < sl.slider_events().size(); e++) {
+                switch (sl.slider_events()[e].type) {
                 case beatmaps::SLIDER_EVENT_HEAD:
                 case beatmaps::SLIDER_EVENT_TAIL:
                 case beatmaps::SLIDER_EVENT_REPEAT: simulate_hit(30, true, false, false, 0); break;

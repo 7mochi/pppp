@@ -21,8 +21,62 @@ namespace pppp { namespace osu { namespace difficulty { namespace skills {
     Aim::Aim(const pppp::mods::Mod* mods_in, size_t mod_count_in, bool include_sliders_in)
         : VariableLengthStrainSkill(mods_in, mod_count_in, 0.9, 400),
           include_sliders(include_sliders_in),
+          has_ap_mod(false),
+          has_mg_mod(false),
+          has_td_mod(false),
+          has_rx_mod(false),
+          magnetised_strength(0.0f),
           current_strain(0.0),
-          max_slider_strain(0.0) {}
+          max_slider_strain(0.0),
+          last_adjusted_difficulty(0.0),
+          reuse_adjusted_difficulty(false),
+          last_agility_difficulty(0.0),
+          reuse_agility_difficulty(false) {
+        has_ap_mod = linq::from(mods, mod_count).any(linq::bind(&pppp::mods::Mod::id, linq::_1) == pppp::mods::MOD_AP);
+        has_mg_mod = linq::from(mods, mod_count).any(linq::bind(&pppp::mods::Mod::id, linq::_1) == pppp::mods::MOD_MG);
+        has_td_mod = linq::from(mods, mod_count).any(linq::bind(&pppp::mods::Mod::id, linq::_1) == pppp::mods::MOD_TD);
+        has_rx_mod = linq::from(mods, mod_count).any(linq::bind(&pppp::mods::Mod::id, linq::_1) == pppp::mods::MOD_RX);
+        if (has_mg_mod) {
+            magnetised_strength = pppp::mods::mod_magnetised(linq::from(mods, mod_count).first(linq::bind(&pppp::mods::Mod::id, linq::_1) == pppp::mods::MOD_MG)).strength;
+        }
+    }
+
+    void Aim::process_pair(Aim& aim_no_sliders, const DifficultyHitObject& base_current) {
+        process(base_current);
+
+#if defined(__SSE2__) || (defined(_M_X64) && !defined(_M_ARM64EC)) || \
+    (defined(_M_IX86_FP) && _M_IX86_FP >= 2)
+        const preprocessing::OsuDifficultyHitObject& current =
+            static_cast<const preprocessing::OsuDifficultyHitObject&>(base_current);
+        const preprocessing::OsuDifficultyHitObject* prev =
+            static_cast<const preprocessing::OsuDifficultyHitObject*>(current.previous(0));
+
+        // Snap and flow differ only when slider travel or the jump distances differ. Agility is shared.
+        // Keep both strain histories independent, reusing only the adjusted difficulty of this object.
+        if (include_sliders && !aim_no_sliders.include_sliders && mods == aim_no_sliders.mods &&
+            mod_count == aim_no_sliders.mod_count && prev && !current.base_is_slider &&
+            !prev->base_is_slider && current.lazy_jump_distance == current.jump_distance &&
+            prev->lazy_jump_distance == prev->jump_distance) {
+            aim_no_sliders.last_adjusted_difficulty = last_adjusted_difficulty;
+            aim_no_sliders.reuse_adjusted_difficulty = true;
+            aim_no_sliders.process(base_current);
+            aim_no_sliders.reuse_adjusted_difficulty = false;
+            return;
+        }
+        // Agility does not depend on slider inclusion, even when snap and flow must be evaluated separately.
+        if (include_sliders && !aim_no_sliders.include_sliders && mods == aim_no_sliders.mods &&
+            mod_count == aim_no_sliders.mod_count && !has_ap_mod) {
+            aim_no_sliders.last_agility_difficulty = last_agility_difficulty;
+            aim_no_sliders.reuse_agility_difficulty = true;
+            aim_no_sliders.process(base_current);
+            aim_no_sliders.reuse_agility_difficulty = false;
+            return;
+        }
+#endif
+
+        // Retain the original independent evaluations on x87 and for unrelated skills.
+        aim_no_sliders.process(base_current);
+    }
 
     double Aim::strain_decay(double ms) const { return utils::pow(0.2, ms / 1000.0); }
 
@@ -33,15 +87,14 @@ namespace pppp { namespace osu { namespace difficulty { namespace skills {
     double Aim::strain_value_at(const DifficultyHitObject& base_current) {
         const preprocessing::OsuDifficultyHitObject& current =
             static_cast<const preprocessing::OsuDifficultyHitObject&>(base_current);
-        if (linq::from(mods, mod_count)
-                .any(linq::bind(&pppp::mods::Mod::id, linq::_1) == pppp::mods::MOD_AP)) {
+        if (has_ap_mod) {
             return 0;
         }
 
         double decay = strain_decay(current.adjusted_delta_time);
 
         current_strain *= decay;
-        current_strain += calculate_adjusted_difficulty(current) * (1.0 - decay);
+        current_strain += calculate_adjusted_difficulty(current, decay) * (1.0 - decay);
 
         if (current.base_is_slider) {
             if (slider_strains.empty() || max_slider_strain != max_slider_strain ||
@@ -54,7 +107,14 @@ namespace pppp { namespace osu { namespace difficulty { namespace skills {
         return current_strain;
     }
 
-    double Aim::calculate_adjusted_difficulty(const preprocessing::OsuDifficultyHitObject& current) {
+    double Aim::calculate_adjusted_difficulty(const preprocessing::OsuDifficultyHitObject& current, double decay) {
+#if defined(__SSE2__) || (defined(_M_X64) && !defined(_M_ARM64EC)) || \
+    (defined(_M_IX86_FP) && _M_IX86_FP >= 2)
+        if (reuse_adjusted_difficulty) {
+            return last_adjusted_difficulty;
+        }
+#endif
+
         const double skill_multiplier_snap = 70.9;
         const double skill_multiplier_agility = 2.35;
         const double skill_multiplier_flow = 242.0;
@@ -65,26 +125,36 @@ namespace pppp { namespace osu { namespace difficulty { namespace skills {
 
         snap_difficulty =
             aim::SnapAimEvaluator::evaluate_difficulty_of(current, include_sliders) * skill_multiplier_snap;
+#if defined(__SSE2__) || (defined(_M_X64) && !defined(_M_ARM64EC)) || \
+    (defined(_M_IX86_FP) && _M_IX86_FP >= 2)
+        if (reuse_agility_difficulty) {
+            agility_difficulty = last_agility_difficulty;
+        } else {
+            agility_difficulty =
+                aim::AgilityEvaluator::evaluate_difficulty_of(current, &decay) * skill_multiplier_agility;
+            last_agility_difficulty = agility_difficulty;
+        }
+#else
+        (void)decay;
         agility_difficulty =
             aim::AgilityEvaluator::evaluate_difficulty_of(current) * skill_multiplier_agility;
+#endif
         flow_difficulty =
             aim::FlowAimEvaluator::evaluate_difficulty_of(current, include_sliders) * skill_multiplier_flow;
 
         double total_difficulty = calculate_total_value(snap_difficulty, agility_difficulty, flow_difficulty);
 
-        if (linq::from(mods, mod_count)
-                .any(linq::bind(&pppp::mods::Mod::id, linq::_1) == pppp::mods::MOD_MG)) {
-            float magnetised_strength =
-                pppp::mods::mod_magnetised(
-                    linq::from(mods, mod_count)
-                        .first(linq::bind(&pppp::mods::Mod::id, linq::_1) == pppp::mods::MOD_MG))
-                    .strength;
+        if (has_mg_mod) {
             total_difficulty *= 1.0 - magnetised_strength;
         }
 
         double od = std::max(0.0, current.overall_difficulty);
         total_difficulty *= 0.985 + utils::pow(od, 2) / 4000.0;
 
+#if defined(__SSE2__) || (defined(_M_X64) && !defined(_M_ARM64EC)) || \
+    (defined(_M_IX86_FP) && _M_IX86_FP >= 2)
+        last_adjusted_difficulty = total_difficulty;
+#endif
         return total_difficulty;
     }
 
@@ -104,16 +174,14 @@ namespace pppp { namespace osu { namespace difficulty { namespace skills {
         double p_snap = calculate_snap_flow_probability(flow_difficulty / combined_snap_difficulty);
         double p_flow = 1.0 - p_snap;
 
-        if (linq::from(mods, mod_count)
-                .any(linq::bind(&pppp::mods::Mod::id, linq::_1) == pppp::mods::MOD_TD)) {
+        if (has_td_mod) {
             // we don't adjust agility here since agility represents TD difficulty in a decent enough way
             snap_difficulty = utils::pow(snap_difficulty, 0.89);
             combined_snap_difficulty =
                 utils::norm(combined_snap_norm_exponent, snap_difficulty, agility_difficulty);
         }
 
-        if (linq::from(mods, mod_count)
-                .any(linq::bind(&pppp::mods::Mod::id, linq::_1) == pppp::mods::MOD_RX)) {
+        if (has_rx_mod) {
             combined_snap_difficulty *= 0.75;
             flow_difficulty *= 0.6;
         }

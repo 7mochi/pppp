@@ -75,6 +75,7 @@ printf("%.2f* %.2fpp\n", diff_attrs.star_rating(), pp_attrs.total());
 | --- | --- | --- |
 | `--pppp_with_fosu=n` | ON | builds the `.osu` parser and the code that connects it |
 | `--pppp_isa=auto\|scalar\|sse2\|ssse3\|avx2\|neon` | auto | selects the parser speed |
+| `--pppp_x86_avx2=y` | OFF | enables the 32-bit AVX2 parser |
 | `--pppp_x86_baseline=sse2\|x87` | sse2 | selects the 32-bit x86 CPU baseline |
 | `--pppp_legacy_windows=y` | OFF | builds for older Windows with a compatible MinGW toolchain |
 | `--pppp_build_tests=n` | ON | builds the tests (downloads doctest and cJSON) |
@@ -93,7 +94,7 @@ runtime defaults or benchmark different versions:
 | `PPPP_LOGISTIC_REUSE` | 0 | set to `1` to reuse unchanged parts of logistic sums (not on x87) |
 | `PPPP_TIMED_PROFILE` | empty | appends an osu!standard timed difficulty profile to the given file |
 
-The automatic parser order is AVX2, NEON, SSSE3, then scalar. Automatic math
+The automatic parser order is AVX2, NEON, SSSE3, SSE2, then scalar. Automatic math
 selection currently uses SSE2 for logistic sums when supported and scalar for
 harmonic sums. Unsupported requests fall back to available kernels. The scalar
 setting does not lower the compiler's CPU baseline. Results can differ between

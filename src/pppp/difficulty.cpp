@@ -86,6 +86,29 @@ namespace pppp {
         }
     }
 
+    Status Difficulty::calculate_stars(const beatmaps::Beatmap& map, double& stars, int& max_combo) const {
+        stars = 0.0;
+        max_combo = 0;
+        const Ruleset::Value mode = has_ruleset ? ruleset_value : static_cast<Ruleset::Value>(map.mode);
+        if (mode == Ruleset::OSU) {
+            const Mods mods = effective_mods();
+            return osu::difficulty::calculate_stars(stars, max_combo, map, mods.data(), mods.size());
+        }
+
+        if (mode == Ruleset::TAIKO) {
+            const Mods mods = effective_mods();
+            return taiko::difficulty::calculate_stars(stars, max_combo, map, mods.data(), mods.size());
+        }
+
+        DifficultyAttributes attributes;
+        const Status status = calculate(map, attributes);
+        if (status.ok()) {
+            stars = attributes.star_rating();
+            max_combo = attributes.max_combo();
+        }
+        return status;
+    }
+
     Status Difficulty::calculate_timed(const beatmaps::Beatmap& map,
                                        std::vector<TimedDifficultyAttributes>& out) const {
         out.clear();

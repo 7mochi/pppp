@@ -114,6 +114,9 @@ namespace pppp {
         /// Perform the difficulty calculation for the beatmap's mode.
         Status calculate(const pppp::beatmaps::Beatmap& map, DifficultyAttributes& out) const;
 
+        /// Calculate only stars and maximum combo. Catch and Mania use the full calculation.
+        Status calculate_stars(const pppp::beatmaps::Beatmap& map, double& stars, int& max_combo) const;
+
         /// Calculates the difficulty of the beatmap using a specific mod combination and returns a set of
         /// TimedDifficultyAttributes representing the difficulty at every relevant time value in the
         /// beatmap.

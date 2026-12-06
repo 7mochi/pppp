@@ -31,16 +31,16 @@ namespace pppp { namespace osu { namespace difficulty { namespace preprocessing 
 
     typedef pppp::common::preprocessing::DifficultyHitObject DifficultyHitObject;
 
-    /// The raw, offset and stacked positions of the playable objects, computed once and shared by the
-    /// difficulty hit objects.
+    /// The raw positions of the playable objects, with offset and stacked positions computed once
+    /// and shared by the difficulty hit objects.
     struct PositionCtx {
-        std::vector<pppp::utils::Vector2> raw;
+        const OsuBeatmap& beatmap;
         std::vector<pppp::utils::Vector2> offset;
         std::vector<pppp::utils::Vector2> stacked;
 
-        pppp::utils::Vector2 nested(size_t index, pppp::utils::Vector2 rel) const {
-            return (raw[index] + rel) + offset[index];
-        }
+        explicit PositionCtx(const OsuBeatmap& pb) : beatmap(pb) {}
+
+        pppp::utils::Vector2 nested(size_t index, pppp::utils::Vector2 rel) const;
     };
 
     struct OsuDifficultyHitObject : DifficultyHitObject {
@@ -120,6 +120,13 @@ namespace pppp { namespace osu { namespace difficulty { namespace preprocessing 
 
         double circle_size;
         int repeat_count;
+
+#if defined(__SSE2__) || (defined(_M_X64) && !defined(_M_ARM64EC)) || \
+    (defined(_M_IX86_FP) && _M_IX86_FP >= 2)
+        // Invariant distance factors reused by neighbouring reading evaluations.
+        double reading_distance_influence;
+        double reading_stack_factor;
+#endif
 
         OsuDifficultyHitObject(const object::OsuHitObject& object, const object::OsuHitObject& last,
                                double rate, const std::vector<DifficultyHitObject*>& objects,

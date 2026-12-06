@@ -194,9 +194,17 @@ namespace fosu { namespace internal {
     // Byte indices address both 16-byte input registers (NEON TBL or two SSSE3 shuffles).
     // Each prefix shape occupies 32 bytes instead of AVX2's 64.
     // The first shuffle decodes x, y, type and hitSound; the second decodes time.
+    // SSSE3 additionally stores the precomputed high-register mask (48 bytes per shape).
+#if FOSU_SIMD_SSSE3
+    struct FOSU_SIMD_ALIGN(16) PrefixShuffle {
+        u8 bytes[32];
+        u8 high[16];
+    };
+#else
     struct FOSU_SIMD_ALIGN(32) PrefixShuffle {
         u8 bytes[32];
     };
+#endif
 
     // Upstream builds this at compile time with `consteval`; the port fills the table once at
     // start-up in the PrefixShuffleTable constructor below.
@@ -226,6 +234,13 @@ namespace fosu { namespace internal {
                             for (i32 i = 0; i < sound; ++i) {
                                 m.bytes[16 - sound + i] = static_cast<u8>(x + y + t + type + 4 + i);
                             }
+#if FOSU_SIMD_SSSE3
+                            for (i32 i = 0; i < 16; ++i) {
+                                const u8 index = m.bytes[i];
+                                m.high[i] = index >= 16 && index < 32 ? static_cast<u8>(index - 16) : 255;
+                                m.bytes[i] = index < 16 ? index : 255;
+                            }
+#endif
                         }
                     }
                 }

@@ -13,6 +13,10 @@ namespace pppp { namespace osu { namespace difficulty { namespace evaluators { n
     } // namespace
 
     double SpeedEvaluator::evaluate_difficulty_of(const preprocessing::OsuDifficultyHitObject& current) {
+        return evaluate_difficulty_of(current, 0);
+    }
+
+    double SpeedEvaluator::evaluate_difficulty_of(const preprocessing::OsuDifficultyHitObject& current, const double* decay) {
         if (current.base_is_spinner) {
             return 0.0;
         }
@@ -44,7 +48,7 @@ namespace pppp { namespace osu { namespace difficulty { namespace evaluators { n
         // Base difficulty with all bonuses
         double speed_difficulty = (1.0 + speed_bonus) * 1000.0 / strain_time;
 
-        speed_difficulty *= high_bpm_bonus(current.adjusted_delta_time);
+        speed_difficulty *= decay ? 1.0 / (1.0 - *decay) : high_bpm_bonus(current.adjusted_delta_time);
 
         // Apply penalty if there's doubletappable doubles
         return speed_difficulty * double_tap_feasibility;

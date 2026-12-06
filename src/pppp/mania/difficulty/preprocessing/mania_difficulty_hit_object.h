@@ -14,16 +14,19 @@ namespace pppp { namespace mania { namespace difficulty { namespace preprocessin
     struct ManiaDifficultyHitObject : DifficultyHitObject {
         int column;
         double column_strain_time;
-        std::vector<const ManiaDifficultyHitObject*> previous_in_columns;
+        const ManiaDifficultyHitObject* const* previous_in_columns;
+        size_t previous_in_column_count;
 
         ManiaDifficultyHitObject(const ManiaHitObject& object, const ManiaHitObject& last_object, double rate,
                                  const std::vector<DifficultyHitObject*>& objects,
-                                 const std::vector<const ManiaDifficultyHitObject*>& previous_in_column,
+                                 const ManiaDifficultyHitObject* const* previous_in_column, size_t column_count,
                                  int object_index);
     };
 
-    void create_hit_objects(std::vector<ManiaDifficultyHitObject>& out,
-                            std::vector<DifficultyHitObject*>& object_ptrs, const ManiaBeatmap& pb);
+    Status create_hit_objects(std::vector<ManiaDifficultyHitObject>& out,
+                              std::vector<DifficultyHitObject*>& object_ptrs,
+                              std::vector<const ManiaDifficultyHitObject*>& column_history,
+                              const ManiaBeatmap& pb, std::vector<ManiaHitObject>* sorted_objects = 0);
 }}}} // namespace pppp::mania::difficulty::preprocessing
 
 #endif

@@ -49,7 +49,7 @@ namespace pppp { namespace osu { namespace difficulty {
             timer.mark(TimedDifficultyProfile::OBJECT_COUNTS);
 
             if (ho.slider >= 0) {
-                const std::vector<beatmaps::SliderEventDescriptor>& events = pb.sliders[ho.slider].events;
+                const std::vector<beatmaps::SliderEventDescriptor>& events = pb.sliders[ho.slider].slider_events();
                 for (size_t j = 0; j < events.size(); j++) {
                     if (events[j].type == beatmaps::SLIDER_EVENT_TICK ||
                         events[j].type == beatmaps::SLIDER_EVENT_REPEAT) {
@@ -200,18 +200,16 @@ namespace pppp { namespace osu { namespace difficulty {
 
         double cs = pb.circle_size;
 
-        preprocessing::PositionCtx pos;
+        preprocessing::PositionCtx pos(pb);
         {
             float scale = static_cast<float>(object::OsuHitObject::calculate_scale_from_cs(cs));
             size_t n = pb.objects.size();
-            pos.raw.resize(n);
             pos.offset.resize(n);
             pos.stacked.resize(n);
             for (size_t i = 0; i < n; i++) {
                 const object::OsuHitObject& ho = pb.objects[i];
                 float off = (ho.type & 8) ? 0.0f : static_cast<float>(ho.stack_height) * scale * -6.4f;
                 utils::Vector2 mod_off = {off, off};
-                pos.raw[i] = ho.position;
                 pos.offset[i] = mod_off;
                 pos.stacked[i] = ho.position + mod_off;
             }
@@ -249,7 +247,7 @@ namespace pppp { namespace osu { namespace difficulty {
         }
 
         OsuBeatmap pb;
-        Status rc = build(pb, beatmap, mods, mod_count);
+        Status rc = build_for_difficulty(pb, beatmap, mods, mod_count);
         if (!rc.ok()) {
             return rc;
         }
@@ -283,8 +281,7 @@ namespace pppp { namespace osu { namespace difficulty {
         skills::Flashlight flashlight(mods, mod_count, static_cast<int>(pb.objects.size()));
 
         for (size_t i = 0; i < dho_list.size(); i++) {
-            aim_with_sliders.process(dho_list[i]);
-            aim_no_sliders.process(dho_list[i]);
+            aim_with_sliders.process_pair(aim_no_sliders, dho_list[i]);
             speed.process(dho_list[i]);
             reading.process(dho_list[i]);
             if (has_flashlight) {
@@ -297,6 +294,91 @@ namespace pppp { namespace osu { namespace difficulty {
         calculate_object_attributes(out, beatmap, pb);
 
         return StatusCode::OK;
+    }
+
+    Status calculate_stars(double& stars, int& max_combo, const beatmaps::Beatmap& beatmap,
+                           const pppp::mods::Mod* mods, size_t mod_count) {
+        stars = 0.0;
+        max_combo = 0;
+#if !defined(__SSE2__) && !(defined(_M_X64) && !defined(_M_ARM64EC)) && \
+    !(defined(_M_IX86_FP) && _M_IX86_FP >= 2)
+        // Preserve the full evaluation on x87, where changes in register pressure can alter precision.
+        OsuDifficultyAttributes out;
+        const Status rc = calculate_difficulty(out, beatmap, mods, mod_count);
+        if (rc.ok()) {
+            stars = out.star_rating;
+            max_combo = out.max_combo;
+        }
+        return rc;
+#else
+        if (!mods && mod_count) {
+            return StatusCode::INVALID_ARGUMENT;
+        }
+
+        OsuBeatmap pb;
+        Status rc = build_for_difficulty(pb, beatmap, mods, mod_count);
+        if (!rc.ok()) {
+            return rc;
+        }
+
+        if (pb.objects.empty()) {
+            return StatusCode::OK;
+        }
+
+        if (pb.objects.size() >= 2) {
+            std::vector<preprocessing::OsuDifficultyHitObject> dho_list;
+            std::vector<preprocessing::DifficultyHitObject*> dho_ptrs;
+            preprocessing::create_hit_objects(dho_list, dho_ptrs, pb);
+            if (dho_list.empty()) {
+                return StatusCode::OK;
+            }
+
+            bool has_flashlight =
+                linq::from(mods, mod_count).any(linq::bind(&pppp::mods::Mod::id, linq::_1) == pppp::mods::MOD_FL);
+            skills::Aim aim_with_sliders(mods, mod_count, true);
+            skills::Speed speed(mods, mod_count);
+            skills::Reading reading(mods, mod_count);
+            skills::Flashlight flashlight(mods, mod_count, static_cast<int>(pb.objects.size()));
+
+            for (size_t i = 0; i < dho_list.size(); i++) {
+                aim_with_sliders.process(dho_list[i]);
+                speed.process(dho_list[i]);
+                reading.process(dho_list[i]);
+                if (has_flashlight) {
+                    flashlight.process(dho_list[i]);
+                }
+            }
+
+            // Keep the rating formula and operation order in sync with create_difficulty_attributes.
+            // The omitted skill and weighted counts are only needed for full difficulty attributes.
+            double aim_dv = aim_with_sliders.difficulty_value();
+            double speed_dv = speed.difficulty_value();
+            double reading_dv = reading.difficulty_value();
+            double aim_rating = calculate_aim_difficulty_rating(aim_dv);
+            double speed_rating = calculate_difficulty_rating(speed_dv);
+            double reading_rating = calculate_difficulty_rating(reading_dv);
+            double flashlight_rating = 0.0;
+            if (has_flashlight) {
+                flashlight_rating = calculate_difficulty_rating(flashlight.difficulty_value());
+            }
+            double base_aim_perf = difficulty_to_performance(aim_rating);
+            double base_speed_perf = skills::HarmonicSkill::difficulty_to_performance(speed_rating);
+            double base_reading_perf = skills::HarmonicSkill::difficulty_to_performance(reading_rating);
+            double base_flashlight_perf = skills::Flashlight::difficulty_to_performance(flashlight_rating);
+            double base_cognition_perf = sum_cognition_difficulty(base_reading_perf, base_flashlight_perf);
+            double base_performance = utils::norm(1.1, base_aim_perf, base_speed_perf, base_cognition_perf);
+            stars = calculate_star_rating(base_performance);
+        }
+
+        // Use the same combo accounting as the full calculation, without simulating legacy scores.
+        OsuDifficultyAttributes counts;
+        TimedDifficultyProfile::Timer timer(0);
+        for (size_t i = 0; i < pb.objects.size(); i++) {
+            add_object_counts(counts, pb, pb.objects[i], timer);
+        }
+        max_combo = counts.max_combo;
+        return StatusCode::OK;
+#endif
     }
 
     Status calculate_timed_difficulty(std::vector<double>& times,
@@ -314,7 +396,7 @@ namespace pppp { namespace osu { namespace difficulty {
         TimedDifficultyProfile::Timer timer(active_profile);
 
         OsuBeatmap pb;
-        Status rc = build(pb, beatmap, mods, mod_count);
+        Status rc = build_for_difficulty(pb, beatmap, mods, mod_count);
         timer.mark(TimedDifficultyProfile::BUILD);
         if (!rc.ok()) {
             return rc;
@@ -401,7 +483,7 @@ namespace pppp { namespace osu { namespace difficulty {
         }
 
         OsuBeatmap pb;
-        Status rc = build(pb, beatmap, mods, mod_count);
+        Status rc = build_for_difficulty(pb, beatmap, mods, mod_count);
         if (!rc.ok()) {
             return rc;
         }

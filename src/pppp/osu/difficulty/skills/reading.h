@@ -26,6 +26,11 @@ namespace pppp { namespace osu { namespace difficulty { namespace skills {
         size_t transformed_prefix_length() const { return static_cast<size_t>(reduced_note_count); }
 
         bool has_hidden_mod;
+        bool has_td_mod;
+        bool has_mg_mod;
+        bool has_rx_mod;
+        bool has_ap_mod;
+        float magnetised_strength;
         double current_strain;
         double reduced_note_count;
         nonstd::optional<double> reduced_duration;

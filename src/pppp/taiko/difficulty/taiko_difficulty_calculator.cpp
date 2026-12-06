@@ -94,7 +94,7 @@ namespace pppp { namespace taiko { namespace difficulty {
             /// of the beatmap is a weighted sum of the combined peaks, higher peaks weighted more.
             double combined_difficulty_value(double& consistency_factor, const skills::Rhythm& rhythm,
                                              const skills::Reading& reading, const skills::Colour& colour,
-                                             const skills::Stamina& stamina) {
+                                             const skills::Stamina& stamina, bool stars_only = false) {
                 std::vector<double> rhythm_peaks, reading_peaks, colour_peaks, stamina_peaks;
                 rhythm.get_current_strain_peaks(rhythm_peaks);
                 reading.get_current_strain_peaks(reading_peaks);
@@ -122,10 +122,16 @@ namespace pppp { namespace taiko { namespace difficulty {
                 std::vector<double> object_peaks;
                 combine_peaks(object_peaks, rhythm.get_object_difficulties(),
                               reading.get_object_difficulties(), colour.get_object_difficulties(),
-                              stamina.get_object_difficulties());
+                              stamina.get_object_difficulties(), stars_only);
 
                 if (object_peaks.empty()) {
                     return 0.0;
+                }
+
+                // The rating only needs to know whether any positive object peak exists.
+                // Consistency is a separate performance attribute.
+                if (stars_only) {
+                    return combined_rating;
                 }
 
                 // The average of the top 5% of strain peaks from hit objects.
@@ -151,7 +157,7 @@ namespace pppp { namespace taiko { namespace difficulty {
             void combine_peaks(std::vector<double>& out, const std::vector<double>& rhythm_peaks,
                                const std::vector<double>& reading_peaks,
                                const std::vector<double>& colour_peaks,
-                               const std::vector<double>& stamina_peaks) {
+                               const std::vector<double>& stamina_peaks, bool first_positive_only = false) {
                 out.clear();
 
                 for (size_t i = 0; i < colour_peaks.size(); i++) {
@@ -171,6 +177,9 @@ namespace pppp { namespace taiko { namespace difficulty {
                     // These sections will not contribute to the difficulty.
                     if (peak > 0) {
                         out.push_back(peak);
+                        if (first_positive_only) {
+                            return;
+                        }
                     }
                 }
             }
@@ -275,6 +284,86 @@ namespace pppp { namespace taiko { namespace difficulty {
         c.create_difficulty_attributes(out, pb, rhythm, reading, colour, stamina, single_colour_stamina);
 
         return StatusCode::OK;
+    }
+
+    Status calculate_stars(double& stars, int& max_combo, const beatmaps::Beatmap& beatmap,
+                           const pppp::mods::Mod* mods, size_t mod_count) {
+        stars = 0.0;
+        max_combo = 0;
+#if !defined(__SSE2__) && !(defined(_M_X64) && !defined(_M_ARM64EC)) && \
+    !(defined(_M_IX86_FP) && _M_IX86_FP >= 2)
+        // Preserve the full evaluation on x87, where changes in register pressure can alter precision.
+        TaikoDifficultyAttributes out;
+        const Status rc = calculate_difficulty(out, beatmap, mods, mod_count);
+        if (rc.ok()) {
+            stars = out.star_rating;
+            max_combo = out.max_combo;
+        }
+        return rc;
+#else
+        if (!mods && mod_count) {
+            return StatusCode::INVALID_ARGUMENT;
+        }
+
+        TaikoBeatmap pb;
+        TaikoDifficultyCalculator c;
+        Status status = build(pb, beatmap, mods, mod_count);
+        if (!status.ok()) {
+            return status;
+        }
+
+        if (pb.objects.empty()) {
+            return StatusCode::OK;
+        }
+
+        std::vector<preprocessing::TaikoDifficultyHitObject> dhos;
+        std::vector<preprocessing::DifficultyHitObject*> dho_ptrs;
+        std::vector<preprocessing::TaikoDifficultyHitObject*> centre_objects;
+        std::vector<preprocessing::TaikoDifficultyHitObject*> rim_objects;
+        std::vector<preprocessing::TaikoDifficultyHitObject*> note_objects;
+        preprocessing::create_hit_objects(dhos, dho_ptrs, centre_objects, rim_objects, note_objects, pb);
+
+        std::vector<preprocessing::MonoStreak> mono_streaks;
+        std::vector<preprocessing::AlternatingMonoPattern> alternating_mono_patterns;
+        std::vector<preprocessing::RepeatingHitPatterns> repeating_hit_patterns;
+        preprocessing::colour::process_and_assign(dhos, mono_streaks, alternating_mono_patterns,
+                                                  repeating_hit_patterns);
+
+        std::vector<preprocessing::SameRhythmHitObjectGrouping> rhythm_groupings;
+        std::vector<preprocessing::SamePatternsGroupedHitObjects> pattern_groupings;
+        preprocessing::rhythm::process_and_assign(note_objects, rhythm_groupings, pattern_groupings);
+
+        c.is_relax =
+            linq::from(mods, mod_count).any(linq::bind(&pppp::mods::Mod::id, linq::_1) == pppp::mods::MOD_RX);
+        c.is_convert = pb.is_convert;
+
+        skills::Rhythm rhythm(mods, mod_count);
+        skills::Reading reading(mods, mod_count);
+        skills::Colour colour(mods, mod_count);
+        skills::Stamina stamina(mods, mod_count, false, pb.is_convert);
+
+        for (size_t i = 0; i < dhos.size(); i++) {
+            rhythm.process(dhos[i]);
+            reading.process(dhos[i]);
+            colour.process(dhos[i]);
+            stamina.process(dhos[i]);
+        }
+
+        // Keep the pattern and length multipliers identical to the full calculation.
+        double stamina_difficulty_value = stamina.difficulty_value();
+        double colour_skill = colour.difficulty_value() * COLOUR_SKILL_MULTIPLIER;
+        double stamina_skill = stamina_difficulty_value * STAMINA_SKILL_MULTIPLIER;
+        double stamina_difficult_strains = stamina.count_top_weighted_strains(stamina_difficulty_value);
+        c.pattern_multiplier = pppp::utils::pow(stamina_skill * colour_skill, 0.10);
+        c.strain_length_bonus =
+            1.0 + 0.15 * pppp::utils::reverse_lerp(stamina_difficult_strains, 1000.0, 1555.0);
+        double consistency_factor = 0.0;
+        double combined_rating = c.combined_difficulty_value(consistency_factor, rhythm, reading, colour, stamina, true);
+        stars = rescale(combined_rating * 1.4);
+        max_combo = taiko::max_combo(pb);
+
+        return StatusCode::OK;
+#endif
     }
 
     Status calculate_timed_difficulty(std::vector<double>& times,

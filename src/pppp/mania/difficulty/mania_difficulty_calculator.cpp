@@ -6,6 +6,7 @@
 #include "pppp/mania/difficulty/skills/strain.h"
 #include "pppp/mania/mania_beatmap.h"
 #include "pppp/utils/sort/osu_legacy.h"
+#include <algorithm>
 #include <cmath>
 #include <vector>
 
@@ -20,36 +21,56 @@ namespace pppp { namespace mania { namespace difficulty {
         }
     } // namespace
 
-    void preprocessing::create_hit_objects(std::vector<preprocessing::ManiaDifficultyHitObject>& out,
-                                           std::vector<preprocessing::DifficultyHitObject*>& object_ptrs,
-                                           const ManiaBeatmap& pb) {
+    Status preprocessing::create_hit_objects(std::vector<preprocessing::ManiaDifficultyHitObject>& out,
+                                             std::vector<preprocessing::DifficultyHitObject*>& object_ptrs,
+                                             std::vector<const preprocessing::ManiaDifficultyHitObject*>& column_history,
+                                             const ManiaBeatmap& pb, std::vector<ManiaHitObject>* sorted_objects) {
         out.clear();
         object_ptrs.clear();
+        column_history.clear();
 
-        const int total_columns = pb.total_columns();
-        if (pb.objects.size() < 2 || total_columns <= 0) {
-            return;
+        std::vector<ManiaHitObject> local_sorted;
+        std::vector<ManiaHitObject>& sorted = sorted_objects ? *sorted_objects : local_sorted;
+        sorted = pb.objects;
+        if (!sorted.empty()) {
+            sort::legacy_sort(&sorted[0], sorted.size(), object::hit_object_start_time_rounded);
         }
 
-        std::vector<ManiaHitObject> sorted = pb.objects;
-        sort::legacy_sort(&sorted[0], sorted.size(), object::hit_object_start_time_rounded);
+        const int total_columns = pb.total_columns();
+        if (sorted.size() < 2 || total_columns <= 0) {
+            return StatusCode::OK;
+        }
 
-        std::vector<const preprocessing::ManiaDifficultyHitObject*> last_in_column(
-            static_cast<size_t>(total_columns), 0);
-
-        out.reserve(sorted.size() - 1);
-        object_ptrs.reserve(sorted.size() - 1);
+        const size_t columns = static_cast<size_t>(total_columns);
+        const size_t count = sorted.size() - 1;
+        if (count > column_history.max_size() / columns) {
+            return StatusCode::ALLOCATION;
+        }
+        column_history.resize(count * columns, 0);
+        out.reserve(count);
+        object_ptrs.reserve(count);
 
         for (size_t i = 1; i < sorted.size(); i++) {
             const ManiaHitObject& object = sorted[i];
             const ManiaHitObject& last_object = sorted[i - 1];
+            if (object.column < 0 || static_cast<size_t>(object.column) >= columns) {
+                return StatusCode::INVALID_ARGUMENT;
+            }
+
+            const preprocessing::ManiaDifficultyHitObject** row = &column_history[(i - 1) * columns];
+            if (i > 1) {
+                std::copy(row - columns, row, row);
+                const preprocessing::ManiaDifficultyHitObject& prev_note = out.back();
+                // intentionally depends on processing order to match live.
+                row[static_cast<size_t>(prev_note.column)] = &prev_note;
+            }
 
             out.push_back(preprocessing::ManiaDifficultyHitObject(object, last_object, pb.clock_rate,
-                                                                  object_ptrs, last_in_column,
+                                                                  object_ptrs, row, columns,
                                                                   static_cast<int>(out.size())));
-            last_in_column[static_cast<size_t>(object.column)] = &out.back();
             object_ptrs.push_back(&out.back());
         }
+        return StatusCode::OK;
     }
 
     Status calculate_difficulty(ManiaDifficultyAttributes& out, const beatmaps::Beatmap& beatmap,
@@ -70,9 +91,13 @@ namespace pppp { namespace mania { namespace difficulty {
             return StatusCode::OK;
         }
 
+        std::vector<const preprocessing::ManiaDifficultyHitObject*> column_history;
         std::vector<preprocessing::ManiaDifficultyHitObject> dho_list;
         std::vector<preprocessing::DifficultyHitObject*> dho_ptrs;
-        preprocessing::create_hit_objects(dho_list, dho_ptrs, pb);
+        status = preprocessing::create_hit_objects(dho_list, dho_ptrs, column_history, pb);
+        if (!status.ok()) {
+            return status;
+        }
 
         skills::Strain strain(mods, mod_count, pb.total_columns());
         for (size_t i = 0; i < dho_list.size(); i++) {
@@ -109,12 +134,14 @@ namespace pppp { namespace mania { namespace difficulty {
         ManiaBeatmap progressive = pb;
         progressive.objects.clear();
 
+        std::vector<const preprocessing::ManiaDifficultyHitObject*> column_history;
         std::vector<preprocessing::ManiaDifficultyHitObject> dho_list;
         std::vector<preprocessing::DifficultyHitObject*> dho_ptrs;
-        preprocessing::create_hit_objects(dho_list, dho_ptrs, pb);
-
-        std::vector<ManiaHitObject> sorted = pb.objects;
-        sort::legacy_sort(&sorted[0], sorted.size(), object::hit_object_start_time_rounded);
+        std::vector<ManiaHitObject> sorted;
+        status = preprocessing::create_hit_objects(dho_list, dho_ptrs, column_history, pb, &sorted);
+        if (!status.ok()) {
+            return status;
+        }
 
         size_t current = 0;
 
@@ -151,9 +178,13 @@ namespace pppp { namespace mania { namespace difficulty {
 
         const double section_length = 400;
 
+        std::vector<const preprocessing::ManiaDifficultyHitObject*> column_history;
         std::vector<preprocessing::ManiaDifficultyHitObject> dho_list;
         std::vector<preprocessing::DifficultyHitObject*> dho_ptrs;
-        preprocessing::create_hit_objects(dho_list, dho_ptrs, pb);
+        status = preprocessing::create_hit_objects(dho_list, dho_ptrs, column_history, pb);
+        if (!status.ok()) {
+            return status;
+        }
 
         skills::Strain strain(mods, mod_count, pb.total_columns());
         if (!pb.objects.empty()) {

@@ -1146,6 +1146,28 @@ PpppErrorCode Pppp_OsuDifficultyCalculator_Calculate(PpppOsuDifficultyCalculator
     return Pppp_Success;
 }
 
+PpppErrorCode Pppp_OsuDifficultyCalculator_CalculateStars(PpppOsuDifficultyCalculator* calculator,
+                                                           PpppMods* mods, double* stars,
+                                                           PpppInt32* max_combo) {
+    clear_error();
+
+    if (!calculator || !stars || !max_combo) {
+        set_error("a calculator and both outputs are required");
+
+        return Pppp_InvalidArgument;
+    }
+
+    pppp::Difficulty difficulty = calculator->difficulty;
+    if (mods) {
+        difficulty.mods(mods->mods);
+    }
+
+    int combo = 0;
+    const PpppErrorCode code = status_error(difficulty.calculate_stars(calculator->beatmap->map, *stars, combo));
+    *max_combo = combo;
+    return code;
+}
+
 PpppErrorCode Pppp_OsuDifficultyCalculator_CalculateTimed(PpppOsuDifficultyCalculator* calculator,
                                                           PpppMods* mods, PpppTimedResult** out) {
     clear_error();
@@ -1241,6 +1263,28 @@ PpppErrorCode Pppp_TaikoDifficultyCalculator_Calculate(PpppTaikoDifficultyCalcul
     fill_taiko(out, *value);
 
     return Pppp_Success;
+}
+
+PpppErrorCode Pppp_TaikoDifficultyCalculator_CalculateStars(PpppTaikoDifficultyCalculator* calculator,
+                                                           PpppMods* mods, double* stars,
+                                                           PpppInt32* max_combo) {
+    clear_error();
+
+    if (!calculator || !stars || !max_combo) {
+        set_error("a calculator and both outputs are required");
+
+        return Pppp_InvalidArgument;
+    }
+
+    pppp::Difficulty difficulty = calculator->difficulty;
+    if (mods) {
+        difficulty.mods(mods->mods);
+    }
+
+    int combo = 0;
+    const PpppErrorCode code = status_error(difficulty.calculate_stars(calculator->beatmap->map, *stars, combo));
+    *max_combo = combo;
+    return code;
 }
 
 PpppErrorCode Pppp_TaikoDifficultyCalculator_CalculateTimed(PpppTaikoDifficultyCalculator* calculator,

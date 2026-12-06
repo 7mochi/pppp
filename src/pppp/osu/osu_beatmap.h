@@ -60,6 +60,9 @@ namespace pppp { namespace osu {
                  size_t mod_count,
                  const pppp::beatmaps::ObjectConverted<object::OsuHitObject>& object_converted =
                      pppp::beatmaps::ObjectConverted<object::OsuHitObject>());
+    // The source beatmap remains alive and immutable throughout a difficulty calculation.
+    Status build_for_difficulty(OsuBeatmap& pb, const pppp::beatmaps::Beatmap& beatmap,
+                                const pppp::mods::Mod* mods, size_t mod_count);
 }} // namespace pppp::osu
 
 #endif

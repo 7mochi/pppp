@@ -11,6 +11,8 @@ namespace pppp { namespace mania { namespace difficulty { namespace evaluators {
 
     struct OverallStrainEvaluator {
         static double evaluate_difficulty_of(const preprocessing::ManiaDifficultyHitObject& current);
+        static double evaluate_difficulty_of(const preprocessing::ManiaDifficultyHitObject& current,
+                                             double* individual_difficulty);
     };
 }}}} // namespace pppp::mania::difficulty::evaluators
 

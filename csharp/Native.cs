@@ -7,6 +7,12 @@ using Microsoft.Win32.SafeHandles;
 
 namespace Pppp {
     internal static unsafe partial class Native {
+        [DllImport("pppp_c", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
+        internal static extern PpppErrorCode Pppp_OsuDifficultyCalculator_CalculateStars(PpppOsuDifficultyCalculator* calculator, PpppMods* mods, double* stars, int* max_combo);
+
+        [DllImport("pppp_c", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
+        internal static extern PpppErrorCode Pppp_TaikoDifficultyCalculator_CalculateStars(PpppTaikoDifficultyCalculator* calculator, PpppMods* mods, double* stars, int* max_combo);
+
         internal delegate PpppErrorCode BeatmapStringGetter(PpppBeatmap* handle, sbyte* buffer, int* size);
         internal delegate PpppErrorCode DoubleGetter(PpppStrains* handle, double* buffer, int* size);
 

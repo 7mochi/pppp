@@ -27,10 +27,10 @@ namespace pppp { namespace mania { namespace difficulty { namespace skills {
 
         individual_strains[column] =
             apply_decay(individual_strains[column], current.column_strain_time, INDIVIDUAL_DECAY_BASE);
-#if defined(__SSE2__) || (defined(_M_X64) && !defined(_M_ARM64EC)) || \
-    (defined(_M_IX86_FP) && _M_IX86_FP >= 2)
+#if defined(__SSE2__) || (defined(_M_X64) && !defined(_M_ARM64EC)) || (defined(_M_IX86_FP) && _M_IX86_FP >= 2)
         double individual_difficulty;
-        const double overall_difficulty = evaluators::OverallStrainEvaluator::evaluate_difficulty_of(current, &individual_difficulty);
+        const double overall_difficulty =
+            evaluators::OverallStrainEvaluator::evaluate_difficulty_of(current, &individual_difficulty);
         individual_strains[column] += individual_difficulty;
 #else
         individual_strains[column] += evaluators::IndividualStrainEvaluator::evaluate_difficulty_of(current);
@@ -44,8 +44,7 @@ namespace pppp { namespace mania { namespace difficulty { namespace skills {
                                         : individual_strains[column];
 
         overall_strain = apply_decay(overall_strain, current.delta_time, OVERALL_DECAY_BASE);
-#if defined(__SSE2__) || (defined(_M_X64) && !defined(_M_ARM64EC)) || \
-    (defined(_M_IX86_FP) && _M_IX86_FP >= 2)
+#if defined(__SSE2__) || (defined(_M_X64) && !defined(_M_ARM64EC)) || (defined(_M_IX86_FP) && _M_IX86_FP >= 2)
         overall_strain += overall_difficulty;
 #else
         overall_strain += evaluators::OverallStrainEvaluator::evaluate_difficulty_of(current);

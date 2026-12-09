@@ -161,14 +161,22 @@ TEST_CASE("the bezier subdivision matches the general one") {
 
 TEST_CASE("unsigned decimal parsing preserves boundaries and saturation") {
     const fosu::u64 max = uint64_max();
-    struct Case { const char* input; size_t consumed; fosu::u64 value; };
-    const Case cases[] = {
-        {"", 0, 42}, {",", 0, 42}, {"0,", 1, 0}, {"123456789,", 9, 123456789u},
-        {"1234567890,", 10, 1234567890u}, {"4294967296,", 10, static_cast<fosu::u64>(1) << 32},
-        {"18446744073709551614,", 20, max - 1}, {"18446744073709551615,", 20, max},
-        {"18446744073709551616,", 20, max}, {"99999999999999999999999,", 23, max},
-        {"00000000000000000000001,", 23, 1}
+    struct Case {
+        const char* input;
+        size_t consumed;
+        fosu::u64 value;
     };
+    const Case cases[] = {{"", 0, 42},
+                          {",", 0, 42},
+                          {"0,", 1, 0},
+                          {"123456789,", 9, 123456789u},
+                          {"1234567890,", 10, 1234567890u},
+                          {"4294967296,", 10, static_cast<fosu::u64>(1) << 32},
+                          {"18446744073709551614,", 20, max - 1},
+                          {"18446744073709551615,", 20, max},
+                          {"18446744073709551616,", 20, max},
+                          {"99999999999999999999999,", 23, max},
+                          {"00000000000000000000001,", 23, 1}};
     for (size_t i = 0; i < sizeof(cases) / sizeof(cases[0]); ++i) {
         const Case& c = cases[i];
         fosu::u64 value = 42;

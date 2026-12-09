@@ -7,8 +7,8 @@
 #include "pppp/osu/difficulty/evaluators/aim/flow_aim_evaluator.h"
 #include "pppp/osu/difficulty/evaluators/aim/snap_aim_evaluator.h"
 #include "pppp/utils/difficulty_calculation_utils.h"
-#include "pppp/utils/logistic_sum.h"
 #include "pppp/utils/linq/csharp.h"
+#include "pppp/utils/logistic_sum.h"
 #include "pppp/utils/math/csharp.h"
 #include <algorithm>
 #include <cmath>
@@ -32,20 +32,27 @@ namespace pppp { namespace osu { namespace difficulty { namespace skills {
           reuse_adjusted_difficulty(false),
           last_agility_difficulty(0.0),
           reuse_agility_difficulty(false) {
-        has_ap_mod = linq::from(mods, mod_count).any(linq::bind(&pppp::mods::Mod::id, linq::_1) == pppp::mods::MOD_AP);
-        has_mg_mod = linq::from(mods, mod_count).any(linq::bind(&pppp::mods::Mod::id, linq::_1) == pppp::mods::MOD_MG);
-        has_td_mod = linq::from(mods, mod_count).any(linq::bind(&pppp::mods::Mod::id, linq::_1) == pppp::mods::MOD_TD);
-        has_rx_mod = linq::from(mods, mod_count).any(linq::bind(&pppp::mods::Mod::id, linq::_1) == pppp::mods::MOD_RX);
+        has_ap_mod =
+            linq::from(mods, mod_count).any(linq::bind(&pppp::mods::Mod::id, linq::_1) == pppp::mods::MOD_AP);
+        has_mg_mod =
+            linq::from(mods, mod_count).any(linq::bind(&pppp::mods::Mod::id, linq::_1) == pppp::mods::MOD_MG);
+        has_td_mod =
+            linq::from(mods, mod_count).any(linq::bind(&pppp::mods::Mod::id, linq::_1) == pppp::mods::MOD_TD);
+        has_rx_mod =
+            linq::from(mods, mod_count).any(linq::bind(&pppp::mods::Mod::id, linq::_1) == pppp::mods::MOD_RX);
         if (has_mg_mod) {
-            magnetised_strength = pppp::mods::mod_magnetised(linq::from(mods, mod_count).first(linq::bind(&pppp::mods::Mod::id, linq::_1) == pppp::mods::MOD_MG)).strength;
+            magnetised_strength =
+                pppp::mods::mod_magnetised(
+                    linq::from(mods, mod_count)
+                        .first(linq::bind(&pppp::mods::Mod::id, linq::_1) == pppp::mods::MOD_MG))
+                    .strength;
         }
     }
 
     void Aim::process_pair(Aim& aim_no_sliders, const DifficultyHitObject& base_current) {
         process(base_current);
 
-#if defined(__SSE2__) || (defined(_M_X64) && !defined(_M_ARM64EC)) || \
-    (defined(_M_IX86_FP) && _M_IX86_FP >= 2)
+#if defined(__SSE2__) || (defined(_M_X64) && !defined(_M_ARM64EC)) || (defined(_M_IX86_FP) && _M_IX86_FP >= 2)
         const preprocessing::OsuDifficultyHitObject& current =
             static_cast<const preprocessing::OsuDifficultyHitObject&>(base_current);
         const preprocessing::OsuDifficultyHitObject* prev =
@@ -107,9 +114,9 @@ namespace pppp { namespace osu { namespace difficulty { namespace skills {
         return current_strain;
     }
 
-    double Aim::calculate_adjusted_difficulty(const preprocessing::OsuDifficultyHitObject& current, double decay) {
-#if defined(__SSE2__) || (defined(_M_X64) && !defined(_M_ARM64EC)) || \
-    (defined(_M_IX86_FP) && _M_IX86_FP >= 2)
+    double Aim::calculate_adjusted_difficulty(const preprocessing::OsuDifficultyHitObject& current,
+                                              double decay) {
+#if defined(__SSE2__) || (defined(_M_X64) && !defined(_M_ARM64EC)) || (defined(_M_IX86_FP) && _M_IX86_FP >= 2)
         if (reuse_adjusted_difficulty) {
             return last_adjusted_difficulty;
         }
@@ -125,8 +132,7 @@ namespace pppp { namespace osu { namespace difficulty { namespace skills {
 
         snap_difficulty =
             aim::SnapAimEvaluator::evaluate_difficulty_of(current, include_sliders) * skill_multiplier_snap;
-#if defined(__SSE2__) || (defined(_M_X64) && !defined(_M_ARM64EC)) || \
-    (defined(_M_IX86_FP) && _M_IX86_FP >= 2)
+#if defined(__SSE2__) || (defined(_M_X64) && !defined(_M_ARM64EC)) || (defined(_M_IX86_FP) && _M_IX86_FP >= 2)
         if (reuse_agility_difficulty) {
             agility_difficulty = last_agility_difficulty;
         } else {
@@ -151,8 +157,7 @@ namespace pppp { namespace osu { namespace difficulty { namespace skills {
         double od = std::max(0.0, current.overall_difficulty);
         total_difficulty *= 0.985 + utils::pow(od, 2) / 4000.0;
 
-#if defined(__SSE2__) || (defined(_M_X64) && !defined(_M_ARM64EC)) || \
-    (defined(_M_IX86_FP) && _M_IX86_FP >= 2)
+#if defined(__SSE2__) || (defined(_M_X64) && !defined(_M_ARM64EC)) || (defined(_M_IX86_FP) && _M_IX86_FP >= 2)
         last_adjusted_difficulty = total_difficulty;
 #endif
         return total_difficulty;
@@ -237,10 +242,8 @@ namespace pppp { namespace osu { namespace difficulty { namespace skills {
     }
 
     namespace {
-        bool strain_peak_greater(const StrainPeak& a, const StrainPeak& b) {
-            return a.compare_to(b) < 0;
-        }
-    }
+        bool strain_peak_greater(const StrainPeak& a, const StrainPeak& b) { return a.compare_to(b) < 0; }
+    } // namespace
 
     std::vector<StrainPeak> Aim::get_reduced_strain_peaks() {
         const int reduced_section_time = 4000;
@@ -287,8 +290,9 @@ namespace pppp { namespace osu { namespace difficulty { namespace skills {
 
         strains.erase(strains.begin(), strains.begin() + skip_count);
         // The surviving original peaks are already sorted. Preserve the original tie order.
-        const size_t prefix = original_count > static_cast<size_t>(skip_count) ?
-                              original_count - static_cast<size_t>(skip_count) : 0;
+        const size_t prefix = original_count > static_cast<size_t>(skip_count)
+                                  ? original_count - static_cast<size_t>(skip_count)
+                                  : 0;
         std::vector<StrainPeak>::iterator middle = strains.begin() + prefix;
         std::stable_sort(middle, strains.end(), strain_peak_greater);
         if (middle != strains.begin() && middle != strains.end()) {

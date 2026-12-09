@@ -12,7 +12,8 @@ namespace pppp { namespace osu { namespace difficulty { namespace evaluators { n
         /// - time between pressing the previous and current object
         /// - and how easily they can be cheesed
         static double evaluate_difficulty_of(const preprocessing::OsuDifficultyHitObject& current);
-        static double evaluate_difficulty_of(const preprocessing::OsuDifficultyHitObject& current, const double* decay);
+        static double evaluate_difficulty_of(const preprocessing::OsuDifficultyHitObject& current,
+                                             const double* decay);
     };
 }}}}} // namespace pppp::osu::difficulty::evaluators::speed
 

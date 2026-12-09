@@ -1147,8 +1147,8 @@ PpppErrorCode Pppp_OsuDifficultyCalculator_Calculate(PpppOsuDifficultyCalculator
 }
 
 PpppErrorCode Pppp_OsuDifficultyCalculator_CalculateStars(PpppOsuDifficultyCalculator* calculator,
-                                                           PpppMods* mods, double* stars,
-                                                           PpppInt32* max_combo) {
+                                                          PpppMods* mods, double* stars,
+                                                          PpppInt32* max_combo) {
     clear_error();
 
     if (!calculator || !stars || !max_combo) {
@@ -1163,7 +1163,8 @@ PpppErrorCode Pppp_OsuDifficultyCalculator_CalculateStars(PpppOsuDifficultyCalcu
     }
 
     int combo = 0;
-    const PpppErrorCode code = status_error(difficulty.calculate_stars(calculator->beatmap->map, *stars, combo));
+    const PpppErrorCode code =
+        status_error(difficulty.calculate_stars(calculator->beatmap->map, *stars, combo));
     *max_combo = combo;
     return code;
 }
@@ -1266,8 +1267,8 @@ PpppErrorCode Pppp_TaikoDifficultyCalculator_Calculate(PpppTaikoDifficultyCalcul
 }
 
 PpppErrorCode Pppp_TaikoDifficultyCalculator_CalculateStars(PpppTaikoDifficultyCalculator* calculator,
-                                                           PpppMods* mods, double* stars,
-                                                           PpppInt32* max_combo) {
+                                                            PpppMods* mods, double* stars,
+                                                            PpppInt32* max_combo) {
     clear_error();
 
     if (!calculator || !stars || !max_combo) {
@@ -1282,7 +1283,8 @@ PpppErrorCode Pppp_TaikoDifficultyCalculator_CalculateStars(PpppTaikoDifficultyC
     }
 
     int combo = 0;
-    const PpppErrorCode code = status_error(difficulty.calculate_stars(calculator->beatmap->map, *stars, combo));
+    const PpppErrorCode code =
+        status_error(difficulty.calculate_stars(calculator->beatmap->map, *stars, combo));
     *max_combo = combo;
     return code;
 }

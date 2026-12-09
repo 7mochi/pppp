@@ -13,11 +13,11 @@ TEST_CASE("backend reports the selected engine") {
 
     // backend() must agree with the loader's own name for the engine it selected.
     const char* expected = internal::engine_name(internal::selected_engine()->kind);
-    const char* actual = kind == pppp::EngineKind::AVX2   ? "avx2"
-                         : kind == pppp::EngineKind::NEON ? "neon"
-                         : kind == pppp::EngineKind::SSE2 ? "sse2"
+    const char* actual = kind == pppp::EngineKind::AVX2    ? "avx2"
+                         : kind == pppp::EngineKind::NEON  ? "neon"
+                         : kind == pppp::EngineKind::SSE2  ? "sse2"
                          : kind == pppp::EngineKind::SSSE3 ? "ssse3"
-                                                          : "scalar";
+                                                           : "scalar";
     CHECK(std::strcmp(actual, expected) == 0);
 
     const char* override = std::getenv("FOSU_BACKEND");

@@ -19,6 +19,5 @@ namespace pppp { namespace mania { namespace difficulty { namespace preprocessin
             previous_in_column[static_cast<size_t>(object.column)];
         column_strain_time =
             previous_in_column_object ? start_time - previous_in_column_object->start_time : start_time;
-
     }
 }}}} // namespace pppp::mania::difficulty::preprocessing

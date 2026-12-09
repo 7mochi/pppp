@@ -209,8 +209,7 @@ namespace pppp { namespace mania {
         pb.objects.reserve(beatmap.hit_objects.size());
 
         const double* precomputed_conversion_difficulty = 0;
-#if defined(__SSE2__) || (defined(_M_X64) && !defined(_M_ARM64EC)) || \
-    (defined(_M_IX86_FP) && _M_IX86_FP >= 2)
+#if defined(__SSE2__) || (defined(_M_X64) && !defined(_M_ARM64EC)) || (defined(_M_IX86_FP) && _M_IX86_FP >= 2)
         double conversion_difficulty = 0.0;
         if (!beatmap.hit_objects.empty() && object_converted.invoke == 0) {
             conversion_difficulty = patterns::LegacyPatternGenerator::get_conversion_difficulty(beatmap);
@@ -287,7 +286,8 @@ namespace pppp { namespace mania {
             }
 
             for (size_t p = 0; p < generated.size(); p++) {
-                pb.objects.insert(pb.objects.end(), generated[p].hit_objects.begin(), generated[p].hit_objects.end());
+                pb.objects.insert(pb.objects.end(), generated[p].hit_objects.begin(),
+                                  generated[p].hit_objects.end());
                 if (keeps_pattern) {
                     last_pattern.swap(generated[p]);
                 }

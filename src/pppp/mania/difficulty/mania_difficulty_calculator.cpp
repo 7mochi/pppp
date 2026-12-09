@@ -21,10 +21,11 @@ namespace pppp { namespace mania { namespace difficulty {
         }
     } // namespace
 
-    Status preprocessing::create_hit_objects(std::vector<preprocessing::ManiaDifficultyHitObject>& out,
-                                             std::vector<preprocessing::DifficultyHitObject*>& object_ptrs,
-                                             std::vector<const preprocessing::ManiaDifficultyHitObject*>& column_history,
-                                             const ManiaBeatmap& pb, std::vector<ManiaHitObject>* sorted_objects) {
+    Status preprocessing::create_hit_objects(
+        std::vector<preprocessing::ManiaDifficultyHitObject>& out,
+        std::vector<preprocessing::DifficultyHitObject*>& object_ptrs,
+        std::vector<const preprocessing::ManiaDifficultyHitObject*>& column_history, const ManiaBeatmap& pb,
+        std::vector<ManiaHitObject>* sorted_objects) {
         out.clear();
         object_ptrs.clear();
         column_history.clear();
@@ -65,9 +66,8 @@ namespace pppp { namespace mania { namespace difficulty {
                 row[static_cast<size_t>(prev_note.column)] = &prev_note;
             }
 
-            out.push_back(preprocessing::ManiaDifficultyHitObject(object, last_object, pb.clock_rate,
-                                                                  object_ptrs, row, columns,
-                                                                  static_cast<int>(out.size())));
+            out.push_back(preprocessing::ManiaDifficultyHitObject(
+                object, last_object, pb.clock_rate, object_ptrs, row, columns, static_cast<int>(out.size())));
             object_ptrs.push_back(&out.back());
         }
         return StatusCode::OK;

@@ -185,10 +185,12 @@ namespace fosu { namespace internal {
             : comma(broadcast_byte<','>()),
               zero(broadcast_byte<'0'>())
 #if FOSU_SIMD_SSSE3
-              , pair_weights(_mm_setr_epi8(10, 1, 10, 1, 10, 1, 10, 1, 0, 0, 0, 0, 0, 0, 0, 0)),
+              ,
+              pair_weights(_mm_setr_epi8(10, 1, 10, 1, 10, 1, 10, 1, 0, 0, 0, 0, 0, 0, 0, 0)),
               word_weights(_mm_setr_epi16(100, 1, 100, 1, 0, 0, 0, 0))
 #endif
-        {}
+        {
+        }
     };
 
     // Byte indices address both 16-byte input registers (NEON TBL or two SSSE3 shuffles).

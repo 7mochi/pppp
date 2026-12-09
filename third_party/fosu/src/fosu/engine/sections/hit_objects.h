@@ -390,12 +390,16 @@ namespace fosu { namespace internal {
             digits.low = _mm_sub_epi8(ascii.low, constants.zero);
             digits.high = _mm_sub_epi8(ascii.high, constants.zero);
             const PrefixShuffle& masks = kPrefixShuffles[mask_index];
-            const __m128i low = _mm_shuffle_epi8(digits.low, _mm_load_si128(reinterpret_cast<const __m128i*>(masks.bytes)));
-            const __m128i high = _mm_shuffle_epi8(digits.high, _mm_load_si128(reinterpret_cast<const __m128i*>(masks.high)));
+            const __m128i low =
+                _mm_shuffle_epi8(digits.low, _mm_load_si128(reinterpret_cast<const __m128i*>(masks.bytes)));
+            const __m128i high =
+                _mm_shuffle_epi8(digits.high, _mm_load_si128(reinterpret_cast<const __m128i*>(masks.high)));
             _mm_storeu_si128(reinterpret_cast<__m128i*>(fields), decimal_groups(_mm_or_si128(low, high)));
             u32 time_groups[4];
-            _mm_storeu_si128(reinterpret_cast<__m128i*>(time_groups),
-                             decimal_groups(_mm_shuffle_epi8(digits.low, _mm_load_si128(reinterpret_cast<const __m128i*>(masks.bytes + 16)))));
+            _mm_storeu_si128(
+                reinterpret_cast<__m128i*>(time_groups),
+                decimal_groups(_mm_shuffle_epi8(
+                    digits.low, _mm_load_si128(reinterpret_cast<const __m128i*>(masks.bytes + 16)))));
             time = static_cast<double>(time_groups[2] * 10000u + time_groups[3]);
 #else
             Bytes32 digits;

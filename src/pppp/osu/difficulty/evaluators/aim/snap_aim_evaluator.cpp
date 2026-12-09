@@ -166,8 +166,7 @@ namespace pppp { namespace osu { namespace difficulty { namespace evaluators { n
 
             // Rescaling velocity for the wide angle bonus
             const double wide_angle_time_scale = 1.45;
-#if defined(__SSE2__) || (defined(_M_X64) && !defined(_M_ARM64EC)) || \
-    (defined(_M_IX86_FP) && _M_IX86_FP >= 2)
+#if defined(__SSE2__) || (defined(_M_X64) && !defined(_M_ARM64EC)) || (defined(_M_IX86_FP) && _M_IX86_FP >= 2)
             double curr_time_scale = utils::pow(current.adjusted_delta_time, wide_angle_time_scale);
             double prev_time_scale = current.adjusted_delta_time == prev->adjusted_delta_time
                                          ? curr_time_scale
@@ -183,13 +182,12 @@ namespace pppp { namespace osu { namespace difficulty { namespace evaluators { n
 
             if (prev->base_is_slider && with_slider_travel_distance) {
                 double slider_distance = prev->lazy_travel_distance + current.lazy_jump_distance;
-                wide_angle_curr_velocity = std::max(
-                    wide_angle_curr_velocity,
-#if defined(__SSE2__) || (defined(_M_X64) && !defined(_M_ARM64EC)) || \
-    (defined(_M_IX86_FP) && _M_IX86_FP >= 2)
-                    slider_distance / curr_time_scale);
+                wide_angle_curr_velocity = std::max(wide_angle_curr_velocity,
+#if defined(__SSE2__) || (defined(_M_X64) && !defined(_M_ARM64EC)) || (defined(_M_IX86_FP) && _M_IX86_FP >= 2)
+                                                    slider_distance / curr_time_scale);
 #else
-                    slider_distance / utils::pow(current.adjusted_delta_time, wide_angle_time_scale));
+                                                    slider_distance / utils::pow(current.adjusted_delta_time,
+                                                                                 wide_angle_time_scale));
 #endif
             }
 

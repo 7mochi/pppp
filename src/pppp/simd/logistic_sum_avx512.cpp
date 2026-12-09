@@ -1,14 +1,15 @@
 // Copyright (c) ppy Pty Ltd <contact@ppy.sh>. Licensed under the MIT Licence.
 // See the LICENCE file in the repository root for full licence text.
 
-#include "pppp/utils/logistic_sum.h"
 #include "pppp/utils/difficulty_calculation_utils.h"
+#include "pppp/utils/logistic_sum.h"
 #include <cmath>
 #include <immintrin.h>
 
 namespace pppp { namespace utils {
     double logistic_sum_avx512(const std::vector<double>& values, double normalization, double midpoint,
-                            double multiplier, double max_value, size_t i, double sum, double* prefix_sum) {
+                               double multiplier, double max_value, size_t i, double sum,
+                               double* prefix_sum) {
         const __m512d norm = _mm512_set1_pd(normalization);
         const __m512d mid = _mm512_set1_pd(midpoint);
         const __m512d scale = _mm512_set1_pd(multiplier);

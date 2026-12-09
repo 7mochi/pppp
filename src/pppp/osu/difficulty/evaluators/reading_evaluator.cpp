@@ -67,8 +67,7 @@ namespace pppp { namespace osu { namespace difficulty { namespace evaluators {
 
                 // When aiming an object small distances mean previous objects may be cheesed, so it doesn't
                 // matter whether they were arranged confusingly.
-#if defined(__SSE2__) || (defined(_M_X64) && !defined(_M_ARM64EC)) || \
-    (defined(_M_IX86_FP) && _M_IX86_FP >= 2)
+#if defined(__SSE2__) || (defined(_M_X64) && !defined(_M_ARM64EC)) || (defined(_M_IX86_FP) && _M_IX86_FP >= 2)
                 loop_difficulty *= loop_obj->reading_distance_influence;
 #else
                 loop_difficulty *=
@@ -97,8 +96,7 @@ namespace pppp { namespace osu { namespace difficulty { namespace evaluators {
                 return 1.0;
             }
 
-#if defined(__SSE2__) || (defined(_M_X64) && !defined(_M_ARM64EC)) || \
-    (defined(_M_IX86_FP) && _M_IX86_FP >= 2)
+#if defined(__SSE2__) || (defined(_M_X64) && !defined(_M_ARM64EC)) || (defined(_M_IX86_FP) && _M_IX86_FP >= 2)
             const double current_angle = current.angle.value();
             const double maximum_angle = math::degrees_to_radians(30);
             const double maximum_angle_cosine = std::cos(3.0 * maximum_angle);
@@ -125,16 +123,14 @@ namespace pppp { namespace osu { namespace difficulty { namespace evaluators {
                                               minimum_angle_relevancy_time);
 
                 if (loop_obj->angle.has_value()) {
-#if defined(__SSE2__) || (defined(_M_X64) && !defined(_M_ARM64EC)) || \
-    (defined(_M_IX86_FP) && _M_IX86_FP >= 2)
+#if defined(__SSE2__) || (defined(_M_X64) && !defined(_M_ARM64EC)) || (defined(_M_IX86_FP) && _M_IX86_FP >= 2)
                     double angle_difference = std::fabs(current_angle - loop_obj->angle.value());
 #else
                     double angle_difference = std::fabs(current.angle.value() - loop_obj->angle.value());
 #endif
                     double angle_difference_alternating = utils::PI_D;
 
-#if defined(__SSE2__) || (defined(_M_X64) && !defined(_M_ARM64EC)) || \
-    (defined(_M_IX86_FP) && _M_IX86_FP >= 2)
+#if defined(__SSE2__) || (defined(_M_X64) && !defined(_M_ARM64EC)) || (defined(_M_IX86_FP) && _M_IX86_FP >= 2)
                     if (loop_obj_prev2) {
                         angle_difference_alternating = loop_obj_prev2->reading_alternating_angle;
                     }
@@ -167,16 +163,14 @@ namespace pppp { namespace osu { namespace difficulty { namespace evaluators {
                     }
 #endif
 
-#if defined(__SSE2__) || (defined(_M_X64) && !defined(_M_ARM64EC)) || \
-    (defined(_M_IX86_FP) && _M_IX86_FP >= 2)
+#if defined(__SSE2__) || (defined(_M_X64) && !defined(_M_ARM64EC)) || (defined(_M_IX86_FP) && _M_IX86_FP >= 2)
                     double stack_factor = loop_obj->reading_stack_factor;
 #else
                     double stack_factor = utils::smootherstep(loop_obj->lazy_jump_distance, 0,
                                                               preprocessing::NORMALISED_RADIUS);
 #endif
 
-#if defined(__SSE2__) || (defined(_M_X64) && !defined(_M_ARM64EC)) || \
-    (defined(_M_IX86_FP) && _M_IX86_FP >= 2)
+#if defined(__SSE2__) || (defined(_M_X64) && !defined(_M_ARM64EC)) || (defined(_M_IX86_FP) && _M_IX86_FP >= 2)
                     double angle = std::min(angle_difference, angle_difference_alternating) * stack_factor;
                     double cosine = angle < maximum_angle ? (angle == 0.0 ? 1.0 : std::cos(3.0 * angle))
                                                           : maximum_angle_cosine;
@@ -219,8 +213,7 @@ namespace pppp { namespace osu { namespace difficulty { namespace evaluators {
 
             if (next_obj) {
                 // Reduce difficulty if movement to next object is small
-#if defined(__SSE2__) || (defined(_M_X64) && !defined(_M_ARM64EC)) || \
-    (defined(_M_IX86_FP) && _M_IX86_FP >= 2)
+#if defined(__SSE2__) || (defined(_M_X64) && !defined(_M_ARM64EC)) || (defined(_M_IX86_FP) && _M_IX86_FP >= 2)
                 future_object_difficulty_influence *= next_obj->reading_distance_influence;
 #else
                 future_object_difficulty_influence *=

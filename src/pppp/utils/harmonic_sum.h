@@ -4,8 +4,8 @@
 #ifndef PPPP_UTILS_HARMONIC_SUM_H
 #define PPPP_UTILS_HARMONIC_SUM_H
 
-#include <vector>
 #include <cstddef>
+#include <vector>
 
 namespace pppp { namespace utils {
     bool try_harmonic_sum(const std::vector<double>& values, const std::vector<double>& weights,

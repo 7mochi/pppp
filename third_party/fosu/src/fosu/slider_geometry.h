@@ -30,8 +30,7 @@
 #include <cmath>
 #include <cstring>
 
-#if defined(__SSE2__) || (defined(_M_X64) && !defined(_M_ARM64EC)) || \
-    (defined(_M_IX86_FP) && _M_IX86_FP >= 2)
+#if defined(__SSE2__) || (defined(_M_X64) && !defined(_M_ARM64EC)) || (defined(_M_IX86_FP) && _M_IX86_FP >= 2)
 #include <emmintrin.h>
 #endif
 
@@ -769,8 +768,7 @@ namespace fosu {
             lengths[0] = 0;
             double calculated_length = curve.optimised_length;
             size_t i = 1;
-#if defined(__SSE2__) || (defined(_M_X64) && !defined(_M_ARM64EC)) || \
-    (defined(_M_IX86_FP) && _M_IX86_FP >= 2)
+#if defined(__SSE2__) || (defined(_M_X64) && !defined(_M_ARM64EC)) || (defined(_M_IX86_FP) && _M_IX86_FP >= 2)
             // Compute independent edge lengths in pairs, then accumulate in the original order.
             for (; i + 1 < curve.count; i += 2) {
                 __m128 previous, current;
@@ -778,7 +776,8 @@ namespace fosu {
                 std::memcpy(&current, output + i, sizeof(current));
                 const __m128 delta = _mm_sub_ps(current, previous);
                 const __m128 squared = _mm_mul_ps(delta, delta);
-                const __m128 sum = _mm_add_ps(squared, _mm_shuffle_ps(squared, squared, _MM_SHUFFLE(2, 3, 0, 1)));
+                const __m128 sum =
+                    _mm_add_ps(squared, _mm_shuffle_ps(squared, squared, _MM_SHUFFLE(2, 3, 0, 1)));
                 const __m128 distance = _mm_sqrt_ps(sum);
                 calculated_length += _mm_cvtss_f32(distance);
                 lengths[i] = calculated_length;

@@ -16,7 +16,8 @@ namespace pppp { namespace osu { namespace difficulty { namespace evaluators { n
         return evaluate_difficulty_of(current, 0);
     }
 
-    double SpeedEvaluator::evaluate_difficulty_of(const preprocessing::OsuDifficultyHitObject& current, const double* decay) {
+    double SpeedEvaluator::evaluate_difficulty_of(const preprocessing::OsuDifficultyHitObject& current,
+                                                  const double* decay) {
         if (current.base_is_spinner) {
             return 0.0;
         }
@@ -28,8 +29,7 @@ namespace pppp { namespace osu { namespace difficulty { namespace evaluators { n
 
         const preprocessing::OsuDifficultyHitObject* next =
             static_cast<const preprocessing::OsuDifficultyHitObject*>(current.next(0));
-#if defined(__SSE2__) || (defined(_M_X64) && !defined(_M_ARM64EC)) || \
-    (defined(_M_IX86_FP) && _M_IX86_FP >= 2)
+#if defined(__SSE2__) || (defined(_M_X64) && !defined(_M_ARM64EC)) || (defined(_M_IX86_FP) && _M_IX86_FP >= 2)
         double double_tap_feasibility = 1.0 - (next ? next->previous_double_tap_feasibility : 0.0);
 #else
         double double_tap_feasibility = 1.0 - current.calculate_double_tap_feasibility(next);

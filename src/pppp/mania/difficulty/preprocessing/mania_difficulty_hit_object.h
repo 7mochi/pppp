@@ -19,8 +19,8 @@ namespace pppp { namespace mania { namespace difficulty { namespace preprocessin
 
         ManiaDifficultyHitObject(const ManiaHitObject& object, const ManiaHitObject& last_object, double rate,
                                  const std::vector<DifficultyHitObject*>& objects,
-                                 const ManiaDifficultyHitObject* const* previous_in_column, size_t column_count,
-                                 int object_index);
+                                 const ManiaDifficultyHitObject* const* previous_in_column,
+                                 size_t column_count, int object_index);
     };
 
     Status create_hit_objects(std::vector<ManiaDifficultyHitObject>& out,

@@ -652,5 +652,23 @@ namespace Pppp
 
         [DllImport("pppp_c", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         public static extern void Pppp_Strains_Destroy(PpppStrains* strains);
+
+        [DllImport("pppp_c", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
+        public static extern PpppErrorCode Pppp_Beatmap_GetDefaultManiaKeyCount(PpppBeatmap* beatmap, [NativeTypeName("PpppInt32 *")] int* @out);
+
+        [DllImport("pppp_c", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
+        public static extern PpppErrorCode Pppp_Beatmap_CalculateOsuVisibilityStars(PpppBeatmap* beatmap, [NativeTypeName("PpppUint32")] uint base_mods, double* stars);
+
+        [DllImport("pppp_c", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
+        public static extern PpppErrorCode Pppp_Beatmap_CalculateManiaRateStars(PpppBeatmap* beatmap, [NativeTypeName("PpppUint32")] uint key_mod, double* stars);
+
+        [DllImport("pppp_c", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
+        public static extern PpppErrorCode Pppp_Beatmap_CalculateTaikoGroupStars(PpppBeatmap* beatmap, double* stars);
+
+        [DllImport("pppp_c", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
+        public static extern PpppErrorCode Pppp_Beatmap_CalculateCatchGroupStars(PpppBeatmap* beatmap, double* stars);
+
+        [DllImport("pppp_c", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
+        public static extern PpppErrorCode Pppp_Beatmap_CalculateOsuRateVisibilityStars(PpppBeatmap* beatmap, [NativeTypeName("PpppUint32")] uint difficulty_mod, double* stars);
     }
 }

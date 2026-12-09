@@ -3,13 +3,11 @@
 
 #include "pppp/taiko/difficulty/preprocessing/rhythm/taiko_rhythm_difficulty_preprocessor.h"
 #include "pppp/taiko/difficulty/utils/delta_time_normaliser.h"
-#include "pppp/utils/linq/csharp.h"
 #include "pppp/utils/math/csharp.h"
 #include <cmath>
 #include <limits>
 
 namespace pppp { namespace taiko { namespace difficulty { namespace preprocessing { namespace rhythm {
-    namespace linq = ::pppp::utils::linq;
     namespace math = ::pppp::utils::math;
 
     data::SameRhythmHitObjectGrouping::SameRhythmHitObjectGrouping(
@@ -19,24 +17,29 @@ namespace pppp { namespace taiko { namespace difficulty { namespace preprocessin
           previous(previous_in),
           hit_object_interval_ratio(1.0),
           interval(std::numeric_limits<double>::infinity()) {
-        std::vector<double> delta_times;
-        delta_times.reserve(hit_objects.size());
-        for (size_t i = 0; i < hit_objects.size(); i++) {
-            delta_times.push_back(hit_objects[i]->delta_time);
-        }
+        if (hit_objects.size() > 1) {
+            // A constant positive interval already equals its normalised median.
+            double first = hit_objects[0]->delta_time;
+            bool constant = first > 0.0 && first <= std::numeric_limits<double>::max();
+            for (size_t i = 1; constant && i < hit_objects.size(); i++) {
+                constant = hit_objects[i]->delta_time == first;
+            }
 
-        std::vector<double> normalised;
-        utils::normalise_delta_times(normalised, delta_times, SNAP_TOLERANCE);
+            double modal_delta;
+            if (constant) {
+                modal_delta = math::round_half_even(first);
+            } else {
+                std::vector<double> delta_times;
+                delta_times.reserve(hit_objects.size());
+                for (size_t i = 0; i < hit_objects.size(); i++) {
+                    delta_times.push_back(hit_objects[i]->delta_time);
+                }
 
-        const linq::Enumerable<double> normalised_hit_object_delta_time = linq::from(normalised).skip(1);
+                std::vector<double> normalised;
+                utils::normalise_delta_times(normalised, delta_times, SNAP_TOLERANCE);
+                modal_delta = math::round_half_even(normalised[1]);
+            }
 
-        // Secondary check to ensure there isn't any 'noise' or outliers by taking the modal delta time.
-        const double modal_delta = normalised_hit_object_delta_time.count() > 0
-                                       ? math::round_half_even(normalised_hit_object_delta_time.element_at(0))
-                                       : 0.0;
-
-        // Calculate the average interval between hitobjects.
-        if (normalised_hit_object_delta_time.count() > 0) {
             if (previous && previous->hit_object_interval.has_value() &&
                 std::fabs(modal_delta - previous->hit_object_interval.value()) <= SNAP_TOLERANCE) {
                 hit_object_interval = previous->hit_object_interval.value();

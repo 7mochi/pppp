@@ -134,6 +134,10 @@ namespace pppp { namespace osu { namespace difficulty { namespace preprocessing 
                                double rate, const std::vector<DifficultyHitObject*>& objects,
                                int object_index, const OsuBeatmap& pb, const PositionCtx& pos);
 
+#if defined(__SSE2__) || (defined(_M_X64) && !defined(_M_ARM64EC)) || (defined(_M_IX86_FP) && _M_IX86_FP >= 2)
+        void update_clock_rate(const OsuBeatmap& pb);
+#endif
+
         double opacity_at(double time, bool hidden) const;
 
         /// Returns how possible is it to doubletap this object together with the next one and get perfect

@@ -37,6 +37,8 @@ namespace pppp { namespace mania {
         ManiaBeatmapConverter(const pppp::beatmaps::Beatmap& beatmap_in, const pppp::mods::Mod* mods_in,
                               size_t mod_count_in);
 
+        static int default_column_count(const pppp::beatmaps::Beatmap& beatmap);
+
         /// The total number of columns.
         int total_columns() const { return target_columns * (dual ? 2 : 1); }
 

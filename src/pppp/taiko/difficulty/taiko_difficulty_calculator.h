@@ -26,6 +26,8 @@ namespace pppp { namespace taiko { namespace difficulty {
     Status calculate_stars(double& stars, int& max_combo, const pppp::beatmaps::Beatmap& beatmap,
                            const pppp::mods::Mod* mods, size_t mod_count);
 
+    Status calculate_difficulty_group_stars(double* stars, const beatmaps::Beatmap& beatmap);
+
     Status calculate_timed_difficulty(std::vector<double>& times,
                                       std::vector<TaikoDifficultyAttributes>& attributes,
                                       const pppp::beatmaps::Beatmap& beatmap, const pppp::mods::Mod* mods,

@@ -2,6 +2,7 @@
 // See the LICENCE file in the repository root for full licence text.
 
 #include "pppp/taiko/difficulty/taiko_difficulty_calculator.h"
+#include "pppp/mods/mods.h"
 #include "pppp/taiko/difficulty/preprocessing/colour/taiko_colour_difficulty_preprocessor.h"
 #include "pppp/taiko/difficulty/preprocessing/rhythm/taiko_rhythm_difficulty_preprocessor.h"
 #include "pppp/taiko/difficulty/preprocessing/taiko_difficulty_hit_object.h"
@@ -10,6 +11,7 @@
 #include "pppp/taiko/difficulty/skills/rhythm.h"
 #include "pppp/taiko/difficulty/skills/stamina.h"
 #include "pppp/taiko/taiko_beatmap.h"
+#include "pppp/taiko/taiko_hit_windows.h"
 #include "pppp/utils/difficulty_calculation_utils.h"
 #include "pppp/utils/linq/csharp.h"
 #include <cmath>
@@ -365,6 +367,108 @@ namespace pppp { namespace taiko { namespace difficulty {
 
         return StatusCode::OK;
 #endif
+    }
+
+    Status calculate_difficulty_group_stars(double* stars, const beatmaps::Beatmap& beatmap) {
+        using namespace pppp::mods;
+        if (!stars || (beatmap.mode != 0 && beatmap.mode != 1)) {
+            return StatusCode::INVALID_ARGUMENT;
+        }
+
+        const unsigned rates[] = {0, LEGACY_MOD_DOUBLE_TIME, LEGACY_MOD_HALF_TIME};
+        const unsigned settings[] = {0, LEGACY_MOD_EASY, LEGACY_MOD_HARD_ROCK};
+#if !defined(__SSE2__) && !(defined(_M_X64) && !defined(_M_ARM64EC)) &&                                      \
+    !(defined(_M_IX86_FP) && _M_IX86_FP >= 2)
+        for (size_t d = 0; d < 3; d++) {
+            for (size_t r = 0; r < 3; r++) {
+                const Mods mods = Mods::from_legacy(settings[d] | rates[r], 1);
+                int combo;
+                const Status status =
+                    calculate_stars(stars[d * 3 + r], combo, beatmap, mods.data(), mods.size());
+                if (!status.ok()) {
+                    return status;
+                }
+            }
+        }
+#else
+        const Mods base = Mods::from_legacy(0, 1);
+        TaikoBeatmap pb;
+        const Status status = build(pb, beatmap, base.data(), base.size());
+        if (!status.ok()) {
+            return status;
+        }
+        std::fill(stars, stars + 9, 0.0);
+        if (pb.objects.empty()) {
+            return StatusCode::OK;
+        }
+
+        for (size_t r = 0; r < 3; r++) {
+            const Mods rate_mods = Mods::from_legacy(rates[r], 1);
+            pb.clock_rate = rate_mods.clock_rate();
+            pb.overall_difficulty = beatmap.difficulty.overall_difficulty;
+            pb.slider_multiplier = beatmap.difficulty.slider_multiplier;
+            std::vector<preprocessing::TaikoDifficultyHitObject> dhos;
+            std::vector<preprocessing::DifficultyHitObject*> dho_ptrs;
+            std::vector<preprocessing::TaikoDifficultyHitObject*> centre_objects, rim_objects, note_objects;
+            preprocessing::create_hit_objects(dhos, dho_ptrs, centre_objects, rim_objects, note_objects, pb);
+
+            std::vector<preprocessing::MonoStreak> mono_streaks;
+            std::vector<preprocessing::AlternatingMonoPattern> alternating_mono_patterns;
+            std::vector<preprocessing::RepeatingHitPatterns> repeating_hit_patterns;
+            preprocessing::colour::process_and_assign(dhos, mono_streaks, alternating_mono_patterns,
+                                                      repeating_hit_patterns);
+            std::vector<preprocessing::SameRhythmHitObjectGrouping> rhythm_groupings;
+            std::vector<preprocessing::SamePatternsGroupedHitObjects> pattern_groupings;
+            preprocessing::rhythm::process_and_assign(note_objects, rhythm_groupings, pattern_groupings);
+
+            skills::Colour colour(rate_mods.data(), rate_mods.size());
+            skills::Stamina stamina(rate_mods.data(), rate_mods.size(), false, pb.is_convert);
+            for (size_t i = 0; i < dhos.size(); i++) {
+                colour.process(dhos[i]);
+                stamina.process(dhos[i]);
+            }
+
+            TaikoDifficultyCalculator c;
+            c.is_convert = pb.is_convert;
+            double stamina_difficulty_value = stamina.difficulty_value();
+            double colour_skill = colour.difficulty_value() * COLOUR_SKILL_MULTIPLIER;
+            double stamina_skill = stamina_difficulty_value * STAMINA_SKILL_MULTIPLIER;
+            double stamina_difficult_strains = stamina.count_top_weighted_strains(stamina_difficulty_value);
+            c.pattern_multiplier = pppp::utils::pow(stamina_skill * colour_skill, 0.10);
+            c.strain_length_bonus =
+                1.0 + 0.15 * pppp::utils::reverse_lerp(stamina_difficult_strains, 1000.0, 1555.0);
+
+            for (size_t d = 0; d < 3; d++) {
+                const Mods mods = Mods::from_legacy(settings[d] | rates[r], 1);
+                if (d != 0) {
+                    const ModdedDifficulty modded = modded_difficulty(beatmap, mods.data(), mods.size());
+                    TaikoHitWindows hit_windows;
+                    hit_windows.set_difficulty(modded.overall_difficulty);
+                    for (size_t i = 0; i < dhos.size(); i++) {
+                        preprocessing::TaikoDifficultyHitObject& object = dhos[i];
+                        object.hit_window_great =
+                            2 * (object.is_hit() ? hit_windows.great : 0.0) / pb.clock_rate;
+                        double normalised_start_time = object.start_time * pb.clock_rate;
+                        double beat_length = beat_length_at(pb, normalised_start_time);
+                        double scroll_speed = scroll_speed_at(pb, normalised_start_time);
+                        double slider_velocity = modded.slider_multiplier * scroll_speed * pb.clock_rate;
+                        object.effective_bpm = (60000.0 / beat_length) * slider_velocity;
+                    }
+                }
+                skills::Rhythm rhythm(mods.data(), mods.size());
+                skills::Reading reading(mods.data(), mods.size());
+                for (size_t i = 0; i < dhos.size(); i++) {
+                    rhythm.process(dhos[i]);
+                    reading.process(dhos[i]);
+                }
+                double consistency_factor = 0.0;
+                double combined_rating =
+                    c.combined_difficulty_value(consistency_factor, rhythm, reading, colour, stamina, true);
+                stars[d * 3 + r] = rescale(combined_rating * 1.4);
+            }
+        }
+#endif
+        return StatusCode::OK;
     }
 
     Status calculate_timed_difficulty(std::vector<double>& times,

@@ -18,6 +18,11 @@ namespace pppp { namespace osu { namespace difficulty { namespace skills {
 
         double object_difficulty_of(const DifficultyHitObject& base_current);
 
+#if defined(__SSE2__) || (defined(_M_X64) && !defined(_M_ARM64EC)) || (defined(_M_IX86_FP) && _M_IX86_FP >= 2)
+        // Fixed legacy visibility groups only; the objects have Hidden fade timing.
+        void process_visibility_pair(Reading& hidden, const preprocessing::OsuDifficultyHitObject& current);
+#endif
+
         std::vector<double> get_transformed_difficulties(const std::vector<double>& difficulties) const;
 
         double count_top_weighted_object_difficulties(double difficulty_value);

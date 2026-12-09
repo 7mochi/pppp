@@ -339,4 +339,40 @@ namespace pppp { namespace osu { namespace difficulty { namespace evaluators {
 
         return reading_difficulty;
     }
+
+#if defined(__SSE2__) || (defined(_M_X64) && !defined(_M_ARM64EC)) || (defined(_M_IX86_FP) && _M_IX86_FP >= 2)
+    void ReadingEvaluator::evaluate_visibility_pair(const preprocessing::OsuDifficultyHitObject& current,
+                                                    double& base, double& hidden) {
+        if (current.base_is_spinner || current.index == 0) {
+            base = hidden = 0.0;
+            return;
+        }
+
+        const preprocessing::OsuDifficultyHitObject* next_obj =
+            static_cast<const preprocessing::OsuDifficultyHitObject*>(current.next(0));
+
+        double velocity = std::max(1.0, current.lazy_jump_distance /
+                                            current.adjusted_delta_time); // Only allow velocity to buff
+
+        double current_visible_object_density = retrieve_current_visible_object_density(current);
+        double past_object_difficulty_influence = get_past_object_difficulty_influence(current);
+
+        double constant_angle_nerf_factor = get_constant_angle_nerf_factor(current);
+
+        double note_density_difficulty =
+            calculate_density_difficulty(next_obj, velocity, constant_angle_nerf_factor,
+                                         past_object_difficulty_influence, current_visible_object_density);
+
+        double hidden_difficulty =
+            calculate_hidden_difficulty(current, past_object_difficulty_influence,
+                                        current_visible_object_density, velocity, constant_angle_nerf_factor);
+
+        double preempt_difficulty =
+            calculate_preempt_difficulty(velocity, constant_angle_nerf_factor, current.preempt);
+
+        double bpm_bonus = high_bpm_bonus(current.adjusted_delta_time);
+        base = utils::norm(1.5, preempt_difficulty, 0.0, note_density_difficulty) * bpm_bonus;
+        hidden = utils::norm(1.5, preempt_difficulty, hidden_difficulty, note_density_difficulty) * bpm_bonus;
+    }
+#endif
 }}}} // namespace pppp::osu::difficulty::evaluators

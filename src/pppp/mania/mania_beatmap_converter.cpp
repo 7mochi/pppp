@@ -125,6 +125,10 @@ namespace pppp { namespace mania {
         }
     } // namespace
 
+    int ManiaBeatmapConverter::default_column_count(const beatmaps::Beatmap& beatmap) {
+        return get_column_count(beatmap);
+    }
+
     ManiaBeatmapConverter::ManiaBeatmapConverter(const beatmaps::Beatmap& beatmap_in,
                                                  const pppp::mods::Mod* mods_in, size_t mod_count_in)
         : beatmap(beatmap_in),

@@ -3,8 +3,11 @@
 
 #include "pppp/fruits/difficulty/catch_difficulty_calculator.h"
 #include "pppp/fruits/catch_beatmap.h"
+#include "pppp/fruits/catch_beatmap_processor.h"
 #include "pppp/fruits/difficulty/preprocessing/catch_difficulty_hit_object.h"
 #include "pppp/fruits/difficulty/skills/movement.h"
+#include "pppp/mods/mods.h"
+#include <algorithm>
 #include <cmath>
 #include <vector>
 
@@ -93,6 +96,80 @@ namespace pppp { namespace fruits { namespace difficulty {
 
         create_difficulty_attributes(out, pb, movement);
 
+        return StatusCode::OK;
+    }
+
+    Status calculate_difficulty_group_stars(double* stars, const beatmaps::Beatmap& beatmap) {
+        using namespace pppp::mods;
+        if (!stars || (beatmap.mode != 0 && beatmap.mode != 2)) {
+            return StatusCode::INVALID_ARGUMENT;
+        }
+
+        const unsigned rates[] = {0, LEGACY_MOD_DOUBLE_TIME, LEGACY_MOD_HALF_TIME};
+        const unsigned settings[] = {0, LEGACY_MOD_EASY, LEGACY_MOD_HARD_ROCK};
+#if !defined(__SSE2__) && !(defined(_M_X64) && !defined(_M_ARM64EC)) &&                                      \
+    !(defined(_M_IX86_FP) && _M_IX86_FP >= 2)
+        for (size_t d = 0; d < 3; d++) {
+            for (size_t r = 0; r < 3; r++) {
+                const Mods mods = Mods::from_legacy(settings[d] | rates[r], 2);
+                CatchDifficultyAttributes attributes;
+                const Status status = calculate_difficulty(attributes, beatmap, mods.data(), mods.size());
+                if (!status.ok()) {
+                    return status;
+                }
+                stars[d * 3 + r] = attributes.star_rating;
+            }
+        }
+#else
+        const Mods base = Mods::from_legacy(0, 2);
+        CatchBeatmap pb;
+        const Status status = build(pb, beatmap, base.data(), base.size());
+        if (!status.ok()) {
+            return status;
+        }
+        std::fill(stars, stars + 9, 0.0);
+        if (pb.objects.empty()) {
+            return StatusCode::OK;
+        }
+
+        std::vector<preprocessing::CatchDifficultyHitObject> dhos;
+        std::vector<preprocessing::DifficultyHitObject*> dho_ptrs;
+        for (size_t d = 0; d < 3; d++) {
+            const Mods difficulty_mods = Mods::from_legacy(settings[d], 2);
+            const ModdedDifficulty modded =
+                modded_difficulty(beatmap, difficulty_mods.data(), difficulty_mods.size());
+            pb.circle_size = modded.circle_size;
+            pb.approach_rate = modded.approach_rate;
+            pb.clock_rate = difficulty_mods.clock_rate();
+            if (d == 1) {
+                initialise_hyper_dash(pb);
+            } else if (d == 2) {
+                apply_position_offsets(pb, beatmap, true);
+            }
+            preprocessing::create_hit_objects(dhos, dho_ptrs, pb);
+
+            for (size_t r = 0; r < 3; r++) {
+                const Mods mods = Mods::from_legacy(settings[d] | rates[r], 2);
+                if (r != 0) {
+                    const double rate = mods.clock_rate();
+                    for (size_t i = 0; i < dhos.size(); i++) {
+                        preprocessing::CatchDifficultyHitObject& object = dhos[i];
+                        object.delta_time =
+                            (object.base_object_start_time - object.last_object_start_time) / rate;
+                        object.start_time = object.base_object_start_time / rate;
+                        object.end_time = object.start_time;
+                        object.clock_rate = rate;
+                        object.strain_time = std::max(40.0, object.delta_time);
+                    }
+                }
+                skills::Movement movement(mods.data(), mods.size());
+                for (size_t i = 0; i < dhos.size(); i++) {
+                    movement.process(dhos[i]);
+                }
+                stars[d * 3 + r] = std::sqrt(movement.difficulty_value()) * DIFFICULTY_MULTIPLIER;
+            }
+        }
+#endif
         return StatusCode::OK;
     }
 

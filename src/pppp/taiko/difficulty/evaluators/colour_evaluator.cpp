@@ -5,7 +5,6 @@
 #include "pppp/utils/difficulty_calculation_utils.h"
 #include "pppp/utils/linq/csharp.h"
 #include <cmath>
-#include <vector>
 
 namespace pppp { namespace taiko { namespace difficulty { namespace evaluators {
     namespace linq = ::pppp::utils::linq;
@@ -15,13 +14,14 @@ namespace pppp { namespace taiko { namespace difficulty { namespace evaluators {
         /// considering the delta time between each colour sequence.
         /// @param hit_object The current hitObject to consider.
         /// @param threshold  The allowable margin of error for determining whether ratios are consistent.
-        /// @param max_objects_to_check The maximum objects to check per count of consistent ratio.
         double consistent_ratio_penalty(const preprocessing::TaikoDifficultyHitObject& hit_object,
-                                        double threshold = 0.01, int max_objects_to_check = 64) {
+                                        double threshold = 0.01) {
             int consistent_ratio_count = 0;
             double total_ratio_count = 0.0;
 
-            std::vector<double> recent_ratios;
+            const int max_objects_to_check = 64;
+            double recent_ratios[max_objects_to_check];
+            size_t ratio_count = 0;
             const preprocessing::TaikoDifficultyHitObject* current = &hit_object;
             const preprocessing::TaikoDifficultyHitObject* previous_hit_object =
                 static_cast<const preprocessing::TaikoDifficultyHitObject*>(current->previous(1));
@@ -35,7 +35,7 @@ namespace pppp { namespace taiko { namespace difficulty { namespace evaluators {
                 double current_ratio = current->rhythm.ratio;
                 double previous_ratio = previous_hit_object->rhythm.ratio;
 
-                recent_ratios.push_back(current_ratio);
+                recent_ratios[ratio_count++] = current_ratio;
 
                 // A consistent interval is defined as the percentage difference between the two rhythmic
                 // ratios with the margin of error.
@@ -53,15 +53,16 @@ namespace pppp { namespace taiko { namespace difficulty { namespace evaluators {
                 return 1 - total_ratio_count / (consistent_ratio_count + 1) * 0.80;
             }
 
-            if (recent_ratios.size() <= 1) {
+            if (ratio_count <= 1) {
                 return 1.0;
             }
 
             // As a fallback, calculate the maximum deviation from the average of the recent ratios to ensure
             // slightly off-snapped objects don't bypass the penalty.
-            double max_ratio_deviation = linq::from(recent_ratios)
-                                             .max(linq::bind(static_cast<double (*)(double)>(&std::fabs),
-                                                             linq::_1 - linq::from(recent_ratios).average()));
+            double max_ratio_deviation =
+                linq::from(recent_ratios, ratio_count)
+                    .max(linq::bind(static_cast<double (*)(double)>(&std::fabs),
+                                    linq::_1 - linq::from(recent_ratios, ratio_count).average()));
 
             double consistent_ratio_penalty =
                 0.7 + 0.3 * pppp::utils::smootherstep(max_ratio_deviation, 0.0, 1.0);

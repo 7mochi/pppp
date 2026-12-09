@@ -439,6 +439,38 @@ namespace pppp { namespace osu { namespace difficulty { namespace preprocessing 
 #endif
     }
 
+#if defined(__SSE2__) || (defined(_M_X64) && !defined(_M_ARM64EC)) || (defined(_M_IX86_FP) && _M_IX86_FP >= 2)
+    void OsuDifficultyHitObject::update_clock_rate(const OsuBeatmap& pb) {
+        const object::OsuHitObject& object = pb.objects[index + 1];
+        const object::OsuHitObject& last = pb.objects[index];
+        clock_rate = pb.clock_rate;
+        delta_time = (object.time - last.time) / clock_rate;
+        start_time = object.time / clock_rate;
+        end_time = object.end_time / clock_rate;
+        hit_window_great = 2 * raw_hit_window_great(object, pb) / clock_rate;
+        adjusted_delta_time = std::max(delta_time, MIN_DELTA_TIME);
+        last_object_end_delta_time = index >= 1
+                                         ? std::max(start_time - last.end_time / clock_rate, MIN_DELTA_TIME)
+                                         : adjusted_delta_time;
+        preempt = object.time_preempt / clock_rate;
+        time_fade_in = object.time_fade_in;
+        overall_difficulty = (79.5 - hit_window_great / 2.0) / 6.0;
+        if (object.slider >= 0) {
+            travel_time = std::max(lazy_travel_time / clock_rate, MIN_DELTA_TIME);
+        }
+        minimum_jump_time = adjusted_delta_time;
+        if (!base_is_spinner && !(last.type & 8) && last_is_slider && index > 0) {
+            const OsuDifficultyHitObject* prev = static_cast<const OsuDifficultyHitObject*>(previous(0));
+            double last_travel_time_raw = prev ? prev->lazy_travel_time : 0.0;
+            double last_travel_time = std::max(last_travel_time_raw / clock_rate, MIN_DELTA_TIME);
+            minimum_jump_time = std::max(adjusted_delta_time - last_travel_time, MIN_DELTA_TIME);
+        }
+        previous_double_tap_feasibility = index >= 1 ? static_cast<const OsuDifficultyHitObject*>(previous(0))
+                                                           ->calculate_double_tap_feasibility(this)
+                                                     : 0.0;
+    }
+#endif
+
     double
     OsuDifficultyHitObject::calculate_double_tap_feasibility(const OsuDifficultyHitObject* next_obj) const {
         if (next_obj == 0) {

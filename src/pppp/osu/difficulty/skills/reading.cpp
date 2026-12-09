@@ -74,6 +74,37 @@ namespace pppp { namespace osu { namespace difficulty { namespace skills {
         return current_strain;
     }
 
+#if defined(__SSE2__) || (defined(_M_X64) && !defined(_M_ARM64EC)) || (defined(_M_IX86_FP) && _M_IX86_FP >= 2)
+    void Reading::process_visibility_pair(Reading& hidden,
+                                          const preprocessing::OsuDifficultyHitObject& current) {
+        double base_value, hidden_value;
+        evaluators::ReadingEvaluator::evaluate_visibility_pair(current, base_value, hidden_value);
+        double decay = strain_decay(current.delta_time);
+        double od = std::max(0.0, current.overall_difficulty);
+        double od_factor = 0.825 + utils::pow(od, 2.2) / 1125.0;
+        base_value *= od_factor;
+        hidden_value *= od_factor;
+        current_strain *= decay;
+        current_strain += base_value * (1.0 - decay) * 2.5;
+        hidden.current_strain *= decay;
+        hidden.current_strain += hidden_value * (1.0 - decay) * 2.5;
+        if (!reduced_duration.has_value()) {
+            reduced_duration = current.start_time + 60.0 * 1000.0;
+        }
+        if (!hidden.reduced_duration.has_value()) {
+            hidden.reduced_duration = current.start_time + 60.0 * 1000.0;
+        }
+        if (current.start_time <= reduced_duration.value()) {
+            reduced_note_count++;
+        }
+        if (current.start_time <= hidden.reduced_duration.value()) {
+            hidden.reduced_note_count++;
+        }
+        object_difficulties.push_back(current_strain);
+        hidden.object_difficulties.push_back(hidden.current_strain);
+    }
+#endif
+
     double Reading::calculate_adjusted_difficulty(const preprocessing::OsuDifficultyHitObject& current) {
         double difficulty = evaluators::ReadingEvaluator::evaluate_difficulty_of(current, has_hidden_mod);
 

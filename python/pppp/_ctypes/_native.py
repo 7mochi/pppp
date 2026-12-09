@@ -1418,6 +1418,60 @@ for _lib in _libs.values():
     Pppp_Strains_Destroy.restype = None
     break
 
+# include/pppp/capi.h: 439
+for _lib in _libs.values():
+    if not _lib.has("Pppp_Beatmap_GetDefaultManiaKeyCount", "cdecl"):
+        continue
+    Pppp_Beatmap_GetDefaultManiaKeyCount = _lib.get("Pppp_Beatmap_GetDefaultManiaKeyCount", "cdecl")
+    Pppp_Beatmap_GetDefaultManiaKeyCount.argtypes = [POINTER(PpppBeatmap), POINTER(PpppInt32)]
+    Pppp_Beatmap_GetDefaultManiaKeyCount.restype = PpppErrorCode
+    break
+
+# include/pppp/capi.h: 442
+for _lib in _libs.values():
+    if not _lib.has("Pppp_Beatmap_CalculateOsuVisibilityStars", "cdecl"):
+        continue
+    Pppp_Beatmap_CalculateOsuVisibilityStars = _lib.get("Pppp_Beatmap_CalculateOsuVisibilityStars", "cdecl")
+    Pppp_Beatmap_CalculateOsuVisibilityStars.argtypes = [POINTER(PpppBeatmap), PpppUint32, POINTER(c_double)]
+    Pppp_Beatmap_CalculateOsuVisibilityStars.restype = PpppErrorCode
+    break
+
+# include/pppp/capi.h: 446
+for _lib in _libs.values():
+    if not _lib.has("Pppp_Beatmap_CalculateManiaRateStars", "cdecl"):
+        continue
+    Pppp_Beatmap_CalculateManiaRateStars = _lib.get("Pppp_Beatmap_CalculateManiaRateStars", "cdecl")
+    Pppp_Beatmap_CalculateManiaRateStars.argtypes = [POINTER(PpppBeatmap), PpppUint32, POINTER(c_double)]
+    Pppp_Beatmap_CalculateManiaRateStars.restype = PpppErrorCode
+    break
+
+# include/pppp/capi.h: 450
+for _lib in _libs.values():
+    if not _lib.has("Pppp_Beatmap_CalculateTaikoGroupStars", "cdecl"):
+        continue
+    Pppp_Beatmap_CalculateTaikoGroupStars = _lib.get("Pppp_Beatmap_CalculateTaikoGroupStars", "cdecl")
+    Pppp_Beatmap_CalculateTaikoGroupStars.argtypes = [POINTER(PpppBeatmap), POINTER(c_double)]
+    Pppp_Beatmap_CalculateTaikoGroupStars.restype = PpppErrorCode
+    break
+
+# include/pppp/capi.h: 453
+for _lib in _libs.values():
+    if not _lib.has("Pppp_Beatmap_CalculateCatchGroupStars", "cdecl"):
+        continue
+    Pppp_Beatmap_CalculateCatchGroupStars = _lib.get("Pppp_Beatmap_CalculateCatchGroupStars", "cdecl")
+    Pppp_Beatmap_CalculateCatchGroupStars.argtypes = [POINTER(PpppBeatmap), POINTER(c_double)]
+    Pppp_Beatmap_CalculateCatchGroupStars.restype = PpppErrorCode
+    break
+
+# include/pppp/capi.h: 456
+for _lib in _libs.values():
+    if not _lib.has("Pppp_Beatmap_CalculateOsuRateVisibilityStars", "cdecl"):
+        continue
+    Pppp_Beatmap_CalculateOsuRateVisibilityStars = _lib.get("Pppp_Beatmap_CalculateOsuRateVisibilityStars", "cdecl")
+    Pppp_Beatmap_CalculateOsuRateVisibilityStars.argtypes = [POINTER(PpppBeatmap), PpppUint32, POINTER(c_double)]
+    Pppp_Beatmap_CalculateOsuRateVisibilityStars.restype = PpppErrorCode
+    break
+
 PpppBeatmap = struct_PpppBeatmap# include/pppp/capi.h: 59
 
 PpppRuleset = struct_PpppRuleset# include/pppp/capi.h: 60

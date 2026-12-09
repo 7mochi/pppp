@@ -5,8 +5,8 @@
 #define PPPP_OSU_DIFFICULTY_SKILLS_AIM_H
 
 #include "pppp/common/skills/variable_length_strain_skill.h"
-#include "pppp/common/skills/weighted_strain_sum.h"
 #include "pppp/osu/difficulty/preprocessing/osu_difficulty_hit_object.h"
+#include "pppp/common/skills/weighted_strain_sum.h"
 #include <vector>
 
 namespace pppp { namespace osu { namespace difficulty { namespace skills {
@@ -48,8 +48,7 @@ namespace pppp { namespace osu { namespace difficulty { namespace skills {
         utils::IncrementalLogisticSum weighted_slider_sum;
 
         double strain_decay(double ms) const;
-        double calculate_adjusted_difficulty(const preprocessing::OsuDifficultyHitObject& current,
-                                             double decay);
+        double calculate_adjusted_difficulty(const preprocessing::OsuDifficultyHitObject& current, double decay);
         double calculate_total_value(double snap_difficulty, double agility_difficulty,
                                      double flow_difficulty);
         /// Returns a sorted vector of strain peaks with the highest values reduced.

@@ -68,11 +68,7 @@ namespace pppp { namespace osu { namespace object {
         // The source must outlive the playable beatmap; geometry-changing mods use owned copies.
         const pppp::beatmaps::Slider* borrowed_geometry;
 
-        PlayableSlider()
-            : owner_object(0),
-              slides(0),
-              length(0.0),
-              borrowed_geometry(0) {}
+        PlayableSlider() : owner_object(0), slides(0), length(0.0), borrowed_geometry(0) {}
 
         const std::vector<pppp::utils::Vector2>& path_vertices() const {
             return borrowed_geometry ? borrowed_geometry->path : path;

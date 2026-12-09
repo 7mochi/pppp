@@ -14,10 +14,7 @@ namespace pppp { namespace common { namespace skills {
         size_t count;
 
     public:
-        WeightedStrainSum()
-            : normalization(0.0),
-              sum(0.0),
-              count(0) {}
+        WeightedStrainSum() : normalization(0.0), sum(0.0), count(0) {}
 
         // Strains are append-only; a changed maximum requires recalculating the entire sum.
         double calculate(const std::vector<double>& strains, double maximum) {

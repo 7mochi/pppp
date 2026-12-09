@@ -49,8 +49,7 @@ namespace pppp { namespace osu { namespace difficulty {
             timer.mark(TimedDifficultyProfile::OBJECT_COUNTS);
 
             if (ho.slider >= 0) {
-                const std::vector<beatmaps::SliderEventDescriptor>& events =
-                    pb.sliders[ho.slider].slider_events();
+                const std::vector<beatmaps::SliderEventDescriptor>& events = pb.sliders[ho.slider].slider_events();
                 for (size_t j = 0; j < events.size(); j++) {
                     if (events[j].type == beatmaps::SLIDER_EVENT_TICK ||
                         events[j].type == beatmaps::SLIDER_EVENT_REPEAT) {
@@ -301,7 +300,7 @@ namespace pppp { namespace osu { namespace difficulty {
                            const pppp::mods::Mod* mods, size_t mod_count) {
         stars = 0.0;
         max_combo = 0;
-#if !defined(__SSE2__) && !(defined(_M_X64) && !defined(_M_ARM64EC)) &&                                      \
+#if !defined(__SSE2__) && !(defined(_M_X64) && !defined(_M_ARM64EC)) && \
     !(defined(_M_IX86_FP) && _M_IX86_FP >= 2)
         // Preserve the full evaluation on x87, where changes in register pressure can alter precision.
         OsuDifficultyAttributes out;
@@ -334,8 +333,8 @@ namespace pppp { namespace osu { namespace difficulty {
                 return StatusCode::OK;
             }
 
-            bool has_flashlight = linq::from(mods, mod_count)
-                                      .any(linq::bind(&pppp::mods::Mod::id, linq::_1) == pppp::mods::MOD_FL);
+            bool has_flashlight =
+                linq::from(mods, mod_count).any(linq::bind(&pppp::mods::Mod::id, linq::_1) == pppp::mods::MOD_FL);
             skills::Aim aim_with_sliders(mods, mod_count, true);
             skills::Speed speed(mods, mod_count);
             skills::Reading reading(mods, mod_count);

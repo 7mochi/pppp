@@ -75,8 +75,7 @@ namespace pppp { namespace osu {
         for (size_t i = 0; i < pb.objects.size(); i++) {
             const object::OsuHitObject& ho = pb.objects[i];
             if (ho.slider >= 0) {
-                const std::vector<beatmaps::SliderEventDescriptor>& events =
-                    pb.sliders[ho.slider].slider_events();
+                const std::vector<beatmaps::SliderEventDescriptor>& events = pb.sliders[ho.slider].slider_events();
                 for (size_t j = 0; j < events.size(); j++) {
                     if (events[j].type != beatmaps::SLIDER_EVENT_LEGACY_LAST_TICK) {
                         combo++;
@@ -89,9 +88,8 @@ namespace pppp { namespace osu {
         return combo;
     }
 
-    static Status build_internal(OsuBeatmap& pb, const beatmaps::Beatmap& beatmap,
-                                 const pppp::mods::Mod* mods, size_t mod_count,
-                                 const beatmaps::ObjectConverted<object::OsuHitObject>& object_converted,
+    static Status build_internal(OsuBeatmap& pb, const beatmaps::Beatmap& beatmap, const pppp::mods::Mod* mods,
+                                 size_t mod_count, const beatmaps::ObjectConverted<object::OsuHitObject>& object_converted,
                                  bool borrow_slider_geometry) {
         Status rc = convert(pb, beatmap, object_converted, borrow_slider_geometry);
         if (!rc.ok()) {
@@ -143,14 +141,16 @@ namespace pppp { namespace osu {
             case pppp::mods::MOD_HR:
             case pppp::mods::MOD_MR:
             case pppp::mods::MOD_RD:
-            case pppp::mods::MOD_TP: borrow_slider_geometry = false; break;
+            case pppp::mods::MOD_TP:
+                borrow_slider_geometry = false;
+                break;
             default: break;
             }
             if (!borrow_slider_geometry) {
                 break;
             }
         }
-        return build_internal(pb, beatmap, mods, mod_count, beatmaps::ObjectConverted<object::OsuHitObject>(),
-                              borrow_slider_geometry);
+        return build_internal(pb, beatmap, mods, mod_count,
+                              beatmaps::ObjectConverted<object::OsuHitObject>(), borrow_slider_geometry);
     }
 }} // namespace pppp::osu

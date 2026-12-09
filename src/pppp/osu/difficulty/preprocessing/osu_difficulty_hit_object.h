@@ -38,8 +38,7 @@ namespace pppp { namespace osu { namespace difficulty { namespace preprocessing 
         std::vector<pppp::utils::Vector2> offset;
         std::vector<pppp::utils::Vector2> stacked;
 
-        explicit PositionCtx(const OsuBeatmap& pb)
-            : beatmap(pb) {}
+        explicit PositionCtx(const OsuBeatmap& pb) : beatmap(pb) {}
 
         pppp::utils::Vector2 nested(size_t index, pppp::utils::Vector2 rel) const;
     };
@@ -122,7 +121,8 @@ namespace pppp { namespace osu { namespace difficulty { namespace preprocessing 
         double circle_size;
         int repeat_count;
 
-#if defined(__SSE2__) || (defined(_M_X64) && !defined(_M_ARM64EC)) || (defined(_M_IX86_FP) && _M_IX86_FP >= 2)
+#if defined(__SSE2__) || (defined(_M_X64) && !defined(_M_ARM64EC)) || \
+    (defined(_M_IX86_FP) && _M_IX86_FP >= 2)
         // Invariant distance factors reused by neighbouring reading evaluations.
         double reading_distance_influence;
         double reading_stack_factor;

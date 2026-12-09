@@ -1,14 +1,14 @@
 // Copyright (c) ppy Pty Ltd <contact@ppy.sh>. Licensed under the MIT Licence.
 // See the LICENCE file in the repository root for full licence text.
 
-#include "pppp/utils/difficulty_calculation_utils.h"
-#include "pppp/utils/harmonic_sum.h"
 #include "pppp/utils/linq/csharp.h"
 #include "pppp/utils/logistic_sum.h"
+#include "pppp/utils/harmonic_sum.h"
+#include "pppp/utils/difficulty_calculation_utils.h"
+#include <doctest.h>
 #include <cmath>
 #include <cstdlib>
 #include <cstring>
-#include <doctest.h>
 #include <vector>
 
 namespace linq = ::pppp::utils::linq;
@@ -56,11 +56,12 @@ TEST_CASE("logistic sum preserves scalar order for odd and even lengths") {
     for (size_t n = 0; n < 128; n++) {
         for (size_t j = 0; j < 2; j++) {
             for (size_t k = 0; k < 3; k++) {
-                const double expected = linq::from(values).sum(linq::bind(
-                    &pppp::utils::logistic, linq::_1 / normalizations[k], midpoints[j], multipliers[j], 1.1));
-                const double actual =
-                    pppp::utils::logistic_sum(values, normalizations[k], midpoints[j], multipliers[j], 1.1);
-#if (defined(__i386__) && !defined(__SSE2__)) ||                                                             \
+                const double expected = linq::from(values).sum(
+                    linq::bind(&pppp::utils::logistic, linq::_1 / normalizations[k], midpoints[j],
+                               multipliers[j], 1.1));
+                const double actual = pppp::utils::logistic_sum(values, normalizations[k], midpoints[j],
+                                                                multipliers[j], 1.1);
+#if (defined(__i386__) && !defined(__SSE2__)) || \
     (defined(_M_IX86) && (!defined(_M_IX86_FP) || _M_IX86_FP < 2))
                 // x87 intermediate precision can differ from the packed binary64 kernel.
                 const char* isa = std::getenv("PPPP_MATH_ISA");
@@ -95,7 +96,7 @@ TEST_CASE("harmonic SIMD sum preserves rank order and extends the weight prefix"
             expected += product;
             expected_weights += weights[i];
         }
-#if (defined(__i386__) && !defined(__SSE2__)) ||                                                             \
+#if (defined(__i386__) && !defined(__SSE2__)) || \
     (defined(_M_IX86) && (!defined(_M_IX86_FP) || _M_IX86_FP < 2))
         CHECK(std::fabs(actual - expected) <= 1e-12 * (1.0 + std::fabs(expected)));
         CHECK(std::fabs(weight_sum - expected_weights) <= 1e-12 * (1.0 + std::fabs(expected_weights)));
@@ -119,7 +120,7 @@ TEST_CASE("harmonic SIMD sum preserves rank order and extends the weight prefix"
         expected += product;
         expected_weights += weights[i];
     }
-#if (defined(__i386__) && !defined(__SSE2__)) ||                                                             \
+#if (defined(__i386__) && !defined(__SSE2__)) || \
     (defined(_M_IX86) && (!defined(_M_IX86_FP) || _M_IX86_FP < 2))
     CHECK(std::fabs(actual - expected) <= 1e-12 * (1.0 + std::fabs(expected)));
     CHECK(std::fabs(weight_sum - expected_weights) <= 1e-12 * (1.0 + std::fabs(expected_weights)));

@@ -2,8 +2,8 @@
 #include <fosu/engine/parsing/string_lookup.h>
 #include <fosu/engine/parsing_engine.h>
 #include <fosu/engine/primitives/vector_ops.h>
-#include <fosu/engine/runtime/loader.h>
 #include <fosu/engine/runtime/sse_support.h>
+#include <fosu/engine/runtime/loader.h>
 
 #include <cstdio>
 #include <cstdlib>
@@ -16,8 +16,8 @@
 #define NOMINMAX
 #endif
 #include <cwchar>
-#include <fosu/windows_compat.h>
 #include <windows.h>
+#include <fosu/windows_compat.h>
 #else
 #include <dlfcn.h>
 #include <limits.h>
@@ -41,11 +41,13 @@ namespace fosu { namespace internal {
 #endif
         EngineLibrary library = 0;
         const StringEntry<EngineKind::Value> engine_kind_entries[] = {
-            {"scalar", EngineKind::Scalar}, {"avx2", EngineKind::Avx2},   {"neon", EngineKind::Neon},
-            {"sse2", EngineKind::Sse2},     {"ssse3", EngineKind::Ssse3},
+            {"scalar", EngineKind::Scalar},
+            {"avx2", EngineKind::Avx2},
+            {"neon", EngineKind::Neon},
+            {"sse2", EngineKind::Sse2},
+            {"ssse3", EngineKind::Ssse3},
         };
-        const StringLookup<EngineKind::Value>
-            kEngineKinds(engine_kind_entries, sizeof(engine_kind_entries) / sizeof(engine_kind_entries[0]));
+        const StringLookup<EngineKind::Value> kEngineKinds(engine_kind_entries, sizeof(engine_kind_entries) / sizeof(engine_kind_entries[0]));
 
 #if defined(_WIN32)
         const size_t kPathCapacity = 32768;
@@ -98,9 +100,8 @@ namespace fosu { namespace internal {
                 std::memcpy(path.local + directory_length, filename, filename_length);
                 return true;
             }
-            typedef DWORD(WINAPI * ModuleFileNameWide)(HMODULE, LPWSTR, DWORD);
-            ModuleFileNameWide module_filename =
-                reinterpret_cast<ModuleFileNameWide>(kernel_proc("GetModuleFileNameW"));
+            typedef DWORD (WINAPI *ModuleFileNameWide)(HMODULE, LPWSTR, DWORD);
+            ModuleFileNameWide module_filename = reinterpret_cast<ModuleFileNameWide>(kernel_proc("GetModuleFileNameW"));
             const DWORD length = module_filename ? module_filename(module, path.wide, kPathCapacity) : 0;
             if (!length || length >= kPathCapacity) {
                 return false;
@@ -113,8 +114,7 @@ namespace fosu { namespace internal {
             wchar_t filename[32];
             size_t offset = sizeof(prefix) / sizeof(prefix[0]) - 1;
             const size_t name_length = std::strlen(name);
-            if (offset + name_length + sizeof(suffix) / sizeof(suffix[0]) >
-                sizeof(filename) / sizeof(filename[0])) {
+            if (offset + name_length + sizeof(suffix) / sizeof(suffix[0]) > sizeof(filename) / sizeof(filename[0])) {
                 return false;
             }
             std::wmemcpy(filename, prefix, offset);
@@ -135,7 +135,7 @@ namespace fosu { namespace internal {
             if (path.ansi) {
                 return LoadLibraryA(path.local);
             }
-            typedef HMODULE(WINAPI * LoadLibraryWide)(LPCWSTR);
+            typedef HMODULE (WINAPI *LoadLibraryWide)(LPCWSTR);
             LoadLibraryWide load = reinterpret_cast<LoadLibraryWide>(kernel_proc("LoadLibraryW"));
             return load ? load(path.wide) : 0;
         }
@@ -144,9 +144,8 @@ namespace fosu { namespace internal {
             if (path.ansi) {
                 return GetFileAttributesA(path.local) != INVALID_FILE_ATTRIBUTES;
             }
-            typedef DWORD(WINAPI * GetFileAttributesWide)(LPCWSTR);
-            GetFileAttributesWide attributes =
-                reinterpret_cast<GetFileAttributesWide>(kernel_proc("GetFileAttributesW"));
+            typedef DWORD (WINAPI *GetFileAttributesWide)(LPCWSTR);
+            GetFileAttributesWide attributes = reinterpret_cast<GetFileAttributesWide>(kernel_proc("GetFileAttributesW"));
             return attributes && attributes(path.wide) != INVALID_FILE_ATTRIBUTES;
         }
 
@@ -218,8 +217,7 @@ namespace fosu { namespace internal {
             }
 #endif
             if (std::strcmp(request, "auto") == 0) {
-                const EngineKind::Value kinds[] = {EngineKind::Avx2, EngineKind::Neon, EngineKind::Ssse3,
-                                                   EngineKind::Sse2};
+                const EngineKind::Value kinds[] = {EngineKind::Avx2, EngineKind::Neon, EngineKind::Ssse3, EngineKind::Sse2};
                 for (size_t i = 0; i < sizeof(kinds) / sizeof(kinds[0]); i++) {
                     if (engine_available(kinds[i])) {
                         const ParsingEngine* engine = load_engine_library(engine_name(kinds[i]));

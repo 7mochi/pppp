@@ -166,12 +166,12 @@ namespace pppp { namespace osu { namespace difficulty { namespace evaluators { n
                 // regular triple and not as a single->double
                 if (prev_obj->base_is_slider) {
                     double slider_lazy_end_delta = curr_obj->minimum_jump_time;
-                    double slider_lazy_delta_difference_ratio = std::max(slider_lazy_end_delta, curr_delta) /
-                                                                std::min(slider_lazy_end_delta, curr_delta);
+                    double slider_lazy_delta_difference_ratio =
+                        std::max(slider_lazy_end_delta, curr_delta) / std::min(slider_lazy_end_delta, curr_delta);
 
                     double slider_real_end_delta = curr_obj->last_object_end_delta_time;
-                    double slider_real_delta_difference_ratio = std::max(slider_real_end_delta, curr_delta) /
-                                                                std::min(slider_real_end_delta, curr_delta);
+                    double slider_real_delta_difference_ratio =
+                        std::max(slider_real_end_delta, curr_delta) / std::min(slider_real_end_delta, curr_delta);
 
                     double slider_effective_difficulty =
                         std::min(get_effective_difficulty(slider_lazy_delta_difference_ratio),
@@ -243,11 +243,11 @@ namespace pppp { namespace osu { namespace difficulty { namespace evaluators { n
                     }
 
                     // scale down the difficulty if the object is double-tappable
-#if defined(__SSE2__) || (defined(_M_X64) && !defined(_M_ARM64EC)) || (defined(_M_IX86_FP) && _M_IX86_FP >= 2)
-                    double double_tap_feasibility =
-                        curr_obj->index == prev_obj->index + 1
-                            ? curr_obj->previous_double_tap_feasibility
-                            : prev_obj->calculate_double_tap_feasibility(curr_obj);
+#if defined(__SSE2__) || (defined(_M_X64) && !defined(_M_ARM64EC)) || \
+    (defined(_M_IX86_FP) && _M_IX86_FP >= 2)
+                    double double_tap_feasibility = curr_obj->index == prev_obj->index + 1
+                        ? curr_obj->previous_double_tap_feasibility
+                        : prev_obj->calculate_double_tap_feasibility(curr_obj);
                     effective_difficulty *= 1.0 - double_tap_feasibility * 0.75;
 #else
                     effective_difficulty *= 1.0 - prev_obj->calculate_double_tap_feasibility(curr_obj) * 0.75;

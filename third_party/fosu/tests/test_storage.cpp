@@ -668,9 +668,8 @@ TEST_CASE("legacy Windows UTF-8 paths") {
         }
         delete[] wide;
     }
-    const char* invalid[] = {"\x80",         "ok\xc0\xaf",       "ok\xc2",           "\xe0\x80\xaf",
-                             "\xed\xa0\x80", "\xf0\x80\x80\xaf", "\xf4\x90\x80\x80", "\xff",
-                             "ok\xe2x"};
+    const char* invalid[] = {"\x80", "ok\xc0\xaf", "ok\xc2", "\xe0\x80\xaf", "\xed\xa0\x80",
+                             "\xf0\x80\x80\xaf", "\xf4\x90\x80\x80", "\xff", "ok\xe2x"};
     for (size_t i = 0; i < sizeof(invalid) / sizeof(invalid[0]); ++i) {
         wchar_t* wide = internal::legacy_utf8_to_wide(invalid[i]);
         CHECK_UNARY(wide == 0);

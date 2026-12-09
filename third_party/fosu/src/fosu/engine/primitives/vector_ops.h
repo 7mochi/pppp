@@ -66,8 +66,7 @@ namespace fosu { namespace internal {
             return static_cast<T>(_tzcnt_u64(static_cast<u64>(v)));
 #else
             const u32 low = static_cast<u32>(v);
-            return static_cast<T>(low ? _tzcnt_u32(low)
-                                      : 32 + _tzcnt_u32(static_cast<u32>(static_cast<u64>(v) >> 32)));
+            return static_cast<T>(low ? _tzcnt_u32(low) : 32 + _tzcnt_u32(static_cast<u32>(static_cast<u64>(v) >> 32)));
 #endif
         }
     };
@@ -82,12 +81,9 @@ namespace fosu { namespace internal {
 #elif FOSU_SIMD_SSE2 && defined(_MSC_VER)
         unsigned long index;
         const u32 low = static_cast<u32>(v);
-        if (_BitScanForward(&index, low)) {
-            return static_cast<T>(index);
-        }
-        if (sizeof(T) > 4 && _BitScanForward(&index, static_cast<u32>(static_cast<u64>(v) >> 32))) {
+        if (_BitScanForward(&index, low)) return static_cast<T>(index);
+        if (sizeof(T) > 4 && _BitScanForward(&index, static_cast<u32>(static_cast<u64>(v) >> 32)))
             return static_cast<T>(32 + index);
-        }
         return static_cast<T>(sizeof(T) * 8);
 #else
         // std::countr_zero is C++20; __builtin_ctzll preserves it, including countr_zero(0).
@@ -132,9 +128,7 @@ namespace fosu { namespace internal {
     }
 #elif FOSU_SIMD_SSE2
     typedef __m128i ByteVector;
-    struct Bytes32 {
-        __m128i low, high;
-    };
+    struct Bytes32 { __m128i low, high; };
     inline Bytes32 load32(const char* p) {
         Bytes32 result;
         result.low = _mm_loadu_si128(reinterpret_cast<const __m128i*>(p));
@@ -142,9 +136,7 @@ namespace fosu { namespace internal {
         return result;
     }
     template <u8 Value>
-    inline ByteVector broadcast_byte() {
-        return _mm_set1_epi8(static_cast<char>(Value));
-    }
+    inline ByteVector broadcast_byte() { return _mm_set1_epi8(static_cast<char>(Value)); }
     inline ByteVector broadcast_byte(u8 value) { return _mm_set1_epi8(static_cast<char>(value)); }
     inline u32 byte_mask32(__m128i low, __m128i high) {
         return static_cast<u32>(_mm_movemask_epi8(low)) | (static_cast<u32>(_mm_movemask_epi8(high)) << 16);

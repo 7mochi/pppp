@@ -63,9 +63,9 @@ namespace pppp { namespace osu { namespace difficulty {
             const object::PlayableSlider& sl = pb.sliders[ho.slider];
             // 1 for head, 1 for tail, plus repeats
             big_ticks += 2 + (sl.slides - 1);
-            small_ticks += linq::from(sl.slider_events())
-                               .count(linq::bind(&beatmaps::SliderEventDescriptor::type, linq::_1) ==
-                                      beatmaps::SLIDER_EVENT_TICK);
+            small_ticks +=
+                linq::from(sl.slider_events()).count(linq::bind(&beatmaps::SliderEventDescriptor::type,
+                                                       linq::_1) == beatmaps::SLIDER_EVENT_TICK);
         } else if (ho.type & 8) {
             spinner_score += calculate_spinner_score(ho.duration);
         }
@@ -216,11 +216,13 @@ namespace pppp { namespace osu { namespace difficulty {
         int total_half_spins_possible = static_cast<int>(seconds * MAXIMUM_ROTATIONS_PER_SECOND * 2);
         // The amount of half spins that are required to successfully complete the spinner (i.e. get a
         // 300).
-        int half_spins_required_for_completion = static_cast<int>(seconds * MINIMUM_ROTATIONS_PER_SECOND);
+        int half_spins_required_for_completion =
+            static_cast<int>(seconds * MINIMUM_ROTATIONS_PER_SECOND);
         // To be able to receive bonus points, the spinner must be rotated another 1.5 times.
         int half_spins_required_before_bonus = half_spins_required_for_completion + 3;
         for (int i = 0; i <= total_half_spins_possible; i++) {
-            if (i > half_spins_required_before_bonus && (i - half_spins_required_before_bonus) % 2 == 0) {
+            if (i > half_spins_required_before_bonus &&
+                (i - half_spins_required_before_bonus) % 2 == 0) {
                 simulate_hit(1100, false, false, true, 50);
             } else if (i > 1 && i % 2 == 0) {
                 simulate_hit(100, false, false, true, 10);
@@ -252,7 +254,9 @@ namespace pppp { namespace osu { namespace difficulty {
     LegacyScoreAttributes LegacyScoreSimulator::result() const {
         LegacyScoreAttributes result = attributes;
         result.bonus_score_ratio =
-            legacy_bonus_score == 0 ? 0 : static_cast<double>(standardised_bonus_score) / legacy_bonus_score;
+            legacy_bonus_score == 0
+                ? 0
+                : static_cast<double>(standardised_bonus_score) / legacy_bonus_score;
         result.bonus_score = legacy_bonus_score;
         result.max_combo = combo;
         return result;

@@ -58,7 +58,9 @@ namespace fosu_dispatch {
     inline bool supports_avx(const CpuFeatures& f) {
         return (f.leaf1 & avx_leaf1) == avx_leaf1 && (f.xcr0 & 6) == 6;
     }
-    inline bool supports_fma(const CpuFeatures& f) { return supports_avx(f) && (f.leaf1 & (1u << 12)) != 0; }
+    inline bool supports_fma(const CpuFeatures& f) {
+        return supports_avx(f) && (f.leaf1 & (1u << 12)) != 0;
+    }
     inline bool supports_avx2_instructions(const CpuFeatures& f) {
         return supports_avx(f) && (f.leaf7 & (1u << 5)) != 0;
     }

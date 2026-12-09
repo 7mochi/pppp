@@ -290,7 +290,7 @@ namespace pppp { namespace taiko { namespace difficulty {
                            const pppp::mods::Mod* mods, size_t mod_count) {
         stars = 0.0;
         max_combo = 0;
-#if !defined(__SSE2__) && !(defined(_M_X64) && !defined(_M_ARM64EC)) &&                                      \
+#if !defined(__SSE2__) && !(defined(_M_X64) && !defined(_M_ARM64EC)) && \
     !(defined(_M_IX86_FP) && _M_IX86_FP >= 2)
         // Preserve the full evaluation on x87, where changes in register pressure can alter precision.
         TaikoDifficultyAttributes out;
@@ -358,8 +358,7 @@ namespace pppp { namespace taiko { namespace difficulty {
         c.strain_length_bonus =
             1.0 + 0.15 * pppp::utils::reverse_lerp(stamina_difficult_strains, 1000.0, 1555.0);
         double consistency_factor = 0.0;
-        double combined_rating =
-            c.combined_difficulty_value(consistency_factor, rhythm, reading, colour, stamina, true);
+        double combined_rating = c.combined_difficulty_value(consistency_factor, rhythm, reading, colour, stamina, true);
         stars = rescale(combined_rating * 1.4);
         max_combo = taiko::max_combo(pb);
 

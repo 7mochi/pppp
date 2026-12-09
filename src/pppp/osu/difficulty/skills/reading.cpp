@@ -6,8 +6,8 @@
 #include "pppp/osu/difficulty/evaluators/reading_evaluator.h"
 #include "pppp/osu/mods/osu_mod_hidden.h"
 #include "pppp/utils/difficulty_calculation_utils.h"
-#include "pppp/utils/linq/csharp.h"
 #include "pppp/utils/logistic_sum.h"
+#include "pppp/utils/linq/csharp.h"
 #include "pppp/utils/math/csharp.h"
 #include <algorithm>
 #include <cmath>
@@ -28,20 +28,12 @@ namespace pppp { namespace osu { namespace difficulty { namespace skills {
           reduced_note_count(0.0),
           reduced_duration() {
         has_hidden_mod = mods::has_hidden_body_fade(mods, mod_count);
-        has_td_mod =
-            linq::from(mods, mod_count).any(linq::bind(&pppp::mods::Mod::id, linq::_1) == pppp::mods::MOD_TD);
-        has_mg_mod =
-            linq::from(mods, mod_count).any(linq::bind(&pppp::mods::Mod::id, linq::_1) == pppp::mods::MOD_MG);
-        has_rx_mod =
-            linq::from(mods, mod_count).any(linq::bind(&pppp::mods::Mod::id, linq::_1) == pppp::mods::MOD_RX);
-        has_ap_mod =
-            linq::from(mods, mod_count).any(linq::bind(&pppp::mods::Mod::id, linq::_1) == pppp::mods::MOD_AP);
+        has_td_mod = linq::from(mods, mod_count).any(linq::bind(&pppp::mods::Mod::id, linq::_1) == pppp::mods::MOD_TD);
+        has_mg_mod = linq::from(mods, mod_count).any(linq::bind(&pppp::mods::Mod::id, linq::_1) == pppp::mods::MOD_MG);
+        has_rx_mod = linq::from(mods, mod_count).any(linq::bind(&pppp::mods::Mod::id, linq::_1) == pppp::mods::MOD_RX);
+        has_ap_mod = linq::from(mods, mod_count).any(linq::bind(&pppp::mods::Mod::id, linq::_1) == pppp::mods::MOD_AP);
         if (has_mg_mod) {
-            magnetised_strength =
-                pppp::mods::mod_magnetised(
-                    linq::from(mods, mod_count)
-                        .first(linq::bind(&pppp::mods::Mod::id, linq::_1) == pppp::mods::MOD_MG))
-                    .strength;
+            magnetised_strength = pppp::mods::mod_magnetised(linq::from(mods, mod_count).first(linq::bind(&pppp::mods::Mod::id, linq::_1) == pppp::mods::MOD_MG)).strength;
         }
     }
 

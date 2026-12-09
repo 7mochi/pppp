@@ -23,9 +23,7 @@ namespace pppp { namespace taiko { namespace difficulty { namespace skills {
             evaluators::StaminaEvaluator::evaluate_difficulty_of(current) * SKILL_MULTIPLIER;
 
         // Safely prevents previous strains from shifting as new notes are added.
-        int index = current.colour.mono_streak
-                        ? current.index - current.colour.mono_streak->first_hit_object()->index
-                        : 0;
+        int index = current.colour.mono_streak ? current.index - current.colour.mono_streak->first_hit_object()->index : 0;
         double mono_length_bonus = is_convert ? 1.0 : 1.0 + 0.5 * pppp::utils::reverse_lerp(index, 5.0, 20.0);
 
         // Mono-streak bonus is only applied to colour-based stamina to reward longer sequences of same-colour

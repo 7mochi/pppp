@@ -14,9 +14,8 @@ namespace fosu_dispatch {
         }
 #if defined(_WIN32) && (defined(_M_IX86) || defined(__i386__))
         // Windows must support saving XMM state as well as the CPU itself.
-        typedef BOOL(WINAPI * ProcessorFeature)(DWORD);
-        ProcessorFeature feature =
-            reinterpret_cast<ProcessorFeature>(fosu::internal::kernel_proc("IsProcessorFeaturePresent"));
+        typedef BOOL (WINAPI *ProcessorFeature)(DWORD);
+        ProcessorFeature feature = reinterpret_cast<ProcessorFeature>(fosu::internal::kernel_proc("IsProcessorFeaturePresent"));
         return feature && feature(10); // PF_XMMI64_INSTRUCTIONS_AVAILABLE
 #else
         return true;

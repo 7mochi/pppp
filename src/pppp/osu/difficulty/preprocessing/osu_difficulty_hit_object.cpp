@@ -3,8 +3,8 @@
 
 #include "pppp/osu/difficulty/preprocessing/osu_difficulty_hit_object.h"
 #include "pppp/beatmaps/slider_event_descriptor.h"
-#include "pppp/osu/difficulty/evaluators/reading_evaluator.h"
 #include "pppp/osu/mods/osu_mod_hidden.h"
+#include "pppp/osu/difficulty/evaluators/reading_evaluator.h"
 #include "pppp/osu/object/osu_hit_object.h"
 #include "pppp/osu/osu_beatmap.h"
 #include "pppp/osu/osu_hit_windows.h"
@@ -411,14 +411,11 @@ namespace pppp { namespace osu { namespace difficulty { namespace preprocessing 
 
         set_distances(*this, pb, pos, rate, cs);
 
-#if defined(__SSE2__) || (defined(_M_X64) && !defined(_M_ARM64EC)) || (defined(_M_IX86_FP) && _M_IX86_FP >= 2)
-        reading_distance_influence =
-            utils::smootherstep(lazy_jump_distance, 15, evaluators::DISTANCE_INFLUENCE_THRESHOLD);
+#if defined(__SSE2__) || (defined(_M_X64) && !defined(_M_ARM64EC)) || \
+    (defined(_M_IX86_FP) && _M_IX86_FP >= 2)
+        reading_distance_influence = utils::smootherstep(lazy_jump_distance, 15, evaluators::DISTANCE_INFLUENCE_THRESHOLD);
         reading_stack_factor = utils::smootherstep(lazy_jump_distance, 0, NORMALISED_RADIUS);
-        previous_double_tap_feasibility = object_index >= 1
-                                              ? static_cast<const OsuDifficultyHitObject*>(previous(0))
-                                                    ->calculate_double_tap_feasibility(this)
-                                              : 0.0;
+        previous_double_tap_feasibility = object_index >= 1 ? static_cast<const OsuDifficultyHitObject*>(previous(0))->calculate_double_tap_feasibility(this) : 0.0;
         reading_alternating_angle = utils::PI_D;
         if (object_index >= 3 && angle.has_value()) {
             const OsuDifficultyHitObject& a = *static_cast<const OsuDifficultyHitObject*>(previous(2));
@@ -429,10 +426,8 @@ namespace pppp { namespace osu { namespace difficulty { namespace preprocessing 
                 difference += std::fabs(angle.value() - b.angle.value());
 
                 double weight = 1.0;
-                weight *= utils::reverse_lerp(
-                    std::min(a.angle.value(), b.angle.value()) * 180.0 / utils::PI_D, 20, 5);
-                weight *= utils::reverse_lerp(
-                    std::max(a.angle.value(), b.angle.value()) * 180.0 / utils::PI_D, 60, 120);
+                weight *= utils::reverse_lerp(std::min(a.angle.value(), b.angle.value()) * 180.0 / utils::PI_D, 20, 5);
+                weight *= utils::reverse_lerp(std::max(a.angle.value(), b.angle.value()) * 180.0 / utils::PI_D, 60, 120);
                 reading_alternating_angle = math::lerp_dotnet(utils::PI_D, 0.1 * difference, weight);
             }
         }

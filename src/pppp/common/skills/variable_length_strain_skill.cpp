@@ -3,8 +3,8 @@
 
 #include "pppp/common/skills/variable_length_strain_skill.h"
 #include "pppp/utils/difficulty_calculation_utils.h"
-#include "pppp/utils/linq/csharp.h"
 #include "pppp/utils/logistic_sum.h"
+#include "pppp/utils/linq/csharp.h"
 #include "pppp/utils/math/csharp.h"
 #include "pppp/utils/search/csharp.h"
 #include <algorithm>

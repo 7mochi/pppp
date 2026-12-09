@@ -13,9 +13,8 @@ namespace pppp { namespace mania { namespace difficulty { namespace evaluators {
         return evaluate_difficulty_of(current, 0);
     }
 
-    double
-    OverallStrainEvaluator::evaluate_difficulty_of(const preprocessing::ManiaDifficultyHitObject& current,
-                                                   double* individual_difficulty) {
+    double OverallStrainEvaluator::evaluate_difficulty_of(const preprocessing::ManiaDifficultyHitObject& current,
+                                                           double* individual_difficulty) {
         const double start_time = current.start_time;
         const double end_time = current.end_time;
         bool is_overlapping = false;

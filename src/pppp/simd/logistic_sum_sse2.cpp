@@ -1,8 +1,8 @@
 // Copyright (c) ppy Pty Ltd <contact@ppy.sh>. Licensed under the MIT Licence.
 // See the LICENCE file in the repository root for full licence text.
 
-#include "pppp/utils/difficulty_calculation_utils.h"
 #include "pppp/utils/logistic_sum.h"
+#include "pppp/utils/difficulty_calculation_utils.h"
 #include <cmath>
 #include <emmintrin.h>
 

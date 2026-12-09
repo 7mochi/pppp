@@ -20,8 +20,8 @@
 #ifndef NOMINMAX
 #define NOMINMAX
 #endif
-#include <fosu/windows_compat.h>
 #include <windows.h>
+#include <fosu/windows_compat.h>
 #else
 #include <fcntl.h>
 #include <sys/stat.h>
@@ -72,21 +72,20 @@ namespace fosu {
             if (ansi) {
                 char* local = wide_to_ansi(wide);
                 if (local) {
-                    file = CreateFileA(local, GENERIC_READ, FILE_SHARE_READ | FILE_SHARE_WRITE, 0,
-                                       OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL | FILE_FLAG_SEQUENTIAL_SCAN, 0);
+                    file = CreateFileA(local, GENERIC_READ, FILE_SHARE_READ | FILE_SHARE_WRITE, 0, OPEN_EXISTING,
+                                       FILE_ATTRIBUTE_NORMAL | FILE_FLAG_SEQUENTIAL_SCAN, 0);
                     const DWORD error = GetLastError();
                     delete[] local;
                     SetLastError(error);
                 }
             } else {
-                typedef HANDLE(WINAPI * CreateFileWide)(LPCWSTR, DWORD, DWORD, LPSECURITY_ATTRIBUTES, DWORD,
-                                                        DWORD, HANDLE);
+                typedef HANDLE (WINAPI *CreateFileWide)(LPCWSTR, DWORD, DWORD, LPSECURITY_ATTRIBUTES, DWORD, DWORD,
+                                                       HANDLE);
                 CreateFileWide create_file = reinterpret_cast<CreateFileWide>(kernel_proc("CreateFileW"));
                 if (create_file) {
-                    file = create_file(
-                        wide, GENERIC_READ, FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE, 0,
-                        OPEN_EXISTING,
-                        FILE_ATTRIBUTE_NORMAL | FILE_FLAG_SEQUENTIAL_SCAN | FILE_FLAG_BACKUP_SEMANTICS, 0);
+                    file = create_file(wide, GENERIC_READ, FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE,
+                                       0, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL | FILE_FLAG_SEQUENTIAL_SCAN |
+                                       FILE_FLAG_BACKUP_SEMANTICS, 0);
                 } else {
                     SetLastError(ERROR_CALL_NOT_IMPLEMENTED);
                 }

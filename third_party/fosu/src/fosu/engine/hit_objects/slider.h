@@ -122,8 +122,9 @@ namespace fosu { namespace internal {
 #else
         const __m128i zero = constants.zero;
 #endif
-        const __m128i placed = _mm_shuffle_epi8(
-            _mm_sub_epi8(input, zero), _mm_load_si128(reinterpret_cast<const __m128i*>(shuffle.bytes)));
+        const __m128i placed =
+            _mm_shuffle_epi8(_mm_sub_epi8(input, zero),
+                             _mm_load_si128(reinterpret_cast<const __m128i*>(shuffle.bytes)));
         const __m128i coordinates =
             _mm_madd_epi16(_mm_maddubs_epi16(placed, constants.pair_weights), constants.word_weights);
         const __m128 positions = _mm_cvtepi32_ps(coordinates);
@@ -247,18 +248,11 @@ namespace fosu { namespace internal {
             (((second_x_digits - 1) | (second_y_digits - 1)) <= 3) &
             static_cast<bool>((pipes >> first_end) & (colons >> second_colon) & (ends >> second_end) & 1);
 #if FOSU_SIMD_SSSE3
-        const SliderPointShuffle& first_shuffle =
-            kSliderPointShuffles[(first_x_digits - 1) * 4 + first_y_digits - 1];
-        const SliderPointShuffle& second_shuffle =
-            kSliderPointShuffles[((second_x_digits - 1) & 3) * 4 + ((second_y_digits - 1) & 3)];
-        const __m128i first_digits =
-            _mm_shuffle_epi8(_mm_sub_epi8(load16(p), constants.zero),
-                             _mm_load_si128(reinterpret_cast<const __m128i*>(first_shuffle.bytes)));
-        const __m128i second_digits =
-            _mm_shuffle_epi8(_mm_sub_epi8(load16(p + first_end), constants.zero),
-                             _mm_load_si128(reinterpret_cast<const __m128i*>(second_shuffle.bytes)));
-        const __m128 positions =
-            _mm_cvtepi32_ps(decimal_groups(_mm_unpacklo_epi64(first_digits, second_digits)));
+        const SliderPointShuffle& first_shuffle = kSliderPointShuffles[(first_x_digits - 1) * 4 + first_y_digits - 1];
+        const SliderPointShuffle& second_shuffle = kSliderPointShuffles[((second_x_digits - 1) & 3) * 4 + ((second_y_digits - 1) & 3)];
+        const __m128i first_digits = _mm_shuffle_epi8(_mm_sub_epi8(load16(p), constants.zero), _mm_load_si128(reinterpret_cast<const __m128i*>(first_shuffle.bytes)));
+        const __m128i second_digits = _mm_shuffle_epi8(_mm_sub_epi8(load16(p + first_end), constants.zero), _mm_load_si128(reinterpret_cast<const __m128i*>(second_shuffle.bytes)));
+        const __m128 positions = _mm_cvtepi32_ps(decimal_groups(_mm_unpacklo_epi64(first_digits, second_digits)));
         // The array has a spare slot for an absent second point; its widths are wrapped into the
         // table's range.
         std::memcpy(&beatmap.slider_points[slider_point_count], &positions, sizeof(positions));

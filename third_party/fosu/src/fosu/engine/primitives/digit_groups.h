@@ -11,9 +11,8 @@ namespace fosu { namespace internal {
         const __m128i mask = _mm_loadu_si128(reinterpret_cast<const __m128i*>(indices));
         const __m128i high = _mm_cmpgt_epi8(mask, _mm_set1_epi8(15));
         const __m128i invalid = _mm_set1_epi8(static_cast<char>(0x80));
-        return _mm_or_si128(
-            _mm_shuffle_epi8(bytes.low, _mm_or_si128(mask, _mm_and_si128(high, invalid))),
-            _mm_shuffle_epi8(bytes.high, _mm_or_si128(mask, _mm_andnot_si128(high, invalid))));
+        return _mm_or_si128(_mm_shuffle_epi8(bytes.low, _mm_or_si128(mask, _mm_and_si128(high, invalid))),
+                            _mm_shuffle_epi8(bytes.high, _mm_or_si128(mask, _mm_andnot_si128(high, invalid))));
     }
     inline __m128i decimal_groups(__m128i digits) {
         const __m128i pairs = _mm_setr_epi8(10, 1, 10, 1, 10, 1, 10, 1, 10, 1, 10, 1, 10, 1, 10, 1);

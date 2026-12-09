@@ -126,6 +126,8 @@ namespace pppp { namespace osu { namespace difficulty { namespace preprocessing 
         // Invariant distance factors reused by neighbouring reading evaluations.
         double reading_distance_influence;
         double reading_stack_factor;
+        double reading_alternating_angle;
+        double previous_double_tap_feasibility;
 #endif
 
         OsuDifficultyHitObject(const object::OsuHitObject& object, const object::OsuHitObject& last,

@@ -97,6 +97,13 @@ namespace pppp { namespace osu { namespace difficulty { namespace evaluators {
                 return 1.0;
             }
 
+#if defined(__SSE2__) || (defined(_M_X64) && !defined(_M_ARM64EC)) || \
+    (defined(_M_IX86_FP) && _M_IX86_FP >= 2)
+            const double current_angle = current.angle.value();
+            const double maximum_angle = math::degrees_to_radians(30);
+            const double maximum_angle_cosine = std::cos(3.0 * maximum_angle);
+#endif
+
             double constant_angle_count = 0.0;
             int index = 0;
             double current_time_gap = 0.0;
@@ -118,9 +125,20 @@ namespace pppp { namespace osu { namespace difficulty { namespace evaluators {
                                               minimum_angle_relevancy_time);
 
                 if (loop_obj->angle.has_value()) {
+#if defined(__SSE2__) || (defined(_M_X64) && !defined(_M_ARM64EC)) || \
+    (defined(_M_IX86_FP) && _M_IX86_FP >= 2)
+                    double angle_difference = std::fabs(current_angle - loop_obj->angle.value());
+#else
                     double angle_difference = std::fabs(current.angle.value() - loop_obj->angle.value());
+#endif
                     double angle_difference_alternating = utils::PI_D;
 
+#if defined(__SSE2__) || (defined(_M_X64) && !defined(_M_ARM64EC)) || \
+    (defined(_M_IX86_FP) && _M_IX86_FP >= 2)
+                    if (loop_obj_prev2) {
+                        angle_difference_alternating = loop_obj_prev2->reading_alternating_angle;
+                    }
+#else
                     if (loop_obj_prev1 && loop_obj_prev2) {
                         if (loop_obj_prev0->angle.has_value() && loop_obj_prev1->angle.has_value() &&
                             loop_obj_prev2->angle.has_value()) {
@@ -147,6 +165,7 @@ namespace pppp { namespace osu { namespace difficulty { namespace evaluators {
                                 math::lerp_dotnet(utils::PI_D, 0.1 * angle_difference_alternating, weight);
                         }
                     }
+#endif
 
 #if defined(__SSE2__) || (defined(_M_X64) && !defined(_M_ARM64EC)) || \
     (defined(_M_IX86_FP) && _M_IX86_FP >= 2)
@@ -156,11 +175,19 @@ namespace pppp { namespace osu { namespace difficulty { namespace evaluators {
                                                               preprocessing::NORMALISED_RADIUS);
 #endif
 
+#if defined(__SSE2__) || (defined(_M_X64) && !defined(_M_ARM64EC)) || \
+    (defined(_M_IX86_FP) && _M_IX86_FP >= 2)
+                    double angle = std::min(angle_difference, angle_difference_alternating) * stack_factor;
+                    double cosine = angle < maximum_angle ? (angle == 0.0 ? 1.0 : std::cos(3.0 * angle))
+                                                          : maximum_angle_cosine;
+                    constant_angle_count += cosine * long_interval_factor;
+#else
                     constant_angle_count +=
                         std::cos(3.0 * std::min(math::degrees_to_radians(30),
                                                 std::min(angle_difference, angle_difference_alternating) *
                                                     stack_factor)) *
                         long_interval_factor;
+#endif
                 }
 
                 current_time_gap = current.start_time - loop_obj->start_time;

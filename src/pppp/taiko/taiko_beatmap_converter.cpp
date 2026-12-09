@@ -184,9 +184,14 @@ namespace pppp { namespace taiko {
             }
         }
 
-        std::vector<TaikoHitObject> sorted =
-            linq::from(pb.objects).order_by(linq::bind(&TaikoHitObject::time, linq::_1)).to_list();
-        pb.objects.swap(sorted);
+        for (size_t i = 1; i < pb.objects.size(); i++) {
+            if (!(pb.objects[i - 1].time <= pb.objects[i].time)) {
+                std::vector<TaikoHitObject> sorted =
+                    linq::from(pb.objects).order_by(linq::bind(&TaikoHitObject::time, linq::_1)).to_list();
+                pb.objects.swap(sorted);
+                break;
+            }
+        }
 
         if (beatmap.mode == 0) {
             // Post processing step to transform standard slider velocity changes into scroll speed changes

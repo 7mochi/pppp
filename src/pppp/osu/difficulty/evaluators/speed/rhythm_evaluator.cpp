@@ -243,7 +243,15 @@ namespace pppp { namespace osu { namespace difficulty { namespace evaluators { n
                     }
 
                     // scale down the difficulty if the object is double-tappable
+#if defined(__SSE2__) || (defined(_M_X64) && !defined(_M_ARM64EC)) || \
+    (defined(_M_IX86_FP) && _M_IX86_FP >= 2)
+                    double double_tap_feasibility = curr_obj->index == prev_obj->index + 1
+                        ? curr_obj->previous_double_tap_feasibility
+                        : prev_obj->calculate_double_tap_feasibility(curr_obj);
+                    effective_difficulty *= 1.0 - double_tap_feasibility * 0.75;
+#else
                     effective_difficulty *= 1.0 - prev_obj->calculate_double_tap_feasibility(curr_obj) * 0.75;
+#endif
 
                     if (island->delta_count > 1) {
                         rhythm_complexity_sum +=

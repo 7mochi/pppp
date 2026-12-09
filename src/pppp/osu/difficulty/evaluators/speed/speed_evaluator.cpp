@@ -28,7 +28,12 @@ namespace pppp { namespace osu { namespace difficulty { namespace evaluators { n
 
         const preprocessing::OsuDifficultyHitObject* next =
             static_cast<const preprocessing::OsuDifficultyHitObject*>(current.next(0));
+#if defined(__SSE2__) || (defined(_M_X64) && !defined(_M_ARM64EC)) || \
+    (defined(_M_IX86_FP) && _M_IX86_FP >= 2)
+        double double_tap_feasibility = 1.0 - (next ? next->previous_double_tap_feasibility : 0.0);
+#else
         double double_tap_feasibility = 1.0 - current.calculate_double_tap_feasibility(next);
+#endif
 
         // Cap deltatime to the OD 300 hitwindow.
         // 0.93 is derived from making sure 260bpm OD8 streams aren't nerfed harshly, whilst 0.92 limits

@@ -19,7 +19,7 @@ namespace pppp { namespace taiko { namespace difficulty { namespace skills {
             return 0.0;
         }
 
-        int index = current.colour.mono_streak ? current.colour.mono_streak->index_of(&current) : 0;
+        int index = current.colour.mono_streak ? current.index - current.colour.mono_streak->first_hit_object()->index : 0;
 
         current_strain *= pppp::utils::logistic(index, 4.0, -1.0 / 25.0, 0.5) + 0.5;
         current_strain *= strain_decay_base();

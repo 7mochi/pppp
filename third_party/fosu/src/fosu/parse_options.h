@@ -15,7 +15,7 @@ namespace fosu {
         kSectionColours = 1u << 7,
         kSectionHitObjects = 1u << 8,
         kAllSections = kSectionGeneral | kSectionEditor | kSectionMetadata | kSectionDifficulty |
-            kSectionEvents | kSectionTimingPoints | kSectionColours | kSectionHitObjects
+                       kSectionEvents | kSectionTimingPoints | kSectionColours | kSectionHitObjects
     };
 
     // Whose behaviour to follow where osu!stable and osu!lazer parse a map

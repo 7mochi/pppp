@@ -1,6 +1,52 @@
-.venv/
-csharp/**/bin/
-csharp/**/obj/
-__pycache__/
+# vscode
+.vscode/*
+!.vscode/settings.json
+!.vscode/tasks.json
+
+# rider
+.idea/
+*.sln.DotSettings.user
+
+# visual studio
+.vs/
+
+# zed
+.zed/*
+!.zed/tasks.json
+
+# pppp
+build/
+build_*/
+.xmake/
+compile_commands.json
+
+# cmake
+CMakeUserPresets.json
+Testing/
+
+# direnv
+.direnv
+
+# local caches
+.cache/
 .mypy_cache/
 .pytest_cache/
+.ruff_cache/
+
+# python
+.venv/
+__pycache__/
+*.py[cod]
+
+# commandcode
+.commandcode/
+
+# .NET
+!csharp/build/
+reference/**/bin/
+reference/**/obj/
+csharp/**/bin/
+csharp/**/obj/
+csharp/native/
+*.nupkg
+artifacts/

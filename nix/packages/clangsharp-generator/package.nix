@@ -12,7 +12,6 @@
 let
   version = "22.1.8";
 
-  # nuget calls platforms RIDs
   runtimeId =
     {
       x86_64-linux = "linux-x64";
@@ -40,7 +39,7 @@ stdenv.mkDerivation {
       .${runtimeId};
   };
 
-  # autoPatchelfHook is ELF-only.
+  # autoPatchelfHook is ELF-only
   nativeBuildInputs = [
     unzip
     makeWrapper
@@ -48,7 +47,6 @@ stdenv.mkDerivation {
   ++ lib.optionals stdenv.hostPlatform.isLinux [ autoPatchelfHook ]
   ++ lib.optionals stdenv.hostPlatform.isDarwin [ stdenv.cc.bintools ];
 
-  # what the bundled libClangSharp links against
   buildInputs = [
     zlib
     zstd
@@ -58,7 +56,7 @@ stdenv.mkDerivation {
   dontBuild = true;
   dontConfigure = true;
 
-  # the package expects homebrew and a versioned dylib name
+  # Homebrew zstd path and versioned dylib
   postFixup = lib.optionalString stdenv.hostPlatform.isDarwin ''
     ln -s libClangSharp.dylib $out/lib/libClangSharp.${version}.dylib
     install_name_tool -change /opt/homebrew/opt/zstd/lib/libzstd.1.dylib \
@@ -79,7 +77,7 @@ stdenv.mkDerivation {
     cp -r source/tools/any/${runtimeId}/. $out/lib/
 
     ${lib.optionalString stdenv.hostPlatform.isLinux ''
-      # the binary wants libclang.so.22.1; the package ships only libclang.so
+      # The binary expects libclang.so.22.1
       ln -s libclang.so $out/lib/libclang.so.22.1
     ''}
 

@@ -1,0 +1,22 @@
+osu file format v14
+
+[General]
+Mode: 0
+StackLeniency: 2.0
+
+[Difficulty]
+HPDrainRate: 15
+CircleSize: 15
+OverallDifficulty: 15
+ApproachRate: 15
+SliderMultiplier: 2.0
+SliderTickRate: 2
+
+[Events]
+2,2000,2100
+2,1000,3000
+
+[HitObjects]
+ 256,192,5000,1,0
+100,100,4000,1,0
+256,192,3000,2,0,B|300:100|350:100,1,100

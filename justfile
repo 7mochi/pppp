@@ -1,0 +1,191 @@
+# List recipes
+default:
+    @just --list
+
+[private]
+_check-mode mode:
+    @case "{{mode}}" in debug|releasedbg|minsizerel|release) ;; *) echo "invalid mode: {{mode}} (expected debug, releasedbg, minsizerel or release)"; exit 1 ;; esac
+
+[private]
+_check-isa isa:
+    @case "{{isa}}" in auto|scalar|sse2|ssse3|avx2|neon) ;; *) echo "invalid isa: {{isa}} (expected auto, scalar, sse2, ssse3, avx2 or neon)"; exit 1 ;; esac
+
+[private]
+_check-artifact artifact:
+    @case "{{artifact}}" in core|python|csharp) ;; *) echo "invalid artifact: {{artifact}} (expected core, python or csharp)"; exit 1 ;; esac
+
+[private]
+_check-part part:
+    @case "{{part}}" in patch|minor|major) ;; *) echo "invalid part: {{part}} (expected patch, minor or major)"; exit 1 ;; esac
+
+[private]
+_check-main:
+    @test "$(git branch --show-current)" = main || { echo "error: bump must run on main"; exit 1; }
+
+[private]
+_check-clean:
+    @test -z "$(git status --porcelain --untracked-files=no)" || { echo "error: tracked or staged changes must be committed first"; exit 1; }
+
+# Configure for the host
+configure mode="debug" isa="auto": (_check-mode mode) (_check-isa isa)
+    @isa={{isa}}; if [ "$isa" = auto ]; then unset isa; fi; xmake f -y -c -p linux -a x86_64 --toolchain=gcc -m {{mode}} --pppp_warnings_as_errors=y ${isa:+--pppp_isa=$isa}
+
+# Configure for Windows 2000 (32-bit)
+[group('legacy-windows')]
+configure-windows-2k mode="debug": (_check-mode mode)
+    @command -v i686-w64-mingw32-gcc >/dev/null || { echo "i686-w64-mingw32-gcc not found; run: nix develop .#legacyWindows"; exit 1; }
+    xmake f -y -c -p mingw -a i386 -m {{mode}} --pppp_warnings_as_errors=y --pppp_legacy_windows=y --pppp_x86_baseline=x87 --pppp_isa=scalar --mingw="$(dirname "$(dirname "$(command -v i686-w64-mingw32-gcc)")")"
+
+# Configure for Windows XP x64 (64-bit)
+[group('legacy-windows')]
+configure-windows-xp-x64 mode="debug": (_check-mode mode)
+    @command -v x86_64-w64-mingw32-gcc >/dev/null || { echo "x86_64-w64-mingw32-gcc not found; run: nix develop .#legacyWindows"; exit 1; }
+    xmake f -y -c -p mingw -a x86_64 -m {{mode}} --pppp_warnings_as_errors=y --pppp_legacy_windows=y --mingw="$(dirname "$(dirname "$(command -v x86_64-w64-mingw32-gcc)")")"
+
+# Configure for macOS
+[group('macos')]
+configure-macos mode="debug": (_check-mode mode)
+    @command -v xcrun >/dev/null || { echo "Xcode command line tools not found; install them with: xcode-select --install"; exit 1; }
+    xmake f -y -c -p macosx -m {{mode}} --pppp_warnings_as_errors=y
+
+# Configure for aarch64 cross (NEON)
+[group('aarch64')]
+configure-aarch64 mode="debug": (_check-mode mode)
+    @command -v aarch64-unknown-linux-gnu-g++ >/dev/null || { echo "aarch64 cross compiler not found; run: nix develop .#aarch64Cross"; exit 1; }
+    @bin=$(dirname "$(command -v aarch64-unknown-linux-gnu-g++)"); xmake f -y -c -p cross -a aarch64 --toolchain=cross --cross=aarch64-unknown-linux-gnu- --bin="$bin" -m {{mode}} --pppp_warnings_as_errors=y --pppp_isa=neon -o build/cross
+
+# Build for the host
+build mode="debug" isa="auto": (configure mode isa)
+    xmake -y
+
+# Build for Windows 2000 (32-bit)
+[group('legacy-windows')]
+build-windows-2k mode="debug": (configure-windows-2k mode)
+    xmake -y
+
+# Build for Windows XP x64 (64-bit)
+[group('legacy-windows')]
+build-windows-xp-x64 mode="debug": (configure-windows-xp-x64 mode)
+    xmake -y
+
+# Build for macOS
+[group('macos')]
+build-macos mode="debug": (configure-macos mode)
+    xmake -y
+
+# Build the aarch64 test binary
+[group('aarch64')]
+build-aarch64 mode="debug": (configure-aarch64 mode)
+    xmake -y pppp_tests
+
+# Test on the host
+test mode="debug" isa="auto": (build mode isa)
+    xmake run pppp_tests
+    xmake run pppp_capi_c_tests
+
+# Test on Windows 2000
+[group('legacy-windows')]
+test-windows-2k mode="debug": (build-windows-2k mode)
+    xmake run pppp_tests
+
+# Test on Windows XP x64
+[group('legacy-windows')]
+test-windows-xp-x64 mode="debug": (build-windows-xp-x64 mode)
+    xmake run pppp_tests
+
+# Test on macOS
+[group('macos')]
+test-macos mode="debug": (build-macos mode)
+    xmake run pppp_tests
+    xmake run pppp_capi_c_tests
+
+# Test on aarch64 under qemu-aarch64
+[group('aarch64')]
+test-aarch64 mode="debug": (build-aarch64 mode)
+    @bin=$(find build/cross -type f -name pppp_tests | head -1); \
+    sysroot=$(aarch64-unknown-linux-gnu-g++ -print-sysroot); \
+    qemu-aarch64 -L "$sysroot" "$bin"
+
+# Test the Python bindings
+test-python mode="debug": (build mode)
+    python3 -m pytest python/tests -q
+
+# Build the C# bindings
+build-csharp:
+    dotnet build csharp/Pppp.csproj
+
+# Test the C# bindings
+test-csharp mode="debug": (build mode)
+    dotnet test csharp/tests/Pppp.Tests.csproj -p:PpppBuildMode={{mode}}
+
+# Bump and tag a release
+bump artifact part="patch": (_check-artifact artifact) (_check-part part) _check-main _check-clean
+    bump-my-version bump --config-file .bumpversion/{{artifact}}.toml {{part}}
+    @tag=$(git tag --points-at HEAD | grep -E '^(core|py|cs)-v' | head -1); \
+      test -n "$tag" || { echo "error: bumpversion didn't create a release tag"; exit 1; }; \
+      echo "Created $tag. Review it, then push:"; \
+      echo "  git push origin HEAD $tag"
+
+# Remove build outputs
+clean:
+    xmake clean
+
+# Format the C++ sources
+format:
+    find include src tests -type f \( -name '*.h' -o -name '*.cpp' \) -print0 | xargs -0 clang-format -i
+    find include src tests -type f -name '*.inl' -print0 | xargs -0 clang-format -i --sort-includes=false
+
+# Format the Python sources
+format-python:
+    ruff format python tools
+
+# Check the C++ formatting
+check-format:
+    find include src tests -type f \( -name '*.h' -o -name '*.cpp' \) -print0 | xargs -0 clang-format --dry-run --Werror
+    find include src tests -type f -name '*.inl' -print0 | xargs -0 clang-format --dry-run --Werror --sort-includes=false
+
+# Check the Python formatting
+check-python-format:
+    ruff format --check python tools
+
+# Compile every public header on its own
+check-headers:
+    xmake check_headers
+
+# Run clang-tidy
+check-tidy: configure
+    xmake check clang.tidy
+
+# Check Python types
+check-python:
+    python3 -m mypy
+
+# Run all checks
+check: check-format check-python-format check-headers check-tidy check-python
+
+# Rebuild mods.json from the C# reference
+fetch-mods:
+    python3 codegen/mods/fetch_mods.py
+
+# Regenerate the mods tables
+generate-mods:
+    python3 codegen/mods/gen_mods.py
+    clang-format -i src/pppp/mods/generated_mods.h src/pppp/mods/generated_mods.cpp
+
+# Regenerate parity.json from the C# reference
+generate-parity-tests:
+    python3 tests/parity/gen_parity.py
+
+# Regenerate the Python ctypes bindings
+generate-python:
+    ctypesgen --no-embed-preamble -l pppp_c --strip-build-path "$PWD" --header-template /dev/null -I include -o python/pppp/_ctypes/_native.py include/pppp/capi.h
+
+# Regenerate the C# P/Invoke bindings
+generate-csharp:
+    # ClangSharp exits with the number of warnings
+    # The visibility warnings from capi.h are expected
+    @resource="$(clang -print-resource-dir)"; \
+      ClangSharpPInvokeGenerator -f include/pppp/capi.h -I include -I "$resource/include" \
+        -n Pppp -m Native -o csharp/Generated/Native.g.cs -l pppp_c -c codegen=compatible \
+        -was "*=internal" -wu "*=System.Runtime.CompilerServices" \
+        --resource-directory "$resource" || test -s csharp/Generated/Native.g.cs

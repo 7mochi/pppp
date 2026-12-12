@@ -19,6 +19,13 @@ namespace Pppp
         Pppp_Failure = 127,
     }
 
+    [NativeTypeName("unsigned int")]
+    internal enum PpppClient : uint
+    {
+        Pppp_Stable = 0,
+        Pppp_Lazer = 1,
+    }
+
     internal partial struct PpppBeatmap
     {
     }
@@ -398,20 +405,24 @@ namespace Pppp
 
         [DllImport("pppp_c", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         [return: NativeTypeName("const char *")]
-        public static extern sbyte* Pppp_Backend();
+        public static extern sbyte* Pppp_ParserBackend();
+
+        [DllImport("pppp_c", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
+        [return: NativeTypeName("const char *")]
+        public static extern sbyte* Pppp_MathBackend();
 
         [DllImport("pppp_c", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         [return: NativeTypeName("const char *")]
         public static extern sbyte* Pppp_ErrorHandler_GetLastMessage();
 
         [DllImport("pppp_c", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
-        public static extern PpppErrorCode Pppp_Beatmap_CreateFromFile([NativeTypeName("const char *")] sbyte* path, PpppNativeBeatmap* @out);
+        public static extern PpppErrorCode Pppp_Beatmap_CreateFromFile([NativeTypeName("const char *")] sbyte* path, PpppClient client, PpppNativeBeatmap* @out);
 
         [DllImport("pppp_c", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
-        public static extern PpppErrorCode Pppp_Beatmap_CreateFromText([NativeTypeName("const char *")] sbyte* text, PpppNativeBeatmap* @out);
+        public static extern PpppErrorCode Pppp_Beatmap_CreateFromText([NativeTypeName("const char *")] sbyte* text, PpppClient client, PpppNativeBeatmap* @out);
 
         [DllImport("pppp_c", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
-        public static extern PpppErrorCode Pppp_Beatmap_CreateFromBytes([NativeTypeName("const void *")] void* data, [NativeTypeName("size_t")] UIntPtr size, PpppNativeBeatmap* @out);
+        public static extern PpppErrorCode Pppp_Beatmap_CreateFromBytes([NativeTypeName("const void *")] void* data, [NativeTypeName("size_t")] UIntPtr size, PpppClient client, PpppNativeBeatmap* @out);
 
         [DllImport("pppp_c", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         public static extern PpppErrorCode Pppp_Beatmap_GetTitle(PpppBeatmap* beatmap, [NativeTypeName("char *")] sbyte* buffer, [NativeTypeName("PpppInt32 *")] int* size);
@@ -424,6 +435,24 @@ namespace Pppp
 
         [DllImport("pppp_c", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         public static extern void Pppp_Beatmap_Destroy(PpppBeatmap* beatmap);
+
+        [DllImport("pppp_c", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
+        public static extern PpppErrorCode Pppp_Beatmap_GetDefaultManiaKeyCount(PpppBeatmap* beatmap, [NativeTypeName("PpppInt32 *")] int* @out);
+
+        [DllImport("pppp_c", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
+        public static extern PpppErrorCode Pppp_Beatmap_CalculateOsuVisibilityStarRatings(PpppBeatmap* beatmap, [NativeTypeName("PpppUint32")] uint base_mods, double* stars);
+
+        [DllImport("pppp_c", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
+        public static extern PpppErrorCode Pppp_Beatmap_CalculateManiaRateStarRatings(PpppBeatmap* beatmap, [NativeTypeName("PpppUint32")] uint key_mod, double* stars);
+
+        [DllImport("pppp_c", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
+        public static extern PpppErrorCode Pppp_Beatmap_CalculateTaikoModGroupStarRatings(PpppBeatmap* beatmap, double* stars);
+
+        [DllImport("pppp_c", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
+        public static extern PpppErrorCode Pppp_Beatmap_CalculateCatchModGroupStarRatings(PpppBeatmap* beatmap, double* stars);
+
+        [DllImport("pppp_c", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
+        public static extern PpppErrorCode Pppp_Beatmap_CalculateOsuRateVisibilityStarRatings(PpppBeatmap* beatmap, [NativeTypeName("PpppUint32")] uint difficulty_mod, double* stars);
 
         [DllImport("pppp_c", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         public static extern PpppErrorCode Pppp_Ruleset_CreateFromId([NativeTypeName("PpppInt32")] int id, PpppNativeRuleset* @out);
@@ -474,6 +503,9 @@ namespace Pppp
         public static extern PpppErrorCode Pppp_OsuDifficultyCalculator_Calculate(PpppOsuDifficultyCalculator* calculator, PpppMods* mods, PpppOsuDifficultyAttributes* @out);
 
         [DllImport("pppp_c", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
+        public static extern PpppErrorCode Pppp_OsuDifficultyCalculator_CalculateSummary(PpppOsuDifficultyCalculator* calculator, PpppMods* mods, double* stars, [NativeTypeName("PpppInt32 *")] int* max_combo);
+
+        [DllImport("pppp_c", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         public static extern PpppErrorCode Pppp_OsuDifficultyCalculator_CalculateTimed(PpppOsuDifficultyCalculator* calculator, PpppMods* mods, PpppTimedResult** @out);
 
         [DllImport("pppp_c", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
@@ -493,6 +525,9 @@ namespace Pppp
 
         [DllImport("pppp_c", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         public static extern PpppErrorCode Pppp_TaikoDifficultyCalculator_Calculate(PpppTaikoDifficultyCalculator* calculator, PpppMods* mods, PpppTaikoDifficultyAttributes* @out);
+
+        [DllImport("pppp_c", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
+        public static extern PpppErrorCode Pppp_TaikoDifficultyCalculator_CalculateSummary(PpppTaikoDifficultyCalculator* calculator, PpppMods* mods, double* stars, [NativeTypeName("PpppInt32 *")] int* max_combo);
 
         [DllImport("pppp_c", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         public static extern PpppErrorCode Pppp_TaikoDifficultyCalculator_CalculateTimed(PpppTaikoDifficultyCalculator* calculator, PpppMods* mods, PpppTimedResult** @out);
@@ -516,6 +551,9 @@ namespace Pppp
         public static extern PpppErrorCode Pppp_CatchDifficultyCalculator_Calculate(PpppCatchDifficultyCalculator* calculator, PpppMods* mods, PpppCatchDifficultyAttributes* @out);
 
         [DllImport("pppp_c", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
+        public static extern PpppErrorCode Pppp_CatchDifficultyCalculator_CalculateSummary(PpppCatchDifficultyCalculator* calculator, PpppMods* mods, double* stars, [NativeTypeName("PpppInt32 *")] int* max_combo);
+
+        [DllImport("pppp_c", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         public static extern PpppErrorCode Pppp_CatchDifficultyCalculator_CalculateTimed(PpppCatchDifficultyCalculator* calculator, PpppMods* mods, PpppTimedResult** @out);
 
         [DllImport("pppp_c", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
@@ -535,6 +573,9 @@ namespace Pppp
 
         [DllImport("pppp_c", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         public static extern PpppErrorCode Pppp_ManiaDifficultyCalculator_Calculate(PpppManiaDifficultyCalculator* calculator, PpppMods* mods, PpppManiaDifficultyAttributes* @out);
+
+        [DllImport("pppp_c", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
+        public static extern PpppErrorCode Pppp_ManiaDifficultyCalculator_CalculateSummary(PpppManiaDifficultyCalculator* calculator, PpppMods* mods, double* stars, [NativeTypeName("PpppInt32 *")] int* max_combo);
 
         [DllImport("pppp_c", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         public static extern PpppErrorCode Pppp_ManiaDifficultyCalculator_CalculateTimed(PpppManiaDifficultyCalculator* calculator, PpppMods* mods, PpppTimedResult** @out);
@@ -652,23 +693,5 @@ namespace Pppp
 
         [DllImport("pppp_c", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         public static extern void Pppp_Strains_Destroy(PpppStrains* strains);
-
-        [DllImport("pppp_c", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
-        public static extern PpppErrorCode Pppp_Beatmap_GetDefaultManiaKeyCount(PpppBeatmap* beatmap, [NativeTypeName("PpppInt32 *")] int* @out);
-
-        [DllImport("pppp_c", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
-        public static extern PpppErrorCode Pppp_Beatmap_CalculateOsuVisibilityStars(PpppBeatmap* beatmap, [NativeTypeName("PpppUint32")] uint base_mods, double* stars);
-
-        [DllImport("pppp_c", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
-        public static extern PpppErrorCode Pppp_Beatmap_CalculateManiaRateStars(PpppBeatmap* beatmap, [NativeTypeName("PpppUint32")] uint key_mod, double* stars);
-
-        [DllImport("pppp_c", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
-        public static extern PpppErrorCode Pppp_Beatmap_CalculateTaikoGroupStars(PpppBeatmap* beatmap, double* stars);
-
-        [DllImport("pppp_c", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
-        public static extern PpppErrorCode Pppp_Beatmap_CalculateCatchGroupStars(PpppBeatmap* beatmap, double* stars);
-
-        [DllImport("pppp_c", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
-        public static extern PpppErrorCode Pppp_Beatmap_CalculateOsuRateVisibilityStars(PpppBeatmap* beatmap, [NativeTypeName("PpppUint32")] uint difficulty_mod, double* stars);
     }
 }

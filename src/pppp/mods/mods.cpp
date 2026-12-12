@@ -1,32 +1,32 @@
-#include "pppp/mods/mods.h"
+#include "pppp/mods.h"
+
 #include <cstring>
 
-namespace pppp { namespace mods {
+namespace pppp {
     Mods::Mods()
         : list() {}
 
-    Mods Mods::from_legacy(unsigned bits, int ruleset) {
+    Mods Mods::from_legacy(unsigned bits, RulesetId::Value ruleset) {
         Mod converted[32];
         const int count = mod_from_legacy(converted, 32, bits, ruleset);
+
         Mods out;
-        if (count > 0) {
-            out.list.assign(converted, converted + count);
-        }
+        if (count > 0) out.list.assign(converted, converted + count);
+
         return out;
     }
 
     Status Mods::parse(const char* specification) {
-        if (!specification) {
-            return StatusCode::INVALID_ARGUMENT;
-        }
+        if (!specification) return Status(StatusCode::INVALID_ARGUMENT);
+
         std::vector<Mod> parsed(std::strlen(specification) / 2 + 1);
         const int count = mod_from_acronyms(&parsed[0], parsed.size(), specification);
-        if (count < 0) {
-            return StatusCode::INVALID_ARGUMENT;
-        }
+        if (count < 0) return Status(StatusCode::INVALID_ARGUMENT);
+
         parsed.resize(static_cast<size_t>(count));
         list.swap(parsed);
-        return StatusCode::OK;
+
+        return Status(StatusCode::OK);
     }
 
     void Mods::push_back(const Mod& mod) {
@@ -42,9 +42,7 @@ namespace pppp { namespace mods {
     }
 
     void Mods::add_classic() {
-        if (!contains(MOD_CL)) {
-            push_back(MOD_CL);
-        }
+        if (!contains(MOD_CL)) push_back(MOD_CL);
     }
 
     void Mods::clear() { list.clear(); }
@@ -53,7 +51,9 @@ namespace pppp { namespace mods {
 
     double Mods::clock_rate() const { return mod_calculate_rate(data(), list.size()); }
 
-    unsigned Mods::to_legacy(int ruleset) const { return mod_to_legacy(data(), list.size(), ruleset); }
+    unsigned Mods::to_legacy(RulesetId::Value ruleset) const {
+        return mod_to_legacy(data(), list.size(), ruleset);
+    }
 
     bool Mods::empty() const { return list.empty(); }
 
@@ -66,4 +66,4 @@ namespace pppp { namespace mods {
     Mods::const_iterator Mods::begin() const { return list.begin(); }
 
     Mods::const_iterator Mods::end() const { return list.end(); }
-}} // namespace pppp::mods
+} // namespace pppp

@@ -16,6 +16,10 @@ packages = ["python/pppp"]
 [tool.hatch.build.targets.wheel.hooks.custom]
 path = "tools/hatch_build.py"
 
+[tool.ruff]
+target-version = "py310"
+exclude = ["python/pppp/_ctypes"]
+
 [tool.mypy]
 python_version = "3.10"
 files = ["python/pppp"]

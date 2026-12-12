@@ -1,41 +1,51 @@
 from __future__ import annotations
 
 import pathlib
+from typing import cast
 
 import pytest
 
-import pppp
+from pppp import (
+    Beatmap,
+    Client,
+    HitResult,
+    ParseError,
+    Ruleset,
+    __version__,
+    library,
+    math_backend,
+    native,
+    parser_backend,
+)
 from tests.conftest import RESOURCES
-from pppp._ctypes import _native
 
 
 def test_version_format():
-    assert pppp.__version__.count(".") == 2
+    assert __version__.count(".") == 2
 
 
-def test_backend_name():
-    assert pppp.backend in {"scalar", "avx2", "neon", "sse2", "ssse3"}
+def test_parser_backend_name():
+    assert parser_backend in {"scalar", "avx2", "neon", "sse2", "ssse3"}
+
+
+def test_math_backend_name():
+    assert math_backend in {"scalar", "sse2", "ssse3", "avx", "avx2", "avx512", "neon"}
 
 
 def test_library_path():
-    path = pppp.library.library_path()
+    path = library.library_path()
 
     assert isinstance(path, pathlib.Path)
     assert path.exists()
     assert path.name.endswith((".so", ".dylib", ".dll"))
 
 
-def test_allocation_status():
-    with pytest.raises(MemoryError):
-        pppp.native.check_status(_native.Pppp_Allocation)
-
-
 def test_success_status():
-    pppp.native.check_status(0)
+    native.check_status(0)
 
 
 def test_file_metadata():
-    beatmap = pppp.Beatmap.from_file(RESOURCES / "osu" / "2785319.osu")
+    beatmap = Beatmap.from_file(RESOURCES / "shared" / "2785319.osu")
     assert beatmap.title == "re[in]flaw"
     assert beatmap.artist == "MYUKKE."
     assert beatmap.version == "toybot's Expert"
@@ -47,28 +57,39 @@ def test_file_metadata():
 
 
 def test_bytes_and_text():
-    data = (RESOURCES / "osu" / "2785319.osu").read_bytes()
-    assert pppp.Beatmap.from_bytes(data).beatmap_id == 2785319
-    assert pppp.Beatmap.from_text(data.decode()).beatmap_id == 2785319
+    data = (RESOURCES / "shared" / "2785319.osu").read_bytes()
+    assert Beatmap.from_bytes(data).beatmap_id == 2785319
+    assert Beatmap.from_text(data.decode()).beatmap_id == 2785319
+
+
+def test_parser_client():
+    data = (RESOURCES / "shared" / "2785319.osu").read_bytes()
+
+    for client in (Client.STABLE, Client.LAZER):
+        beatmap = Beatmap.from_bytes(data, client)
+        assert beatmap.beatmap_id == 2785319
+
+    with pytest.raises(ParseError):
+        _ = Beatmap.from_bytes(data, cast(Client, cast(object, 99)))
 
 
 def test_missing_file():
     with pytest.raises(FileNotFoundError):
-        pppp.Beatmap.from_file(RESOURCES / "osu" / "does-not-exist.osu")
+        _ = Beatmap.from_file(RESOURCES / "osu" / "does-not-exist.osu")
 
 
 def test_bytes_type():
     with pytest.raises(TypeError):
-        pppp.Beatmap.from_bytes("osu file format v14")
+        _ = Beatmap.from_bytes(cast(bytes, cast(object, "osu file format v14")))
 
 
 def test_text_type():
     with pytest.raises(TypeError):
-        pppp.Beatmap.from_text(b"osu file format v14")
+        _ = Beatmap.from_text(cast(str, cast(object, b"osu file format v14")))
 
 
 def test_closed_beatmap_property():
-    beatmap = pppp.Beatmap.from_file(RESOURCES / "osu" / "2785319.osu")
+    beatmap = Beatmap.from_file(RESOURCES / "shared" / "2785319.osu")
     with beatmap as opened:
         assert opened.beatmap_id == 2785319
     with pytest.raises(ValueError):
@@ -76,10 +97,10 @@ def test_closed_beatmap_property():
 
 
 def test_ruleset_values():
-    assert [int(item) for item in pppp.Ruleset] == [0, 1, 2, 3]
+    assert [int(item) for item in Ruleset] == [0, 1, 2, 3]
 
 
 def test_hit_result_values():
-    assert pppp.HitResult.GREAT == 5
-    assert pppp.HitResult.SLIDER_TAIL_HIT == 16
-    assert pppp.HitResult.LEGACY_COMBO_INCREASE == 17
+    assert HitResult.GREAT == 5
+    assert HitResult.SLIDER_TAIL_HIT == 16
+    assert HitResult.LEGACY_COMBO_INCREASE == 17

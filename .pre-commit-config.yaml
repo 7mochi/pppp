@@ -5,18 +5,18 @@ repos:
       - id: trailing-whitespace
         exclude: &exclude |
           (?x)^(
-            third_party/(atomic-lite|optional-bare|span-lite|string-view-lite|variant-lite)/|
             LICENCE$|
             .*\.osu$|
-            .*\.patch$
+            .*\.patch$|
+            (pppp/)?python/pppp/_ctypes/
           )
       - id: end-of-file-fixer
         exclude: &generated |
           (?x)^(
-            third_party/(atomic-lite|optional-bare|span-lite|string-view-lite|variant-lite)/|
             LICENCE$|
             .*\.osu$|
-            .*\.patch$
+            .*\.patch$|
+            (pppp/)?python/pppp/_ctypes/
           )
       - id: check-yaml
       - id: check-json
@@ -31,9 +31,28 @@ repos:
         language: system
         files: |
           (?x)^(
-            (include|src|tests)/.*\.h$|
-            (src|tests)/.*\.cpp$|
-            third_party/fosu/(src|tests)/.*\.(h|cpp|cc)$
+            (pppp/)?(include|src|tests)/.*\.h$|
+            (pppp/)?(src|tests)/.*\.cpp$
+          )
+      - id: clang-format-inl
+        name: clang-format inl
+        entry: .pre-commit/run.sh clang-format -i --sort-includes=false
+        language: system
+        files: |
+          (?x)^(
+            (pppp/)?(include|src|tests)/.*\.inl$
+          )
+      - id: ruff-format
+        name: ruff format
+        entry: .pre-commit/run.sh ruff format --check
+        language: system
+        exclude: |
+          (?x)^(
+            (pppp/)?python/pppp/_ctypes/
+          )
+        files: |
+          (?x)^(
+            (pppp/)?(python|tools)/.*\.py$
           )
       - id: nixfmt
         name: nixfmt

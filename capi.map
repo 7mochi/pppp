@@ -1,5 +1,0 @@
-{
-  global:
-    Pppp_*;
-  local: *;
-};

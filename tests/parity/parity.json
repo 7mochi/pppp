@@ -53,7 +53,7 @@
       }
     },
     {
-      "map": "osu/nan-slider.osu",
+      "map": "shared/nan-slider.osu",
       "decode": {
         "format": 14,
         "mode": 0,
@@ -291,7 +291,7 @@
       }
     },
     {
-      "map": "mania/diffcalc-test.osu",
+      "map": "shared/mania-diffcalc-test.osu",
       "decode": {
         "format": 14,
         "mode": 3,
@@ -308,7 +308,7 @@
       }
     },
     {
-      "map": "mania/diffcalc-test.osu",
+      "map": "shared/mania-diffcalc-test.osu",
       "decode": {
         "format": 14,
         "mode": 3,
@@ -325,7 +325,7 @@
       }
     },
     {
-      "map": "osu/2785319.osu",
+      "map": "shared/2785319.osu",
       "decode": {
         "format": 14,
         "mode": 0,
@@ -342,7 +342,7 @@
       }
     },
     {
-      "map": "taiko/1028484.osu",
+      "map": "shared/1028484.osu",
       "decode": {
         "format": 14,
         "mode": 1,
@@ -359,7 +359,7 @@
       }
     },
     {
-      "map": "taiko/1028484.osu",
+      "map": "shared/1028484.osu",
       "decode": {
         "format": 14,
         "mode": 1,
@@ -376,7 +376,7 @@
       }
     },
     {
-      "map": "taiko/1028484.osu",
+      "map": "shared/1028484.osu",
       "decode": {
         "format": 14,
         "mode": 1,
@@ -393,7 +393,7 @@
       }
     },
     {
-      "map": "osu/2785319.osu",
+      "map": "shared/2785319.osu",
       "decode": {
         "format": 14,
         "mode": 0,
@@ -410,7 +410,7 @@
       }
     },
     {
-      "map": "osu/2785319.osu",
+      "map": "shared/2785319.osu",
       "decode": {
         "format": 14,
         "mode": 0,
@@ -427,7 +427,7 @@
       }
     },
     {
-      "map": "osu/2785319.osu",
+      "map": "shared/2785319.osu",
       "decode": {
         "format": 14,
         "mode": 0,
@@ -444,7 +444,7 @@
       }
     },
     {
-      "map": "osu/nan-slider.osu",
+      "map": "shared/nan-slider.osu",
       "decode": {
         "format": 14,
         "mode": 0,
@@ -461,7 +461,7 @@
       }
     },
     {
-      "map": "osu/nan-slider.osu",
+      "map": "shared/nan-slider.osu",
       "decode": {
         "format": 14,
         "mode": 0,
@@ -478,7 +478,7 @@
       }
     },
     {
-      "map": "fruits/2118524.osu",
+      "map": "shared/2118524.osu",
       "decode": {
         "format": 14,
         "mode": 2,
@@ -495,7 +495,7 @@
       }
     },
     {
-      "map": "fruits/2118524.osu",
+      "map": "shared/2118524.osu",
       "decode": {
         "format": 14,
         "mode": 2,
@@ -512,7 +512,7 @@
       }
     },
     {
-      "map": "fruits/2118524.osu",
+      "map": "shared/2118524.osu",
       "decode": {
         "format": 14,
         "mode": 2,
@@ -529,7 +529,7 @@
       }
     },
     {
-      "map": "fruits/2118524.osu",
+      "map": "shared/2118524.osu",
       "decode": {
         "format": 14,
         "mode": 2,
@@ -546,7 +546,7 @@
       }
     },
     {
-      "map": "osu/2785319.osu",
+      "map": "shared/2785319.osu",
       "decode": {
         "format": 14,
         "mode": 0,
@@ -563,7 +563,7 @@
       }
     },
     {
-      "map": "osu/2785319.osu",
+      "map": "shared/2785319.osu",
       "decode": {
         "format": 14,
         "mode": 0,
@@ -580,7 +580,7 @@
       }
     },
     {
-      "map": "osu/2785319.osu",
+      "map": "shared/2785319.osu",
       "decode": {
         "format": 14,
         "mode": 0,
@@ -597,7 +597,7 @@
       }
     },
     {
-      "map": "osu/2785319.osu",
+      "map": "shared/2785319.osu",
       "decode": {
         "format": 14,
         "mode": 0,
@@ -614,7 +614,7 @@
       }
     },
     {
-      "map": "mania/1638954.osu",
+      "map": "shared/1638954.osu",
       "decode": {
         "format": 14,
         "mode": 3,
@@ -631,7 +631,7 @@
       }
     },
     {
-      "map": "mania/1638954.osu",
+      "map": "shared/1638954.osu",
       "decode": {
         "format": 14,
         "mode": 3,
@@ -648,7 +648,7 @@
       }
     },
     {
-      "map": "osu/2785319.osu",
+      "map": "shared/2785319.osu",
       "decode": {
         "format": 14,
         "mode": 0,
@@ -665,7 +665,7 @@
       }
     },
     {
-      "map": "osu/2785319.osu",
+      "map": "shared/2785319.osu",
       "decode": {
         "format": 14,
         "mode": 0,
@@ -682,7 +682,7 @@
       }
     },
     {
-      "map": "osu/2785319.osu",
+      "map": "shared/2785319.osu",
       "decode": {
         "format": 14,
         "mode": 0,
@@ -699,7 +699,7 @@
       }
     },
     {
-      "map": "osu/2785319.osu",
+      "map": "shared/2785319.osu",
       "decode": {
         "format": 14,
         "mode": 0,
@@ -767,7 +767,7 @@
       }
     },
     {
-      "map": "mania/diffcalc-test.osu",
+      "map": "shared/mania-diffcalc-test.osu",
       "decode": {
         "format": 14,
         "mode": 3,
@@ -784,7 +784,7 @@
       }
     },
     {
-      "map": "osu/2785319.osu",
+      "map": "shared/2785319.osu",
       "decode": {
         "format": 14,
         "mode": 0,
@@ -801,7 +801,7 @@
       }
     },
     {
-      "map": "osu/2785319.osu",
+      "map": "shared/2785319.osu",
       "decode": {
         "format": 14,
         "mode": 0,
@@ -818,7 +818,7 @@
       }
     },
     {
-      "map": "osu/2785319.osu",
+      "map": "shared/2785319.osu",
       "decode": {
         "format": 14,
         "mode": 0,
@@ -835,7 +835,7 @@
       }
     },
     {
-      "map": "osu/2785319.osu",
+      "map": "shared/2785319.osu",
       "decode": {
         "format": 14,
         "mode": 0,
@@ -852,7 +852,7 @@
       }
     },
     {
-      "map": "osu/2785319.osu",
+      "map": "shared/2785319.osu",
       "decode": {
         "format": 14,
         "mode": 0,
@@ -869,7 +869,7 @@
       }
     },
     {
-      "map": "osu/2785319.osu",
+      "map": "shared/2785319.osu",
       "decode": {
         "format": 14,
         "mode": 0,
@@ -886,7 +886,7 @@
       }
     },
     {
-      "map": "osu/2785319.osu",
+      "map": "shared/2785319.osu",
       "decode": {
         "format": 14,
         "mode": 0,
@@ -903,7 +903,7 @@
       }
     },
     {
-      "map": "osu/2785319.osu",
+      "map": "shared/2785319.osu",
       "decode": {
         "format": 14,
         "mode": 0,
@@ -920,7 +920,7 @@
       }
     },
     {
-      "map": "taiko/1028484.osu",
+      "map": "shared/1028484.osu",
       "decode": {
         "format": 14,
         "mode": 1,
@@ -937,7 +937,7 @@
       }
     },
     {
-      "map": "osu/2785319.osu",
+      "map": "shared/2785319.osu",
       "decode": {
         "format": 14,
         "mode": 0,
@@ -954,7 +954,7 @@
       }
     },
     {
-      "map": "fruits/2118524.osu",
+      "map": "shared/2118524.osu",
       "decode": {
         "format": 14,
         "mode": 2,
@@ -971,7 +971,7 @@
       }
     },
     {
-      "map": "fruits/2118524.osu",
+      "map": "shared/2118524.osu",
       "decode": {
         "format": 14,
         "mode": 2,
@@ -988,7 +988,7 @@
       }
     },
     {
-      "map": "osu/2785319.osu",
+      "map": "shared/2785319.osu",
       "decode": {
         "format": 14,
         "mode": 0,
@@ -1005,7 +1005,7 @@
       }
     },
     {
-      "map": "osu/2785319.osu",
+      "map": "shared/2785319.osu",
       "decode": {
         "format": 14,
         "mode": 0,
@@ -1022,7 +1022,7 @@
       }
     },
     {
-      "map": "mania/1638954.osu",
+      "map": "shared/1638954.osu",
       "decode": {
         "format": 14,
         "mode": 3,
@@ -1039,7 +1039,7 @@
       }
     },
     {
-      "map": "osu/2785319.osu",
+      "map": "shared/2785319.osu",
       "decode": {
         "format": 14,
         "mode": 0,
@@ -1056,7 +1056,7 @@
       }
     },
     {
-      "map": "osu/2785319.osu",
+      "map": "shared/2785319.osu",
       "decode": {
         "format": 14,
         "mode": 0,
@@ -1073,7 +1073,7 @@
       }
     },
     {
-      "map": "osu/2785319.osu",
+      "map": "shared/2785319.osu",
       "decode": {
         "format": 14,
         "mode": 0,
@@ -1090,7 +1090,7 @@
       }
     },
     {
-      "map": "osu/2785319.osu",
+      "map": "shared/2785319.osu",
       "decode": {
         "format": 14,
         "mode": 0,
@@ -1107,7 +1107,7 @@
       }
     },
     {
-      "map": "taiko/v9.osu",
+      "map": "shared/v9.osu",
       "decode": {
         "format": 9,
         "mode": 1,
@@ -1124,7 +1124,7 @@
       }
     },
     {
-      "map": "taiko/v9.osu",
+      "map": "shared/v9.osu",
       "decode": {
         "format": 9,
         "mode": 1,
@@ -1175,7 +1175,7 @@
       }
     },
     {
-      "map": "mania/keys_4_holds.osu",
+      "map": "shared/keys_4_holds.osu",
       "decode": {
         "format": 14,
         "mode": 3,
@@ -1192,7 +1192,7 @@
       }
     },
     {
-      "map": "mania/keys_4_holds.osu",
+      "map": "shared/keys_4_holds.osu",
       "decode": {
         "format": 14,
         "mode": 3,
@@ -1243,7 +1243,7 @@
       }
     },
     {
-      "map": "osu/2785319.osu",
+      "map": "shared/2785319.osu",
       "decode": {
         "format": 14,
         "mode": 0,
@@ -1260,7 +1260,7 @@
       }
     },
     {
-      "map": "osu/2785319.osu",
+      "map": "shared/2785319.osu",
       "decode": {
         "format": 14,
         "mode": 0,
@@ -1277,7 +1277,7 @@
       }
     },
     {
-      "map": "osu/2785319.osu",
+      "map": "shared/2785319.osu",
       "decode": {
         "format": 14,
         "mode": 0,
@@ -1294,7 +1294,7 @@
       }
     },
     {
-      "map": "osu/2785319.osu",
+      "map": "shared/2785319.osu",
       "decode": {
         "format": 14,
         "mode": 0,
@@ -1311,7 +1311,7 @@
       }
     },
     {
-      "map": "osu/2785319.osu",
+      "map": "shared/2785319.osu",
       "decode": {
         "format": 14,
         "mode": 0,
@@ -1328,7 +1328,7 @@
       }
     },
     {
-      "map": "osu/2785319.osu",
+      "map": "shared/2785319.osu",
       "decode": {
         "format": 14,
         "mode": 0,
@@ -1345,7 +1345,7 @@
       }
     },
     {
-      "map": "osu/2785319.osu",
+      "map": "shared/2785319.osu",
       "decode": {
         "format": 14,
         "mode": 0,
@@ -1362,7 +1362,7 @@
       }
     },
     {
-      "map": "osu/2785319.osu",
+      "map": "shared/2785319.osu",
       "decode": {
         "format": 14,
         "mode": 0,
@@ -1379,7 +1379,7 @@
       }
     },
     {
-      "map": "osu/2785319.osu",
+      "map": "shared/2785319.osu",
       "decode": {
         "format": 14,
         "mode": 0,
@@ -1396,7 +1396,7 @@
       }
     },
     {
-      "map": "osu/2785319.osu",
+      "map": "shared/2785319.osu",
       "decode": {
         "format": 14,
         "mode": 0,
@@ -1413,7 +1413,7 @@
       }
     },
     {
-      "map": "osu/2785319.osu",
+      "map": "shared/2785319.osu",
       "decode": {
         "format": 14,
         "mode": 0,
@@ -1430,7 +1430,7 @@
       }
     },
     {
-      "map": "fruits/2118524.osu",
+      "map": "shared/2118524.osu",
       "decode": {
         "format": 14,
         "mode": 2,
@@ -1447,7 +1447,7 @@
       }
     },
     {
-      "map": "taiko/1028484.osu",
+      "map": "shared/1028484.osu",
       "decode": {
         "format": 14,
         "mode": 1,
@@ -1464,7 +1464,7 @@
       }
     },
     {
-      "map": "taiko/1028484.osu",
+      "map": "shared/1028484.osu",
       "decode": {
         "format": 14,
         "mode": 1,
@@ -1481,7 +1481,7 @@
       }
     },
     {
-      "map": "fruits/2118524.osu",
+      "map": "shared/2118524.osu",
       "decode": {
         "format": 14,
         "mode": 2,
@@ -1498,7 +1498,7 @@
       }
     },
     {
-      "map": "osu/negative-start-time.osu",
+      "map": "shared/negative-start-time.osu",
       "decode": {
         "format": 14,
         "mode": 0,
@@ -1515,7 +1515,7 @@
       }
     },
     {
-      "map": "osu/negative-start-time.osu",
+      "map": "shared/negative-start-time.osu",
       "decode": {
         "format": 14,
         "mode": 0,
@@ -1532,7 +1532,7 @@
       }
     },
     {
-      "map": "osu/negative-start-time.osu",
+      "map": "shared/negative-start-time.osu",
       "decode": {
         "format": 14,
         "mode": 0,
@@ -1549,7 +1549,7 @@
       }
     },
     {
-      "map": "osu/negative-start-time.osu",
+      "map": "shared/negative-start-time.osu",
       "decode": {
         "format": 14,
         "mode": 0,
@@ -1566,7 +1566,7 @@
       }
     },
     {
-      "map": "osu/negative-start-time.osu",
+      "map": "shared/negative-start-time.osu",
       "decode": {
         "format": 14,
         "mode": 0,
@@ -1583,7 +1583,7 @@
       }
     },
     {
-      "map": "osu/negative-start-time.osu",
+      "map": "shared/negative-start-time.osu",
       "decode": {
         "format": 14,
         "mode": 0,
@@ -1600,7 +1600,7 @@
       }
     },
     {
-      "map": "osu/negative-start-time.osu",
+      "map": "shared/negative-start-time.osu",
       "decode": {
         "format": 14,
         "mode": 0,
@@ -1617,7 +1617,7 @@
       }
     },
     {
-      "map": "osu/negative-start-time.osu",
+      "map": "shared/negative-start-time.osu",
       "decode": {
         "format": 14,
         "mode": 0,
@@ -1634,7 +1634,7 @@
       }
     },
     {
-      "map": "osu/negative-start-time.osu",
+      "map": "shared/negative-start-time.osu",
       "decode": {
         "format": 14,
         "mode": 0,
@@ -1651,7 +1651,7 @@
       }
     },
     {
-      "map": "osu/negative-start-time.osu",
+      "map": "shared/negative-start-time.osu",
       "decode": {
         "format": 14,
         "mode": 0,
@@ -1668,7 +1668,7 @@
       }
     },
     {
-      "map": "osu/negative-start-time.osu",
+      "map": "shared/negative-start-time.osu",
       "decode": {
         "format": 14,
         "mode": 0,
@@ -1685,7 +1685,7 @@
       }
     },
     {
-      "map": "osu/negative-start-time.osu",
+      "map": "shared/negative-start-time.osu",
       "decode": {
         "format": 14,
         "mode": 0,
@@ -1770,7 +1770,7 @@
       }
     },
     {
-      "map": "mania/1638954.osu",
+      "map": "shared/1638954.osu",
       "decode": {
         "format": 14,
         "mode": 3,
@@ -1787,7 +1787,7 @@
       }
     },
     {
-      "map": "mania/1638954.osu",
+      "map": "shared/1638954.osu",
       "decode": {
         "format": 14,
         "mode": 3,
@@ -1804,7 +1804,7 @@
       }
     },
     {
-      "map": "mania/1638954.osu",
+      "map": "shared/1638954.osu",
       "decode": {
         "format": 14,
         "mode": 3,
@@ -1821,7 +1821,7 @@
       }
     },
     {
-      "map": "mania/keys_4_holds.osu",
+      "map": "shared/keys_4_holds.osu",
       "decode": {
         "format": 14,
         "mode": 3,
@@ -1838,7 +1838,7 @@
       }
     },
     {
-      "map": "mania/keys_4_holds.osu",
+      "map": "shared/keys_4_holds.osu",
       "decode": {
         "format": 14,
         "mode": 3,
@@ -1855,7 +1855,7 @@
       }
     },
     {
-      "map": "mania/keys_4_holds.osu",
+      "map": "shared/keys_4_holds.osu",
       "decode": {
         "format": 14,
         "mode": 3,
@@ -1872,7 +1872,7 @@
       }
     },
     {
-      "map": "mania/diffcalc-test.osu",
+      "map": "shared/mania-diffcalc-test.osu",
       "decode": {
         "format": 14,
         "mode": 3,
@@ -1889,7 +1889,7 @@
       }
     },
     {
-      "map": "mania/diffcalc-test.osu",
+      "map": "shared/mania-diffcalc-test.osu",
       "decode": {
         "format": 14,
         "mode": 3,
@@ -1906,7 +1906,7 @@
       }
     },
     {
-      "map": "mania/diffcalc-test.osu",
+      "map": "shared/mania-diffcalc-test.osu",
       "decode": {
         "format": 14,
         "mode": 3,
@@ -1923,7 +1923,7 @@
       }
     },
     {
-      "map": "fruits/2118524.osu",
+      "map": "shared/2118524.osu",
       "decode": {
         "format": 14,
         "mode": 2,
@@ -1940,7 +1940,7 @@
       }
     },
     {
-      "map": "osu/positions-outside-playfield.osu",
+      "map": "shared/positions-outside-playfield.osu",
       "decode": {
         "format": 14,
         "mode": 0,
@@ -1957,7 +1957,7 @@
       }
     },
     {
-      "map": "osu/positions-outside-playfield.osu",
+      "map": "shared/positions-outside-playfield.osu",
       "decode": {
         "format": 14,
         "mode": 0,
@@ -1974,7 +1974,7 @@
       }
     },
     {
-      "map": "taiko/1028484.osu",
+      "map": "shared/1028484.osu",
       "decode": {
         "format": 14,
         "mode": 1,
@@ -1991,7 +1991,7 @@
       }
     },
     {
-      "map": "taiko/1028484.osu",
+      "map": "shared/1028484.osu",
       "decode": {
         "format": 14,
         "mode": 1,
@@ -2008,7 +2008,7 @@
       }
     },
     {
-      "map": "taiko/v9.osu",
+      "map": "shared/v9.osu",
       "decode": {
         "format": 9,
         "mode": 1,
@@ -2025,7 +2025,7 @@
       }
     },
     {
-      "map": "osu/control-points-redundant-after-sorting.osu",
+      "map": "shared/control-points-redundant-after-sorting.osu",
       "decode": {
         "format": 8,
         "mode": 0,
@@ -2042,7 +2042,7 @@
       }
     },
     {
-      "map": "osu/zero-length-slider-repeats.osu",
+      "map": "shared/zero-length-slider-repeats.osu",
       "decode": {
         "format": 8,
         "mode": 2,
@@ -2059,7 +2059,7 @@
       }
     },
     {
-      "map": "osu/control-points-redundant-after-sorting.osu",
+      "map": "shared/control-points-redundant-after-sorting.osu",
       "decode": {
         "format": 8,
         "mode": 0,
@@ -2076,7 +2076,7 @@
       }
     },
     {
-      "map": "osu/zero-length-slider-repeats.osu",
+      "map": "shared/zero-length-slider-repeats.osu",
       "decode": {
         "format": 8,
         "mode": 2,
@@ -2093,7 +2093,7 @@
       }
     },
     {
-      "map": "osu/control-points-redundant-after-sorting.osu",
+      "map": "shared/control-points-redundant-after-sorting.osu",
       "decode": {
         "format": 8,
         "mode": 0,
@@ -2110,7 +2110,7 @@
       }
     },
     {
-      "map": "osu/zero-length-slider-repeats.osu",
+      "map": "shared/zero-length-slider-repeats.osu",
       "decode": {
         "format": 8,
         "mode": 2,
@@ -2127,7 +2127,7 @@
       }
     },
     {
-      "map": "osu/control-points-redundant-after-sorting.osu",
+      "map": "shared/control-points-redundant-after-sorting.osu",
       "decode": {
         "format": 8,
         "mode": 0,
@@ -2144,7 +2144,7 @@
       }
     },
     {
-      "map": "osu/zero-length-slider-repeats.osu",
+      "map": "shared/zero-length-slider-repeats.osu",
       "decode": {
         "format": 8,
         "mode": 2,
@@ -2161,7 +2161,7 @@
       }
     },
     {
-      "map": "taiko/timing-lines-official-rules.osu",
+      "map": "shared/timing-lines-official-rules.osu",
       "decode": {
         "format": 14,
         "mode": 1,
@@ -2178,7 +2178,7 @@
       }
     },
     {
-      "map": "taiko/timing-lines-official-rules.osu",
+      "map": "shared/timing-lines-official-rules.osu",
       "decode": {
         "format": 14,
         "mode": 1,
@@ -2195,7 +2195,7 @@
       }
     },
     {
-      "map": "fruits/2118524.osu",
+      "map": "shared/2118524.osu",
       "decode": {
         "format": 14,
         "mode": 2,
@@ -2212,7 +2212,7 @@
       }
     },
     {
-      "map": "fruits/2118524.osu",
+      "map": "shared/2118524.osu",
       "decode": {
         "format": 14,
         "mode": 2,
@@ -2314,7 +2314,7 @@
       },
       {
         "name": "the difficulty of each test map",
-        "map": "osu/nan-slider.osu",
+        "map": "shared/nan-slider.osu",
         "mods": "NM",
         "attributes": {
           "star_rating": 0.8705817579435355,
@@ -2530,7 +2530,7 @@
       },
       {
         "name": "a basic osu! map",
-        "map": "osu/2785319.osu",
+        "map": "shared/2785319.osu",
         "mods": "",
         "attributes": {
           "star_rating": 6.004027372552197,
@@ -2557,7 +2557,7 @@
       },
       {
         "name": "an osu! map at a changed clock rate with HD",
-        "map": "osu/2785319.osu",
+        "map": "shared/2785319.osu",
         "mods": "HD,DT",
         "attributes": {
           "star_rating": 8.898179651893287,
@@ -2611,7 +2611,7 @@
       },
       {
         "name": "a basic osu! map",
-        "map": "osu/2785319.osu",
+        "map": "shared/2785319.osu",
         "mods": "NM",
         "attributes": {
           "star_rating": 6.004027372552197,
@@ -2638,7 +2638,7 @@
       },
       {
         "name": "a basic osu! map",
-        "map": "osu/2785319.osu",
+        "map": "shared/2785319.osu",
         "mods": "HD",
         "attributes": {
           "star_rating": 6.308336834596954,
@@ -2665,7 +2665,7 @@
       },
       {
         "name": "a basic osu! map",
-        "map": "osu/2785319.osu",
+        "map": "shared/2785319.osu",
         "mods": "EZ,HD",
         "attributes": {
           "star_rating": 6.891768477382506,
@@ -2692,7 +2692,7 @@
       },
       {
         "name": "a basic osu! map",
-        "map": "osu/2785319.osu",
+        "map": "shared/2785319.osu",
         "mods": "HR",
         "attributes": {
           "star_rating": 6.713673504226164,
@@ -2719,7 +2719,7 @@
       },
       {
         "name": "a basic osu! map",
-        "map": "osu/2785319.osu",
+        "map": "shared/2785319.osu",
         "mods": "DT",
         "attributes": {
           "star_rating": 8.762958976840826,
@@ -2746,7 +2746,7 @@
       },
       {
         "name": "a basic osu! map",
-        "map": "osu/2785319.osu",
+        "map": "shared/2785319.osu",
         "mods": "FL",
         "attributes": {
           "star_rating": 7.036258413665859,
@@ -2773,7 +2773,7 @@
       },
       {
         "name": "a basic osu! map",
-        "map": "osu/2785319.osu",
+        "map": "shared/2785319.osu",
         "mods": "HD,FL",
         "attributes": {
           "star_rating": 7.47402836368438,
@@ -2800,7 +2800,7 @@
       },
       {
         "name": "osu!standard scores with misses on 2785319.osu",
-        "map": "osu/2785319.osu",
+        "map": "shared/2785319.osu",
         "mods": "NM",
         "attributes": {
           "star_rating": 6.004027372552197,
@@ -2827,7 +2827,7 @@
       },
       {
         "name": "osu!standard scores with misses on 2785319.osu",
-        "map": "osu/2785319.osu",
+        "map": "shared/2785319.osu",
         "mods": "HD,HR,DT,FL",
         "attributes": {
           "star_rating": 11.821389464172313,
@@ -2854,7 +2854,7 @@
       },
       {
         "name": "osu!standard scores with misses on 2785319.osu",
-        "map": "osu/2785319.osu",
+        "map": "shared/2785319.osu",
         "mods": "CL",
         "attributes": {
           "star_rating": 6.004027372552197,
@@ -2881,7 +2881,7 @@
       },
       {
         "name": "a rate setting rounded to its precision",
-        "map": "osu/2785319.osu",
+        "map": "shared/2785319.osu",
         "mods": "DT:speed_change=1.234",
         "attributes": {
           "star_rating": 7.195475021327139,
@@ -2908,7 +2908,7 @@
       },
       {
         "name": "a rate setting rounded to its precision",
-        "map": "osu/2785319.osu",
+        "map": "shared/2785319.osu",
         "mods": "HT:speed_change=0.755",
         "attributes": {
           "star_rating": 4.750645590097685,
@@ -2935,7 +2935,7 @@
       },
       {
         "name": "a rate setting clamped to its range",
-        "map": "osu/2785319.osu",
+        "map": "shared/2785319.osu",
         "mods": "DT:speed_change=1.0",
         "attributes": {
           "star_rating": 6.05668348904161,
@@ -2962,7 +2962,7 @@
       },
       {
         "name": "a wind up initial rate rounded to its precision",
-        "map": "osu/2785319.osu",
+        "map": "shared/2785319.osu",
         "mods": "WU:initial_rate=1.245",
         "attributes": {
           "star_rating": 7.246650065832231,
@@ -2989,7 +2989,7 @@
       },
       {
         "name": "a wind up initial rate pushed by its final rate",
-        "map": "osu/2785319.osu",
+        "map": "shared/2785319.osu",
         "mods": "WU:initial_rate=1.6:final_rate=1.55",
         "attributes": {
           "star_rating": 9.016994302487776,
@@ -3016,7 +3016,7 @@
       },
       {
         "name": "an adaptive speed initial rate rounded to its precision",
-        "map": "osu/2785319.osu",
+        "map": "shared/2785319.osu",
         "mods": "AS:initial_rate=1.245",
         "attributes": {
           "star_rating": 7.246650065832231,
@@ -3043,7 +3043,7 @@
       },
       {
         "name": "a magnetised strength rounded to its precision",
-        "map": "osu/2785319.osu",
+        "map": "shared/2785319.osu",
         "mods": "MG:attraction_strength=0.63",
         "attributes": {
           "star_rating": 4.430346133905182,
@@ -3070,7 +3070,7 @@
       },
       {
         "name": "a deflate start scale rounded to its precision",
-        "map": "osu/2785319.osu",
+        "map": "shared/2785319.osu",
         "mods": "FL,DF:start_scale=3.33",
         "attributes": {
           "star_rating": 6.8109351162612075,
@@ -3097,7 +3097,7 @@
       },
       {
         "name": "a random angle sharpness rounded to its precision",
-        "map": "osu/2785319.osu",
+        "map": "shared/2785319.osu",
         "mods": "RD:seed=42:angle_sharpness=7.35",
         "attributes": {
           "star_rating": 6.063498362229712,
@@ -3124,7 +3124,7 @@
       },
       {
         "name": "a difficulty adjust value clamped to its extended limits",
-        "map": "osu/2785319.osu",
+        "map": "shared/2785319.osu",
         "mods": "DA:approach_rate=12",
         "attributes": {
           "star_rating": 6.754667235807503,
@@ -3151,7 +3151,7 @@
       },
       {
         "name": "a difficulty adjust value clamped to its extended limits",
-        "map": "osu/2785319.osu",
+        "map": "shared/2785319.osu",
         "mods": "DA:approach_rate=-12:circle_size=4.3",
         "attributes": {
           "star_rating": 8.754146242731258,
@@ -3178,7 +3178,7 @@
       },
       {
         "name": "a time ramp over a map that starts before zero",
-        "map": "osu/negative-start-time.osu",
+        "map": "shared/negative-start-time.osu",
         "mods": "WU",
         "attributes": {
           "star_rating": 6.351261974353889,
@@ -3205,7 +3205,7 @@
       },
       {
         "name": "a time ramp over a map that starts before zero",
-        "map": "osu/negative-start-time.osu",
+        "map": "shared/negative-start-time.osu",
         "mods": "WD",
         "attributes": {
           "star_rating": 5.470641238188636,
@@ -3232,7 +3232,7 @@
       },
       {
         "name": "a time ramp over a map that starts before zero",
-        "map": "osu/negative-start-time.osu",
+        "map": "shared/negative-start-time.osu",
         "mods": "WU:initial_rate=0.9:final_rate=1.9",
         "attributes": {
           "star_rating": 6.559244418511613,
@@ -3259,7 +3259,7 @@
       },
       {
         "name": "an osu!mania map converted to another ruleset",
-        "map": "mania/1638954.osu",
+        "map": "shared/1638954.osu",
         "mods": "NM",
         "attributes": {
           "star_rating": 16.07334788309838,
@@ -3286,7 +3286,7 @@
       },
       {
         "name": "an osu!mania map converted to another ruleset",
-        "map": "mania/keys_4_holds.osu",
+        "map": "shared/keys_4_holds.osu",
         "mods": "NM",
         "attributes": {
           "star_rating": 2.913166790426949,
@@ -3313,7 +3313,7 @@
       },
       {
         "name": "an osu!mania map converted to another ruleset",
-        "map": "mania/diffcalc-test.osu",
+        "map": "shared/mania-diffcalc-test.osu",
         "mods": "NM",
         "attributes": {
           "star_rating": 11.615517319937563,
@@ -3340,7 +3340,7 @@
       },
       {
         "name": "objects placed outside the playfield",
-        "map": "osu/positions-outside-playfield.osu",
+        "map": "shared/positions-outside-playfield.osu",
         "mods": "NM",
         "attributes": {
           "star_rating": 8.864917454321098,
@@ -3367,7 +3367,7 @@
       },
       {
         "name": "an osu!taiko map converted to another ruleset",
-        "map": "taiko/1028484.osu",
+        "map": "shared/1028484.osu",
         "mods": "NM",
         "attributes": {
           "star_rating": 3.0710055817983513,
@@ -3394,7 +3394,7 @@
       },
       {
         "name": "control points left redundant once sorted",
-        "map": "osu/control-points-redundant-after-sorting.osu",
+        "map": "shared/control-points-redundant-after-sorting.osu",
         "mods": "NM",
         "attributes": {
           "star_rating": 13.17430895119558,
@@ -3421,7 +3421,7 @@
       },
       {
         "name": "a zero-length slider with repeats",
-        "map": "osu/zero-length-slider-repeats.osu",
+        "map": "shared/zero-length-slider-repeats.osu",
         "mods": "NM",
         "attributes": {
           "star_rating": 5.284179932984705,
@@ -3518,7 +3518,7 @@
       },
       {
         "name": "a basic taiko map",
-        "map": "taiko/1028484.osu",
+        "map": "shared/1028484.osu",
         "mods": "NM",
         "attributes": {
           "star_rating": 2.9144215641617333,
@@ -3535,7 +3535,7 @@
       },
       {
         "name": "a basic taiko map",
-        "map": "taiko/1028484.osu",
+        "map": "shared/1028484.osu",
         "mods": "HR",
         "attributes": {
           "star_rating": 2.9957310404617963,
@@ -3552,7 +3552,7 @@
       },
       {
         "name": "a basic taiko map",
-        "map": "taiko/1028484.osu",
+        "map": "shared/1028484.osu",
         "mods": "DT",
         "attributes": {
           "star_rating": 4.051329399964723,
@@ -3569,7 +3569,7 @@
       },
       {
         "name": "an osu! map converted to taiko",
-        "map": "osu/2785319.osu",
+        "map": "shared/2785319.osu",
         "mods": "NM",
         "attributes": {
           "star_rating": 4.752572620626138,
@@ -3586,7 +3586,7 @@
       },
       {
         "name": "an osu! map converted to taiko",
-        "map": "osu/2785319.osu",
+        "map": "shared/2785319.osu",
         "mods": "HR",
         "attributes": {
           "star_rating": 5.275959467694453,
@@ -3603,7 +3603,7 @@
       },
       {
         "name": "an osu! map converted to taiko",
-        "map": "osu/2785319.osu",
+        "map": "shared/2785319.osu",
         "mods": "DT",
         "attributes": {
           "star_rating": 7.116103934899722,
@@ -3637,7 +3637,7 @@
       },
       {
         "name": "a basic taiko map",
-        "map": "taiko/1028484.osu",
+        "map": "shared/1028484.osu",
         "mods": "HD",
         "attributes": {
           "star_rating": 2.9144215641617333,
@@ -3654,7 +3654,7 @@
       },
       {
         "name": "an osu! map converted to taiko",
-        "map": "osu/2785319.osu",
+        "map": "shared/2785319.osu",
         "mods": "HD",
         "attributes": {
           "star_rating": 4.752572620626138,
@@ -3671,7 +3671,7 @@
       },
       {
         "name": "osu!taiko scores on v9.osu",
-        "map": "taiko/v9.osu",
+        "map": "shared/v9.osu",
         "mods": "NM",
         "attributes": {
           "star_rating": 3.79925435050266,
@@ -3688,7 +3688,7 @@
       },
       {
         "name": "osu!taiko scores on v9.osu",
-        "map": "taiko/v9.osu",
+        "map": "shared/v9.osu",
         "mods": "HD,FL",
         "attributes": {
           "star_rating": 3.79925435050266,
@@ -3739,7 +3739,7 @@
       },
       {
         "name": "a difficulty adjust value clamped to its extended limits",
-        "map": "taiko/1028484.osu",
+        "map": "shared/1028484.osu",
         "mods": "DA:scroll_speed=5",
         "attributes": {
           "star_rating": 3.4729437925074667,
@@ -3756,7 +3756,7 @@
       },
       {
         "name": "a difficulty adjust value kept as a float",
-        "map": "taiko/1028484.osu",
+        "map": "shared/1028484.osu",
         "mods": "DA:scroll_speed=1.15:overall_difficulty=8.3",
         "attributes": {
           "star_rating": 2.9144988576094626,
@@ -3773,7 +3773,7 @@
       },
       {
         "name": "a time ramp over a map that starts before zero",
-        "map": "osu/negative-start-time.osu",
+        "map": "shared/negative-start-time.osu",
         "mods": "WU",
         "attributes": {
           "star_rating": 1.8535966525409464,
@@ -3790,7 +3790,7 @@
       },
       {
         "name": "a time ramp over a map that starts before zero",
-        "map": "osu/negative-start-time.osu",
+        "map": "shared/negative-start-time.osu",
         "mods": "WD",
         "attributes": {
           "star_rating": 1.602909062968807,
@@ -3807,7 +3807,7 @@
       },
       {
         "name": "a time ramp over a map that starts before zero",
-        "map": "osu/negative-start-time.osu",
+        "map": "shared/negative-start-time.osu",
         "mods": "WU:initial_rate=0.9:final_rate=1.9",
         "attributes": {
           "star_rating": 1.885663374199969,
@@ -3892,7 +3892,7 @@
       },
       {
         "name": "an osu!mania map converted to another ruleset",
-        "map": "mania/1638954.osu",
+        "map": "shared/1638954.osu",
         "mods": "NM",
         "attributes": {
           "star_rating": 4.21183969473732,
@@ -3909,7 +3909,7 @@
       },
       {
         "name": "an osu!mania map converted to another ruleset",
-        "map": "mania/keys_4_holds.osu",
+        "map": "shared/keys_4_holds.osu",
         "mods": "NM",
         "attributes": {
           "star_rating": 0.34729544806241364,
@@ -3926,7 +3926,7 @@
       },
       {
         "name": "an osu!mania map converted to another ruleset",
-        "map": "mania/diffcalc-test.osu",
+        "map": "shared/mania-diffcalc-test.osu",
         "mods": "NM",
         "attributes": {
           "star_rating": 3.1265103625264823,
@@ -3943,7 +3943,7 @@
       },
       {
         "name": "an osu!catch map converted to osu!taiko",
-        "map": "fruits/2118524.osu",
+        "map": "shared/2118524.osu",
         "mods": "NM",
         "attributes": {
           "star_rating": 4.764346556551586,
@@ -3960,7 +3960,7 @@
       },
       {
         "name": "control points left redundant once sorted",
-        "map": "osu/control-points-redundant-after-sorting.osu",
+        "map": "shared/control-points-redundant-after-sorting.osu",
         "mods": "NM",
         "attributes": {
           "star_rating": 2.942822852414698,
@@ -3977,7 +3977,7 @@
       },
       {
         "name": "a zero-length slider with repeats",
-        "map": "osu/zero-length-slider-repeats.osu",
+        "map": "shared/zero-length-slider-repeats.osu",
         "mods": "NM",
         "attributes": {
           "star_rating": 0.9910944285670455,
@@ -3994,7 +3994,7 @@
       },
       {
         "name": "timing lines the official decoder accepts",
-        "map": "taiko/timing-lines-official-rules.osu",
+        "map": "shared/timing-lines-official-rules.osu",
         "mods": "NM",
         "attributes": {
           "star_rating": 2.7990703717896506,
@@ -4031,7 +4031,7 @@
       },
       {
         "name": "osu!catch keeps a juice stream's ticks where osu! drops them",
-        "map": "osu/nan-slider.osu",
+        "map": "shared/nan-slider.osu",
         "mods": "NM",
         "attributes": {
           "star_rating": 1.831445790658667,
@@ -4040,7 +4040,7 @@
       },
       {
         "name": "osu!catch keeps a juice stream's ticks where osu! drops them",
-        "map": "osu/nan-slider.osu",
+        "map": "shared/nan-slider.osu",
         "mods": "DT",
         "attributes": {
           "star_rating": 1.89801005149296,
@@ -4049,7 +4049,7 @@
       },
       {
         "name": "a basic osu!catch map",
-        "map": "fruits/2118524.osu",
+        "map": "shared/2118524.osu",
         "mods": "NM",
         "attributes": {
           "star_rating": 3.2340182503279706,
@@ -4058,7 +4058,7 @@
       },
       {
         "name": "a basic osu!catch map",
-        "map": "fruits/2118524.osu",
+        "map": "shared/2118524.osu",
         "mods": "HR",
         "attributes": {
           "star_rating": 4.308291009137178,
@@ -4067,7 +4067,7 @@
       },
       {
         "name": "a basic osu!catch map",
-        "map": "fruits/2118524.osu",
+        "map": "shared/2118524.osu",
         "mods": "EZ",
         "attributes": {
           "star_rating": 4.059198145823293,
@@ -4076,7 +4076,7 @@
       },
       {
         "name": "a basic osu!catch map",
-        "map": "fruits/2118524.osu",
+        "map": "shared/2118524.osu",
         "mods": "DT",
         "attributes": {
           "star_rating": 4.6192881825873275,
@@ -4085,7 +4085,7 @@
       },
       {
         "name": "an osu! map converted to osu!catch",
-        "map": "osu/2785319.osu",
+        "map": "shared/2785319.osu",
         "mods": "NM",
         "attributes": {
           "star_rating": 4.526991300645072,
@@ -4094,7 +4094,7 @@
       },
       {
         "name": "an osu! map converted to osu!catch",
-        "map": "osu/2785319.osu",
+        "map": "shared/2785319.osu",
         "mods": "HR",
         "attributes": {
           "star_rating": 5.0738627744810545,
@@ -4103,7 +4103,7 @@
       },
       {
         "name": "an osu! map converted to osu!catch",
-        "map": "osu/2785319.osu",
+        "map": "shared/2785319.osu",
         "mods": "EZ",
         "attributes": {
           "star_rating": 3.590187752268528,
@@ -4112,7 +4112,7 @@
       },
       {
         "name": "an osu! map converted to osu!catch",
-        "map": "osu/2785319.osu",
+        "map": "shared/2785319.osu",
         "mods": "DT",
         "attributes": {
           "star_rating": 6.151552522578919,
@@ -4130,7 +4130,7 @@
       },
       {
         "name": "a basic osu!catch map",
-        "map": "fruits/2118524.osu",
+        "map": "shared/2118524.osu",
         "mods": "HD",
         "attributes": {
           "star_rating": 3.2340182503279706,
@@ -4139,7 +4139,7 @@
       },
       {
         "name": "a basic osu!catch map",
-        "map": "fruits/2118524.osu",
+        "map": "shared/2118524.osu",
         "mods": "HD,HR",
         "attributes": {
           "star_rating": 4.308291009137178,
@@ -4148,7 +4148,7 @@
       },
       {
         "name": "an osu! map converted to osu!catch",
-        "map": "osu/2785319.osu",
+        "map": "shared/2785319.osu",
         "mods": "HD",
         "attributes": {
           "star_rating": 4.526991300645072,
@@ -4157,7 +4157,7 @@
       },
       {
         "name": "an osu! map converted to osu!catch",
-        "map": "osu/2785319.osu",
+        "map": "shared/2785319.osu",
         "mods": "HD,HR",
         "attributes": {
           "star_rating": 5.0738627744810545,
@@ -4184,7 +4184,7 @@
       },
       {
         "name": "a difficulty adjust value clamped to its extended limits",
-        "map": "fruits/2118524.osu",
+        "map": "shared/2118524.osu",
         "mods": "DA:approach_rate=-3",
         "attributes": {
           "star_rating": 3.2340182503279706,
@@ -4193,7 +4193,7 @@
       },
       {
         "name": "a difficulty adjust value kept as a float",
-        "map": "fruits/2118524.osu",
+        "map": "shared/2118524.osu",
         "mods": "DA:approach_rate=8.3:circle_size=4.3",
         "attributes": {
           "star_rating": 3.46614494388404,
@@ -4202,7 +4202,7 @@
       },
       {
         "name": "a time ramp over a map that starts before zero",
-        "map": "osu/negative-start-time.osu",
+        "map": "shared/negative-start-time.osu",
         "mods": "WU",
         "attributes": {
           "star_rating": 4.822110193386055,
@@ -4211,7 +4211,7 @@
       },
       {
         "name": "a time ramp over a map that starts before zero",
-        "map": "osu/negative-start-time.osu",
+        "map": "shared/negative-start-time.osu",
         "mods": "WD",
         "attributes": {
           "star_rating": 4.202294722942075,
@@ -4220,7 +4220,7 @@
       },
       {
         "name": "a time ramp over a map that starts before zero",
-        "map": "osu/negative-start-time.osu",
+        "map": "shared/negative-start-time.osu",
         "mods": "WU:initial_rate=0.9:final_rate=1.9",
         "attributes": {
           "star_rating": 4.905545864011975,
@@ -4229,7 +4229,7 @@
       },
       {
         "name": "an osu!mania map converted to another ruleset",
-        "map": "mania/1638954.osu",
+        "map": "shared/1638954.osu",
         "mods": "NM",
         "attributes": {
           "star_rating": 11.526460359168974,
@@ -4238,7 +4238,7 @@
       },
       {
         "name": "an osu!mania map converted to another ruleset",
-        "map": "mania/keys_4_holds.osu",
+        "map": "shared/keys_4_holds.osu",
         "mods": "NM",
         "attributes": {
           "star_rating": 1.6866348070313757,
@@ -4247,7 +4247,7 @@
       },
       {
         "name": "an osu!mania map converted to another ruleset",
-        "map": "mania/diffcalc-test.osu",
+        "map": "shared/mania-diffcalc-test.osu",
         "mods": "NM",
         "attributes": {
           "star_rating": 6.080777974120856,
@@ -4256,7 +4256,7 @@
       },
       {
         "name": "objects placed outside the playfield",
-        "map": "osu/positions-outside-playfield.osu",
+        "map": "shared/positions-outside-playfield.osu",
         "mods": "NM",
         "attributes": {
           "star_rating": 4.40076477428265,
@@ -4265,7 +4265,7 @@
       },
       {
         "name": "an osu!taiko map converted to another ruleset",
-        "map": "taiko/1028484.osu",
+        "map": "shared/1028484.osu",
         "mods": "NM",
         "attributes": {
           "star_rating": 0.7518357923113625,
@@ -4274,7 +4274,7 @@
       },
       {
         "name": "an osu!taiko map converted to another ruleset",
-        "map": "taiko/v9.osu",
+        "map": "shared/v9.osu",
         "mods": "NM",
         "attributes": {
           "star_rating": 0.9813602744335218,
@@ -4283,7 +4283,7 @@
       },
       {
         "name": "control points left redundant once sorted",
-        "map": "osu/control-points-redundant-after-sorting.osu",
+        "map": "shared/control-points-redundant-after-sorting.osu",
         "mods": "NM",
         "attributes": {
           "star_rating": 21.824134694773885,
@@ -4292,7 +4292,7 @@
       },
       {
         "name": "a zero-length slider with repeats",
-        "map": "osu/zero-length-slider-repeats.osu",
+        "map": "shared/zero-length-slider-repeats.osu",
         "mods": "NM",
         "attributes": {
           "star_rating": 4.696044288987276,
@@ -4301,7 +4301,7 @@
       },
       {
         "name": "hard rock offsets left to the last mod that sets them",
-        "map": "fruits/2118524.osu",
+        "map": "shared/2118524.osu",
         "mods": "HR,DA:hard_rock_offsets=False",
         "attributes": {
           "star_rating": 3.542121348053362,
@@ -4310,7 +4310,7 @@
       },
       {
         "name": "hard rock offsets left to the last mod that sets them",
-        "map": "fruits/2118524.osu",
+        "map": "shared/2118524.osu",
         "mods": "DA:hard_rock_offsets=False,HR",
         "attributes": {
           "star_rating": 4.308291009137178,
@@ -4321,7 +4321,7 @@
     "mania": [
       {
         "name": "the difficulty of each test map",
-        "map": "mania/diffcalc-test.osu",
+        "map": "shared/mania-diffcalc-test.osu",
         "mods": "NM",
         "attributes": {
           "star_rating": 2.3493769750220914,
@@ -4330,7 +4330,7 @@
       },
       {
         "name": "the difficulty of each test map at a changed clock rate",
-        "map": "mania/diffcalc-test.osu",
+        "map": "shared/mania-diffcalc-test.osu",
         "mods": "DT",
         "attributes": {
           "star_rating": 2.797245912537965,
@@ -4339,7 +4339,7 @@
       },
       {
         "name": "a basic osu!mania map",
-        "map": "mania/1638954.osu",
+        "map": "shared/1638954.osu",
         "mods": "NM",
         "attributes": {
           "star_rating": 3.358304846842773,
@@ -4348,7 +4348,7 @@
       },
       {
         "name": "a basic osu!mania map",
-        "map": "mania/1638954.osu",
+        "map": "shared/1638954.osu",
         "mods": "DT",
         "attributes": {
           "star_rating": 4.6072892053157295,
@@ -4357,7 +4357,7 @@
       },
       {
         "name": "an osu! map converted to osu!mania",
-        "map": "osu/2785319.osu",
+        "map": "shared/2785319.osu",
         "mods": "NM",
         "attributes": {
           "star_rating": 3.2033142085672255,
@@ -4366,7 +4366,7 @@
       },
       {
         "name": "an osu! map converted to osu!mania",
-        "map": "osu/2785319.osu",
+        "map": "shared/2785319.osu",
         "mods": "DT",
         "attributes": {
           "star_rating": 4.2934063021960185,
@@ -4375,7 +4375,7 @@
       },
       {
         "name": "an osu! map converted to osu!mania with 4K",
-        "map": "osu/2785319.osu",
+        "map": "shared/2785319.osu",
         "mods": "4K",
         "attributes": {
           "star_rating": 2.653795415351293,
@@ -4384,7 +4384,7 @@
       },
       {
         "name": "the difficulty of each test map",
-        "map": "mania/diffcalc-test.osu",
+        "map": "shared/mania-diffcalc-test.osu",
         "mods": "",
         "attributes": {
           "star_rating": 2.3493769750220914,
@@ -4393,7 +4393,7 @@
       },
       {
         "name": "an osu! map converted to osu!mania",
-        "map": "osu/2785319.osu",
+        "map": "shared/2785319.osu",
         "mods": "",
         "attributes": {
           "star_rating": 3.2033142085672255,
@@ -4402,7 +4402,7 @@
       },
       {
         "name": "a basic osu!mania map",
-        "map": "mania/1638954.osu",
+        "map": "shared/1638954.osu",
         "mods": "EZ",
         "attributes": {
           "star_rating": 3.358304846842773,
@@ -4411,7 +4411,7 @@
       },
       {
         "name": "an osu! map converted to osu!mania",
-        "map": "osu/2785319.osu",
+        "map": "shared/2785319.osu",
         "mods": "EZ",
         "attributes": {
           "star_rating": 3.2033142085672255,
@@ -4420,7 +4420,7 @@
       },
       {
         "name": "osu!mania scores on keys_4_holds.osu",
-        "map": "mania/keys_4_holds.osu",
+        "map": "shared/keys_4_holds.osu",
         "mods": "NM",
         "attributes": {
           "star_rating": 3.0521470909635484,
@@ -4429,7 +4429,7 @@
       },
       {
         "name": "osu!mania scores on keys_4_holds.osu",
-        "map": "mania/keys_4_holds.osu",
+        "map": "shared/keys_4_holds.osu",
         "mods": "NF,DT",
         "attributes": {
           "star_rating": 4.083007683533984,
@@ -4438,7 +4438,7 @@
       },
       {
         "name": "a time ramp over a map that starts before zero",
-        "map": "osu/negative-start-time.osu",
+        "map": "shared/negative-start-time.osu",
         "mods": "WU",
         "attributes": {
           "star_rating": 2.8326945163578015,
@@ -4447,7 +4447,7 @@
       },
       {
         "name": "a time ramp over a map that starts before zero",
-        "map": "osu/negative-start-time.osu",
+        "map": "shared/negative-start-time.osu",
         "mods": "WD",
         "attributes": {
           "star_rating": 2.577627103094092,
@@ -4456,7 +4456,7 @@
       },
       {
         "name": "a time ramp over a map that starts before zero",
-        "map": "osu/negative-start-time.osu",
+        "map": "shared/negative-start-time.osu",
         "mods": "WU:initial_rate=0.9:final_rate=1.9",
         "attributes": {
           "star_rating": 2.886111507097542,
@@ -4465,7 +4465,7 @@
       },
       {
         "name": "control points left redundant once sorted",
-        "map": "osu/control-points-redundant-after-sorting.osu",
+        "map": "shared/control-points-redundant-after-sorting.osu",
         "mods": "NM",
         "attributes": {
           "star_rating": 1.715960130510264,
@@ -4474,7 +4474,7 @@
       },
       {
         "name": "a zero-length slider with repeats",
-        "map": "osu/zero-length-slider-repeats.osu",
+        "map": "shared/zero-length-slider-repeats.osu",
         "mods": "NM",
         "attributes": {
           "star_rating": 1.4429295284549082,
@@ -4483,7 +4483,7 @@
       },
       {
         "name": "timing lines the official decoder accepts",
-        "map": "taiko/timing-lines-official-rules.osu",
+        "map": "shared/timing-lines-official-rules.osu",
         "mods": "NM",
         "attributes": {
           "star_rating": 3.935063867313232,
@@ -4496,7 +4496,7 @@
     "osu": [
       {
         "name": "a basic osu! map",
-        "map": "osu/2785319.osu",
+        "map": "shared/2785319.osu",
         "mods": "NM",
         "score": {
           "great": 601,
@@ -4524,7 +4524,7 @@
       },
       {
         "name": "a basic osu! map",
-        "map": "osu/2785319.osu",
+        "map": "shared/2785319.osu",
         "mods": "HD",
         "score": {
           "great": 601,
@@ -4552,7 +4552,7 @@
       },
       {
         "name": "a basic osu! map",
-        "map": "osu/2785319.osu",
+        "map": "shared/2785319.osu",
         "mods": "EZ,HD",
         "score": {
           "great": 601,
@@ -4580,7 +4580,7 @@
       },
       {
         "name": "a basic osu! map",
-        "map": "osu/2785319.osu",
+        "map": "shared/2785319.osu",
         "mods": "HR",
         "score": {
           "great": 601,
@@ -4608,7 +4608,7 @@
       },
       {
         "name": "a basic osu! map",
-        "map": "osu/2785319.osu",
+        "map": "shared/2785319.osu",
         "mods": "DT",
         "score": {
           "great": 601,
@@ -4636,7 +4636,7 @@
       },
       {
         "name": "a basic osu! map",
-        "map": "osu/2785319.osu",
+        "map": "shared/2785319.osu",
         "mods": "FL",
         "score": {
           "great": 601,
@@ -4664,7 +4664,7 @@
       },
       {
         "name": "a basic osu! map",
-        "map": "osu/2785319.osu",
+        "map": "shared/2785319.osu",
         "mods": "HD,FL",
         "score": {
           "great": 601,
@@ -4692,7 +4692,7 @@
       },
       {
         "name": "osu!standard scores with misses on 2785319.osu",
-        "map": "osu/2785319.osu",
+        "map": "shared/2785319.osu",
         "mods": "NM",
         "score": {
           "great": 600,
@@ -4720,7 +4720,7 @@
       },
       {
         "name": "osu!standard scores with misses on 2785319.osu",
-        "map": "osu/2785319.osu",
+        "map": "shared/2785319.osu",
         "mods": "HD,HR,DT,FL",
         "score": {
           "great": 598,
@@ -4748,7 +4748,7 @@
       },
       {
         "name": "osu!standard scores with misses on 2785319.osu",
-        "map": "osu/2785319.osu",
+        "map": "shared/2785319.osu",
         "mods": "CL",
         "score": {
           "great": 598,
@@ -4776,7 +4776,7 @@
       },
       {
         "name": "a rate setting rounded to its precision",
-        "map": "osu/2785319.osu",
+        "map": "shared/2785319.osu",
         "mods": "DT:speed_change=1.234",
         "score": {
           "great": 908,
@@ -4804,7 +4804,7 @@
       },
       {
         "name": "a rate setting rounded to its precision",
-        "map": "osu/2785319.osu",
+        "map": "shared/2785319.osu",
         "mods": "HT:speed_change=0.755",
         "score": {
           "great": 908,
@@ -4832,7 +4832,7 @@
       },
       {
         "name": "a rate setting clamped to its range",
-        "map": "osu/2785319.osu",
+        "map": "shared/2785319.osu",
         "mods": "DT:speed_change=1.0",
         "score": {
           "great": 908,
@@ -4860,7 +4860,7 @@
       },
       {
         "name": "a wind up initial rate rounded to its precision",
-        "map": "osu/2785319.osu",
+        "map": "shared/2785319.osu",
         "mods": "WU:initial_rate=1.245",
         "score": {
           "great": 908,
@@ -4888,7 +4888,7 @@
       },
       {
         "name": "a wind up initial rate pushed by its final rate",
-        "map": "osu/2785319.osu",
+        "map": "shared/2785319.osu",
         "mods": "WU:initial_rate=1.6:final_rate=1.55",
         "score": {
           "great": 908,
@@ -4916,7 +4916,7 @@
       },
       {
         "name": "an adaptive speed initial rate rounded to its precision",
-        "map": "osu/2785319.osu",
+        "map": "shared/2785319.osu",
         "mods": "AS:initial_rate=1.245",
         "score": {
           "great": 908,
@@ -4944,7 +4944,7 @@
       },
       {
         "name": "a magnetised strength rounded to its precision",
-        "map": "osu/2785319.osu",
+        "map": "shared/2785319.osu",
         "mods": "MG:attraction_strength=0.63",
         "score": {
           "great": 908,
@@ -4972,7 +4972,7 @@
       },
       {
         "name": "a deflate start scale rounded to its precision",
-        "map": "osu/2785319.osu",
+        "map": "shared/2785319.osu",
         "mods": "FL,DF:start_scale=3.33",
         "score": {
           "great": 908,
@@ -5000,7 +5000,7 @@
       },
       {
         "name": "a random angle sharpness rounded to its precision",
-        "map": "osu/2785319.osu",
+        "map": "shared/2785319.osu",
         "mods": "RD:seed=42:angle_sharpness=7.35",
         "score": {
           "great": 908,
@@ -5028,7 +5028,7 @@
       },
       {
         "name": "a difficulty adjust value clamped to its extended limits",
-        "map": "osu/2785319.osu",
+        "map": "shared/2785319.osu",
         "mods": "DA:approach_rate=12",
         "score": {
           "great": 908,
@@ -5056,7 +5056,7 @@
       },
       {
         "name": "a difficulty adjust value clamped to its extended limits",
-        "map": "osu/2785319.osu",
+        "map": "shared/2785319.osu",
         "mods": "DA:approach_rate=-12:circle_size=4.3",
         "score": {
           "great": 908,
@@ -5086,7 +5086,7 @@
     "taiko": [
       {
         "name": "a basic taiko map",
-        "map": "taiko/1028484.osu",
+        "map": "shared/1028484.osu",
         "mods": "NM",
         "score": {
           "great": 289,
@@ -5103,7 +5103,7 @@
       },
       {
         "name": "a basic taiko map",
-        "map": "taiko/1028484.osu",
+        "map": "shared/1028484.osu",
         "mods": "HR",
         "score": {
           "great": 289,
@@ -5120,7 +5120,7 @@
       },
       {
         "name": "a basic taiko map",
-        "map": "taiko/1028484.osu",
+        "map": "shared/1028484.osu",
         "mods": "DT",
         "score": {
           "great": 289,
@@ -5137,7 +5137,7 @@
       },
       {
         "name": "an osu! map converted to taiko",
-        "map": "osu/2785319.osu",
+        "map": "shared/2785319.osu",
         "mods": "NM",
         "score": {
           "great": 908,
@@ -5154,7 +5154,7 @@
       },
       {
         "name": "an osu! map converted to taiko",
-        "map": "osu/2785319.osu",
+        "map": "shared/2785319.osu",
         "mods": "HR",
         "score": {
           "great": 908,
@@ -5171,7 +5171,7 @@
       },
       {
         "name": "an osu! map converted to taiko",
-        "map": "osu/2785319.osu",
+        "map": "shared/2785319.osu",
         "mods": "DT",
         "score": {
           "great": 908,
@@ -5188,7 +5188,7 @@
       },
       {
         "name": "a basic taiko map",
-        "map": "taiko/1028484.osu",
+        "map": "shared/1028484.osu",
         "mods": "HD",
         "score": {
           "great": 289,
@@ -5205,7 +5205,7 @@
       },
       {
         "name": "an osu! map converted to taiko",
-        "map": "osu/2785319.osu",
+        "map": "shared/2785319.osu",
         "mods": "HD",
         "score": {
           "great": 908,
@@ -5222,7 +5222,7 @@
       },
       {
         "name": "osu!taiko scores on v9.osu",
-        "map": "taiko/v9.osu",
+        "map": "shared/v9.osu",
         "mods": "NM",
         "score": {
           "great": 705,
@@ -5239,7 +5239,7 @@
       },
       {
         "name": "osu!taiko scores on v9.osu",
-        "map": "taiko/v9.osu",
+        "map": "shared/v9.osu",
         "mods": "HD,FL",
         "score": {
           "great": 705,
@@ -5256,7 +5256,7 @@
       },
       {
         "name": "a difficulty adjust value clamped to its extended limits",
-        "map": "taiko/1028484.osu",
+        "map": "shared/1028484.osu",
         "mods": "DA:scroll_speed=5",
         "score": {
           "great": 289,
@@ -5273,7 +5273,7 @@
       },
       {
         "name": "a difficulty adjust value kept as a float",
-        "map": "taiko/1028484.osu",
+        "map": "shared/1028484.osu",
         "mods": "DA:scroll_speed=1.15:overall_difficulty=8.3",
         "score": {
           "great": 289,
@@ -5292,7 +5292,7 @@
     "catch": [
       {
         "name": "a basic osu!catch map",
-        "map": "fruits/2118524.osu",
+        "map": "shared/2118524.osu",
         "mods": "NM",
         "score": {
           "fruits": 728,
@@ -5308,7 +5308,7 @@
       },
       {
         "name": "a basic osu!catch map",
-        "map": "fruits/2118524.osu",
+        "map": "shared/2118524.osu",
         "mods": "DT",
         "score": {
           "fruits": 728,
@@ -5324,7 +5324,7 @@
       },
       {
         "name": "an osu! map converted to osu!catch",
-        "map": "osu/2785319.osu",
+        "map": "shared/2785319.osu",
         "mods": "NM",
         "score": {
           "fruits": 908,
@@ -5340,7 +5340,7 @@
       },
       {
         "name": "an osu! map converted to osu!catch",
-        "map": "osu/2785319.osu",
+        "map": "shared/2785319.osu",
         "mods": "DT",
         "score": {
           "fruits": 908,
@@ -5356,7 +5356,7 @@
       },
       {
         "name": "a basic osu!catch map",
-        "map": "fruits/2118524.osu",
+        "map": "shared/2118524.osu",
         "mods": "HD",
         "score": {
           "fruits": 728,
@@ -5372,7 +5372,7 @@
       },
       {
         "name": "a basic osu!catch map",
-        "map": "fruits/2118524.osu",
+        "map": "shared/2118524.osu",
         "mods": "HD,HR",
         "score": {
           "fruits": 728,
@@ -5388,7 +5388,7 @@
       },
       {
         "name": "an osu! map converted to osu!catch",
-        "map": "osu/2785319.osu",
+        "map": "shared/2785319.osu",
         "mods": "HD",
         "score": {
           "fruits": 908,
@@ -5404,7 +5404,7 @@
       },
       {
         "name": "an osu! map converted to osu!catch",
-        "map": "osu/2785319.osu",
+        "map": "shared/2785319.osu",
         "mods": "HD,HR",
         "score": {
           "fruits": 908,
@@ -5452,7 +5452,7 @@
       },
       {
         "name": "a difficulty adjust value clamped to its extended limits",
-        "map": "fruits/2118524.osu",
+        "map": "shared/2118524.osu",
         "mods": "DA:approach_rate=-3",
         "score": {
           "fruits": 728,
@@ -5468,7 +5468,7 @@
       },
       {
         "name": "a difficulty adjust value kept as a float",
-        "map": "fruits/2118524.osu",
+        "map": "shared/2118524.osu",
         "mods": "DA:approach_rate=8.3:circle_size=4.3",
         "score": {
           "fruits": 728,
@@ -5484,7 +5484,7 @@
       },
       {
         "name": "hard rock offsets left to the last mod that sets them",
-        "map": "fruits/2118524.osu",
+        "map": "shared/2118524.osu",
         "mods": "HR,DA:hard_rock_offsets=False",
         "score": {
           "fruits": 728,
@@ -5500,7 +5500,7 @@
       },
       {
         "name": "hard rock offsets left to the last mod that sets them",
-        "map": "fruits/2118524.osu",
+        "map": "shared/2118524.osu",
         "mods": "DA:hard_rock_offsets=False,HR",
         "score": {
           "fruits": 728,
@@ -5518,7 +5518,7 @@
     "mania": [
       {
         "name": "a basic osu!mania map",
-        "map": "mania/1638954.osu",
+        "map": "shared/1638954.osu",
         "mods": "NM",
         "score": {
           "perfect": 715,
@@ -5536,7 +5536,7 @@
       },
       {
         "name": "a basic osu!mania map",
-        "map": "mania/1638954.osu",
+        "map": "shared/1638954.osu",
         "mods": "DT",
         "score": {
           "perfect": 715,
@@ -5554,7 +5554,7 @@
       },
       {
         "name": "an osu! map converted to osu!mania",
-        "map": "osu/2785319.osu",
+        "map": "shared/2785319.osu",
         "mods": "NM",
         "score": {
           "perfect": 1312,
@@ -5572,7 +5572,7 @@
       },
       {
         "name": "an osu! map converted to osu!mania",
-        "map": "osu/2785319.osu",
+        "map": "shared/2785319.osu",
         "mods": "DT",
         "score": {
           "perfect": 1312,
@@ -5590,7 +5590,7 @@
       },
       {
         "name": "a basic osu!mania map",
-        "map": "mania/1638954.osu",
+        "map": "shared/1638954.osu",
         "mods": "EZ",
         "score": {
           "perfect": 715,
@@ -5608,7 +5608,7 @@
       },
       {
         "name": "an osu! map converted to osu!mania",
-        "map": "osu/2785319.osu",
+        "map": "shared/2785319.osu",
         "mods": "EZ",
         "score": {
           "perfect": 1312,
@@ -5626,7 +5626,7 @@
       },
       {
         "name": "osu!mania scores on keys_4_holds.osu",
-        "map": "mania/keys_4_holds.osu",
+        "map": "shared/keys_4_holds.osu",
         "mods": "NM",
         "score": {
           "perfect": 499,
@@ -5644,7 +5644,7 @@
       },
       {
         "name": "osu!mania scores on keys_4_holds.osu",
-        "map": "mania/keys_4_holds.osu",
+        "map": "shared/keys_4_holds.osu",
         "mods": "NF,DT",
         "score": {
           "perfect": 499,

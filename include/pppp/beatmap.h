@@ -1,26 +1,173 @@
-#ifndef PPPP_BEATMAP_H
-#define PPPP_BEATMAP_H
+// Copyright (c) ppy Pty Ltd <contact@ppy.sh>. Licensed under the MIT Licence.
+// See the LICENCE file in the repository root for full licence text.
 
-#include "pppp/beatmaps/beatmap.h"
+#pragma once
+
+#include "pppp/config.h"
+#include "pppp/parse.h"
+#include "pppp/slider_event.h"
 #include "pppp/status.h"
-#include <cstddef>
+#include "pppp/timing.h"
+#include "pppp/utils/vector2.h"
 
-namespace fosu {
-    struct Beatmap;
-} // namespace fosu
+#include <cstddef>
+#include <vector>
 
 namespace pppp {
-    class Beatmap : public pppp::beatmaps::Beatmap {
+    /// A representation of all top-level difficulty settings for a beatmap.
+    struct BeatmapDifficulty {
+        /// The drain rate of the associated beatmap.
+        float drain_rate;
+
+        /// The circle size of the associated beatmap.
+        float circle_size;
+
+        /// The overall difficulty of the associated beatmap.
+        float overall_difficulty;
+
+        /// The approach rate of the associated beatmap.
+        float approach_rate;
+
+        /// The base slider velocity of the associated beatmap.
+        /// This was known as "SliderMultiplier" in the .osu format and stable editor.
+        double slider_multiplier;
+
+        /// The slider tick rate of the associated beatmap.
+        double slider_tick_rate;
+    };
+
+    /// The type of one path segment of a slider.
+    enum SliderPathType {
+        SLIDER_PATH_LINEAR,
+        SLIDER_PATH_PERFECT_CURVE,
+        SLIDER_PATH_BEZIER,
+        SLIDER_PATH_CATMULL
+    };
+
+    /// The sample bank; `NONE` is the legacy zero, a timing point then uses the beatmap default.
+    struct SampleSet {
+        enum Value { NONE = 0, NORMAL = 1, SOFT = 2, DRUM = 3 };
+    };
+
+    /// One path segment of a slider. It indexes into the slider's `control_points`, which include
+    /// the slider head as point 0. Adjacent segments may share the boundary point.
+    struct SliderSegment {
+        SliderPathType type;
+        int degree; // only for B<degree>
+        size_t first_point;
+        size_t point_count;
+    };
+
+    struct Slider {
+        int slides;
+        double expected_length;
+
+        /// One entry per node, head first (the head, then the repeats, then the tail): the
+        /// parsed edge-sounds list padded with the object's hitsound to `slides + 1`
+        /// entries; entries beyond the node count are kept as parsed.
+        std::vector<unsigned> node_sounds;
+        std::vector<pppp::utils::Vector2> control_points;
+
+        /// The whole-path curve type, set as the reference sets `Slider::curve_type`
+        /// (`segments ? first_curve_type : current_curve_type`): the path's first letter for
+        /// a v128+ file, the decoded last one-character token type below that. `calculate_slider_path`
+        /// evaluates the implicit pieces with it when `segments` is empty.
+        SliderPathType curve_type;
+
+        /// The path segments so the path can be rebuilt after mods. Transforms change
+        /// `control_points` but not `segments`. Empty means the v128 implicit path
+        /// (no mid-list curve letter): the geometry applies the reference's
+        /// repeated-control-point split to it. A pre-v128 slider always has one segment.
+        std::vector<SliderSegment> segments;
+
+        std::vector<pppp::utils::Vector2> path;
+        std::vector<double> cumulative_lengths;
+        std::vector<pppp::utils::Vector2> undecimated_path;
+        std::vector<double> undecimated_cumulative_lengths;
+        std::vector<SliderEventDescriptor> events;
+        std::vector<SliderEventDescriptor> catch_events;
+    };
+
+    /// A HitObject describes an object in a Beatmap.
+    struct HitObject {
+        pppp::utils::Vector2 position;
+        unsigned type;
+        unsigned hitsound;
+
+        /// The time at which the HitObject starts.
+        double start_time;
+
+        /// The time at which the HitObject ends.
+        double end_time;
+
+        /// The duration of the HitObject.
+        double duration;
+
+        bool new_combo;
+        int combo_offset;
+        int slider;
+    };
+
+    struct TimingPoint {
+        double time;
+
+        /// The beat length at this control point.
+        double beat_length;
+
+        /// The time signature at this control point.
+        int meter;
+
+        SampleSet::Value sample_set;
+        int sample_index;
+        int volume;
+
+        bool uninherited;
+        unsigned effects;
+    };
+
+    class Beatmap {
     public:
-        Status load_file(const char* path);
-        Status load_buffer(const void* data, size_t size);
+        int format_version;
+        int countdown;
+        int mode;
+        float stack_leniency;
+        SampleSet::Value sample_set;
+
+        pppp_int64 beatmap_id;
+        std::vector<char> title;
+        std::vector<char> artist;
+        std::vector<char> version;
+        std::vector<char> bookmarks;
+        std::vector<char> background;
+        std::vector<char> video;
+
+        double distance_spacing;
+        int beat_divisor;
+        int grid_size;
+        double timeline_zoom;
+        std::vector<double> velocity_presets;
+
+        BeatmapDifficulty difficulty;
+        std::vector<HitObject> hit_objects;
+        std::vector<Slider> sliders;
+        std::vector<TimingPoint> timing_points;
+        std::vector<unsigned> combo_colours;
+
+        std::vector<BreakPeriod> breaks;
+
+        Beatmap();
+        ~Beatmap();
+
+        void clear();
+
+        /// Loads the .osu file at `path`, replacing the current contents.
+        Status load_file(const char* path, Client::Value client = Client::STABLE);
+
+        /// Decodes `size` bytes of .osu text at `data`, replacing the current contents.
+        Status load_buffer(const void* data, size_t size, Client::Value client = Client::STABLE);
+
+    private:
+        Beatmap(const Beatmap&);
+        Beatmap& operator=(const Beatmap&);
     };
 } // namespace pppp
-
-namespace pppp { namespace beatmaps {
-    /// Fill `out` from a beatmap parsed by the vendored parser. `parsed`, and whatever owns it,
-    /// must outlive `out`: the slider paths are recomputed from it.
-    Status from_parsed(Beatmap& out, const fosu::Beatmap* parsed);
-}} // namespace pppp::beatmaps
-
-#endif

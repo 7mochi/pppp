@@ -1,10 +1,8 @@
 #!/usr/bin/env python3
-"""Refresh codegen/mods/mods.json from the in-repo C# reference.
+"""Rebuild mods.json from the C# reference.
 
-`mods.json` is the enriched upstream mod table: the same mods each ruleset exposes, with the
-settings upstream's own `mods.json` lacks — each setting's default, and its `BindableNumber`
-range and precision — plus the osu!stable bits per ruleset. It is committed; this script is the
-only step that needs `dotnet`, and `gen_mods.py` writes the C++ from it.
+The file is checked in and contains the mod definitions, settings and legacy
+bits that gen_mods.py reads. This script requires dotnet.
 """
 
 from __future__ import annotations

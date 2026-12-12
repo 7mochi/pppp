@@ -30,7 +30,6 @@
   <ItemGroup>
     <None Include="../LICENCE" Pack="true" PackagePath="/" />
     <None Include="../README.md" Pack="true" PackagePath="/" />
-    <None Include="build/net20/pppp-dotnet.targets" Pack="true" PackagePath="build/net20/" />
     <None Include="buildTransitive/net20/pppp-dotnet.targets" Pack="true" PackagePath="buildTransitive/net20/" />
   </ItemGroup>
 
@@ -38,9 +37,6 @@
     <PpppNative Include="../build/**/$(PpppBuildMode)/*pppp_c.so" />
     <PpppNative Include="../build/**/$(PpppBuildMode)/*pppp_c.dylib" />
     <PpppNative Include="../build/**/$(PpppBuildMode)/pppp_c.dll" />
-    <PpppNative Include="../build/**/$(PpppBuildMode)/*fosu_engine_*.so" />
-    <PpppNative Include="../build/**/$(PpppBuildMode)/*fosu_engine_*.dylib" />
-    <PpppNative Include="../build/**/$(PpppBuildMode)/fosu_engine_*.dll" />
     <None Include="@(PpppNative)" Pack="true" PackagePath="runtimes/$(PpppNativeRid)/native/%(Filename)%(Extension)" />
   </ItemGroup>
 

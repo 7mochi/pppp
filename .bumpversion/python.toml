@@ -6,6 +6,6 @@ tag_name = "py-v{new_version}"
 message = "chore: bump python version"
 
 [[tool.bumpversion.files]]
-filename = "pyproject.toml"
+filename = "../pyproject.toml"
 search = 'version = "{current_version}"'
 replace = 'version = "{new_version}"'

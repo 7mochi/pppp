@@ -1,79 +1,47 @@
 {
   perSystem =
-    {
-      pkgs,
-      releasePkgs,
-      ...
-    }:
+    { pkgs, ... }:
     {
       devShells = {
         default = pkgs.mkShell {
-          packages = [
-            pkgs.cmake
-            pkgs.ninja
-            pkgs.xmake
-            pkgs.gcc
-            pkgs.clang-tools
-            pkgs.gnumake
-            pkgs.pkg-config
-            pkgs.git
-            pkgs.pre-commit
-            pkgs.nixfmt
-            pkgs.actionlint
-            pkgs.bump-my-version
-            pkgs.dotnet-sdk
-            (pkgs.callPackage ./packages/clangsharp-generator/package.nix { })
-            pkgs.libclang.lib
-            (pkgs.python3.withPackages (
-              ps: with ps; [
-                jinja2
-                mypy
-                pytest
-              ]
-            ))
-          ]
-          ++ pkgs.lib.optionals pkgs.stdenv.hostPlatform.isDarwin [
-            pkgs.bash
-            pkgs.coreutils
-          ];
+          packages =
+            with pkgs;
+            [
+              just
+              xmake
+              gcc
+              gnumake
+              clang-tools
+              ruff
+              dotnet-sdk_10
+              nixfmt-rfc-style
+              pre-commit
+              bump-my-version
+              (python3.withPackages (
+                ps: with ps; [
+                  jinja2
+                  mypy
+                  pytest
+                  ctypesgen
+                  hatchling
+                ]
+              ))
+            ]
+            ++ pkgs.lib.optionals (pkgs.stdenv.hostPlatform.isLinux || pkgs.stdenv.hostPlatform.isAarch64) [
+              (pkgs.callPackage ./packages/clangsharp-generator/package.nix { })
+              pkgs.libclang.lib
+            ];
 
           shellHook = ''
             echo "pp++"
-            echo "  make configure                           # configure xmake"
-            echo "  make test-auto                           # build and run the suites"
-            echo "  make format                              # C++ formatting"
-            echo "  make check-format                        # C++ formatting, checked"
-            echo "  make check-tidy                          # C++ analysis, report only"
-            ${pkgs.lib.optionalString pkgs.stdenv.hostPlatform.isLinux ''
-              echo "  nix develop .#legacyWindows              # legacy windows targets"
-            ''}if [ -t 1 ] && git rev-parse --is-inside-work-tree >/dev/null 2>&1; then
-              pre-commit install >/dev/null 2>&1 || true
-            fi
+            just --list
           '';
         };
       }
       // pkgs.lib.optionalAttrs pkgs.stdenv.hostPlatform.isLinux {
-        # nixos-24.05's libc: loads on any newer glibc
-        release = releasePkgs.mkShell {
-          packages = [
-            pkgs.xmake
-            releasePkgs.gcc
-            releasePkgs.gnumake
-            releasePkgs.git
-          ];
-
-          shellHook = ''
-            echo "pp++ / release"
-            echo "  builds against glibc $(getconf GNU_LIBC_VERSION | cut -d' ' -f2)"
-            echo "  xmake f -m release && xmake   # a Release build in build/"
-          '';
-        };
-
         legacyWindows = pkgs.mkShell {
           packages = [
-            pkgs.cmake
-            pkgs.ninja
-            pkgs.gnumake
+            pkgs.just
             pkgs.xmake
             (import ./lib/win32-threads.nix {
               inherit pkgs;
@@ -87,8 +55,39 @@
 
           shellHook = ''
             echo "pp++ / legacy Windows"
-            echo "  make build-windows-2k                   # 32-bit DLL, Windows 2000 and later"
-            echo "  make build-windows-xp-x64               # 64-bit DLL, Windows XP x64 and later"
+            just --list --group legacy-windows
+          '';
+        };
+
+        # aarch64 cross build
+        aarch64Cross = pkgs.mkShell {
+          packages = [
+            pkgs.just
+            pkgs.xmake
+            pkgs.gnumake
+            pkgs.qemu
+            pkgs.pkgsCross.aarch64-multiplatform.stdenv.cc
+          ];
+
+          shellHook = ''
+            echo "pp++ / aarch64 cross"
+            just --list --group aarch64
+          '';
+        };
+      }
+      // pkgs.lib.optionalAttrs pkgs.stdenv.hostPlatform.isDarwin {
+        # Use the system Xcode toolchain
+        macos = pkgs.mkShell {
+          packages = [
+            pkgs.just
+            pkgs.xmake
+            pkgs.gnumake
+            pkgs.pkg-config
+          ];
+
+          shellHook = ''
+            echo "pp++ / macOS"
+            just --list --group macos
           '';
         };
       };

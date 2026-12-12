@@ -1,267 +1,205 @@
-#ifndef PPPP_DIFFICULTY_H
-#define PPPP_DIFFICULTY_H
+#pragma once
 
-#include "pppp/beatmaps/beatmap.h"
-#include "pppp/fruits/difficulty/catch_difficulty_attributes.h"
-#include "pppp/fruits/difficulty/catch_strains.h"
-#include "pppp/mania/difficulty/mania_difficulty_attributes.h"
-#include "pppp/mania/difficulty/mania_strains.h"
-#include "pppp/mods/mod.h"
-#include "pppp/mods/mods.h"
-#include "pppp/osu/difficulty/osu_difficulty_attributes.h"
-#include "pppp/osu/difficulty/osu_strains.h"
+#include "pppp/beatmap.h"
+#include "pppp/config.h" // IWYU pragma: export
+#include "pppp/mods.h"
+#include "pppp/ruleset.h"
+#include "pppp/rulesets/fruits/difficulty.h"
+#include "pppp/rulesets/mania/difficulty.h"
+#include "pppp/rulesets/osu/difficulty.h"
+#include "pppp/rulesets/taiko/difficulty.h"
 #include "pppp/status.h"
-#include "pppp/taiko/difficulty/taiko_difficulty_attributes.h"
-#include "pppp/taiko/difficulty/taiko_strains.h"
+
 #include <vector>
 
 namespace pppp {
-    typedef pppp::mods::Mod Mod;
-    typedef pppp::mods::Mods Mods;
-    typedef pppp::osu::difficulty::OsuDifficultyAttributes OsuDifficultyAttributes;
-    typedef pppp::taiko::difficulty::TaikoDifficultyAttributes TaikoDifficultyAttributes;
-    typedef pppp::fruits::difficulty::CatchDifficultyAttributes CatchDifficultyAttributes;
-    typedef pppp::mania::difficulty::ManiaDifficultyAttributes ManiaDifficultyAttributes;
-    typedef pppp::osu::difficulty::OsuStrains OsuStrains;
-    typedef pppp::taiko::difficulty::TaikoStrains TaikoStrains;
-    typedef pppp::fruits::difficulty::CatchStrains CatchStrains;
-    typedef pppp::mania::difficulty::ManiaStrains ManiaStrains;
+    namespace internal {
+        inline Status validate_difficulty(const Beatmap* beatmap, RulesetId::Value ruleset) {
+            if (!beatmap) return Status(StatusCode::INVALID_ARGUMENT);
+            if (ruleset < RulesetId::OSU || ruleset > RulesetId::MANIA)
+                return Status(StatusCode::INVALID_ARGUMENT);
+            return Status();
+        }
+    } // namespace internal
 
-    /// Which ruleset a tagged attribute set belongs to. The values are the beatmap's `Mode`.
-    struct Ruleset {
-        enum Value { OSU = 0, TAIKO, CATCH, MANIA };
+    /// One difficulty request. `ruleset` selects the ruleset. A converted map
+    /// has `ruleset != beatmap->mode` and is still valid.
+    struct DifficultyRequest {
+        const Beatmap* beatmap;
+        const Mods* mods;
+        double clock_rate;
+        RulesetId::Value ruleset;
+
+        DifficultyRequest()
+            : beatmap(0),
+              mods(0),
+              clock_rate(1.0),
+              ruleset(RulesetId::OSU) {}
     };
 
-    class DifficultyAttributes {
+    /// Star rating and maximum combo.
+    struct DifficultySummary {
+        double star_rating;
+        int max_combo;
+
+        DifficultySummary()
+            : star_rating(0.0),
+              max_combo(0) {}
+    };
+
+    /// Difficulty attributes for one ruleset. `ruleset()` reports the ruleset.
+    /// The mode-specific functions return the attributes or null.
+    class DifficultyResult {
     public:
-        DifficultyAttributes();
-        DifficultyAttributes(const OsuDifficultyAttributes& attributes);
-        DifficultyAttributes(const TaikoDifficultyAttributes& attributes);
-        DifficultyAttributes(const CatchDifficultyAttributes& attributes);
-        DifficultyAttributes(const ManiaDifficultyAttributes& attributes);
+        DifficultyResult()
+            : value() {}
+        DifficultyResult(const osu::DifficultyAttributes& attributes)
+            : value(attributes) {}
+        DifficultyResult(const taiko::DifficultyAttributes& attributes)
+            : value(attributes) {}
+        DifficultyResult(const fruits::DifficultyAttributes& attributes)
+            : value(attributes) {}
+        DifficultyResult(const mania::DifficultyAttributes& attributes)
+            : value(attributes) {}
 
-        Ruleset::Value ruleset() const;
+        RulesetId::Value ruleset() const {
+            if (nonstd::holds_alternative<taiko::DifficultyAttributes>(value)) return RulesetId::TAIKO;
+            if (nonstd::holds_alternative<fruits::DifficultyAttributes>(value)) return RulesetId::FRUITS;
+            if (nonstd::holds_alternative<mania::DifficultyAttributes>(value)) return RulesetId::MANIA;
 
-        const OsuDifficultyAttributes* osu() const;
-        const TaikoDifficultyAttributes* taiko() const;
-        const CatchDifficultyAttributes* fruits() const;
-        const ManiaDifficultyAttributes* mania() const;
+            return RulesetId::OSU;
+        }
 
-        /// The live mode's combined star rating.
-        double star_rating() const;
+        double star_rating() const {
+            if (const osu::DifficultyAttributes* v = osu()) return v->star_rating;
+            if (const taiko::DifficultyAttributes* v = taiko()) return v->star_rating;
+            if (const fruits::DifficultyAttributes* v = fruits()) return v->star_rating;
+            if (const mania::DifficultyAttributes* v = mania()) return v->star_rating;
 
-        /// The live mode's maximum achievable combo.
-        int max_combo() const;
+            return 0.0;
+        }
+        int max_combo() const {
+            if (const osu::DifficultyAttributes* v = osu()) return v->max_combo;
+            if (const taiko::DifficultyAttributes* v = taiko()) return v->max_combo;
+            if (const fruits::DifficultyAttributes* v = fruits()) return v->max_combo;
+            if (const mania::DifficultyAttributes* v = mania()) return v->max_combo;
+
+            return 0;
+        }
+
+        const osu::DifficultyAttributes* osu() const {
+            return nonstd::get_if<osu::DifficultyAttributes>(&value);
+        }
+
+        const taiko::DifficultyAttributes* taiko() const {
+            return nonstd::get_if<taiko::DifficultyAttributes>(&value);
+        }
+
+        const fruits::DifficultyAttributes* fruits() const {
+            return nonstd::get_if<fruits::DifficultyAttributes>(&value);
+        }
+
+        const mania::DifficultyAttributes* mania() const {
+            return nonstd::get_if<mania::DifficultyAttributes>(&value);
+        }
 
     private:
-        nonstd::variant<OsuDifficultyAttributes, TaikoDifficultyAttributes, CatchDifficultyAttributes,
-                        ManiaDifficultyAttributes>
+        nonstd::variant<osu::DifficultyAttributes, taiko::DifficultyAttributes, fruits::DifficultyAttributes,
+                        mania::DifficultyAttributes>
             value;
     };
 
-    /// Wraps a DifficultyAttributes object and adds a time value for which the attribute is valid.
-    /// Output by `Difficulty::calculate_timed`.
+    /// A difficulty result with its timestamp.
     struct TimedDifficultyAttributes {
-        /// The non-clock-adjusted time value at which the attributes take effect.
         double time;
+        DifficultyResult attributes;
 
-        /// The attributes.
-        DifficultyAttributes attributes;
+        TimedDifficultyAttributes()
+            : time(0.0),
+              attributes() {}
     };
 
-    /// The result of calculating the strains on a map.
-    ///
-    /// Suitable to plot the difficulty of a map over time.
+    /// Strain series for one ruleset. `ruleset()` reports the ruleset.
+    /// The mode-specific functions return the series or null.
     class Strains {
     public:
-        Strains();
-        Strains(const OsuStrains& strains);
-        Strains(const TaikoStrains& strains);
-        Strains(const CatchStrains& strains);
-        Strains(const ManiaStrains& strains);
+        Strains()
+            : value() {}
+        Strains(const osu::Strains& strains)
+            : value(strains) {}
+        Strains(const taiko::Strains& strains)
+            : value(strains) {}
+        Strains(const fruits::Strains& strains)
+            : value(strains) {}
+        Strains(const mania::Strains& strains)
+            : value(strains) {}
 
-        Ruleset::Value ruleset() const;
+        RulesetId::Value ruleset() const {
+            if (nonstd::holds_alternative<taiko::Strains>(value)) return RulesetId::TAIKO;
+            if (nonstd::holds_alternative<fruits::Strains>(value)) return RulesetId::FRUITS;
+            if (nonstd::holds_alternative<mania::Strains>(value)) return RulesetId::MANIA;
 
-        const OsuStrains* osu() const;
-        const TaikoStrains* taiko() const;
-        const CatchStrains* fruits() const;
-        const ManiaStrains* mania() const;
+            return RulesetId::OSU;
+        }
 
-        double start_time() const;
+        const osu::Strains* osu() const { return nonstd::get_if<osu::Strains>(&value); }
+        const taiko::Strains* taiko() const { return nonstd::get_if<taiko::Strains>(&value); }
+        const fruits::Strains* fruits() const { return nonstd::get_if<fruits::Strains>(&value); }
+        const mania::Strains* mania() const { return nonstd::get_if<mania::Strains>(&value); }
 
-        /// Time inbetween two strains in ms.
-        double section_length() const;
+        double start_time() const {
+            if (const osu::Strains* v = osu()) return v->start_time;
+            if (const taiko::Strains* v = taiko()) return v->start_time;
+            if (const fruits::Strains* v = fruits()) return v->start_time;
+            if (const mania::Strains* v = mania()) return v->start_time;
+
+            return 0.0;
+        }
+
+        double section_length() const {
+            if (const osu::Strains* v = osu()) return v->section_length;
+            if (const taiko::Strains* v = taiko()) return v->section_length;
+            if (const fruits::Strains* v = fruits()) return v->section_length;
+            if (const mania::Strains* v = mania()) return v->section_length;
+
+            return 0.0;
+        }
 
     private:
-        nonstd::variant<OsuStrains, TaikoStrains, CatchStrains, ManiaStrains> value;
+        nonstd::variant<osu::Strains, taiko::Strains, fruits::Strains, mania::Strains> value;
     };
 
-    /// Difficulty calculator on maps of any mode.
-    class Difficulty {
-    public:
-        Difficulty();
+    /// Calculates difficulty attributes for `request.ruleset`. Rejects a null
+    /// beatmap or an invalid ruleset.
+    inline Status calculate_difficulty(const DifficultyRequest& request, DifficultyResult& out) {
+        const Status status = internal::validate_difficulty(request.beatmap, request.ruleset);
+        if (!status.ok()) return status;
 
-        /// Specify mods.
-        Difficulty& mods(const Mods& mods);
-
-        /// Calculate for this ruleset instead of the beatmap's own mode, as the ruleset's own
-        /// calculator does in upstream. This is what a converted beatmap needs.
-        Difficulty& ruleset(Ruleset::Value ruleset);
-
-        /// Adjust the clock rate used in the calculation.
-        Difficulty& clock_rate(double clock_rate);
-
-        /// Perform the difficulty calculation for the beatmap's mode.
-        Status calculate(const pppp::beatmaps::Beatmap& map, DifficultyAttributes& out) const;
-
-        /// Calculate only stars and maximum combo. Catch and Mania use the full calculation.
-        Status calculate_stars(const pppp::beatmaps::Beatmap& map, double& stars, int& max_combo) const;
-
-        /// Calculates the difficulty of the beatmap using a specific mod combination and returns a set of
-        /// TimedDifficultyAttributes representing the difficulty at every relevant time value in the
-        /// beatmap.
-        Status calculate_timed(const pppp::beatmaps::Beatmap& map,
-                               std::vector<TimedDifficultyAttributes>& out) const;
-
-        /// Perform the difficulty calculation but instead of evaluating the skill
-        /// strains, return them as is.
-        ///
-        /// Suitable to plot the difficulty of a map over time.
-        Status calculate_strains(const pppp::beatmaps::Beatmap& map, Strains& out) const;
-
-    private:
-        Mods effective_mods() const;
-
-        Mods mod_list;
-        bool has_ruleset;
-        Ruleset::Value ruleset_value;
-        bool has_clock_rate;
-        double clock_rate_value;
-    };
-
-    inline DifficultyAttributes::DifficultyAttributes()
-        : value() {}
-
-    inline DifficultyAttributes::DifficultyAttributes(const OsuDifficultyAttributes& attributes)
-        : value(attributes) {}
-
-    inline DifficultyAttributes::DifficultyAttributes(const TaikoDifficultyAttributes& attributes)
-        : value(attributes) {}
-
-    inline DifficultyAttributes::DifficultyAttributes(const CatchDifficultyAttributes& attributes)
-        : value(attributes) {}
-
-    inline DifficultyAttributes::DifficultyAttributes(const ManiaDifficultyAttributes& attributes)
-        : value(attributes) {}
-
-    inline Ruleset::Value DifficultyAttributes::ruleset() const {
-        return static_cast<Ruleset::Value>(value.index());
+        return ruleset(request.ruleset).difficulty(request, out);
     }
 
-    inline const OsuDifficultyAttributes* DifficultyAttributes::osu() const {
-        return nonstd::get_if<OsuDifficultyAttributes>(&value);
+    /// Calculates only the star rating and maximum combo.
+    inline Status calculate_summary(const DifficultyRequest& request, DifficultySummary& out) {
+        const Status status = internal::validate_difficulty(request.beatmap, request.ruleset);
+        if (!status.ok()) return status;
+
+        return ruleset(request.ruleset).calculate_summary(request, out);
     }
 
-    inline const TaikoDifficultyAttributes* DifficultyAttributes::taiko() const {
-        return nonstd::get_if<TaikoDifficultyAttributes>(&value);
+    /// Calculates difficulty attributes after each object.
+    inline Status calculate_timed_difficulty(const DifficultyRequest& request,
+                                             std::vector<TimedDifficultyAttributes>& out) {
+        const Status status = internal::validate_difficulty(request.beatmap, request.ruleset);
+        if (!status.ok()) return status;
+
+        return ruleset(request.ruleset).timed_difficulty(request, out);
     }
 
-    inline const CatchDifficultyAttributes* DifficultyAttributes::fruits() const {
-        return nonstd::get_if<CatchDifficultyAttributes>(&value);
-    }
+    /// Calculates the strain series.
+    inline Status calculate_strains(const DifficultyRequest& request, Strains& out) {
+        const Status status = internal::validate_difficulty(request.beatmap, request.ruleset);
+        if (!status.ok()) return status;
 
-    inline const ManiaDifficultyAttributes* DifficultyAttributes::mania() const {
-        return nonstd::get_if<ManiaDifficultyAttributes>(&value);
-    }
-
-    inline double DifficultyAttributes::star_rating() const {
-        switch (value.index()) {
-        case Ruleset::OSU: return nonstd::get<OsuDifficultyAttributes>(value).star_rating;
-        case Ruleset::TAIKO: return nonstd::get<TaikoDifficultyAttributes>(value).star_rating;
-        case Ruleset::CATCH: return nonstd::get<CatchDifficultyAttributes>(value).star_rating;
-        case Ruleset::MANIA: return nonstd::get<ManiaDifficultyAttributes>(value).star_rating;
-        default: return 0.0;
-        }
-    }
-
-    inline int DifficultyAttributes::max_combo() const {
-        switch (value.index()) {
-        case Ruleset::OSU: return nonstd::get<OsuDifficultyAttributes>(value).max_combo;
-        case Ruleset::TAIKO: return nonstd::get<TaikoDifficultyAttributes>(value).max_combo;
-        case Ruleset::CATCH: return nonstd::get<CatchDifficultyAttributes>(value).max_combo;
-        case Ruleset::MANIA: return nonstd::get<ManiaDifficultyAttributes>(value).max_combo;
-        default: return 0;
-        }
-    }
-
-    inline Strains::Strains()
-        : value() {}
-
-    inline Strains::Strains(const OsuStrains& strains)
-        : value(strains) {}
-
-    inline Strains::Strains(const TaikoStrains& strains)
-        : value(strains) {}
-
-    inline Strains::Strains(const CatchStrains& strains)
-        : value(strains) {}
-
-    inline Strains::Strains(const ManiaStrains& strains)
-        : value(strains) {}
-
-    inline Ruleset::Value Strains::ruleset() const { return static_cast<Ruleset::Value>(value.index()); }
-
-    inline const OsuStrains* Strains::osu() const { return nonstd::get_if<OsuStrains>(&value); }
-
-    inline const TaikoStrains* Strains::taiko() const { return nonstd::get_if<TaikoStrains>(&value); }
-
-    inline const CatchStrains* Strains::fruits() const { return nonstd::get_if<CatchStrains>(&value); }
-
-    inline const ManiaStrains* Strains::mania() const { return nonstd::get_if<ManiaStrains>(&value); }
-
-    inline double Strains::start_time() const {
-        switch (value.index()) {
-        case Ruleset::OSU: return nonstd::get<OsuStrains>(value).start_time;
-        case Ruleset::TAIKO: return nonstd::get<TaikoStrains>(value).start_time;
-        case Ruleset::CATCH: return nonstd::get<CatchStrains>(value).start_time;
-        case Ruleset::MANIA: return nonstd::get<ManiaStrains>(value).start_time;
-        default: return 0.0;
-        }
-    }
-
-    inline double Strains::section_length() const {
-        switch (value.index()) {
-        case Ruleset::OSU: return nonstd::get<OsuStrains>(value).section_length;
-        case Ruleset::TAIKO: return nonstd::get<TaikoStrains>(value).section_length;
-        case Ruleset::CATCH: return nonstd::get<CatchStrains>(value).section_length;
-        case Ruleset::MANIA: return nonstd::get<ManiaStrains>(value).section_length;
-        default: return 0.0;
-        }
-    }
-
-    inline Difficulty::Difficulty()
-        : mod_list(),
-          has_ruleset(false),
-          ruleset_value(Ruleset::OSU),
-          has_clock_rate(false),
-          clock_rate_value(1.0) {}
-
-    inline Difficulty& Difficulty::mods(const Mods& mods) {
-        mod_list = mods;
-        return *this;
-    }
-
-    inline Difficulty& Difficulty::ruleset(Ruleset::Value ruleset) {
-        has_ruleset = true;
-        ruleset_value = ruleset;
-        return *this;
-    }
-
-    inline Difficulty& Difficulty::clock_rate(double clock_rate) {
-        has_clock_rate = true;
-        clock_rate_value = clock_rate;
-        return *this;
+        return ruleset(request.ruleset).strains(request, out);
     }
 } // namespace pppp
-
-#endif

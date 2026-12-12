@@ -38,15 +38,15 @@ namespace Pppp {
             }
         }
 
-        public static Beatmap FromFile(string path) {
+        public static Beatmap FromFile(string path, Client client = Client.Lazer) {
             if (path == null) {
                 throw new ArgumentNullException("path");
             }
 
-            return FromBytes(File.ReadAllBytes(path));
+            return FromBytes(File.ReadAllBytes(path), client);
         }
 
-        public static Beatmap FromBytes(byte[] data) {
+        public static Beatmap FromBytes(byte[] data, Client client = Client.Lazer) {
             if (data == null) {
                 throw new ArgumentNullException("data");
             }
@@ -56,10 +56,11 @@ namespace Pppp {
 
             if (data.Length == 0) {
                 byte dummy = 0;
-                status = Native.Pppp_Beatmap_CreateFromBytes(&dummy, UIntPtr.Zero, &native);
+                status = Native.Pppp_Beatmap_CreateFromBytes(&dummy, UIntPtr.Zero, (PpppClient)client, &native);
             } else {
                 fixed (byte* bytes = data) {
-                    status = Native.Pppp_Beatmap_CreateFromBytes(bytes, new UIntPtr((ulong)data.Length), &native);
+                    status = Native.Pppp_Beatmap_CreateFromBytes(bytes, new UIntPtr((ulong)data.Length),
+                                                                 (PpppClient)client, &native);
                 }
             }
 
@@ -68,7 +69,7 @@ namespace Pppp {
             return new Beatmap(native);
         }
 
-        public static Beatmap FromText(string text) {
+        public static Beatmap FromText(string text, Client client = Client.Lazer) {
             if (text == null) {
                 throw new ArgumentNullException("text");
             }
@@ -78,7 +79,7 @@ namespace Pppp {
             PpppErrorCode status;
 
             fixed (byte* buffer = bytes) {
-                status = Native.Pppp_Beatmap_CreateFromText((sbyte*)buffer, &native);
+                status = Native.Pppp_Beatmap_CreateFromText((sbyte*)buffer, (PpppClient)client, &native);
             }
 
             Native.CheckBeatmap(status);
@@ -155,7 +156,8 @@ namespace Pppp {
             }
         }
 
-        public void CalculateOsuVisibilityStars(uint baseMods, double[] stars, int offset) {
+        /// <summary>Writes NM, HD, FL and HDFL star ratings.</summary>
+        public void CalculateOsuVisibilityStarRatings(uint baseMods, double[] stars, int offset) {
             if (stars == null) {
                 throw new ArgumentNullException("stars");
             }
@@ -163,12 +165,13 @@ namespace Pppp {
                 throw new ArgumentOutOfRangeException("offset");
             }
             fixed (double* output = &stars[offset]) {
-                Native.Check(Native.Pppp_Beatmap_CalculateOsuVisibilityStars(Map, baseMods, output));
+                Native.Check(Native.Pppp_Beatmap_CalculateOsuVisibilityStarRatings(Map, baseMods, output));
                 GC.KeepAlive(this);
             }
         }
 
-        public void CalculateOsuRateVisibilityStars(uint difficultyMod, double[] stars, int offset) {
+        /// <summary>Writes NM/HD/FL/HDFL star ratings for NM, DT and HT.</summary>
+        public void CalculateOsuRateVisibilityStarRatings(uint difficultyMod, double[] stars, int offset) {
             if (stars == null) {
                 throw new ArgumentNullException("stars");
             }
@@ -176,12 +179,13 @@ namespace Pppp {
                 throw new ArgumentOutOfRangeException("offset");
             }
             fixed (double* output = &stars[offset]) {
-                Native.Check(Native.Pppp_Beatmap_CalculateOsuRateVisibilityStars(Map, difficultyMod, output));
+                Native.Check(Native.Pppp_Beatmap_CalculateOsuRateVisibilityStarRatings(Map, difficultyMod, output));
                 GC.KeepAlive(this);
             }
         }
 
-        public void CalculateManiaRateStars(uint keyMod, double[] stars, int offset) {
+        /// <summary>Writes NM, DT and HT star ratings.</summary>
+        public void CalculateManiaRateStarRatings(uint keyMod, double[] stars, int offset) {
             if (stars == null) {
                 throw new ArgumentNullException("stars");
             }
@@ -189,12 +193,13 @@ namespace Pppp {
                 throw new ArgumentOutOfRangeException("offset");
             }
             fixed (double* output = &stars[offset]) {
-                Native.Check(Native.Pppp_Beatmap_CalculateManiaRateStars(Map, keyMod, output));
+                Native.Check(Native.Pppp_Beatmap_CalculateManiaRateStarRatings(Map, keyMod, output));
                 GC.KeepAlive(this);
             }
         }
 
-        public void CalculateTaikoGroupStars(double[] stars, int offset) {
+        /// <summary>Writes the 3×3 NM/EZ/HR and NM/DT/HT star ratings.</summary>
+        public void CalculateTaikoModGroupStarRatings(double[] stars, int offset) {
             if (stars == null) {
                 throw new ArgumentNullException("stars");
             }
@@ -202,12 +207,13 @@ namespace Pppp {
                 throw new ArgumentOutOfRangeException("offset");
             }
             fixed (double* output = &stars[offset]) {
-                Native.Check(Native.Pppp_Beatmap_CalculateTaikoGroupStars(Map, output));
+                Native.Check(Native.Pppp_Beatmap_CalculateTaikoModGroupStarRatings(Map, output));
                 GC.KeepAlive(this);
             }
         }
 
-        public void CalculateCatchGroupStars(double[] stars, int offset) {
+        /// <summary>Writes the 3×3 NM/EZ/HR and NM/DT/HT star ratings.</summary>
+        public void CalculateCatchModGroupStarRatings(double[] stars, int offset) {
             if (stars == null) {
                 throw new ArgumentNullException("stars");
             }
@@ -215,7 +221,7 @@ namespace Pppp {
                 throw new ArgumentOutOfRangeException("offset");
             }
             fixed (double* output = &stars[offset]) {
-                Native.Check(Native.Pppp_Beatmap_CalculateCatchGroupStars(Map, output));
+                Native.Check(Native.Pppp_Beatmap_CalculateCatchModGroupStarRatings(Map, output));
                 GC.KeepAlive(this);
             }
         }

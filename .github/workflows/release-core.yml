@@ -28,7 +28,7 @@ jobs:
           version="${GITHUB_REF_NAME#core-v}"
 
           xmake_version="$(
-            sed -n 's/^set_version("\([^"]*\)").*/\1/p' xmake.lua \
+            sed -n 's/^pppp_version = "\([^"]*\)"/\1/p' version.lua \
               | head -1
           )"
 
@@ -44,7 +44,7 @@ jobs:
           echo "tag=${version} xmake=${xmake_version} header=${header_version}"
 
           if [ "$version" != "$xmake_version" ]; then
-            echo "error: tag $version doesn't match xmake.lua ($xmake_version)"
+            echo "error: tag $version doesn't match version.lua ($xmake_version)"
             exit 1
           fi
 

@@ -25,7 +25,7 @@
   },
   {
     "case": "the difficulty of each test map",
-    "map": "osu/nan-slider.osu",
+    "map": "shared/nan-slider.osu",
     "ruleset": 0,
     "mods": [
       "NM"
@@ -137,7 +137,7 @@
   },
   {
     "case": "the difficulty of each test map",
-    "map": "mania/diffcalc-test.osu",
+    "map": "shared/mania-diffcalc-test.osu",
     "ruleset": 3,
     "mods": [
       "NM"
@@ -145,7 +145,7 @@
   },
   {
     "case": "the difficulty of each test map at a changed clock rate",
-    "map": "mania/diffcalc-test.osu",
+    "map": "shared/mania-diffcalc-test.osu",
     "ruleset": 3,
     "mods": [
       "DT"
@@ -153,13 +153,13 @@
   },
   {
     "case": "a basic osu! map",
-    "map": "osu/2785319.osu",
+    "map": "shared/2785319.osu",
     "ruleset": 0,
     "mods": []
   },
   {
     "case": "a basic taiko map",
-    "map": "taiko/1028484.osu",
+    "map": "shared/1028484.osu",
     "ruleset": 1,
     "mods": [
       "NM"
@@ -170,7 +170,7 @@
   },
   {
     "case": "a basic taiko map",
-    "map": "taiko/1028484.osu",
+    "map": "shared/1028484.osu",
     "ruleset": 1,
     "mods": [
       "HR"
@@ -181,7 +181,7 @@
   },
   {
     "case": "a basic taiko map",
-    "map": "taiko/1028484.osu",
+    "map": "shared/1028484.osu",
     "ruleset": 1,
     "mods": [
       "DT"
@@ -192,7 +192,7 @@
   },
   {
     "case": "an osu! map converted to taiko",
-    "map": "osu/2785319.osu",
+    "map": "shared/2785319.osu",
     "ruleset": 1,
     "mods": [
       "NM"
@@ -203,7 +203,7 @@
   },
   {
     "case": "an osu! map converted to taiko",
-    "map": "osu/2785319.osu",
+    "map": "shared/2785319.osu",
     "ruleset": 1,
     "mods": [
       "HR"
@@ -214,7 +214,7 @@
   },
   {
     "case": "an osu! map converted to taiko",
-    "map": "osu/2785319.osu",
+    "map": "shared/2785319.osu",
     "ruleset": 1,
     "mods": [
       "DT"
@@ -225,7 +225,7 @@
   },
   {
     "case": "osu!catch keeps a juice stream's ticks where osu! drops them",
-    "map": "osu/nan-slider.osu",
+    "map": "shared/nan-slider.osu",
     "ruleset": 2,
     "mods": [
       "NM"
@@ -233,7 +233,7 @@
   },
   {
     "case": "osu!catch keeps a juice stream's ticks where osu! drops them",
-    "map": "osu/nan-slider.osu",
+    "map": "shared/nan-slider.osu",
     "ruleset": 2,
     "mods": [
       "DT"
@@ -241,7 +241,7 @@
   },
   {
     "case": "a basic osu!catch map",
-    "map": "fruits/2118524.osu",
+    "map": "shared/2118524.osu",
     "ruleset": 2,
     "mods": [
       "NM"
@@ -254,7 +254,7 @@
   },
   {
     "case": "a basic osu!catch map",
-    "map": "fruits/2118524.osu",
+    "map": "shared/2118524.osu",
     "ruleset": 2,
     "mods": [
       "HR"
@@ -262,7 +262,7 @@
   },
   {
     "case": "a basic osu!catch map",
-    "map": "fruits/2118524.osu",
+    "map": "shared/2118524.osu",
     "ruleset": 2,
     "mods": [
       "EZ"
@@ -270,7 +270,7 @@
   },
   {
     "case": "a basic osu!catch map",
-    "map": "fruits/2118524.osu",
+    "map": "shared/2118524.osu",
     "ruleset": 2,
     "mods": [
       "DT"
@@ -283,7 +283,7 @@
   },
   {
     "case": "an osu! map converted to osu!catch",
-    "map": "osu/2785319.osu",
+    "map": "shared/2785319.osu",
     "ruleset": 2,
     "mods": [
       "NM"
@@ -295,7 +295,7 @@
   },
   {
     "case": "an osu! map converted to osu!catch",
-    "map": "osu/2785319.osu",
+    "map": "shared/2785319.osu",
     "ruleset": 2,
     "mods": [
       "HR"
@@ -303,7 +303,7 @@
   },
   {
     "case": "an osu! map converted to osu!catch",
-    "map": "osu/2785319.osu",
+    "map": "shared/2785319.osu",
     "ruleset": 2,
     "mods": [
       "EZ"
@@ -311,7 +311,7 @@
   },
   {
     "case": "an osu! map converted to osu!catch",
-    "map": "osu/2785319.osu",
+    "map": "shared/2785319.osu",
     "ruleset": 2,
     "mods": [
       "DT"
@@ -323,7 +323,7 @@
   },
   {
     "case": "a basic osu!mania map",
-    "map": "mania/1638954.osu",
+    "map": "shared/1638954.osu",
     "ruleset": 3,
     "mods": [
       "NM"
@@ -334,7 +334,7 @@
   },
   {
     "case": "a basic osu!mania map",
-    "map": "mania/1638954.osu",
+    "map": "shared/1638954.osu",
     "ruleset": 3,
     "mods": [
       "DT"
@@ -345,7 +345,7 @@
   },
   {
     "case": "an osu! map converted to osu!mania",
-    "map": "osu/2785319.osu",
+    "map": "shared/2785319.osu",
     "ruleset": 3,
     "mods": [
       "NM"
@@ -356,7 +356,7 @@
   },
   {
     "case": "an osu! map converted to osu!mania",
-    "map": "osu/2785319.osu",
+    "map": "shared/2785319.osu",
     "ruleset": 3,
     "mods": [
       "DT"
@@ -367,7 +367,7 @@
   },
   {
     "case": "an osu! map at a changed clock rate with HD",
-    "map": "osu/2785319.osu",
+    "map": "shared/2785319.osu",
     "ruleset": 0,
     "mods": [
       "HD",
@@ -376,7 +376,7 @@
   },
   {
     "case": "an osu! map converted to osu!mania with 4K",
-    "map": "osu/2785319.osu",
+    "map": "shared/2785319.osu",
     "ruleset": 3,
     "mods": [
       "4K"
@@ -402,19 +402,19 @@
   },
   {
     "case": "the difficulty of each test map",
-    "map": "mania/diffcalc-test.osu",
+    "map": "shared/mania-diffcalc-test.osu",
     "ruleset": 3,
     "mods": []
   },
   {
     "case": "an osu! map converted to osu!mania",
-    "map": "osu/2785319.osu",
+    "map": "shared/2785319.osu",
     "ruleset": 3,
     "mods": []
   },
   {
     "case": "a basic osu! map",
-    "map": "osu/2785319.osu",
+    "map": "shared/2785319.osu",
     "ruleset": 0,
     "mods": [
       "NM"
@@ -426,7 +426,7 @@
   },
   {
     "case": "a basic osu! map",
-    "map": "osu/2785319.osu",
+    "map": "shared/2785319.osu",
     "ruleset": 0,
     "mods": [
       "HD"
@@ -438,7 +438,7 @@
   },
   {
     "case": "a basic osu! map",
-    "map": "osu/2785319.osu",
+    "map": "shared/2785319.osu",
     "ruleset": 0,
     "mods": [
       "EZ",
@@ -451,7 +451,7 @@
   },
   {
     "case": "a basic osu! map",
-    "map": "osu/2785319.osu",
+    "map": "shared/2785319.osu",
     "ruleset": 0,
     "mods": [
       "HR"
@@ -463,7 +463,7 @@
   },
   {
     "case": "a basic osu! map",
-    "map": "osu/2785319.osu",
+    "map": "shared/2785319.osu",
     "ruleset": 0,
     "mods": [
       "DT"
@@ -475,7 +475,7 @@
   },
   {
     "case": "a basic osu! map",
-    "map": "osu/2785319.osu",
+    "map": "shared/2785319.osu",
     "ruleset": 0,
     "mods": [
       "FL"
@@ -487,7 +487,7 @@
   },
   {
     "case": "a basic osu! map",
-    "map": "osu/2785319.osu",
+    "map": "shared/2785319.osu",
     "ruleset": 0,
     "mods": [
       "HD",
@@ -500,7 +500,7 @@
   },
   {
     "case": "a basic taiko map",
-    "map": "taiko/1028484.osu",
+    "map": "shared/1028484.osu",
     "ruleset": 1,
     "mods": [
       "HD"
@@ -511,7 +511,7 @@
   },
   {
     "case": "an osu! map converted to taiko",
-    "map": "osu/2785319.osu",
+    "map": "shared/2785319.osu",
     "ruleset": 1,
     "mods": [
       "HD"
@@ -522,7 +522,7 @@
   },
   {
     "case": "a basic osu!catch map",
-    "map": "fruits/2118524.osu",
+    "map": "shared/2118524.osu",
     "ruleset": 2,
     "mods": [
       "HD"
@@ -535,7 +535,7 @@
   },
   {
     "case": "a basic osu!catch map",
-    "map": "fruits/2118524.osu",
+    "map": "shared/2118524.osu",
     "ruleset": 2,
     "mods": [
       "HD",
@@ -549,7 +549,7 @@
   },
   {
     "case": "an osu! map converted to osu!catch",
-    "map": "osu/2785319.osu",
+    "map": "shared/2785319.osu",
     "ruleset": 2,
     "mods": [
       "HD"
@@ -561,7 +561,7 @@
   },
   {
     "case": "an osu! map converted to osu!catch",
-    "map": "osu/2785319.osu",
+    "map": "shared/2785319.osu",
     "ruleset": 2,
     "mods": [
       "HD",
@@ -574,7 +574,7 @@
   },
   {
     "case": "a basic osu!mania map",
-    "map": "mania/1638954.osu",
+    "map": "shared/1638954.osu",
     "ruleset": 3,
     "mods": [
       "EZ"
@@ -585,7 +585,7 @@
   },
   {
     "case": "an osu! map converted to osu!mania",
-    "map": "osu/2785319.osu",
+    "map": "shared/2785319.osu",
     "ruleset": 3,
     "mods": [
       "EZ"
@@ -596,7 +596,7 @@
   },
   {
     "case": "osu!standard scores with misses on 2785319.osu",
-    "map": "osu/2785319.osu",
+    "map": "shared/2785319.osu",
     "ruleset": 0,
     "mods": [
       "NM"
@@ -610,7 +610,7 @@
   },
   {
     "case": "osu!standard scores with misses on 2785319.osu",
-    "map": "osu/2785319.osu",
+    "map": "shared/2785319.osu",
     "ruleset": 0,
     "mods": [
       "HD",
@@ -628,7 +628,7 @@
   },
   {
     "case": "osu!standard scores with misses on 2785319.osu",
-    "map": "osu/2785319.osu",
+    "map": "shared/2785319.osu",
     "ruleset": 0,
     "mods": [
       "CL"
@@ -643,7 +643,7 @@
   },
   {
     "case": "osu!taiko scores on v9.osu",
-    "map": "taiko/v9.osu",
+    "map": "shared/v9.osu",
     "ruleset": 1,
     "mods": [
       "NM"
@@ -657,7 +657,7 @@
   },
   {
     "case": "osu!taiko scores on v9.osu",
-    "map": "taiko/v9.osu",
+    "map": "shared/v9.osu",
     "ruleset": 1,
     "mods": [
       "HD",
@@ -705,7 +705,7 @@
   },
   {
     "case": "osu!mania scores on keys_4_holds.osu",
-    "map": "mania/keys_4_holds.osu",
+    "map": "shared/keys_4_holds.osu",
     "ruleset": 3,
     "mods": [
       "NM"
@@ -722,7 +722,7 @@
   },
   {
     "case": "osu!mania scores on keys_4_holds.osu",
-    "map": "mania/keys_4_holds.osu",
+    "map": "shared/keys_4_holds.osu",
     "ruleset": 3,
     "mods": [
       "NF",
@@ -756,7 +756,7 @@
   },
   {
     "case": "a rate setting rounded to its precision",
-    "map": "osu/2785319.osu",
+    "map": "shared/2785319.osu",
     "ruleset": 0,
     "mods": [
       {
@@ -773,7 +773,7 @@
   },
   {
     "case": "a rate setting rounded to its precision",
-    "map": "osu/2785319.osu",
+    "map": "shared/2785319.osu",
     "ruleset": 0,
     "mods": [
       {
@@ -790,7 +790,7 @@
   },
   {
     "case": "a rate setting clamped to its range",
-    "map": "osu/2785319.osu",
+    "map": "shared/2785319.osu",
     "ruleset": 0,
     "mods": [
       {
@@ -807,7 +807,7 @@
   },
   {
     "case": "a wind up initial rate rounded to its precision",
-    "map": "osu/2785319.osu",
+    "map": "shared/2785319.osu",
     "ruleset": 0,
     "mods": [
       {
@@ -824,7 +824,7 @@
   },
   {
     "case": "a wind up initial rate pushed by its final rate",
-    "map": "osu/2785319.osu",
+    "map": "shared/2785319.osu",
     "ruleset": 0,
     "mods": [
       {
@@ -842,7 +842,7 @@
   },
   {
     "case": "an adaptive speed initial rate rounded to its precision",
-    "map": "osu/2785319.osu",
+    "map": "shared/2785319.osu",
     "ruleset": 0,
     "mods": [
       {
@@ -859,7 +859,7 @@
   },
   {
     "case": "a magnetised strength rounded to its precision",
-    "map": "osu/2785319.osu",
+    "map": "shared/2785319.osu",
     "ruleset": 0,
     "mods": [
       {
@@ -876,7 +876,7 @@
   },
   {
     "case": "a deflate start scale rounded to its precision",
-    "map": "osu/2785319.osu",
+    "map": "shared/2785319.osu",
     "ruleset": 0,
     "mods": [
       "FL",
@@ -894,7 +894,7 @@
   },
   {
     "case": "a random angle sharpness rounded to its precision",
-    "map": "osu/2785319.osu",
+    "map": "shared/2785319.osu",
     "ruleset": 0,
     "mods": [
       {
@@ -912,7 +912,7 @@
   },
   {
     "case": "a difficulty adjust value clamped to its extended limits",
-    "map": "osu/2785319.osu",
+    "map": "shared/2785319.osu",
     "ruleset": 0,
     "mods": [
       {
@@ -929,7 +929,7 @@
   },
   {
     "case": "a difficulty adjust value clamped to its extended limits",
-    "map": "osu/2785319.osu",
+    "map": "shared/2785319.osu",
     "ruleset": 0,
     "mods": [
       {
@@ -947,7 +947,7 @@
   },
   {
     "case": "a difficulty adjust value clamped to its extended limits",
-    "map": "fruits/2118524.osu",
+    "map": "shared/2118524.osu",
     "ruleset": 2,
     "mods": [
       {
@@ -965,7 +965,7 @@
   },
   {
     "case": "a difficulty adjust value clamped to its extended limits",
-    "map": "taiko/1028484.osu",
+    "map": "shared/1028484.osu",
     "ruleset": 1,
     "mods": [
       {
@@ -981,7 +981,7 @@
   },
   {
     "case": "a difficulty adjust value kept as a float",
-    "map": "taiko/1028484.osu",
+    "map": "shared/1028484.osu",
     "ruleset": 1,
     "mods": [
       {
@@ -998,7 +998,7 @@
   },
   {
     "case": "a difficulty adjust value kept as a float",
-    "map": "fruits/2118524.osu",
+    "map": "shared/2118524.osu",
     "ruleset": 2,
     "mods": [
       {
@@ -1017,7 +1017,7 @@
   },
   {
     "case": "a time ramp over a map that starts before zero",
-    "map": "osu/negative-start-time.osu",
+    "map": "shared/negative-start-time.osu",
     "ruleset": 0,
     "mods": [
       "WU"
@@ -1025,7 +1025,7 @@
   },
   {
     "case": "a time ramp over a map that starts before zero",
-    "map": "osu/negative-start-time.osu",
+    "map": "shared/negative-start-time.osu",
     "ruleset": 0,
     "mods": [
       "WD"
@@ -1033,7 +1033,7 @@
   },
   {
     "case": "a time ramp over a map that starts before zero",
-    "map": "osu/negative-start-time.osu",
+    "map": "shared/negative-start-time.osu",
     "ruleset": 0,
     "mods": [
       {
@@ -1047,7 +1047,7 @@
   },
   {
     "case": "a time ramp over a map that starts before zero",
-    "map": "osu/negative-start-time.osu",
+    "map": "shared/negative-start-time.osu",
     "ruleset": 1,
     "mods": [
       "WU"
@@ -1055,7 +1055,7 @@
   },
   {
     "case": "a time ramp over a map that starts before zero",
-    "map": "osu/negative-start-time.osu",
+    "map": "shared/negative-start-time.osu",
     "ruleset": 1,
     "mods": [
       "WD"
@@ -1063,7 +1063,7 @@
   },
   {
     "case": "a time ramp over a map that starts before zero",
-    "map": "osu/negative-start-time.osu",
+    "map": "shared/negative-start-time.osu",
     "ruleset": 1,
     "mods": [
       {
@@ -1077,7 +1077,7 @@
   },
   {
     "case": "a time ramp over a map that starts before zero",
-    "map": "osu/negative-start-time.osu",
+    "map": "shared/negative-start-time.osu",
     "ruleset": 2,
     "mods": [
       "WU"
@@ -1085,7 +1085,7 @@
   },
   {
     "case": "a time ramp over a map that starts before zero",
-    "map": "osu/negative-start-time.osu",
+    "map": "shared/negative-start-time.osu",
     "ruleset": 2,
     "mods": [
       "WD"
@@ -1093,7 +1093,7 @@
   },
   {
     "case": "a time ramp over a map that starts before zero",
-    "map": "osu/negative-start-time.osu",
+    "map": "shared/negative-start-time.osu",
     "ruleset": 2,
     "mods": [
       {
@@ -1107,7 +1107,7 @@
   },
   {
     "case": "a time ramp over a map that starts before zero",
-    "map": "osu/negative-start-time.osu",
+    "map": "shared/negative-start-time.osu",
     "ruleset": 3,
     "mods": [
       "WU"
@@ -1115,7 +1115,7 @@
   },
   {
     "case": "a time ramp over a map that starts before zero",
-    "map": "osu/negative-start-time.osu",
+    "map": "shared/negative-start-time.osu",
     "ruleset": 3,
     "mods": [
       "WD"
@@ -1123,7 +1123,7 @@
   },
   {
     "case": "a time ramp over a map that starts before zero",
-    "map": "osu/negative-start-time.osu",
+    "map": "shared/negative-start-time.osu",
     "ruleset": 3,
     "mods": [
       {
@@ -1183,7 +1183,7 @@
   },
   {
     "case": "an osu!mania map converted to another ruleset",
-    "map": "mania/1638954.osu",
+    "map": "shared/1638954.osu",
     "ruleset": 0,
     "mods": [
       "NM"
@@ -1191,7 +1191,7 @@
   },
   {
     "case": "an osu!mania map converted to another ruleset",
-    "map": "mania/1638954.osu",
+    "map": "shared/1638954.osu",
     "ruleset": 1,
     "mods": [
       "NM"
@@ -1199,7 +1199,7 @@
   },
   {
     "case": "an osu!mania map converted to another ruleset",
-    "map": "mania/1638954.osu",
+    "map": "shared/1638954.osu",
     "ruleset": 2,
     "mods": [
       "NM"
@@ -1207,7 +1207,7 @@
   },
   {
     "case": "an osu!mania map converted to another ruleset",
-    "map": "mania/keys_4_holds.osu",
+    "map": "shared/keys_4_holds.osu",
     "ruleset": 0,
     "mods": [
       "NM"
@@ -1215,7 +1215,7 @@
   },
   {
     "case": "an osu!mania map converted to another ruleset",
-    "map": "mania/keys_4_holds.osu",
+    "map": "shared/keys_4_holds.osu",
     "ruleset": 1,
     "mods": [
       "NM"
@@ -1223,7 +1223,7 @@
   },
   {
     "case": "an osu!mania map converted to another ruleset",
-    "map": "mania/keys_4_holds.osu",
+    "map": "shared/keys_4_holds.osu",
     "ruleset": 2,
     "mods": [
       "NM"
@@ -1231,7 +1231,7 @@
   },
   {
     "case": "an osu!mania map converted to another ruleset",
-    "map": "mania/diffcalc-test.osu",
+    "map": "shared/mania-diffcalc-test.osu",
     "ruleset": 0,
     "mods": [
       "NM"
@@ -1239,7 +1239,7 @@
   },
   {
     "case": "an osu!mania map converted to another ruleset",
-    "map": "mania/diffcalc-test.osu",
+    "map": "shared/mania-diffcalc-test.osu",
     "ruleset": 1,
     "mods": [
       "NM"
@@ -1247,7 +1247,7 @@
   },
   {
     "case": "an osu!mania map converted to another ruleset",
-    "map": "mania/diffcalc-test.osu",
+    "map": "shared/mania-diffcalc-test.osu",
     "ruleset": 2,
     "mods": [
       "NM"
@@ -1255,7 +1255,7 @@
   },
   {
     "case": "an osu!catch map converted to osu!taiko",
-    "map": "fruits/2118524.osu",
+    "map": "shared/2118524.osu",
     "ruleset": 1,
     "mods": [
       "NM"
@@ -1263,7 +1263,7 @@
   },
   {
     "case": "objects placed outside the playfield",
-    "map": "osu/positions-outside-playfield.osu",
+    "map": "shared/positions-outside-playfield.osu",
     "ruleset": 0,
     "mods": [
       "NM"
@@ -1271,7 +1271,7 @@
   },
   {
     "case": "objects placed outside the playfield",
-    "map": "osu/positions-outside-playfield.osu",
+    "map": "shared/positions-outside-playfield.osu",
     "ruleset": 2,
     "mods": [
       "NM"
@@ -1279,7 +1279,7 @@
   },
   {
     "case": "an osu!taiko map converted to another ruleset",
-    "map": "taiko/1028484.osu",
+    "map": "shared/1028484.osu",
     "ruleset": 2,
     "mods": [
       "NM"
@@ -1287,7 +1287,7 @@
   },
   {
     "case": "an osu!taiko map converted to another ruleset",
-    "map": "taiko/1028484.osu",
+    "map": "shared/1028484.osu",
     "ruleset": 0,
     "mods": [
       "NM"
@@ -1295,7 +1295,7 @@
   },
   {
     "case": "an osu!taiko map converted to another ruleset",
-    "map": "taiko/v9.osu",
+    "map": "shared/v9.osu",
     "ruleset": 2,
     "mods": [
       "NM"
@@ -1303,7 +1303,7 @@
   },
   {
     "case": "control points left redundant once sorted",
-    "map": "osu/control-points-redundant-after-sorting.osu",
+    "map": "shared/control-points-redundant-after-sorting.osu",
     "ruleset": 0,
     "mods": [
       "NM"
@@ -1311,7 +1311,7 @@
   },
   {
     "case": "a zero-length slider with repeats",
-    "map": "osu/zero-length-slider-repeats.osu",
+    "map": "shared/zero-length-slider-repeats.osu",
     "ruleset": 0,
     "mods": [
       "NM"
@@ -1319,7 +1319,7 @@
   },
   {
     "case": "control points left redundant once sorted",
-    "map": "osu/control-points-redundant-after-sorting.osu",
+    "map": "shared/control-points-redundant-after-sorting.osu",
     "ruleset": 1,
     "mods": [
       "NM"
@@ -1327,7 +1327,7 @@
   },
   {
     "case": "a zero-length slider with repeats",
-    "map": "osu/zero-length-slider-repeats.osu",
+    "map": "shared/zero-length-slider-repeats.osu",
     "ruleset": 1,
     "mods": [
       "NM"
@@ -1335,7 +1335,7 @@
   },
   {
     "case": "control points left redundant once sorted",
-    "map": "osu/control-points-redundant-after-sorting.osu",
+    "map": "shared/control-points-redundant-after-sorting.osu",
     "ruleset": 2,
     "mods": [
       "NM"
@@ -1343,7 +1343,7 @@
   },
   {
     "case": "a zero-length slider with repeats",
-    "map": "osu/zero-length-slider-repeats.osu",
+    "map": "shared/zero-length-slider-repeats.osu",
     "ruleset": 2,
     "mods": [
       "NM"
@@ -1351,7 +1351,7 @@
   },
   {
     "case": "control points left redundant once sorted",
-    "map": "osu/control-points-redundant-after-sorting.osu",
+    "map": "shared/control-points-redundant-after-sorting.osu",
     "ruleset": 3,
     "mods": [
       "NM"
@@ -1359,7 +1359,7 @@
   },
   {
     "case": "a zero-length slider with repeats",
-    "map": "osu/zero-length-slider-repeats.osu",
+    "map": "shared/zero-length-slider-repeats.osu",
     "ruleset": 3,
     "mods": [
       "NM"
@@ -1367,7 +1367,7 @@
   },
   {
     "case": "timing lines the official decoder accepts",
-    "map": "taiko/timing-lines-official-rules.osu",
+    "map": "shared/timing-lines-official-rules.osu",
     "ruleset": 1,
     "mods": [
       "NM"
@@ -1375,7 +1375,7 @@
   },
   {
     "case": "timing lines the official decoder accepts",
-    "map": "taiko/timing-lines-official-rules.osu",
+    "map": "shared/timing-lines-official-rules.osu",
     "ruleset": 3,
     "mods": [
       "NM"
@@ -1383,7 +1383,7 @@
   },
   {
     "case": "hard rock offsets left to the last mod that sets them",
-    "map": "fruits/2118524.osu",
+    "map": "shared/2118524.osu",
     "ruleset": 2,
     "mods": [
       "HR",
@@ -1402,7 +1402,7 @@
   },
   {
     "case": "hard rock offsets left to the last mod that sets them",
-    "map": "fruits/2118524.osu",
+    "map": "shared/2118524.osu",
     "ruleset": 2,
     "mods": [
       {

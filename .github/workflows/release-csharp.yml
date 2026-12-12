@@ -80,14 +80,14 @@ jobs:
 
       - name: Build
         run: |
-          xmake f -y -c -m release --pppp_build_tests=n ${{ matrix.args }}
-          xmake -y
+          xmake f -y -c -m release ${{ matrix.args }}
+          xmake -y pppp_c
 
       - name: Copy files
         run: |
           mkdir -p "csharp/native/${{ matrix.rid }}"
           find build -type f \( -name '*pppp_c.so' -o -name '*pppp_c.dylib' \
-            -o -name 'pppp_c.dll' -o -name '*fosu_engine_*' \) \
+            -o -name 'pppp_c.dll' \) \
             -exec cp {} "csharp/native/${{ matrix.rid }}/" \;
 
       - uses: actions/upload-artifact@v7.0.2
@@ -108,7 +108,7 @@ jobs:
 
       - uses: actions/setup-dotnet@v6.1.0
         with:
-          dotnet-version: "8.0.x"
+          dotnet-version: "10.0.x"
 
       - uses: actions/download-artifact@v8.0.2
         with:
@@ -149,7 +149,7 @@ jobs:
 
       - uses: actions/setup-dotnet@v6.1.0
         with:
-          dotnet-version: "8.0.x"
+          dotnet-version: "10.0.x"
 
       - name: Log in
         uses: NuGet/login@v1.2.0

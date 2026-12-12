@@ -1,7 +1,7 @@
-#ifndef PPPP_CAPI_H
-#define PPPP_CAPI_H
+#pragma once
 
 #include "pppp/version.h" /* IWYU pragma: export */
+
 #include <stddef.h>
 
 #if defined(_WIN32) || defined(__CYGWIN__)
@@ -36,10 +36,7 @@ typedef int PpppInt32;
 typedef unsigned int PpppUint32;
 typedef PpppInt32 PpppBool;
 
-/* A call that can fail returns PpppErrorCode. The error message belongs to the calling thread.
-   A successful call clears it, and a failed call sets it. GetLastMessage returns NULL after
-   success, and its text stays valid until the next call on that thread. BufferSizeQuery is not
-   an error. It reports the required size, and the call should be repeated with a buffer. */
+/* The last error belongs to the calling thread. */
 typedef enum PpppErrorCode {
     Pppp_BufferSizeQuery = -1,
     Pppp_Success = 0,
@@ -54,7 +51,9 @@ typedef enum PpppErrorCode {
     Pppp_Failure = 127
 } PpppErrorCode;
 
-/* Handles hide their contents. Destroy accepts NULL and does nothing. */
+typedef enum PpppClient { Pppp_Stable = 0, Pppp_Lazer = 1 } PpppClient;
+
+/* Opaque handles. Destroy accepts NULL. */
 
 typedef struct PpppBeatmap PpppBeatmap;
 typedef struct PpppRuleset PpppRuleset;
@@ -93,7 +92,7 @@ typedef struct PpppNativeMods {
     PpppMods* handle;
 } PpppNativeMods;
 
-/* A value is present when has_value is nonzero. */
+/* has_value is nonzero when value is present. */
 
 typedef struct PpppOptionalInt64 {
     PpppBool has_value;
@@ -105,7 +104,6 @@ typedef struct PpppOptionalDouble {
     double value;
 } PpppOptionalDouble;
 
-/* Hit counts are separate fields. maximum_statistics is not exposed. */
 typedef struct PpppNativeScoreInfo {
     PpppRuleset* ruleset;
     PpppBeatmap* beatmap;
@@ -262,30 +260,53 @@ extern "C" {
 
 PPPP_C_API const char* Pppp_Version(void);
 PPPP_C_API PpppUint32 Pppp_VersionNumber(void);
-PPPP_C_API const char* Pppp_Backend(void);
+PPPP_C_API const char* Pppp_ParserBackend(void);
+PPPP_C_API const char* Pppp_MathBackend(void);
 
 PPPP_C_API const char* Pppp_ErrorHandler_GetLastMessage(void);
 
-PPPP_C_API PpppErrorCode Pppp_Beatmap_CreateFromFile(const char* path, PpppNativeBeatmap* out);
-PPPP_C_API PpppErrorCode Pppp_Beatmap_CreateFromText(const char* text, PpppNativeBeatmap* out);
-PPPP_C_API PpppErrorCode Pppp_Beatmap_CreateFromBytes(const void* data, size_t size, PpppNativeBeatmap* out);
+PPPP_C_API PpppErrorCode Pppp_Beatmap_CreateFromFile(const char* path, PpppClient client,
+                                                     PpppNativeBeatmap* out);
+PPPP_C_API PpppErrorCode Pppp_Beatmap_CreateFromText(const char* text, PpppClient client,
+                                                     PpppNativeBeatmap* out);
+PPPP_C_API PpppErrorCode Pppp_Beatmap_CreateFromBytes(const void* data, size_t size, PpppClient client,
+                                                      PpppNativeBeatmap* out);
 
-/* Buffer getters follow the same rules. If buffer is NULL, each getter writes the required size
-   to *size and returns Pppp_BufferSizeQuery. Otherwise it copies at most *size elements. String
-   getters truncate and end with a NUL byte. A negative *size returns Pppp_InvalidArgument. */
+/* If buffer is NULL, writes the required size and returns Pppp_BufferSizeQuery.
+   Otherwise copies at most *size elements; string getters truncate and NUL-terminate. */
 
 PPPP_C_API PpppErrorCode Pppp_Beatmap_GetTitle(PpppBeatmap* beatmap, char* buffer, PpppInt32* size);
 PPPP_C_API PpppErrorCode Pppp_Beatmap_GetArtist(PpppBeatmap* beatmap, char* buffer, PpppInt32* size);
 PPPP_C_API PpppErrorCode Pppp_Beatmap_GetVersion(PpppBeatmap* beatmap, char* buffer, PpppInt32* size);
 
-/* Releases your reference to the beatmap. After this, the handle is no longer valid, but the map
-   can stay loaded if a calculator still has it. */
+/* Releases the caller's reference. */
 PPPP_C_API void Pppp_Beatmap_Destroy(PpppBeatmap* beatmap);
+
+/* Default key count when converting a standard beatmap to mania. */
+PPPP_C_API PpppErrorCode Pppp_Beatmap_GetDefaultManiaKeyCount(PpppBeatmap* beatmap, PpppInt32* out);
+
+/* Write four star ratings (base, HD, FL, HDFL) into a buffer of at least four doubles. */
+PPPP_C_API PpppErrorCode Pppp_Beatmap_CalculateOsuVisibilityStarRatings(PpppBeatmap* beatmap,
+                                                                        PpppUint32 base_mods, double* stars);
+
+/* Write three mania star ratings (base, DT, HT) into a buffer of at least three doubles. */
+PPPP_C_API PpppErrorCode Pppp_Beatmap_CalculateManiaRateStarRatings(PpppBeatmap* beatmap, PpppUint32 key_mod,
+                                                                    double* stars);
+
+/* Write nine taiko star ratings (NM/DT/HT, EZ/EZDT/EZHT, HR/HRDT/HRHT) into nine doubles. */
+PPPP_C_API PpppErrorCode Pppp_Beatmap_CalculateTaikoModGroupStarRatings(PpppBeatmap* beatmap, double* stars);
+
+/* Write nine catch star ratings (NM/DT/HT, EZ/EZDT/EZHT, HR/HRDT/HRHT) into nine doubles. */
+PPPP_C_API PpppErrorCode Pppp_Beatmap_CalculateCatchModGroupStarRatings(PpppBeatmap* beatmap, double* stars);
+
+/* Write twelve star ratings: base, HD, FL, HDFL at each of NM, DT, HT rates. */
+PPPP_C_API PpppErrorCode Pppp_Beatmap_CalculateOsuRateVisibilityStarRatings(PpppBeatmap* beatmap,
+                                                                            PpppUint32 difficulty_mod,
+                                                                            double* stars);
 
 PPPP_C_API PpppErrorCode Pppp_Ruleset_CreateFromId(PpppInt32 id, PpppNativeRuleset* out);
 
-/* Short names are "osu", "taiko", "fruits" (osu!catch) and "mania". An unknown name returns
-   Pppp_RulesetUnavailable. */
+/* Short names: "osu", "taiko", "fruits" and "mania". */
 PPPP_C_API PpppErrorCode Pppp_Ruleset_CreateFromShortName(const char* name, PpppNativeRuleset* out);
 PPPP_C_API PpppErrorCode Pppp_Ruleset_GetShortName(PpppRuleset* ruleset, char* buffer, PpppInt32* size);
 PPPP_C_API void Pppp_Ruleset_Destroy(PpppRuleset* ruleset);
@@ -293,7 +314,7 @@ PPPP_C_API void Pppp_Ruleset_Destroy(PpppRuleset* ruleset);
 PPPP_C_API PpppErrorCode Pppp_Mods_Create(PpppNativeMods* out);
 PPPP_C_API PpppErrorCode Pppp_Mods_Parse(PpppMods* mods, const char* specification);
 
-/* The ruleset id is 0..3. An unknown id returns Pppp_RulesetUnavailable. */
+/* Ruleset ids are 0..3. */
 PPPP_C_API PpppErrorCode Pppp_Mods_FromLegacy(PpppMods* mods, PpppUint32 bits, PpppInt32 ruleset);
 PPPP_C_API PpppErrorCode Pppp_Mods_AddClassic(PpppMods* mods);
 PPPP_C_API PpppErrorCode Pppp_Mods_Contains(PpppMods* mods, const char* acronym, PpppBool* out);
@@ -301,22 +322,20 @@ PPPP_C_API PpppErrorCode Pppp_Mods_GetCount(PpppMods* mods, PpppInt32* out);
 PPPP_C_API PpppErrorCode Pppp_Mods_GetAcronym(PpppMods* mods, PpppInt32 index, char* buffer, PpppInt32* size);
 PPPP_C_API PpppErrorCode Pppp_Mods_GetClockRate(PpppMods* mods, double* out);
 
-/* The ruleset id is 0..3. An unknown id returns Pppp_RulesetUnavailable. */
+/* Ruleset ids are 0..3. */
 PPPP_C_API PpppErrorCode Pppp_Mods_GetLegacyBits(PpppMods* mods, PpppInt32 ruleset, PpppUint32* out);
 PPPP_C_API void Pppp_Mods_Destroy(PpppMods* mods);
 
-/* The ruleset handle must match the calculator. Otherwise Create returns
-   Pppp_UnexpectedRuleset. The calculator keeps the beatmap alive. */
+/* The ruleset must match the calculator. The calculator keeps the beatmap alive. */
 
 PPPP_C_API PpppErrorCode Pppp_OsuDifficultyCalculator_Create(PpppRuleset* ruleset, PpppBeatmap* beatmap,
                                                              PpppNativeOsuDifficultyCalculator* out);
 PPPP_C_API PpppErrorCode Pppp_OsuDifficultyCalculator_Calculate(PpppOsuDifficultyCalculator* calculator,
                                                                 PpppMods* mods,
                                                                 PpppOsuDifficultyAttributes* out);
-/* Calculate only the star rating and maximum combo. Both outputs are required. */
-PPPP_C_API PpppErrorCode Pppp_OsuDifficultyCalculator_CalculateStars(PpppOsuDifficultyCalculator* calculator,
-                                                                     PpppMods* mods, double* stars,
-                                                                     PpppInt32* max_combo);
+/* Writes only the star rating and maximum combo. */
+PPPP_C_API PpppErrorCode Pppp_OsuDifficultyCalculator_CalculateSummary(
+    PpppOsuDifficultyCalculator* calculator, PpppMods* mods, double* stars, PpppInt32* max_combo);
 PPPP_C_API PpppErrorCode Pppp_OsuDifficultyCalculator_CalculateTimed(PpppOsuDifficultyCalculator* calculator,
                                                                      PpppMods* mods, PpppTimedResult** out);
 PPPP_C_API PpppErrorCode Pppp_OsuDifficultyCalculator_CalculateStrains(
@@ -331,8 +350,8 @@ PPPP_C_API PpppErrorCode Pppp_TaikoDifficultyCalculator_Create(PpppRuleset* rule
 PPPP_C_API PpppErrorCode Pppp_TaikoDifficultyCalculator_Calculate(PpppTaikoDifficultyCalculator* calculator,
                                                                   PpppMods* mods,
                                                                   PpppTaikoDifficultyAttributes* out);
-/* Calculate only the star rating and maximum combo. Both outputs are required. */
-PPPP_C_API PpppErrorCode Pppp_TaikoDifficultyCalculator_CalculateStars(
+/* Writes only the star rating and maximum combo. */
+PPPP_C_API PpppErrorCode Pppp_TaikoDifficultyCalculator_CalculateSummary(
     PpppTaikoDifficultyCalculator* calculator, PpppMods* mods, double* stars, PpppInt32* max_combo);
 PPPP_C_API PpppErrorCode Pppp_TaikoDifficultyCalculator_CalculateTimed(
     PpppTaikoDifficultyCalculator* calculator, PpppMods* mods, PpppTimedResult** out);
@@ -349,6 +368,9 @@ PPPP_C_API PpppErrorCode Pppp_CatchDifficultyCalculator_Create(PpppRuleset* rule
 PPPP_C_API PpppErrorCode Pppp_CatchDifficultyCalculator_Calculate(PpppCatchDifficultyCalculator* calculator,
                                                                   PpppMods* mods,
                                                                   PpppCatchDifficultyAttributes* out);
+/* Writes only the star rating and maximum combo. */
+PPPP_C_API PpppErrorCode Pppp_CatchDifficultyCalculator_CalculateSummary(
+    PpppCatchDifficultyCalculator* calculator, PpppMods* mods, double* stars, PpppInt32* max_combo);
 PPPP_C_API PpppErrorCode Pppp_CatchDifficultyCalculator_CalculateTimed(
     PpppCatchDifficultyCalculator* calculator, PpppMods* mods, PpppTimedResult** out);
 PPPP_C_API PpppErrorCode Pppp_CatchDifficultyCalculator_CalculateStrains(
@@ -364,6 +386,9 @@ PPPP_C_API PpppErrorCode Pppp_ManiaDifficultyCalculator_Create(PpppRuleset* rule
 PPPP_C_API PpppErrorCode Pppp_ManiaDifficultyCalculator_Calculate(PpppManiaDifficultyCalculator* calculator,
                                                                   PpppMods* mods,
                                                                   PpppManiaDifficultyAttributes* out);
+/* Writes only the star rating and maximum combo. */
+PPPP_C_API PpppErrorCode Pppp_ManiaDifficultyCalculator_CalculateSummary(
+    PpppManiaDifficultyCalculator* calculator, PpppMods* mods, double* stars, PpppInt32* max_combo);
 PPPP_C_API PpppErrorCode Pppp_ManiaDifficultyCalculator_CalculateTimed(
     PpppManiaDifficultyCalculator* calculator, PpppMods* mods, PpppTimedResult** out);
 PPPP_C_API PpppErrorCode Pppp_ManiaDifficultyCalculator_CalculateStrains(
@@ -435,31 +460,8 @@ PPPP_C_API PpppErrorCode Pppp_Strains_GetManiaStrain(PpppStrains* strains, doubl
 
 PPPP_C_API void Pppp_Strains_Destroy(PpppStrains* strains);
 
-PPPP_C_API PpppErrorCode Pppp_Beatmap_GetDefaultManiaKeyCount(PpppBeatmap* beatmap, PpppInt32* out);
-
-/* Write four stars (base, HD, FL, HDFL) into a buffer of at least four doubles. */
-PPPP_C_API PpppErrorCode Pppp_Beatmap_CalculateOsuVisibilityStars(PpppBeatmap* beatmap, PpppUint32 base_mods,
-                                                                  double* stars);
-
-/* Write three mania stars (base, DT, HT) into a buffer of at least three doubles. */
-PPPP_C_API PpppErrorCode Pppp_Beatmap_CalculateManiaRateStars(PpppBeatmap* beatmap, PpppUint32 key_mod,
-                                                              double* stars);
-
-/* Write nine taiko stars (NM/DT/HT, EZ/EZDT/EZHT, HR/HRDT/HRHT) into a buffer of nine doubles. */
-PPPP_C_API PpppErrorCode Pppp_Beatmap_CalculateTaikoGroupStars(PpppBeatmap* beatmap, double* stars);
-
-/* Write nine catch stars (NM/DT/HT, EZ/EZDT/EZHT, HR/HRDT/HRHT) into a buffer of nine doubles. */
-PPPP_C_API PpppErrorCode Pppp_Beatmap_CalculateCatchGroupStars(PpppBeatmap* beatmap, double* stars);
-
-/* Twelve doubles: base, HD, FL, HDFL at each of NM, DT, HT rates. */
-PPPP_C_API PpppErrorCode Pppp_Beatmap_CalculateOsuRateVisibilityStars(PpppBeatmap* beatmap,
-                                                                      PpppUint32 difficulty_mod,
-                                                                      double* stars);
-
 #ifdef __cplusplus
 }
 #endif
 
 /* NOLINTEND(readability-identifier-naming) */
-
-#endif

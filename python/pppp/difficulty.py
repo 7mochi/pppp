@@ -23,6 +23,14 @@ from pppp.ruleset import Ruleset
 from pppp.strains import CatchStrains, ManiaStrains, OsuStrains, Strains, TaikoStrains
 
 
+@dataclass(frozen=True)
+class DifficultySummary:
+    """Star rating and maximum combo."""
+
+    star_rating: float
+    max_combo: int
+
+
 @dataclass(frozen=True, kw_only=True)
 class Difficulty:
     """Settings for difficulty calculation."""
@@ -37,11 +45,20 @@ class Difficulty:
         beatmap = require(beatmap)
         ruleset = int(self.ruleset) if self.ruleset is not None else beatmap.mode
         native_ruleset = _native.PpppNativeRuleset()
-        check_status(_native.Pppp_Ruleset_CreateFromId(ruleset, ctypes.byref(native_ruleset)))
-
-        calculator_type, create, calculate, destroy, set_clock_rate, output_type, convert = (
-            _calculator(ruleset)
+        check_status(
+            _native.Pppp_Ruleset_CreateFromId(ruleset, ctypes.byref(native_ruleset))
         )
+
+        (
+            calculator_type,
+            create,
+            calculate,
+            destroy,
+            set_clock_rate,
+            output_type,
+            convert,
+            _summary,
+        ) = _calculator(ruleset)
         calculator = calculator_type()
         try:
             with mods_io.parse(self.mods, ruleset, self.classic) as mods:
@@ -55,11 +72,69 @@ class Difficulty:
 
                 try:
                     if self.clock_rate is not None:
-                        check_status(set_clock_rate(calculator.handle, float(self.clock_rate)))
+                        check_status(
+                            set_clock_rate(calculator.handle, float(self.clock_rate))
+                        )
                     output = output_type()
-                    check_status(calculate(calculator.handle, mods, ctypes.byref(output)))
+                    check_status(
+                        calculate(calculator.handle, mods, ctypes.byref(output))
+                    )
 
                     return cast(DifficultyAttributes, convert(output))
+                finally:
+                    destroy(calculator.handle)
+        finally:
+            _native.Pppp_Ruleset_Destroy(native_ruleset.handle)
+
+    def calculate_summary(self, beatmap: Beatmap) -> DifficultySummary:
+        """Calculate a beatmap's star rating and maximum combo."""
+        beatmap = require(beatmap)
+        ruleset = int(self.ruleset) if self.ruleset is not None else beatmap.mode
+        native_ruleset = _native.PpppNativeRuleset()
+        check_status(
+            _native.Pppp_Ruleset_CreateFromId(ruleset, ctypes.byref(native_ruleset))
+        )
+
+        (
+            calculator_type,
+            create,
+            _calculate,
+            destroy,
+            set_clock_rate,
+            _output_type,
+            _convert,
+            summary,
+        ) = _calculator(ruleset)
+        calculator = calculator_type()
+        try:
+            with mods_io.parse(self.mods, ruleset, self.classic) as mods:
+                check_status(
+                    create(
+                        native_ruleset.handle,
+                        beatmap.ensure_open().handle,
+                        ctypes.byref(calculator),
+                    )
+                )
+
+                try:
+                    if self.clock_rate is not None:
+                        check_status(
+                            set_clock_rate(calculator.handle, float(self.clock_rate))
+                        )
+                    stars = ctypes.c_double()
+                    max_combo = _native.PpppInt32()
+                    check_status(
+                        summary(
+                            calculator.handle,
+                            mods,
+                            ctypes.byref(stars),
+                            ctypes.byref(max_combo),
+                        )
+                    )
+
+                    return DifficultySummary(
+                        star_rating=float(stars.value), max_combo=int(max_combo.value)
+                    )
                 finally:
                     destroy(calculator.handle)
         finally:
@@ -70,11 +145,20 @@ class Difficulty:
         beatmap = require(beatmap)
         ruleset = int(self.ruleset) if self.ruleset is not None else beatmap.mode
         native_ruleset = _native.PpppNativeRuleset()
-        check_status(_native.Pppp_Ruleset_CreateFromId(ruleset, ctypes.byref(native_ruleset)))
-
-        calculator_type, create, timed, destroy, set_clock_rate, getter, entry_type, convert = (
-            _timed(ruleset)
+        check_status(
+            _native.Pppp_Ruleset_CreateFromId(ruleset, ctypes.byref(native_ruleset))
         )
+
+        (
+            calculator_type,
+            create,
+            timed,
+            destroy,
+            set_clock_rate,
+            getter,
+            entry_type,
+            convert,
+        ) = _timed(ruleset)
         calculator = calculator_type()
         result = ctypes.POINTER(_native.PpppTimedResult)()
         try:
@@ -89,7 +173,9 @@ class Difficulty:
 
                 try:
                     if self.clock_rate is not None:
-                        check_status(set_clock_rate(calculator.handle, float(self.clock_rate)))
+                        check_status(
+                            set_clock_rate(calculator.handle, float(self.clock_rate))
+                        )
                     check_status(timed(calculator.handle, mods, ctypes.byref(result)))
                 finally:
                     destroy(calculator.handle)
@@ -119,9 +205,13 @@ class Difficulty:
         beatmap = require(beatmap)
         ruleset = int(self.ruleset) if self.ruleset is not None else beatmap.mode
         native_ruleset = _native.PpppNativeRuleset()
-        check_status(_native.Pppp_Ruleset_CreateFromId(ruleset, ctypes.byref(native_ruleset)))
+        check_status(
+            _native.Pppp_Ruleset_CreateFromId(ruleset, ctypes.byref(native_ruleset))
+        )
 
-        calculator_type, create, calculate, destroy, set_clock_rate = _strain_calculator(ruleset)
+        calculator_type, create, calculate, destroy, set_clock_rate = (
+            _strain_calculator(ruleset)
+        )
         calculator = calculator_type()
         result = ctypes.POINTER(_native.PpppStrains)()
         try:
@@ -136,26 +226,41 @@ class Difficulty:
 
                 try:
                     if self.clock_rate is not None:
-                        check_status(set_clock_rate(calculator.handle, float(self.clock_rate)))
-                    check_status(calculate(calculator.handle, mods, ctypes.byref(result)))
+                        check_status(
+                            set_clock_rate(calculator.handle, float(self.clock_rate))
+                        )
+                    check_status(
+                        calculate(calculator.handle, mods, ctypes.byref(result))
+                    )
                 finally:
                     destroy(calculator.handle)
 
             native_id = _native.PpppInt32()
             start = ctypes.c_double()
             length = ctypes.c_double()
-            check_status(_native.Pppp_Strains_GetRuleset(result, ctypes.byref(native_id)))
+            check_status(
+                _native.Pppp_Strains_GetRuleset(result, ctypes.byref(native_id))
+            )
             check_status(_native.Pppp_Strains_GetStartTime(result, ctypes.byref(start)))
-            check_status(_native.Pppp_Strains_GetSectionLength(result, ctypes.byref(length)))
-            common = {"start_time": float(start.value), "section_length": float(length.value)}
+            check_status(
+                _native.Pppp_Strains_GetSectionLength(result, ctypes.byref(length))
+            )
+            common = {
+                "start_time": float(start.value),
+                "section_length": float(length.value),
+            }
             if native_id.value == int(Ruleset.OSU):
                 return OsuStrains(
                     **common,
                     aim=read_doubles(_native.Pppp_Strains_GetOsuAim, result),
-                    aim_no_sliders=read_doubles(_native.Pppp_Strains_GetOsuAimNoSliders, result),
+                    aim_no_sliders=read_doubles(
+                        _native.Pppp_Strains_GetOsuAimNoSliders, result
+                    ),
                     speed=read_doubles(_native.Pppp_Strains_GetOsuSpeed, result),
                     reading=read_doubles(_native.Pppp_Strains_GetOsuReading, result),
-                    flashlight=read_doubles(_native.Pppp_Strains_GetOsuFlashlight, result),
+                    flashlight=read_doubles(
+                        _native.Pppp_Strains_GetOsuFlashlight, result
+                    ),
                 )
 
             if native_id.value == int(Ruleset.TAIKO):
@@ -172,11 +277,17 @@ class Difficulty:
 
             if native_id.value == int(Ruleset.CATCH):
                 return CatchStrains(
-                    **common, movement=read_doubles(_native.Pppp_Strains_GetCatchMovement, result)
+                    **common,
+                    movement=read_doubles(
+                        _native.Pppp_Strains_GetCatchMovement, result
+                    ),
                 )
 
             if native_id.value == int(Ruleset.MANIA):
-                return ManiaStrains(**common, strain=read_doubles(_native.Pppp_Strains_GetManiaStrain, result))
+                return ManiaStrains(
+                    **common,
+                    strain=read_doubles(_native.Pppp_Strains_GetManiaStrain, result),
+                )
 
             raise Error(f"unknown ruleset {native_id.value}")
         finally:
@@ -195,6 +306,7 @@ def _calculator(ruleset: int) -> tuple[Any, ...]:
             _native.Pppp_OsuDifficultyCalculator_SetClockRate,
             _native.PpppOsuDifficultyAttributes,
             osu_difficulty_from_native,
+            _native.Pppp_OsuDifficultyCalculator_CalculateSummary,
         )
 
     if ruleset == int(Ruleset.TAIKO):
@@ -206,6 +318,7 @@ def _calculator(ruleset: int) -> tuple[Any, ...]:
             _native.Pppp_TaikoDifficultyCalculator_SetClockRate,
             _native.PpppTaikoDifficultyAttributes,
             taiko_difficulty_from_native,
+            _native.Pppp_TaikoDifficultyCalculator_CalculateSummary,
         )
 
     if ruleset == int(Ruleset.CATCH):
@@ -217,6 +330,7 @@ def _calculator(ruleset: int) -> tuple[Any, ...]:
             _native.Pppp_CatchDifficultyCalculator_SetClockRate,
             _native.PpppCatchDifficultyAttributes,
             catch_difficulty_from_native,
+            _native.Pppp_CatchDifficultyCalculator_CalculateSummary,
         )
 
     if ruleset == int(Ruleset.MANIA):
@@ -228,9 +342,11 @@ def _calculator(ruleset: int) -> tuple[Any, ...]:
             _native.Pppp_ManiaDifficultyCalculator_SetClockRate,
             _native.PpppManiaDifficultyAttributes,
             mania_difficulty_from_native,
+            _native.Pppp_ManiaDifficultyCalculator_CalculateSummary,
         )
 
     raise Error(f"unknown ruleset {ruleset}")
+
 
 def _timed(ruleset: int) -> tuple[Any, ...]:
     if ruleset == int(Ruleset.OSU):
@@ -282,6 +398,7 @@ def _timed(ruleset: int) -> tuple[Any, ...]:
         )
 
     raise Error(f"unknown ruleset {ruleset}")
+
 
 def _strain_calculator(ruleset: int) -> tuple[Any, ...]:
     if ruleset == int(Ruleset.OSU):

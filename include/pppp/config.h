@@ -1,5 +1,4 @@
-#ifndef PPPP_CONFIG_H
-#define PPPP_CONFIG_H
+#pragma once
 
 #include <algorithm> // IWYU pragma: keep
 #include <exception> // IWYU pragma: keep
@@ -11,8 +10,7 @@
 #define variant_CONFIG_SELECT_VARIANT variant_VARIANT_NONSTD
 #define variant_CONFIG_NO_EXCEPTIONS 1
 #include "nonstd/variant.hpp" // IWYU pragma: keep
-
-#include "pppp/version.h"
+#include "pppp/version.h" // IWYU pragma: export
 
 #if defined(_MSC_VER) && _MSC_VER < 1310
 typedef __int64 pppp_int64;
@@ -30,5 +28,3 @@ typedef unsigned long long pppp_uint64;
 PPPP_STATIC_ASSERT(int64_is_64_bits, sizeof(pppp_int64) == 8);
 PPPP_STATIC_ASSERT(uint64_is_64_bits, sizeof(pppp_uint64) == 8);
 PPPP_STATIC_ASSERT(int_is_at_least_32_bits, sizeof(int) >= 4);
-
-#endif

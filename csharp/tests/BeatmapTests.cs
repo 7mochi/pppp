@@ -13,14 +13,14 @@ namespace Pppp.Tests {
         }
 
         [Fact]
-        public void BackendReportsTheEngine() {
-            string name = Backend.Name;
-            Assert.Contains(name, new[] { "scalar", "avx2", "neon", "sse2", "ssse3" });
+        public void BackendReportsTheEngines() {
+            Assert.Contains(Backend.Parser, new[] { "scalar", "avx2", "neon", "sse2", "ssse3" });
+            Assert.Contains(Backend.Math, new[] { "scalar", "sse2", "avx", "avx512", "neon" });
         }
 
         [Fact]
         public void FromFileReadsMetadata() {
-            using (Beatmap beatmap = Beatmap.FromFile(TestResources.MapPath("osu/2785319.osu"))) {
+            using (Beatmap beatmap = Beatmap.FromFile(TestResources.MapPath("shared/2785319.osu"))) {
                 Assert.Equal("re[in]flaw", beatmap.Title);
                 Assert.Equal("MYUKKE.", beatmap.Artist);
                 Assert.Equal("toybot's Expert", beatmap.Version);
@@ -39,7 +39,7 @@ namespace Pppp.Tests {
 
         [Fact]
         public void BytesAndTextMatchTheFile() {
-            string path = TestResources.MapPath("osu/2785319.osu");
+            string path = TestResources.MapPath("shared/2785319.osu");
             using (Beatmap fromFile = Beatmap.FromFile(path))
             using (Beatmap fromBytes = Beatmap.FromBytes(File.ReadAllBytes(path)))
             using (Beatmap fromText = Beatmap.FromText(File.ReadAllText(path))) {
@@ -85,7 +85,7 @@ namespace Pppp.Tests {
 
         [Fact]
         public void ClosedBeatmapCannotBeRead() {
-            Beatmap beatmap = Beatmap.FromFile(TestResources.MapPath("osu/2785319.osu"));
+            Beatmap beatmap = Beatmap.FromFile(TestResources.MapPath("shared/2785319.osu"));
             beatmap.Dispose();
             Assert.Throws<ObjectDisposedException>(delegate { _ = beatmap.Title; });
         }

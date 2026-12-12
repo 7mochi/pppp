@@ -2,9 +2,9 @@ name: Check
 
 on:
   push:
-    branches: [master]
+    branches: [main]
   pull_request:
-    branches: [master]
+    branches: [main]
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -28,7 +28,12 @@ jobs:
           primary-key: nix-${{ runner.os }}-${{ hashFiles('**/flake.lock') }}
 
       - name: Build and test
-        run: nix develop -c make test-auto
+        run: |
+          if [ "$RUNNER_OS" = "macOS" ]; then
+            nix develop -c just test-macos
+          else
+            nix develop -c just test
+          fi
 
       - name: Test Python
         run: |
@@ -37,7 +42,7 @@ jobs:
 
       - name: Test C#
         if: matrix.os == 'ubuntu-latest'
-        run: nix develop -c dotnet test csharp/tests/Pppp.Tests.csproj -c Debug
+        run: nix develop -c just test-csharp
 
   check-windows:
     name: Test Windows
@@ -51,7 +56,7 @@ jobs:
 
       - uses: actions/setup-dotnet@v6.1.0
         with:
-          dotnet-version: "8.0.x"
+          dotnet-version: "10.0.x"
 
       - name: Configure
         run: xmake f -y -c -m debug
@@ -60,10 +65,12 @@ jobs:
         run: xmake -y
 
       - name: Test
-        run: xmake test
+        run: |
+          xmake run pppp_tests
+          xmake run pppp_capi_c_tests
 
       - name: Test C#
-        run: dotnet test csharp/tests/Pppp.Tests.csproj -c Debug
+        run: dotnet test csharp/tests/Pppp.Tests.csproj -c Debug -p:PpppBuildMode=debug
 
   check-configurations:
     name: Test ${{ matrix.isa }}
@@ -88,7 +95,12 @@ jobs:
           primary-key: nix-${{ runner.os }}-${{ hashFiles('**/flake.lock') }}
 
       - name: Build and test
-        run: nix develop -c make test-${{ matrix.isa }}
+        run: |
+          if [ "${{ matrix.isa }}" = "neon" ]; then
+            nix develop -c just test-macos
+          else
+            nix develop -c just test debug ${{ matrix.isa }}
+          fi
 
   generated:
     name: Generated files
@@ -103,7 +115,9 @@ jobs:
           primary-key: nix-${{ runner.os }}-${{ hashFiles('**/flake.lock') }}
 
       - name: Update mods
-        run: nix develop -c make fetch-mods generate-mods
+        run: |
+          nix develop -c just fetch-mods
+          nix develop -c just generate-mods
 
       - name: Check mods
         run: |
@@ -113,7 +127,7 @@ jobs:
             src/pppp/mods/generated_mods.cpp
 
       - name: Update parity
-        run: nix develop -c make generate-parity-tests
+        run: nix develop -c just generate-parity-tests
 
       - name: Check parity
         run: |

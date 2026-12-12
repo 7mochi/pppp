@@ -77,9 +77,13 @@ class Performance:
 
         ruleset = int(attributes.ruleset) if attributes is not None else beatmap.mode
         native_ruleset = _native.PpppNativeRuleset()
-        check_status(_native.Pppp_Ruleset_CreateFromId(ruleset, ctypes.byref(native_ruleset)))
+        check_status(
+            _native.Pppp_Ruleset_CreateFromId(ruleset, ctypes.byref(native_ruleset))
+        )
 
-        calculator_type, create, calculate, destroy, output_type, convert = _calculator(ruleset)
+        calculator_type, create, calculate, destroy, output_type, convert = _calculator(
+            ruleset
+        )
         calculator = calculator_type()
         try:
             with mods_io.parse(self.mods, ruleset, self.classic) as mods:
@@ -88,8 +92,12 @@ class Performance:
                 score.beatmap = beatmap.ensure_open().handle
                 if mods:
                     score.mods = mods
-                score.max_combo = int(self.max_combo) if self.max_combo is not None else 0
-                score.accuracy = float(self.accuracy) if self.accuracy is not None else 0.0
+                score.max_combo = (
+                    int(self.max_combo) if self.max_combo is not None else 0
+                )
+                score.accuracy = (
+                    float(self.accuracy) if self.accuracy is not None else 0.0
+                )
                 if self.legacy_total_score is not None:
                     score.legacy_total_score.has_value = 1
                     score.legacy_total_score.value = int(self.legacy_total_score)
@@ -100,18 +108,24 @@ class Performance:
 
                     for key, value in self.statistics.items():
                         if isinstance(key, bool) or not isinstance(key, int):  # type: ignore[unreachable]  # pyright: ignore[reportUnnecessaryIsInstance]
-                            raise ValueError("statistics keys must be supported hit results")
+                            raise ValueError(
+                                "statistics keys must be supported hit results"
+                            )
 
                         field = _COUNT_FIELDS.get(int(key))
                         if field is None:
-                            raise ValueError("statistics keys must be supported hit results")
+                            raise ValueError(
+                                "statistics keys must be supported hit results"
+                            )
 
                         setattr(score, field, int(value))
                 if self.misses is not None:
                     score.count_miss = int(self.misses)
 
                 native_attributes = (
-                    _difficulty_to_native(attributes) if attributes is not None else None
+                    _difficulty_to_native(attributes)
+                    if attributes is not None
+                    else None
                 )
                 check_status(
                     create(
@@ -120,8 +134,19 @@ class Performance:
                 )
                 try:
                     output = output_type()
-                    pointer = ctypes.byref(native_attributes) if native_attributes is not None else None
-                    check_status(calculate(calculator.handle, ctypes.byref(score), pointer, ctypes.byref(output)))
+                    pointer = (
+                        ctypes.byref(native_attributes)
+                        if native_attributes is not None
+                        else None
+                    )
+                    check_status(
+                        calculate(
+                            calculator.handle,
+                            ctypes.byref(score),
+                            pointer,
+                            ctypes.byref(output),
+                        )
+                    )
 
                     return cast(PerformanceAttributes, convert(output))
                 finally:
@@ -204,7 +229,9 @@ def _osu_from_native(native: Any) -> OsuPerformanceAttributes:
         reading=float(native.reading),
         effective_miss_count=float(native.effective_miss_count),
         combo_based_estimated_miss_count=float(native.combo_based_estimated_miss_count),
-        score_based_estimated_miss_count=_optional(native.score_based_estimated_miss_count),
+        score_based_estimated_miss_count=_optional(
+            native.score_based_estimated_miss_count
+        ),
         aim_estimated_slider_breaks=float(native.aim_estimated_slider_breaks),
         speed_estimated_slider_breaks=float(native.speed_estimated_slider_breaks),
         speed_deviation=_optional(native.speed_deviation),

@@ -1,16 +1,14 @@
-#ifndef PPPP_BACKEND_H
-#define PPPP_BACKEND_H
+#pragma once
 
 namespace pppp {
-    /// The parsing engine the library loaded.
+    /// The instruction-set implementation selected at runtime.
     struct EngineKind {
-        enum Value { SCALAR = 0, AVX2, NEON, SSE2, SSSE3 };
+        enum Value { SCALAR = 0, AVX2, NEON, SSE2, SSSE3, AVX, AVX512 };
     };
 
-    /// The parsing engine in use: `SCALAR`, `AVX2`, `NEON`, `SSE2` or `SSSE3`. The engine is chosen once, on
-    /// first use (a parse, or this call), from the build's `PPPP_ISA` and the `FOSU_BACKEND` override; this
-    /// only reports it.
-    EngineKind::Value backend();
-} // namespace pppp
+    /// Returns the instruction-set implementation used by the parser.
+    EngineKind::Value parser_backend();
 
-#endif
+    /// Returns the instruction-set implementation used by difficulty math.
+    EngineKind::Value math_backend();
+} // namespace pppp

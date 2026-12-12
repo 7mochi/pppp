@@ -11,6 +11,11 @@ namespace pppp { namespace osu { namespace difficulty { namespace evaluators { n
     } // namespace
 
     double AgilityEvaluator::evaluate_difficulty_of(const preprocessing::OsuDifficultyHitObject& current) {
+        return evaluate_difficulty_of(current, 0);
+    }
+
+    double AgilityEvaluator::evaluate_difficulty_of(const preprocessing::OsuDifficultyHitObject& current,
+                                                    const double* decay) {
         if (current.base_is_spinner) {
             return 0.0;
         }
@@ -30,7 +35,7 @@ namespace pppp { namespace osu { namespace difficulty { namespace evaluators { n
 
         agility_difficulty *= utils::pow(current.small_circle_bonus, 1.5);
 
-        agility_difficulty *= high_bpm_bonus(current.adjusted_delta_time);
+        agility_difficulty *= decay ? 1.0 / (1.0 - *decay) : high_bpm_bonus(current.adjusted_delta_time);
 
         return agility_difficulty;
     }

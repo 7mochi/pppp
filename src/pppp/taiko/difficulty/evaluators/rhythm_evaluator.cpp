@@ -6,7 +6,6 @@
 #include <algorithm>
 #include <cfloat>
 #include <cmath>
-#include <vector>
 
 namespace pppp { namespace taiko { namespace difficulty { namespace evaluators {
     namespace {
@@ -22,6 +21,12 @@ namespace pppp { namespace taiko { namespace difficulty { namespace evaluators {
 
         /// Calculates the difficulty of a given ratio using a combination of periodic penalties and bonuses.
         double ratio_difficulty(double ratio, int terms = 8) {
+            // Equal intervals give a negative unclamped difficulty: the periodic penalties sum
+            // to -terms, the bonus is terms / 2, and the two bell curves cancel.
+            if (ratio == 1.0 && terms == 8) {
+                return 0.0;
+            }
+
             double difficulty = 0;
 
             // Validate the ratio by ensuring it is a normal number in cases where maps breach regular mapping
@@ -46,31 +51,24 @@ namespace pppp { namespace taiko { namespace difficulty { namespace evaluators {
             return difficulty;
         }
 
+        template <int interval_count>
         double same_interval(const preprocessing::SameRhythmHitObjectGrouping* start_object,
-                             int interval_count, double threshold) {
-            std::vector<nonstd::optional<double> > intervals;
+                             double threshold) {
+            // Only histories of three or four groups are requested. A missing interval makes the
+            // entire history ineligible for the penalty.
+            double intervals[interval_count];
             const preprocessing::SameRhythmHitObjectGrouping* current_object = start_object;
-
-            for (int i = 0; i < interval_count && current_object != 0; i++) {
-                intervals.push_back(current_object->hit_object_interval);
+            for (int i = 0; i < interval_count; i++) {
+                if (!current_object || !current_object->hit_object_interval.has_value()) {
+                    return 1.0;
+                }
+                intervals[i] = current_object->hit_object_interval.value();
                 current_object = current_object->previous;
             }
 
-            std::vector<nonstd::optional<double> > valid;
-            for (size_t i = 0; i < intervals.size(); i++) {
-                if (intervals[i].has_value()) {
-                    valid.push_back(intervals[i]);
-                }
-            }
-            intervals.swap(valid);
-
-            if (static_cast<int>(intervals.size()) < interval_count) {
-                return 1.0; // No penalty if there aren't enough valid intervals.
-            }
-
-            for (size_t i = 0; i < intervals.size(); i++) {
-                for (size_t j = i + 1; j < intervals.size(); j++) {
-                    double ratio = intervals[i].value() / intervals[j].value();
+            for (int i = 0; i < interval_count; i++) {
+                for (int j = i + 1; j < interval_count; j++) {
+                    double ratio = intervals[i] / intervals[j];
                     if (std::fabs(1 - ratio) <=
                         threshold) { // If any two intervals are similar, apply a penalty.
                         return 0.80;
@@ -85,11 +83,11 @@ namespace pppp { namespace taiko { namespace difficulty { namespace evaluators {
         double repeated_interval_penalty(
             const preprocessing::SameRhythmHitObjectGrouping& same_rhythm_grouped_hit_objects,
             double hit_window, double threshold = 0.1) {
-            double long_interval_penalty = same_interval(&same_rhythm_grouped_hit_objects, 3, threshold);
+            double long_interval_penalty = same_interval<3>(&same_rhythm_grouped_hit_objects, threshold);
 
             double short_interval_penalty =
                 same_rhythm_grouped_hit_objects.hit_objects.size() < 6
-                    ? same_interval(&same_rhythm_grouped_hit_objects, 4, threshold)
+                    ? same_interval<4>(&same_rhythm_grouped_hit_objects, threshold)
                     : 1.0; // Returns a non-penalty if there are 6 or more notes within an interval.
 
             // The duration penalty is based on hit object duration relative to hitWindow.

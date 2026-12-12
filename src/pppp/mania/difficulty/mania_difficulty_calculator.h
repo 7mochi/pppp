@@ -18,6 +18,8 @@ namespace pppp { namespace mania { namespace difficulty {
     Status calculate_difficulty(ManiaDifficultyAttributes& out, const pppp::beatmaps::Beatmap& beatmap,
                                 const pppp::mods::Mod* mods, size_t mod_count);
 
+    Status calculate_rate_stars(double* stars, const beatmaps::Beatmap& beatmap, unsigned key_mod);
+
     Status calculate_timed_difficulty(std::vector<double>& times,
                                       std::vector<ManiaDifficultyAttributes>& attributes,
                                       const pppp::beatmaps::Beatmap& beatmap, const pppp::mods::Mod* mods,

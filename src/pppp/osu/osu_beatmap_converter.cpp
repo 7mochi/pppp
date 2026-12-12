@@ -16,6 +16,12 @@ namespace pppp { namespace osu {
 
     Status convert(OsuBeatmap& pb, const beatmaps::Beatmap& beatmap,
                    const beatmaps::ObjectConverted<object::OsuHitObject>& object_converted) {
+        return convert(pb, beatmap, object_converted, false);
+    }
+
+    Status convert(OsuBeatmap& pb, const beatmaps::Beatmap& beatmap,
+                   const beatmaps::ObjectConverted<object::OsuHitObject>& object_converted,
+                   bool borrow_slider_geometry) {
         pb = OsuBeatmap();
         pb.source = &beatmap;
         pb.format_version = beatmap.format_version;
@@ -68,6 +74,11 @@ namespace pppp { namespace osu {
             sl.owner_object = static_cast<unsigned>(i);
             sl.slides = src.slides;
             sl.length = src.expected_length;
+
+            if (borrow_slider_geometry) {
+                sl.borrowed_geometry = &src;
+                continue;
+            }
 
             utils::Vector2 head = pb.objects[i].position;
             sl.control_points.resize(src.control_points.size());

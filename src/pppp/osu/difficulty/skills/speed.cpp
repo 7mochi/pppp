@@ -6,8 +6,8 @@
 #include "pppp/osu/difficulty/evaluators/speed/rhythm_evaluator.h"
 #include "pppp/osu/difficulty/evaluators/speed/speed_evaluator.h"
 #include "pppp/utils/difficulty_calculation_utils.h"
-#include "pppp/utils/logistic_sum.h"
 #include "pppp/utils/linq/csharp.h"
+#include "pppp/utils/logistic_sum.h"
 
 namespace pppp { namespace osu { namespace difficulty { namespace skills {
     namespace linq = ::pppp::utils::linq;
@@ -15,8 +15,15 @@ namespace pppp { namespace osu { namespace difficulty { namespace skills {
 
     Speed::Speed(const pppp::mods::Mod* mods_in, size_t mod_count_in)
         : HarmonicSkill(mods_in, mod_count_in),
+          has_rx_mod(false),
+          has_ap_mod(false),
           current_strain(0.0),
-          max_strain(0.0) {}
+          max_strain(0.0) {
+        has_rx_mod =
+            linq::from(mods, mod_count).any(linq::bind(&pppp::mods::Mod::id, linq::_1) == pppp::mods::MOD_RX);
+        has_ap_mod =
+            linq::from(mods, mod_count).any(linq::bind(&pppp::mods::Mod::id, linq::_1) == pppp::mods::MOD_AP);
+    }
 
     double Speed::strain_decay(double ms) const { return utils::pow(0.3, ms / 1000.0); }
 
@@ -25,15 +32,14 @@ namespace pppp { namespace osu { namespace difficulty { namespace skills {
             static_cast<const preprocessing::OsuDifficultyHitObject&>(base_current);
         const double skill_multiplier = 1.16;
 
-        if (linq::from(mods, mod_count)
-                .any(linq::bind(&pppp::mods::Mod::id, linq::_1) == pppp::mods::MOD_RX)) {
+        if (has_rx_mod) {
             return 0;
         }
 
         double decay = strain_decay(current.adjusted_delta_time);
 
         current_strain *= decay;
-        current_strain += calculate_adjusted_difficulty(current) * (1.0 - decay) * skill_multiplier;
+        current_strain += calculate_adjusted_difficulty(current, decay) * (1.0 - decay) * skill_multiplier;
 
         double current_rhythm = speed::RhythmEvaluator::evaluate_difficulty_of(current);
 
@@ -50,11 +56,16 @@ namespace pppp { namespace osu { namespace difficulty { namespace skills {
         return total_strain;
     }
 
-    double Speed::calculate_adjusted_difficulty(const preprocessing::OsuDifficultyHitObject& current) {
+    double Speed::calculate_adjusted_difficulty(const preprocessing::OsuDifficultyHitObject& current,
+                                                double decay) {
+#if defined(__SSE2__) || (defined(_M_X64) && !defined(_M_ARM64EC)) || (defined(_M_IX86_FP) && _M_IX86_FP >= 2)
+        double difficulty = speed::SpeedEvaluator::evaluate_difficulty_of(current, &decay);
+#else
+        (void)decay;
         double difficulty = speed::SpeedEvaluator::evaluate_difficulty_of(current);
+#endif
 
-        if (linq::from(mods, mod_count)
-                .any(linq::bind(&pppp::mods::Mod::id, linq::_1) == pppp::mods::MOD_AP)) {
+        if (has_ap_mod) {
             difficulty *= 0.5;
         }
 

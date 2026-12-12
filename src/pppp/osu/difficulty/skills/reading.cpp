@@ -6,8 +6,8 @@
 #include "pppp/osu/difficulty/evaluators/reading_evaluator.h"
 #include "pppp/osu/mods/osu_mod_hidden.h"
 #include "pppp/utils/difficulty_calculation_utils.h"
-#include "pppp/utils/logistic_sum.h"
 #include "pppp/utils/linq/csharp.h"
+#include "pppp/utils/logistic_sum.h"
 #include "pppp/utils/math/csharp.h"
 #include <algorithm>
 #include <cmath>
@@ -19,10 +19,30 @@ namespace pppp { namespace osu { namespace difficulty { namespace skills {
     Reading::Reading(const pppp::mods::Mod* mods_in, size_t mod_count_in)
         : HarmonicSkill(mods_in, mod_count_in),
           has_hidden_mod(false),
+          has_td_mod(false),
+          has_mg_mod(false),
+          has_rx_mod(false),
+          has_ap_mod(false),
+          magnetised_strength(0.0f),
           current_strain(0.0),
           reduced_note_count(0.0),
           reduced_duration() {
         has_hidden_mod = mods::has_hidden_body_fade(mods, mod_count);
+        has_td_mod =
+            linq::from(mods, mod_count).any(linq::bind(&pppp::mods::Mod::id, linq::_1) == pppp::mods::MOD_TD);
+        has_mg_mod =
+            linq::from(mods, mod_count).any(linq::bind(&pppp::mods::Mod::id, linq::_1) == pppp::mods::MOD_MG);
+        has_rx_mod =
+            linq::from(mods, mod_count).any(linq::bind(&pppp::mods::Mod::id, linq::_1) == pppp::mods::MOD_RX);
+        has_ap_mod =
+            linq::from(mods, mod_count).any(linq::bind(&pppp::mods::Mod::id, linq::_1) == pppp::mods::MOD_AP);
+        if (has_mg_mod) {
+            magnetised_strength =
+                pppp::mods::mod_magnetised(
+                    linq::from(mods, mod_count)
+                        .first(linq::bind(&pppp::mods::Mod::id, linq::_1) == pppp::mods::MOD_MG))
+                    .strength;
+        }
     }
 
     double Reading::strain_decay(double ms) const { return utils::pow(0.8, ms / 1000.0); }
@@ -54,31 +74,53 @@ namespace pppp { namespace osu { namespace difficulty { namespace skills {
         return current_strain;
     }
 
+#if defined(__SSE2__) || (defined(_M_X64) && !defined(_M_ARM64EC)) || (defined(_M_IX86_FP) && _M_IX86_FP >= 2)
+    void Reading::process_visibility_pair(Reading& hidden,
+                                          const preprocessing::OsuDifficultyHitObject& current) {
+        double base_value, hidden_value;
+        evaluators::ReadingEvaluator::evaluate_visibility_pair(current, base_value, hidden_value);
+        double decay = strain_decay(current.delta_time);
+        double od = std::max(0.0, current.overall_difficulty);
+        double od_factor = 0.825 + utils::pow(od, 2.2) / 1125.0;
+        base_value *= od_factor;
+        hidden_value *= od_factor;
+        current_strain *= decay;
+        current_strain += base_value * (1.0 - decay) * 2.5;
+        hidden.current_strain *= decay;
+        hidden.current_strain += hidden_value * (1.0 - decay) * 2.5;
+        if (!reduced_duration.has_value()) {
+            reduced_duration = current.start_time + 60.0 * 1000.0;
+        }
+        if (!hidden.reduced_duration.has_value()) {
+            hidden.reduced_duration = current.start_time + 60.0 * 1000.0;
+        }
+        if (current.start_time <= reduced_duration.value()) {
+            reduced_note_count++;
+        }
+        if (current.start_time <= hidden.reduced_duration.value()) {
+            hidden.reduced_note_count++;
+        }
+        object_difficulties.push_back(current_strain);
+        hidden.object_difficulties.push_back(hidden.current_strain);
+    }
+#endif
+
     double Reading::calculate_adjusted_difficulty(const preprocessing::OsuDifficultyHitObject& current) {
         double difficulty = evaluators::ReadingEvaluator::evaluate_difficulty_of(current, has_hidden_mod);
 
-        if (linq::from(mods, mod_count)
-                .any(linq::bind(&pppp::mods::Mod::id, linq::_1) == pppp::mods::MOD_TD)) {
+        if (has_td_mod) {
             difficulty = utils::pow(difficulty, 0.89);
         }
 
-        if (linq::from(mods, mod_count)
-                .any(linq::bind(&pppp::mods::Mod::id, linq::_1) == pppp::mods::MOD_MG)) {
-            float magnetised_strength =
-                pppp::mods::mod_magnetised(
-                    linq::from(mods, mod_count)
-                        .first(linq::bind(&pppp::mods::Mod::id, linq::_1) == pppp::mods::MOD_MG))
-                    .strength;
+        if (has_mg_mod) {
             difficulty *= 1.0 - magnetised_strength;
         }
 
-        if (linq::from(mods, mod_count)
-                .any(linq::bind(&pppp::mods::Mod::id, linq::_1) == pppp::mods::MOD_RX)) {
+        if (has_rx_mod) {
             difficulty *= 0.4;
         }
 
-        if (linq::from(mods, mod_count)
-                .any(linq::bind(&pppp::mods::Mod::id, linq::_1) == pppp::mods::MOD_AP)) {
+        if (has_ap_mod) {
             difficulty *= 0.1;
         }
 

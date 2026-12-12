@@ -70,7 +70,13 @@ namespace pppp { namespace mania { namespace patterns {
         : PatternGenerator(info_in, beatmap_in, hit_object_in, previous_pattern_in, total_columns_in),
           random(random_in),
           random_start(total_columns_in == 8 ? 1 : 0),
-          conversion_difficulty(conversion_difficulty_of(beatmap_in)) {}
+          conversion_difficulty(hit_object_in.precomputed_conversion_difficulty
+                                    ? *hit_object_in.precomputed_conversion_difficulty
+                                    : conversion_difficulty_of(beatmap_in)) {}
+
+    double LegacyPatternGenerator::get_conversion_difficulty(const beatmaps::Beatmap& beatmap) {
+        return conversion_difficulty_of(beatmap);
+    }
 
     int LegacyPatternGenerator::get_column(float position, bool allow_special) const {
         if (allow_special && total_columns == 8) {

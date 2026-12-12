@@ -47,43 +47,32 @@ namespace pppp { namespace osu { namespace difficulty { namespace evaluators {
             return visible_object_count;
         }
 
-        // Returns a list of objects that are visible on screen at the point in time the current object
-        // becomes visible.
-        std::vector<const preprocessing::OsuDifficultyHitObject*>
-        retrieve_past_visible_objects(const preprocessing::OsuDifficultyHitObject& current) {
-            std::vector<const preprocessing::OsuDifficultyHitObject*> objects;
-
-            for (int i = 0; i < current.index; i++) {
-                const preprocessing::OsuDifficultyHitObject* hit_object =
-                    static_cast<const preprocessing::OsuDifficultyHitObject*>(current.previous(i));
-
-                if (hit_object == 0 || current.start_time - hit_object->start_time > READING_WINDOW_SIZE ||
-                    hit_object->start_time <
-                        current.start_time - current.preempt) { // Current object not visible at the time
-                                                                // object needs to be clicked
-                    break;
-                }
-
-                objects.push_back(hit_object);
-            }
-
-            return objects;
-        }
-
+        // Accumulates the influence of objects that are visible on screen at the point in time the current
+        // object becomes visible, without constructing a temporary list of them.
         double get_past_object_difficulty_influence(const preprocessing::OsuDifficultyHitObject& curr_obj) {
             double past_object_difficulty_influence = 0;
 
-            const std::vector<const preprocessing::OsuDifficultyHitObject*> past_visible_objects =
-                retrieve_past_visible_objects(curr_obj);
-            for (size_t i = 0; i < past_visible_objects.size(); i++) {
-                const preprocessing::OsuDifficultyHitObject* loop_obj = past_visible_objects[i];
+            for (int i = 0; i < curr_obj.index; i++) {
+                const preprocessing::OsuDifficultyHitObject* loop_obj =
+                    static_cast<const preprocessing::OsuDifficultyHitObject*>(curr_obj.previous(i));
+
+                if (loop_obj == 0 || curr_obj.start_time - loop_obj->start_time > READING_WINDOW_SIZE ||
+                    loop_obj->start_time <
+                        curr_obj.start_time - curr_obj.preempt) { // Current object not visible at the time
+                                                                  // object needs to be clicked
+                    break;
+                }
 
                 double loop_difficulty = curr_obj.opacity_at(loop_obj->base_object_start_time, false);
 
                 // When aiming an object small distances mean previous objects may be cheesed, so it doesn't
                 // matter whether they were arranged confusingly.
+#if defined(__SSE2__) || (defined(_M_X64) && !defined(_M_ARM64EC)) || (defined(_M_IX86_FP) && _M_IX86_FP >= 2)
+                loop_difficulty *= loop_obj->reading_distance_influence;
+#else
                 loop_difficulty *=
                     utils::smootherstep(loop_obj->lazy_jump_distance, 15, DISTANCE_INFLUENCE_THRESHOLD);
+#endif
 
                 // Account less for objects close to the max reading window
                 double time_between_curr_and_loop_obj = curr_obj.start_time - loop_obj->start_time;
@@ -102,6 +91,16 @@ namespace pppp { namespace osu { namespace difficulty { namespace evaluators {
         double get_constant_angle_nerf_factor(const preprocessing::OsuDifficultyHitObject& current) {
             const double minimum_angle_relevancy_time = 2000; // 2 seconds
             const double maximum_angle_relevancy_time = 200;
+
+            if (!current.angle.has_value()) {
+                return 1.0;
+            }
+
+#if defined(__SSE2__) || (defined(_M_X64) && !defined(_M_ARM64EC)) || (defined(_M_IX86_FP) && _M_IX86_FP >= 2)
+            const double current_angle = current.angle.value();
+            const double maximum_angle = math::degrees_to_radians(30);
+            const double maximum_angle_cosine = std::cos(3.0 * maximum_angle);
+#endif
 
             double constant_angle_count = 0.0;
             int index = 0;
@@ -123,10 +122,19 @@ namespace pppp { namespace osu { namespace difficulty { namespace evaluators {
                     1.0 - utils::reverse_lerp(loop_obj->adjusted_delta_time, maximum_angle_relevancy_time,
                                               minimum_angle_relevancy_time);
 
-                if (loop_obj->angle.has_value() && current.angle.has_value()) {
+                if (loop_obj->angle.has_value()) {
+#if defined(__SSE2__) || (defined(_M_X64) && !defined(_M_ARM64EC)) || (defined(_M_IX86_FP) && _M_IX86_FP >= 2)
+                    double angle_difference = std::fabs(current_angle - loop_obj->angle.value());
+#else
                     double angle_difference = std::fabs(current.angle.value() - loop_obj->angle.value());
+#endif
                     double angle_difference_alternating = utils::PI_D;
 
+#if defined(__SSE2__) || (defined(_M_X64) && !defined(_M_ARM64EC)) || (defined(_M_IX86_FP) && _M_IX86_FP >= 2)
+                    if (loop_obj_prev2) {
+                        angle_difference_alternating = loop_obj_prev2->reading_alternating_angle;
+                    }
+#else
                     if (loop_obj_prev1 && loop_obj_prev2) {
                         if (loop_obj_prev0->angle.has_value() && loop_obj_prev1->angle.has_value() &&
                             loop_obj_prev2->angle.has_value()) {
@@ -153,15 +161,27 @@ namespace pppp { namespace osu { namespace difficulty { namespace evaluators {
                                 math::lerp_dotnet(utils::PI_D, 0.1 * angle_difference_alternating, weight);
                         }
                     }
+#endif
 
+#if defined(__SSE2__) || (defined(_M_X64) && !defined(_M_ARM64EC)) || (defined(_M_IX86_FP) && _M_IX86_FP >= 2)
+                    double stack_factor = loop_obj->reading_stack_factor;
+#else
                     double stack_factor = utils::smootherstep(loop_obj->lazy_jump_distance, 0,
                                                               preprocessing::NORMALISED_RADIUS);
+#endif
 
+#if defined(__SSE2__) || (defined(_M_X64) && !defined(_M_ARM64EC)) || (defined(_M_IX86_FP) && _M_IX86_FP >= 2)
+                    double angle = std::min(angle_difference, angle_difference_alternating) * stack_factor;
+                    double cosine = angle < maximum_angle ? (angle == 0.0 ? 1.0 : std::cos(3.0 * angle))
+                                                          : maximum_angle_cosine;
+                    constant_angle_count += cosine * long_interval_factor;
+#else
                     constant_angle_count +=
                         std::cos(3.0 * std::min(math::degrees_to_radians(30),
                                                 std::min(angle_difference, angle_difference_alternating) *
                                                     stack_factor)) *
                         long_interval_factor;
+#endif
                 }
 
                 current_time_gap = current.start_time - loop_obj->start_time;
@@ -193,8 +213,12 @@ namespace pppp { namespace osu { namespace difficulty { namespace evaluators {
 
             if (next_obj) {
                 // Reduce difficulty if movement to next object is small
+#if defined(__SSE2__) || (defined(_M_X64) && !defined(_M_ARM64EC)) || (defined(_M_IX86_FP) && _M_IX86_FP >= 2)
+                future_object_difficulty_influence *= next_obj->reading_distance_influence;
+#else
                 future_object_difficulty_influence *=
                     utils::smootherstep(next_obj->lazy_jump_distance, 15, DISTANCE_INFLUENCE_THRESHOLD);
+#endif
             }
 
             // Value higher note densities exponentially
@@ -315,4 +339,40 @@ namespace pppp { namespace osu { namespace difficulty { namespace evaluators {
 
         return reading_difficulty;
     }
+
+#if defined(__SSE2__) || (defined(_M_X64) && !defined(_M_ARM64EC)) || (defined(_M_IX86_FP) && _M_IX86_FP >= 2)
+    void ReadingEvaluator::evaluate_visibility_pair(const preprocessing::OsuDifficultyHitObject& current,
+                                                    double& base, double& hidden) {
+        if (current.base_is_spinner || current.index == 0) {
+            base = hidden = 0.0;
+            return;
+        }
+
+        const preprocessing::OsuDifficultyHitObject* next_obj =
+            static_cast<const preprocessing::OsuDifficultyHitObject*>(current.next(0));
+
+        double velocity = std::max(1.0, current.lazy_jump_distance /
+                                            current.adjusted_delta_time); // Only allow velocity to buff
+
+        double current_visible_object_density = retrieve_current_visible_object_density(current);
+        double past_object_difficulty_influence = get_past_object_difficulty_influence(current);
+
+        double constant_angle_nerf_factor = get_constant_angle_nerf_factor(current);
+
+        double note_density_difficulty =
+            calculate_density_difficulty(next_obj, velocity, constant_angle_nerf_factor,
+                                         past_object_difficulty_influence, current_visible_object_density);
+
+        double hidden_difficulty =
+            calculate_hidden_difficulty(current, past_object_difficulty_influence,
+                                        current_visible_object_density, velocity, constant_angle_nerf_factor);
+
+        double preempt_difficulty =
+            calculate_preempt_difficulty(velocity, constant_angle_nerf_factor, current.preempt);
+
+        double bpm_bonus = high_bpm_bonus(current.adjusted_delta_time);
+        base = utils::norm(1.5, preempt_difficulty, 0.0, note_density_difficulty) * bpm_bonus;
+        hidden = utils::norm(1.5, preempt_difficulty, hidden_difficulty, note_density_difficulty) * bpm_bonus;
+    }
+#endif
 }}}} // namespace pppp::osu::difficulty::evaluators

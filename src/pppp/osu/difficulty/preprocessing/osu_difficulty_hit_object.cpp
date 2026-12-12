@@ -3,18 +3,24 @@
 
 #include "pppp/osu/difficulty/preprocessing/osu_difficulty_hit_object.h"
 #include "pppp/beatmaps/slider_event_descriptor.h"
+#include "pppp/osu/difficulty/evaluators/reading_evaluator.h"
 #include "pppp/osu/mods/osu_mod_hidden.h"
 #include "pppp/osu/object/osu_hit_object.h"
 #include "pppp/osu/osu_beatmap.h"
 #include "pppp/osu/osu_hit_windows.h"
 #include "pppp/utils/difficulty_calculation_utils.h"
 #include "pppp/utils/math/csharp.h"
+#include "pppp/utils/precision.h"
 #include <algorithm>
 #include <cmath>
 #include <cstdlib>
 
 namespace pppp { namespace osu { namespace difficulty { namespace preprocessing {
     namespace math = ::pppp::utils::math;
+
+    utils::Vector2 PositionCtx::nested(size_t index, utils::Vector2 rel) const {
+        return (beatmap.objects[index].position + rel) + offset[index];
+    }
 
     namespace {
         double calculate_angle(utils::Vector2 current, utils::Vector2 last, utils::Vector2 last_last) {
@@ -29,9 +35,9 @@ namespace pppp { namespace osu { namespace difficulty { namespace preprocessing 
 
         const beatmaps::SliderEventDescriptor* find_event(const object::PlayableSlider& slider,
                                                           beatmaps::SliderEventType type) {
-            for (size_t j = 0; j < slider.events.size(); j++) {
-                if (slider.events[j].type == type) {
-                    return &slider.events[j];
+            for (size_t j = 0; j < slider.slider_events().size(); j++) {
+                if (slider.slider_events()[j].type == type) {
+                    return &slider.slider_events()[j];
                 }
             }
             return 0;
@@ -63,8 +69,8 @@ namespace pppp { namespace osu { namespace difficulty { namespace preprocessing 
 
             std::vector<const beatmaps::SliderEventDescriptor*> nested;
             const beatmaps::SliderEventDescriptor* last_real_tick = 0;
-            for (size_t j = 0; j < slider.events.size(); j++) {
-                const beatmaps::SliderEventDescriptor& evt = slider.events[j];
+            for (size_t j = 0; j < slider.slider_events().size(); j++) {
+                const beatmaps::SliderEventDescriptor& evt = slider.slider_events()[j];
                 if (evt.type == beatmaps::SLIDER_EVENT_LEGACY_LAST_TICK) {
                     continue;
                 }
@@ -262,7 +268,7 @@ namespace pppp { namespace osu { namespace difficulty { namespace preprocessing 
 
                             if (last_ho.slider >= 0) {
                                 const std::vector<beatmaps::SliderEventDescriptor>& events =
-                                    pb.sliders[last_ho.slider].events;
+                                    pb.sliders[last_ho.slider].slider_events();
                                 int last_non_tail_idx = -1;
                                 for (int e = static_cast<int>(events.size()) - 1; e >= 0; e--) {
                                     beatmaps::SliderEventType t = events[e].type;
@@ -404,7 +410,66 @@ namespace pppp { namespace osu { namespace difficulty { namespace preprocessing 
         }
 
         set_distances(*this, pb, pos, rate, cs);
+
+#if defined(__SSE2__) || (defined(_M_X64) && !defined(_M_ARM64EC)) || (defined(_M_IX86_FP) && _M_IX86_FP >= 2)
+        reading_distance_influence =
+            utils::smootherstep(lazy_jump_distance, 15, evaluators::DISTANCE_INFLUENCE_THRESHOLD);
+        reading_stack_factor = utils::smootherstep(lazy_jump_distance, 0, NORMALISED_RADIUS);
+        previous_double_tap_feasibility = object_index >= 1
+                                              ? static_cast<const OsuDifficultyHitObject*>(previous(0))
+                                                    ->calculate_double_tap_feasibility(this)
+                                              : 0.0;
+        reading_alternating_angle = utils::PI_D;
+        if (object_index >= 3 && angle.has_value()) {
+            const OsuDifficultyHitObject& a = *static_cast<const OsuDifficultyHitObject*>(previous(2));
+            const OsuDifficultyHitObject& b = *static_cast<const OsuDifficultyHitObject*>(previous(1));
+            const OsuDifficultyHitObject& c = *static_cast<const OsuDifficultyHitObject*>(previous(0));
+            if (a.angle.has_value() && b.angle.has_value() && c.angle.has_value()) {
+                double difference = std::fabs(c.angle.value() - a.angle.value());
+                difference += std::fabs(angle.value() - b.angle.value());
+
+                double weight = 1.0;
+                weight *= utils::reverse_lerp(
+                    std::min(a.angle.value(), b.angle.value()) * 180.0 / utils::PI_D, 20, 5);
+                weight *= utils::reverse_lerp(
+                    std::max(a.angle.value(), b.angle.value()) * 180.0 / utils::PI_D, 60, 120);
+                reading_alternating_angle = math::lerp_dotnet(utils::PI_D, 0.1 * difference, weight);
+            }
+        }
+#endif
     }
+
+#if defined(__SSE2__) || (defined(_M_X64) && !defined(_M_ARM64EC)) || (defined(_M_IX86_FP) && _M_IX86_FP >= 2)
+    void OsuDifficultyHitObject::update_clock_rate(const OsuBeatmap& pb) {
+        const object::OsuHitObject& object = pb.objects[index + 1];
+        const object::OsuHitObject& last = pb.objects[index];
+        clock_rate = pb.clock_rate;
+        delta_time = (object.time - last.time) / clock_rate;
+        start_time = object.time / clock_rate;
+        end_time = object.end_time / clock_rate;
+        hit_window_great = 2 * raw_hit_window_great(object, pb) / clock_rate;
+        adjusted_delta_time = std::max(delta_time, MIN_DELTA_TIME);
+        last_object_end_delta_time = index >= 1
+                                         ? std::max(start_time - last.end_time / clock_rate, MIN_DELTA_TIME)
+                                         : adjusted_delta_time;
+        preempt = object.time_preempt / clock_rate;
+        time_fade_in = object.time_fade_in;
+        overall_difficulty = (79.5 - hit_window_great / 2.0) / 6.0;
+        if (object.slider >= 0) {
+            travel_time = std::max(lazy_travel_time / clock_rate, MIN_DELTA_TIME);
+        }
+        minimum_jump_time = adjusted_delta_time;
+        if (!base_is_spinner && !(last.type & 8) && last_is_slider && index > 0) {
+            const OsuDifficultyHitObject* prev = static_cast<const OsuDifficultyHitObject*>(previous(0));
+            double last_travel_time_raw = prev ? prev->lazy_travel_time : 0.0;
+            double last_travel_time = std::max(last_travel_time_raw / clock_rate, MIN_DELTA_TIME);
+            minimum_jump_time = std::max(adjusted_delta_time - last_travel_time, MIN_DELTA_TIME);
+        }
+        previous_double_tap_feasibility = index >= 1 ? static_cast<const OsuDifficultyHitObject*>(previous(0))
+                                                           ->calculate_double_tap_feasibility(this)
+                                                     : 0.0;
+    }
+#endif
 
     double
     OsuDifficultyHitObject::calculate_double_tap_feasibility(const OsuDifficultyHitObject* next_obj) const {

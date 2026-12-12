@@ -438,10 +438,11 @@ namespace pppp { namespace mania { namespace patterns {
     }
 
     void SliderPatternGenerator::generate(std::vector<Pattern>& out) {
-        const Pattern original = generate_core();
+        Pattern original = generate_core();
 
         if (linq::from(original.hit_objects).count() == 1) {
-            out.push_back(original);
+            out.push_back(Pattern());
+            out.back().swap(original);
             return;
         }
 
@@ -462,7 +463,9 @@ namespace pppp { namespace mania { namespace patterns {
             }
         }
 
-        out.push_back(intermediate);
-        out.push_back(end_time_pattern);
+        out.push_back(Pattern());
+        out.back().swap(intermediate);
+        out.push_back(Pattern());
+        out.back().swap(end_time_pattern);
     }
 }}} // namespace pppp::mania::patterns

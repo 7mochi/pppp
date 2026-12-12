@@ -23,15 +23,6 @@ namespace pppp { namespace mania { namespace patterns {
                                  random_in),
           stair_type(last_stair),
           convert_type(PATTERN_NONE) {
-        const control_points::TimingControlPoint* tp = info.timing_point_at(hit_object.start_time);
-        const double beat_length = tp != 0 ? tp->beat_length() : control_points::DEFAULT_BEAT_LENGTH;
-        const control_points::EffectControlPoint* ep = info.effect_point_at(hit_object.start_time);
-        const bool kiai = ep != 0 && ep->kiai_mode;
-
-        const float dx = static_cast<float>(utils::f32(hit_object.position.x - previous_position.x));
-        const float dy = static_cast<float>(utils::f32(hit_object.position.y - previous_position.y));
-        const float position_separation =
-            static_cast<float>(utils::f32(std::sqrt(utils::f32(utils::f32(dx * dx) + utils::f32(dy * dy)))));
         const double time_separation = hit_object.start_time - previous_time;
 
         if (time_separation <= 80) {
@@ -46,19 +37,32 @@ namespace pppp { namespace mania { namespace patterns {
         } else if (time_separation <= 125) {
             // More than 120 BPM
             convert_type |= PATTERN_FORCE_NOT_STACK;
-        } else if (time_separation <= 135 && position_separation < 20) {
-            // More than 111 BPM stream
-            convert_type |= PATTERN_CYCLE | PATTERN_KEEP_SINGLE;
-        } else if (time_separation <= 150 && position_separation < 20) {
-            // More than 100 BPM stream
-            convert_type |= PATTERN_FORCE_STACK | PATTERN_LOW_PROBABILITY;
-        } else if (position_separation < 20 && density >= beat_length / 2.5) {
-            // Low density stream
-            convert_type |= PATTERN_REVERSE | PATTERN_LOW_PROBABILITY;
-        } else if (density < beat_length / 2.5 || kiai) {
-            // High density
         } else {
-            convert_type |= PATTERN_LOW_PROBABILITY;
+            const float dx = static_cast<float>(utils::f32(hit_object.position.x - previous_position.x));
+            const float dy = static_cast<float>(utils::f32(hit_object.position.y - previous_position.y));
+            const float position_separation = static_cast<float>(
+                utils::f32(std::sqrt(utils::f32(utils::f32(dx * dx) + utils::f32(dy * dy)))));
+            if (time_separation <= 135 && position_separation < 20) {
+                // More than 111 BPM stream
+                convert_type |= PATTERN_CYCLE | PATTERN_KEEP_SINGLE;
+            } else if (time_separation <= 150 && position_separation < 20) {
+                // More than 100 BPM stream
+                convert_type |= PATTERN_FORCE_STACK | PATTERN_LOW_PROBABILITY;
+            } else {
+                const control_points::TimingControlPoint* tp = info.timing_point_at(hit_object.start_time);
+                const double beat_length = tp != 0 ? tp->beat_length() : control_points::DEFAULT_BEAT_LENGTH;
+                if (position_separation < 20 && density >= beat_length / 2.5) {
+                    // Low density stream
+                    convert_type |= PATTERN_REVERSE | PATTERN_LOW_PROBABILITY;
+                } else if (!(density < beat_length / 2.5)) {
+                    const control_points::EffectControlPoint* ep =
+                        info.effect_point_at(hit_object.start_time);
+                    const bool kiai = ep != 0 && ep->kiai_mode;
+                    if (!kiai) {
+                        convert_type |= PATTERN_LOW_PROBABILITY;
+                    }
+                }
+            }
         }
 
         if (!has_flag(convert_type, PATTERN_KEEP_SINGLE)) {
@@ -340,7 +344,7 @@ namespace pppp { namespace mania { namespace patterns {
     }
 
     void HitCirclePatternGenerator::generate(std::vector<Pattern>& out) {
-        const Pattern pattern = generate_core();
+        Pattern pattern = generate_core();
 
         for (size_t i = 0; i < pattern.hit_objects.size(); i++) {
             const int column = pattern.hit_objects[i].column;
@@ -353,6 +357,7 @@ namespace pppp { namespace mania { namespace patterns {
             }
         }
 
-        out.push_back(pattern);
+        out.push_back(Pattern());
+        out.back().swap(pattern);
     }
 }}} // namespace pppp::mania::patterns

@@ -13,7 +13,7 @@ namespace pppp { namespace mania { namespace difficulty { namespace evaluators {
         double hold_factor = 1.0; // Factor to all additional strains in case something else is held
 
         // We award a bonus if this note starts and ends before the end of another hold note.
-        for (size_t i = 0; i < current.previous_in_columns.size(); i++) {
+        for (size_t i = 0; i < current.previous_in_column_count; i++) {
             const preprocessing::ManiaDifficultyHitObject* previous = current.previous_in_columns[i];
             if (!previous) {
                 continue;

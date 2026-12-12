@@ -36,6 +36,8 @@ namespace pppp { namespace mania { namespace patterns {
                                const Pattern& previous_pattern_in, int total_columns_in,
                                pppp::utils::LegacyRandom& random_in);
 
+        static double get_conversion_difficulty(const pppp::beatmaps::Beatmap& beatmap);
+
         /// Converts an x-position into a column.
         /// @param position The x-position.
         /// @param allow_special Whether to treat as 7K + 1.

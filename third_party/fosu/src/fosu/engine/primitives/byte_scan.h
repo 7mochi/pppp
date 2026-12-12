@@ -47,7 +47,9 @@ namespace fosu { namespace internal {
                 const u32 offset = trailing_zeros(mask);
                 return offset < remaining ? p + offset : end;
             }
-            if (remaining <= 16) return end;
+            if (remaining <= 16) {
+                return end;
+            }
             p += 16;
         }
         return end;
@@ -93,14 +95,16 @@ namespace fosu { namespace internal {
         const ByteVector cr = broadcast_byte<'\r'>(), lf = broadcast_byte<'\n'>();
         while (p < end) {
             const __m128i bytes = _mm_loadu_si128(reinterpret_cast<const __m128i*>(p));
-            const u32 mask = static_cast<u32>(_mm_movemask_epi8(
-                _mm_or_si128(_mm_cmpeq_epi8(bytes, cr), _mm_cmpeq_epi8(bytes, lf))));
+            const u32 mask = static_cast<u32>(
+                _mm_movemask_epi8(_mm_or_si128(_mm_cmpeq_epi8(bytes, cr), _mm_cmpeq_epi8(bytes, lf))));
             const size_t remaining = static_cast<size_t>(end - p);
             if (mask) {
                 const u32 offset = trailing_zeros(mask);
                 return offset < remaining ? p + offset : end;
             }
-            if (remaining <= 16) return end;
+            if (remaining <= 16) {
+                return end;
+            }
             p += 16;
         }
 #elif FOSU_SIMD

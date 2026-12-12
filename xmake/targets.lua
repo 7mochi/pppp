@@ -248,7 +248,7 @@ target_end()
 local function fosu_engine(variant, defines, flags)
     target("fosu_engine_" .. variant)
         set_kind("shared")
-        if variant == "sse2" or variant == "ssse3" then
+        if variant == "sse2" or variant == "ssse3" or (pppp.x86_32 and variant == "avx2") then
             set_policy("build.optimization.lto", false)
         end
         if is_plat("mingw") then
@@ -268,7 +268,7 @@ local function fosu_engine(variant, defines, flags)
 
         if is_plat("windows") then
             if variant == "avx2" then
-                add_cxflags("/arch:AVX2")
+                add_cxflags("/arch:AVX2", {force = true})
             elseif pppp.x86_32 and (variant == "sse2" or variant == "ssse3") then
                 add_cxflags("/arch:SSE2", {force = true})
             end
@@ -276,11 +276,14 @@ local function fosu_engine(variant, defines, flags)
             if variant == "sse2" or variant == "ssse3" then
                 add_cxflags(pppp.x86_32 and "-march=i686" or "-march=x86-64", {force = true})
             end
+            if pppp.x86_32 and variant == "avx2" then
+                add_cxflags("-mfpmath=sse", "-mstackrealign", "-fno-lto", {force = true})
+            end
             add_cxflags(table.unpack(flags))
             add_ldflags("-Wl,--exclude-libs,ALL")
         end
 
-        pppp_library_flags(true, variant == "sse2" or variant == "ssse3")
+        pppp_library_flags(true, variant == "sse2" or variant == "ssse3" or (pppp.x86_32 and variant == "avx2"))
     target_end()
 end
 
@@ -292,8 +295,10 @@ if pppp.ssse3_engine then
 end
 
 if pppp.x86_engine then
-    fosu_engine("avx2", {"FOSU_COMPILE_AVX2", "FOSU_HAS_AVX2"},
-                {"-march=x86-64-v3", "-fno-plt", "-fvisibility=hidden"})
+    local avx2_flags = pppp.x86_32 and
+                       {"-march=i686", "-mavx2", "-mbmi", "-mbmi2", "-mlzcnt", "-mpopcnt", "-fvisibility=hidden"} or
+                       {"-march=x86-64-v3", "-fno-plt", "-fvisibility=hidden"}
+    fosu_engine("avx2", {"FOSU_COMPILE_AVX2", "FOSU_HAS_AVX2"}, avx2_flags)
 elseif pppp.arm_engine then
     fosu_engine("neon", {"FOSU_HAS_NEON"}, {"-fvisibility=hidden"})
 end

@@ -122,14 +122,13 @@ namespace fosu { namespace internal {
 #else
         const __m128i zero = constants.zero;
 #endif
-        const __m128i placed =
-            _mm_shuffle_epi8(_mm_sub_epi8(input, zero),
-                             _mm_load_si128(reinterpret_cast<const __m128i*>(shuffle.bytes)));
+        const __m128i placed = _mm_shuffle_epi8(
+            _mm_sub_epi8(input, zero), _mm_load_si128(reinterpret_cast<const __m128i*>(shuffle.bytes)));
         const __m128i coordinates =
             _mm_madd_epi16(_mm_maddubs_epi16(placed, constants.pair_weights), constants.word_weights);
         const __m128 positions = _mm_cvtepi32_ps(coordinates);
         SliderPoint point;
-#if FOSU_SIMD_X86
+#if FOSU_SIMD_X86 && (defined(_M_X64) || defined(__x86_64__))
         const u64 bits = static_cast<u64>(_mm_cvtsi128_si64(_mm_castps_si128(positions)));
         std::memcpy(&point, &bits, sizeof(point));
 #else
@@ -247,6 +246,23 @@ namespace fosu { namespace internal {
         const bool second =
             (((second_x_digits - 1) | (second_y_digits - 1)) <= 3) &
             static_cast<bool>((pipes >> first_end) & (colons >> second_colon) & (ends >> second_end) & 1);
+#if FOSU_SIMD_SSSE3
+        const SliderPointShuffle& first_shuffle =
+            kSliderPointShuffles[(first_x_digits - 1) * 4 + first_y_digits - 1];
+        const SliderPointShuffle& second_shuffle =
+            kSliderPointShuffles[((second_x_digits - 1) & 3) * 4 + ((second_y_digits - 1) & 3)];
+        const __m128i first_digits =
+            _mm_shuffle_epi8(_mm_sub_epi8(load16(p), constants.zero),
+                             _mm_load_si128(reinterpret_cast<const __m128i*>(first_shuffle.bytes)));
+        const __m128i second_digits =
+            _mm_shuffle_epi8(_mm_sub_epi8(load16(p + first_end), constants.zero),
+                             _mm_load_si128(reinterpret_cast<const __m128i*>(second_shuffle.bytes)));
+        const __m128 positions =
+            _mm_cvtepi32_ps(decimal_groups(_mm_unpacklo_epi64(first_digits, second_digits)));
+        // The array has a spare slot for an absent second point; its widths are wrapped into the
+        // table's range.
+        std::memcpy(&beatmap.slider_points[slider_point_count], &positions, sizeof(positions));
+#else
         beatmap.slider_points[slider_point_count] =
             decode_slider_point(load16(p), first_x_digits, first_y_digits, constants);
         // The array has a spare slot for an absent second point; its widths are wrapped into the
@@ -254,6 +270,7 @@ namespace fosu { namespace internal {
         beatmap.slider_points[slider_point_count + 1] =
             decode_slider_point(load16(p + first_end), ((second_x_digits - 1) & 3) + 1,
                                 ((second_y_digits - 1) & 3) + 1, constants);
+#endif
         slider_point_count += 1 + second;
         // Most point lists end at the first comma after these points. Continuing from that comma,
         // behind a branch that rarely fails, keeps the rest of the line from waiting on the

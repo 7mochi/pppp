@@ -2,8 +2,13 @@
 #include "pppp/backend.h"
 #include "pppp/beatmap.h"
 #include "pppp/difficulty.h"
+#include "pppp/fruits/difficulty/catch_difficulty_calculator.h"
+#include "pppp/mania/difficulty/mania_difficulty_calculator.h"
+#include "pppp/mania/mania_beatmap_converter.h"
 #include "pppp/mods/mods.h"
+#include "pppp/osu/difficulty/osu_difficulty_calculator.h"
 #include "pppp/performance.h"
+#include "pppp/taiko/difficulty/taiko_difficulty_calculator.h"
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
@@ -1146,6 +1151,29 @@ PpppErrorCode Pppp_OsuDifficultyCalculator_Calculate(PpppOsuDifficultyCalculator
     return Pppp_Success;
 }
 
+PpppErrorCode Pppp_OsuDifficultyCalculator_CalculateStars(PpppOsuDifficultyCalculator* calculator,
+                                                          PpppMods* mods, double* stars,
+                                                          PpppInt32* max_combo) {
+    clear_error();
+
+    if (!calculator || !stars || !max_combo) {
+        set_error("a calculator and both outputs are required");
+
+        return Pppp_InvalidArgument;
+    }
+
+    pppp::Difficulty difficulty = calculator->difficulty;
+    if (mods) {
+        difficulty.mods(mods->mods);
+    }
+
+    int combo = 0;
+    const PpppErrorCode code =
+        status_error(difficulty.calculate_stars(calculator->beatmap->map, *stars, combo));
+    *max_combo = combo;
+    return code;
+}
+
 PpppErrorCode Pppp_OsuDifficultyCalculator_CalculateTimed(PpppOsuDifficultyCalculator* calculator,
                                                           PpppMods* mods, PpppTimedResult** out) {
     clear_error();
@@ -1241,6 +1269,29 @@ PpppErrorCode Pppp_TaikoDifficultyCalculator_Calculate(PpppTaikoDifficultyCalcul
     fill_taiko(out, *value);
 
     return Pppp_Success;
+}
+
+PpppErrorCode Pppp_TaikoDifficultyCalculator_CalculateStars(PpppTaikoDifficultyCalculator* calculator,
+                                                            PpppMods* mods, double* stars,
+                                                            PpppInt32* max_combo) {
+    clear_error();
+
+    if (!calculator || !stars || !max_combo) {
+        set_error("a calculator and both outputs are required");
+
+        return Pppp_InvalidArgument;
+    }
+
+    pppp::Difficulty difficulty = calculator->difficulty;
+    if (mods) {
+        difficulty.mods(mods->mods);
+    }
+
+    int combo = 0;
+    const PpppErrorCode code =
+        status_error(difficulty.calculate_stars(calculator->beatmap->map, *stars, combo));
+    *max_combo = combo;
+    return code;
 }
 
 PpppErrorCode Pppp_TaikoDifficultyCalculator_CalculateTimed(PpppTaikoDifficultyCalculator* calculator,
@@ -1832,3 +1883,73 @@ PpppErrorCode Pppp_Strains_GetManiaStrain(PpppStrains* strains, double* buffer, 
 }
 
 void Pppp_Strains_Destroy(PpppStrains* strains) { delete strains; }
+
+PpppErrorCode Pppp_Beatmap_GetDefaultManiaKeyCount(PpppBeatmap* beatmap, PpppInt32* out) {
+    clear_error();
+
+    if (!beatmap || !out || beatmap->map.mode != 0) {
+        set_error("a standard beatmap and an output are required");
+        return Pppp_InvalidArgument;
+    }
+
+    *out = pppp::mania::ManiaBeatmapConverter::default_column_count(beatmap->map);
+    return Pppp_Success;
+}
+
+PpppErrorCode Pppp_Beatmap_CalculateOsuVisibilityStars(PpppBeatmap* beatmap, PpppUint32 base_mods,
+                                                       double* stars) {
+    clear_error();
+
+    if (!beatmap || !stars) {
+        set_error("a beatmap and an output buffer are required");
+        return Pppp_InvalidArgument;
+    }
+
+    return status_error(pppp::osu::difficulty::calculate_visibility_stars(stars, beatmap->map, base_mods));
+}
+
+PpppErrorCode Pppp_Beatmap_CalculateManiaRateStars(PpppBeatmap* beatmap, PpppUint32 key_mod, double* stars) {
+    clear_error();
+
+    if (!beatmap || !stars) {
+        set_error("a beatmap and an output buffer are required");
+        return Pppp_InvalidArgument;
+    }
+
+    return status_error(pppp::mania::difficulty::calculate_rate_stars(stars, beatmap->map, key_mod));
+}
+
+PpppErrorCode Pppp_Beatmap_CalculateTaikoGroupStars(PpppBeatmap* beatmap, double* stars) {
+    clear_error();
+
+    if (!beatmap || !stars) {
+        set_error("a beatmap and an output buffer are required");
+        return Pppp_InvalidArgument;
+    }
+
+    return status_error(pppp::taiko::difficulty::calculate_difficulty_group_stars(stars, beatmap->map));
+}
+
+PpppErrorCode Pppp_Beatmap_CalculateCatchGroupStars(PpppBeatmap* beatmap, double* stars) {
+    clear_error();
+
+    if (!beatmap || !stars) {
+        set_error("a beatmap and an output buffer are required");
+        return Pppp_InvalidArgument;
+    }
+
+    return status_error(pppp::fruits::difficulty::calculate_difficulty_group_stars(stars, beatmap->map));
+}
+
+PpppErrorCode Pppp_Beatmap_CalculateOsuRateVisibilityStars(PpppBeatmap* beatmap, PpppUint32 difficulty_mod,
+                                                           double* stars) {
+    clear_error();
+
+    if (!beatmap || !stars) {
+        set_error("a beatmap and an output buffer are required");
+        return Pppp_InvalidArgument;
+    }
+
+    return status_error(
+        pppp::osu::difficulty::calculate_rate_visibility_stars(stars, beatmap->map, difficulty_mod));
+}

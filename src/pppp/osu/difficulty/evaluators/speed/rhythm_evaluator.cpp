@@ -7,7 +7,6 @@
 #include <algorithm>
 #include <climits>
 #include <cmath>
-#include <deque>
 
 namespace pppp { namespace osu { namespace difficulty { namespace evaluators { namespace speed {
     namespace math = ::pppp::utils::math;
@@ -23,6 +22,8 @@ namespace pppp { namespace osu { namespace difficulty { namespace evaluators { n
 
             /// How many times island already occured
             int occurrences;
+
+            Island() {}
 
             Island(int d)
                 : delta(std::max(d, static_cast<int>(preprocessing::MIN_DELTA_TIME))),
@@ -63,9 +64,10 @@ namespace pppp { namespace osu { namespace difficulty { namespace evaluators { n
                              std::min(0.5, utils::smoothstep_bell_curve(delta_difference_fraction));
         }
 
-        Island* new_island(std::deque<Island>& allocated_islands, int delta) {
-            allocated_islands.push_back(Island(delta));
-            return &allocated_islands.back();
+        Island* new_island(Island* allocated_islands, size_t& allocated_count, int delta) {
+            Island* island = &allocated_islands[allocated_count++];
+            *island = Island(delta);
+            return island;
         }
     } // namespace
 
@@ -81,11 +83,14 @@ namespace pppp { namespace osu { namespace difficulty { namespace evaluators { n
         double rhythm_complexity_sum = 0.0;
         double delta_difference_epsilon = current.hit_window_great * 0.3;
 
-        std::deque<Island> allocated_islands;
-        Island* island = new_island(allocated_islands, INT_MAX);
-        Island* previous_island = new_island(allocated_islands, INT_MAX);
+        // Each history iteration can allocate at most two islands and record at most one.
+        Island allocated_islands[2 + 2 * history_objects_max];
+        size_t allocated_count = 0;
+        Island* island = new_island(allocated_islands, allocated_count, INT_MAX);
+        Island* previous_island = new_island(allocated_islands, allocated_count, INT_MAX);
 
-        std::vector<Island*> islands;
+        Island* islands[history_objects_max];
+        size_t island_count = 0;
 
         double start_difficulty =
             0.0; // store the difficulty of the current start of an island to buff for tighter rhythms
@@ -133,41 +138,46 @@ namespace pppp { namespace osu { namespace difficulty { namespace evaluators { n
             // Make sure to always have the current island initialised - if we don't do it here it will
             // only initialise on the next rhythm change
             if (island->delta == INT_MAX) {
-                island = new_island(allocated_islands, static_cast<int>(curr_delta));
+                island = new_island(allocated_islands, allocated_count, static_cast<int>(curr_delta));
             }
 
-            // calculate how much current delta difference deserves a rhythm bonus
-            // this function is meant to reduce rhythm bonus for deltas that are multiples of each other
-            // (i.e 100 and 200)
-            double delta_difference_ratio =
-                std::max(prev_delta, curr_delta) / std::min(prev_delta, curr_delta);
+            double effective_difficulty = 0.0;
+            // Only rhythm switches consume the effective difficulty, not the objects within an island.
+            if ((first_delta_switch && delta_difference > delta_difference_epsilon) ||
+                (!first_delta_switch && prev_delta > curr_delta + delta_difference_epsilon)) {
+                // calculate how much current delta difference deserves a rhythm bonus
+                // this function is meant to reduce rhythm bonus for deltas that are multiples of each other
+                // (i.e 100 and 200)
+                double delta_difference_ratio =
+                    std::max(prev_delta, curr_delta) / std::min(prev_delta, curr_delta);
 
-            // reduce ratio bonus if delta difference is too big
-            double difference_multiplier = math::clamp(2.0 - delta_difference_ratio / 8.0, 0.0, 1.0);
+                // reduce ratio bonus if delta difference is too big
+                double difference_multiplier = math::clamp(2.0 - delta_difference_ratio / 8.0, 0.0, 1.0);
 
-            double window_penalty = math::clamp(
-                (delta_difference - delta_difference_epsilon) / delta_difference_epsilon, 0.0, 1.0);
+                double window_penalty = math::clamp(
+                    (delta_difference - delta_difference_epsilon) / delta_difference_epsilon, 0.0, 1.0);
 
-            double effective_difficulty =
-                get_effective_difficulty(delta_difference_ratio) * window_penalty * difference_multiplier;
+                effective_difficulty =
+                    get_effective_difficulty(delta_difference_ratio) * window_penalty * difference_multiplier;
 
-            // if previous object is a slider it might be easier to tap since you don't have to do a whole
-            // tapping motion while a full deltatime might end up some weird ratio the "unpress->tap"
-            // motion might be simple for example a slider-circle-circle pattern should be evaluated as a
-            // regular triple and not as a single->double
-            if (prev_obj->base_is_slider) {
-                double slider_lazy_end_delta = curr_obj->minimum_jump_time;
-                double slider_lazy_delta_difference_ratio =
-                    std::max(slider_lazy_end_delta, curr_delta) / std::min(slider_lazy_end_delta, curr_delta);
+                // if previous object is a slider it might be easier to tap since you don't have to do a whole
+                // tapping motion while a full deltatime might end up some weird ratio the "unpress->tap"
+                // motion might be simple for example a slider-circle-circle pattern should be evaluated as a
+                // regular triple and not as a single->double
+                if (prev_obj->base_is_slider) {
+                    double slider_lazy_end_delta = curr_obj->minimum_jump_time;
+                    double slider_lazy_delta_difference_ratio = std::max(slider_lazy_end_delta, curr_delta) /
+                                                                std::min(slider_lazy_end_delta, curr_delta);
 
-                double slider_real_end_delta = curr_obj->last_object_end_delta_time;
-                double slider_real_delta_difference_ratio =
-                    std::max(slider_real_end_delta, curr_delta) / std::min(slider_real_end_delta, curr_delta);
+                    double slider_real_end_delta = curr_obj->last_object_end_delta_time;
+                    double slider_real_delta_difference_ratio = std::max(slider_real_end_delta, curr_delta) /
+                                                                std::min(slider_real_end_delta, curr_delta);
 
-                double slider_effective_difficulty =
-                    std::min(get_effective_difficulty(slider_lazy_delta_difference_ratio),
-                             get_effective_difficulty(slider_real_delta_difference_ratio));
-                effective_difficulty = std::min(slider_effective_difficulty, effective_difficulty);
+                    double slider_effective_difficulty =
+                        std::min(get_effective_difficulty(slider_lazy_delta_difference_ratio),
+                                 get_effective_difficulty(slider_real_delta_difference_ratio));
+                    effective_difficulty = std::min(slider_effective_difficulty, effective_difficulty);
+                }
             }
 
             if (delta_difference < delta_difference_epsilon) {
@@ -209,7 +219,7 @@ namespace pppp { namespace osu { namespace difficulty { namespace evaluators { n
 
                     bool found = false;
 
-                    for (size_t j = 0; j < islands.size(); j++) {
+                    for (size_t j = 0; j < island_count; j++) {
                         if (islands[j]->almost_equals(*island, delta_difference_epsilon)) {
                             // only increase island occurrences if they're going one after another
                             if (previous_island->almost_equals(*island, delta_difference_epsilon)) {
@@ -229,11 +239,19 @@ namespace pppp { namespace osu { namespace difficulty { namespace evaluators { n
                     }
 
                     if (!found && island->delta_count > 0) {
-                        islands.push_back(island);
+                        islands[island_count++] = island;
                     }
 
                     // scale down the difficulty if the object is double-tappable
+#if defined(__SSE2__) || (defined(_M_X64) && !defined(_M_ARM64EC)) || (defined(_M_IX86_FP) && _M_IX86_FP >= 2)
+                    double double_tap_feasibility =
+                        curr_obj->index == prev_obj->index + 1
+                            ? curr_obj->previous_double_tap_feasibility
+                            : prev_obj->calculate_double_tap_feasibility(curr_obj);
+                    effective_difficulty *= 1.0 - double_tap_feasibility * 0.75;
+#else
                     effective_difficulty *= 1.0 - prev_obj->calculate_double_tap_feasibility(curr_obj) * 0.75;
+#endif
 
                     if (island->delta_count > 1) {
                         rhythm_complexity_sum +=
@@ -252,7 +270,7 @@ namespace pppp { namespace osu { namespace difficulty { namespace evaluators { n
                     }
 
                     previous_island = island;
-                    island = new_island(allocated_islands, static_cast<int>(curr_delta));
+                    island = new_island(allocated_islands, allocated_count, static_cast<int>(curr_delta));
                 }
             } else if (prev_delta > curr_delta + delta_difference_epsilon) { // we're speeding up
                 // Begin counting island until we change speed again.
@@ -272,7 +290,7 @@ namespace pppp { namespace osu { namespace difficulty { namespace evaluators { n
 
                 start_difficulty = effective_difficulty;
 
-                island = new_island(allocated_islands, static_cast<int>(curr_delta));
+                island = new_island(allocated_islands, allocated_count, static_cast<int>(curr_delta));
             }
 
             prev_prev_obj = prev_obj;

@@ -3,7 +3,6 @@
 
 #include "pppp/beatmaps/control_points/control_point_info.h"
 #include "pppp/config.h" // IWYU pragma: export
-#include <set>
 
 namespace pppp { namespace beatmaps { namespace control_points {
     namespace {
@@ -28,7 +27,9 @@ namespace pppp { namespace beatmaps { namespace control_points {
         public:
             explicit LegacyBeatmapDecoder(ControlPointInfo& control_point_info_in)
                 : control_point_info(control_point_info_in),
-                  pending_control_points_time(0.0) {}
+                  pending_control_points_time(0.0) {
+                pending_control_points.reserve(3);
+            }
 
             void add_control_point(double time, const PendingControlPoint& point, bool timing_change) {
                 if (time != pending_control_points_time) {
@@ -47,23 +48,24 @@ namespace pppp { namespace beatmaps { namespace control_points {
             void flush_pending_points() {
                 // Changes from non-timing-points are added to the end of the list (see addControlPoint()) and
                 // should override any changes from timing-points (added to the start of the list).
+                unsigned pending_control_point_types = 0;
                 for (size_t i = pending_control_points.size(); i > 0; i--) {
                     const PendingControlPoint& point = pending_control_points[i - 1];
-                    if (!pending_control_point_types.insert(point.index()).second) {
+                    const unsigned type = 1u << point.index();
+                    if (pending_control_point_types & type) {
                         continue;
                     }
 
+                    pending_control_point_types |= type;
                     add(pending_control_points_time, point);
                 }
 
                 pending_control_points.clear();
-                pending_control_point_types.clear();
             }
 
         private:
             ControlPointInfo& control_point_info;
             std::vector<PendingControlPoint> pending_control_points;
-            std::set<size_t> pending_control_point_types;
             double pending_control_points_time;
 
             void add(double time, const PendingControlPoint& point) {
@@ -173,6 +175,9 @@ namespace pppp { namespace beatmaps { namespace control_points {
 
     ControlPointInfo ControlPointInfo::deep_clone() const {
         ControlPointInfo control_point_info;
+        control_point_info.timing_points.reserve(timing_points.size());
+        control_point_info.difficulty_points.reserve(difficulty_points.size());
+        control_point_info.effect_points.reserve(effect_points.size());
 
         for (size_t i = 0; i < timing_points.size(); i++) {
             control_point_info.add(timing_points[i].time, timing_points[i]);

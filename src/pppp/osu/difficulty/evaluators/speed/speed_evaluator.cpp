@@ -13,6 +13,11 @@ namespace pppp { namespace osu { namespace difficulty { namespace evaluators { n
     } // namespace
 
     double SpeedEvaluator::evaluate_difficulty_of(const preprocessing::OsuDifficultyHitObject& current) {
+        return evaluate_difficulty_of(current, 0);
+    }
+
+    double SpeedEvaluator::evaluate_difficulty_of(const preprocessing::OsuDifficultyHitObject& current,
+                                                  const double* decay) {
         if (current.base_is_spinner) {
             return 0.0;
         }
@@ -24,7 +29,11 @@ namespace pppp { namespace osu { namespace difficulty { namespace evaluators { n
 
         const preprocessing::OsuDifficultyHitObject* next =
             static_cast<const preprocessing::OsuDifficultyHitObject*>(current.next(0));
+#if defined(__SSE2__) || (defined(_M_X64) && !defined(_M_ARM64EC)) || (defined(_M_IX86_FP) && _M_IX86_FP >= 2)
+        double double_tap_feasibility = 1.0 - (next ? next->previous_double_tap_feasibility : 0.0);
+#else
         double double_tap_feasibility = 1.0 - current.calculate_double_tap_feasibility(next);
+#endif
 
         // Cap deltatime to the OD 300 hitwindow.
         // 0.93 is derived from making sure 260bpm OD8 streams aren't nerfed harshly, whilst 0.92 limits
@@ -44,7 +53,7 @@ namespace pppp { namespace osu { namespace difficulty { namespace evaluators { n
         // Base difficulty with all bonuses
         double speed_difficulty = (1.0 + speed_bonus) * 1000.0 / strain_time;
 
-        speed_difficulty *= high_bpm_bonus(current.adjusted_delta_time);
+        speed_difficulty *= decay ? 1.0 / (1.0 - *decay) : high_bpm_bonus(current.adjusted_delta_time);
 
         // Apply penalty if there's doubletappable doubles
         return speed_difficulty * double_tap_feasibility;

@@ -10,8 +10,30 @@
 namespace pppp { namespace mania { namespace difficulty { namespace evaluators {
     double
     OverallStrainEvaluator::evaluate_difficulty_of(const preprocessing::ManiaDifficultyHitObject& current) {
+        return evaluate_difficulty_of(current, 0);
+    }
+
+    double
+    OverallStrainEvaluator::evaluate_difficulty_of(const preprocessing::ManiaDifficultyHitObject& current,
+                                                   double* individual_difficulty) {
         const double start_time = current.start_time;
         const double end_time = current.end_time;
+        if (start_time == end_time) {
+            // A tap cannot overlap a previous note's end, but it can be inside a held note.
+            double hold_factor = 1.0;
+            for (size_t i = 0; i < current.previous_in_column_count; i++) {
+                const preprocessing::ManiaDifficultyHitObject* previous = current.previous_in_columns[i];
+                if (previous && utils::definitely_bigger(previous->end_time, end_time, 1) &&
+                    utils::definitely_bigger(start_time, previous->start_time, 1)) {
+                    hold_factor = 1.25;
+                    break;
+                }
+            }
+            if (individual_difficulty) {
+                *individual_difficulty = 2.0 * hold_factor;
+            }
+            return hold_factor;
+        }
         bool is_overlapping = false;
 
         double closest_end_time =
@@ -20,7 +42,7 @@ namespace pppp { namespace mania { namespace difficulty { namespace evaluators {
         double hold_addition =
             0; // Addition to the current note in case it's a hold and has to be released awkwardly
 
-        for (size_t i = 0; i < current.previous_in_columns.size(); i++) {
+        for (size_t i = 0; i < current.previous_in_column_count; i++) {
             const preprocessing::ManiaDifficultyHitObject* previous = current.previous_in_columns[i];
             if (!previous) {
                 continue;
@@ -56,6 +78,9 @@ namespace pppp { namespace mania { namespace difficulty { namespace evaluators {
             hold_addition = utils::logistic(closest_end_time, RELEASE_THRESHOLD, 0.27);
         }
 
+        if (individual_difficulty) {
+            *individual_difficulty = 2.0 * hold_factor;
+        }
         return (1 + hold_addition) * hold_factor;
     }
 }}}} // namespace pppp::mania::difficulty::evaluators

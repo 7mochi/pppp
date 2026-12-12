@@ -11,7 +11,8 @@ namespace pppp { namespace mania { namespace patterns {
 
         const bool generate_hold = end_time - hit_object.start_time >= 100;
 
-        Pattern pattern;
+        out.push_back(Pattern());
+        Pattern& pattern = out.back();
         int column;
 
         if (total_columns == 8 && has_sample(hit_object.hitsound, HIT_FINISH) &&
@@ -30,8 +31,6 @@ namespace pppp { namespace mania { namespace patterns {
         }
 
         add_to_pattern(pattern, column, generate_hold);
-
-        out.push_back(pattern);
     }
 
     void SpinnerPatternGenerator::add_to_pattern(Pattern& pattern, int column, bool hold_note) const {

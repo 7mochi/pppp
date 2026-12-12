@@ -7,13 +7,12 @@ namespace pppp { namespace mania { namespace patterns {
     void PassThroughPatternGenerator::generate(std::vector<Pattern>& out) {
         const int column = get_column(static_cast<float>(hit_object.position.x), false);
 
-        Pattern pattern;
+        out.push_back(Pattern());
+        Pattern& pattern = out.back();
         if (hit_object.has_duration) {
             pattern.add(make_hold(column, hit_object.start_time, hit_object.duration));
         } else {
             pattern.add(make_note(column, hit_object.start_time));
         }
-
-        out.push_back(pattern);
     }
 }}} // namespace pppp::mania::patterns

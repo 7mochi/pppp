@@ -16,6 +16,17 @@ namespace pppp { namespace osu { namespace difficulty {
     Status calculate_difficulty(OsuDifficultyAttributes& out, const pppp::beatmaps::Beatmap& beatmap,
                                 const pppp::mods::Mod* mods, size_t mod_count);
 
+    // Calculate only the star rating and maximum combo, without PP-specific attributes.
+    Status calculate_stars(double& stars, int& max_combo, const pppp::beatmaps::Beatmap& beatmap,
+                           const pppp::mods::Mod* mods, size_t mod_count);
+
+    // Return base, HD, FL and HDFL stars for one legacy EZ/HR and DT/HT group.
+    Status calculate_visibility_stars(double* stars, const beatmaps::Beatmap& beatmap, unsigned base_mods);
+
+    // Return base, HD, FL and HDFL stars at NM, DT and HT rates for one legacy EZ/HR group.
+    Status calculate_rate_visibility_stars(double* stars, const beatmaps::Beatmap& beatmap,
+                                           unsigned difficulty_mod);
+
     Status calculate_timed_difficulty(std::vector<double>& times,
                                       std::vector<OsuDifficultyAttributes>& attributes,
                                       const pppp::beatmaps::Beatmap& beatmap, const pppp::mods::Mod* mods,

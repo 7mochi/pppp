@@ -75,7 +75,7 @@ def search_directory() -> Path:
     return library_path().parent
 
 
-_dll_directory_handles = []
+_dll_directory_handles: list[object] = []
 
 
 def prepare(path: Path) -> None:

@@ -5,8 +5,8 @@
 #define PPPP_OSU_DIFFICULTY_SKILLS_SPEED_H
 
 #include "pppp/common/skills/harmonic_skill.h"
-#include "pppp/osu/difficulty/preprocessing/osu_difficulty_hit_object.h"
 #include "pppp/common/skills/weighted_strain_sum.h"
+#include "pppp/osu/difficulty/preprocessing/osu_difficulty_hit_object.h"
 #include <vector>
 
 namespace pppp { namespace osu { namespace difficulty { namespace skills {
@@ -30,6 +30,8 @@ namespace pppp { namespace osu { namespace difficulty { namespace skills {
         double count_top_weighted_sliders(double difficulty_value);
 
     private:
+        bool has_rx_mod;
+        bool has_ap_mod;
         double current_strain;
         double max_strain;
         pppp::common::skills::WeightedStrainSum relevant_object_sum;
@@ -37,7 +39,8 @@ namespace pppp { namespace osu { namespace difficulty { namespace skills {
         utils::IncrementalLogisticSum weighted_slider_sum;
 
         double strain_decay(double ms) const;
-        double calculate_adjusted_difficulty(const preprocessing::OsuDifficultyHitObject& current);
+        double calculate_adjusted_difficulty(const preprocessing::OsuDifficultyHitObject& current,
+                                             double decay);
     };
 }}}} // namespace pppp::osu::difficulty::skills
 

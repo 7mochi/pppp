@@ -21,8 +21,14 @@ namespace pppp { namespace utils {
         size_t count;
 
     public:
-        IncrementalLogisticSum() : normalization(0.0), midpoint(0.0), multiplier(0.0), max_value(0.0),
-                                   prefix_sum(0.0), result(0.0), count(0) {}
+        IncrementalLogisticSum()
+            : normalization(0.0),
+              midpoint(0.0),
+              multiplier(0.0),
+              max_value(0.0),
+              prefix_sum(0.0),
+              result(0.0),
+              count(0) {}
 
         double calculate(const std::vector<double>& values, double normalization, double midpoint,
                          double multiplier, double max_value);

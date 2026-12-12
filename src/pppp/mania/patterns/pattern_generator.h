@@ -64,6 +64,7 @@ namespace pppp { namespace mania { namespace patterns {
         double expected_distance;
         bool has_path;
         bool has_duration;
+        const double* precomputed_conversion_difficulty;
 
         SourceObject()
             : start_time(0.0),
@@ -73,7 +74,8 @@ namespace pppp { namespace mania { namespace patterns {
               slides(1),
               expected_distance(0.0),
               has_path(false),
-              has_duration(false) {
+              has_duration(false),
+              precomputed_conversion_difficulty(0) {
             position.x = 0.0;
             position.y = 0.0;
         }

@@ -4,13 +4,11 @@
 #include "pppp/common/skills/strain_skill.h"
 #include "pppp/utils/difficulty_calculation_utils.h"
 #include "pppp/utils/logistic_sum.h"
-#include "pppp/utils/linq/csharp.h"
 #include <algorithm>
 #include <cmath>
+#include <functional>
 
 namespace pppp { namespace common { namespace skills {
-    namespace linq = ::pppp::utils::linq;
-
     StrainSkill::StrainSkill(const mods::Mod* mods_in, size_t mod_count_in)
         : Skill(mods_in, mod_count_in),
           current_section_peak(0.0),
@@ -40,13 +38,20 @@ namespace pppp { namespace common { namespace skills {
 
         // Sections with 0 strain are excluded to avoid worst-case time complexity of the following
         // sort (e.g. /b/2351871). These sections will not contribute to the difficulty.
-        std::vector<double> current_strain_peaks;
-        get_current_strain_peaks(current_strain_peaks);
-        const linq::Enumerable<double> peaks = linq::from(current_strain_peaks).where(linq::_1 > 0);
+        std::vector<double> strains;
+        strains.reserve(strain_peaks.size() + 1);
+        for (size_t i = 0; i < strain_peaks.size(); i++) {
+            if (strain_peaks[i] > 0) {
+                strains.push_back(strain_peaks[i]);
+            }
+        }
+        if (current_section_peak > 0) {
+            strains.push_back(current_section_peak);
+        }
 
         // Difficulty is the weighted sum of the highest strains from every section.
         // We're sorting from highest to lowest strain.
-        const std::vector<double> strains = peaks.order_descending().to_list();
+        std::sort(strains.begin(), strains.end(), std::greater<double>());
         for (size_t i = 0; i < strains.size(); i++) {
             difficulty += strains[i] * weight;
             weight *= decay_weight();
@@ -65,8 +70,9 @@ namespace pppp { namespace common { namespace skills {
     }
 
     void StrainSkill::get_current_strain_peaks(std::vector<double>& out) const {
-        std::vector<double> peaks = linq::from(strain_peaks).append(current_section_peak).to_list();
-        out.swap(peaks);
+        out.reserve(strain_peaks.size() + 1);
+        out.assign(strain_peaks.begin(), strain_peaks.end());
+        out.push_back(current_section_peak);
     }
 
     double StrainSkill::count_top_weighted_strains(double difficulty_value) {

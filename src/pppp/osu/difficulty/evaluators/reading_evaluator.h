@@ -15,6 +15,10 @@ namespace pppp { namespace osu { namespace difficulty { namespace evaluators {
     struct ReadingEvaluator {
         static double evaluate_difficulty_of(const preprocessing::OsuDifficultyHitObject& current,
                                              bool hidden);
+#if defined(__SSE2__) || (defined(_M_X64) && !defined(_M_ARM64EC)) || (defined(_M_IX86_FP) && _M_IX86_FP >= 2)
+        static void evaluate_visibility_pair(const preprocessing::OsuDifficultyHitObject& current,
+                                             double& base, double& hidden);
+#endif
     };
 }}}} // namespace pppp::osu::difficulty::evaluators
 

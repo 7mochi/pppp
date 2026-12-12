@@ -313,6 +313,10 @@ PPPP_C_API PpppErrorCode Pppp_OsuDifficultyCalculator_Create(PpppRuleset* rulese
 PPPP_C_API PpppErrorCode Pppp_OsuDifficultyCalculator_Calculate(PpppOsuDifficultyCalculator* calculator,
                                                                 PpppMods* mods,
                                                                 PpppOsuDifficultyAttributes* out);
+/* Calculate only the star rating and maximum combo. Both outputs are required. */
+PPPP_C_API PpppErrorCode Pppp_OsuDifficultyCalculator_CalculateStars(PpppOsuDifficultyCalculator* calculator,
+                                                                     PpppMods* mods, double* stars,
+                                                                     PpppInt32* max_combo);
 PPPP_C_API PpppErrorCode Pppp_OsuDifficultyCalculator_CalculateTimed(PpppOsuDifficultyCalculator* calculator,
                                                                      PpppMods* mods, PpppTimedResult** out);
 PPPP_C_API PpppErrorCode Pppp_OsuDifficultyCalculator_CalculateStrains(
@@ -327,6 +331,9 @@ PPPP_C_API PpppErrorCode Pppp_TaikoDifficultyCalculator_Create(PpppRuleset* rule
 PPPP_C_API PpppErrorCode Pppp_TaikoDifficultyCalculator_Calculate(PpppTaikoDifficultyCalculator* calculator,
                                                                   PpppMods* mods,
                                                                   PpppTaikoDifficultyAttributes* out);
+/* Calculate only the star rating and maximum combo. Both outputs are required. */
+PPPP_C_API PpppErrorCode Pppp_TaikoDifficultyCalculator_CalculateStars(
+    PpppTaikoDifficultyCalculator* calculator, PpppMods* mods, double* stars, PpppInt32* max_combo);
 PPPP_C_API PpppErrorCode Pppp_TaikoDifficultyCalculator_CalculateTimed(
     PpppTaikoDifficultyCalculator* calculator, PpppMods* mods, PpppTimedResult** out);
 PPPP_C_API PpppErrorCode Pppp_TaikoDifficultyCalculator_CalculateStrains(
@@ -427,6 +434,27 @@ PPPP_C_API PpppErrorCode Pppp_Strains_GetCatchMovement(PpppStrains* strains, dou
 PPPP_C_API PpppErrorCode Pppp_Strains_GetManiaStrain(PpppStrains* strains, double* buffer, PpppInt32* size);
 
 PPPP_C_API void Pppp_Strains_Destroy(PpppStrains* strains);
+
+PPPP_C_API PpppErrorCode Pppp_Beatmap_GetDefaultManiaKeyCount(PpppBeatmap* beatmap, PpppInt32* out);
+
+/* Write four stars (base, HD, FL, HDFL) into a buffer of at least four doubles. */
+PPPP_C_API PpppErrorCode Pppp_Beatmap_CalculateOsuVisibilityStars(PpppBeatmap* beatmap, PpppUint32 base_mods,
+                                                                  double* stars);
+
+/* Write three mania stars (base, DT, HT) into a buffer of at least three doubles. */
+PPPP_C_API PpppErrorCode Pppp_Beatmap_CalculateManiaRateStars(PpppBeatmap* beatmap, PpppUint32 key_mod,
+                                                              double* stars);
+
+/* Write nine taiko stars (NM/DT/HT, EZ/EZDT/EZHT, HR/HRDT/HRHT) into a buffer of nine doubles. */
+PPPP_C_API PpppErrorCode Pppp_Beatmap_CalculateTaikoGroupStars(PpppBeatmap* beatmap, double* stars);
+
+/* Write nine catch stars (NM/DT/HT, EZ/EZDT/EZHT, HR/HRDT/HRHT) into a buffer of nine doubles. */
+PPPP_C_API PpppErrorCode Pppp_Beatmap_CalculateCatchGroupStars(PpppBeatmap* beatmap, double* stars);
+
+/* Twelve doubles: base, HD, FL, HDFL at each of NM, DT, HT rates. */
+PPPP_C_API PpppErrorCode Pppp_Beatmap_CalculateOsuRateVisibilityStars(PpppBeatmap* beatmap,
+                                                                      PpppUint32 difficulty_mod,
+                                                                      double* stars);
 
 #ifdef __cplusplus
 }

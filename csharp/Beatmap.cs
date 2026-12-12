@@ -155,6 +155,82 @@ namespace Pppp {
             }
         }
 
+        public void CalculateOsuVisibilityStars(uint baseMods, double[] stars, int offset) {
+            if (stars == null) {
+                throw new ArgumentNullException("stars");
+            }
+            if (offset < 0 || offset > stars.Length - 4) {
+                throw new ArgumentOutOfRangeException("offset");
+            }
+            fixed (double* output = &stars[offset]) {
+                Native.Check(Native.Pppp_Beatmap_CalculateOsuVisibilityStars(Map, baseMods, output));
+                GC.KeepAlive(this);
+            }
+        }
+
+        public void CalculateOsuRateVisibilityStars(uint difficultyMod, double[] stars, int offset) {
+            if (stars == null) {
+                throw new ArgumentNullException("stars");
+            }
+            if (offset < 0 || offset > stars.Length - 12) {
+                throw new ArgumentOutOfRangeException("offset");
+            }
+            fixed (double* output = &stars[offset]) {
+                Native.Check(Native.Pppp_Beatmap_CalculateOsuRateVisibilityStars(Map, difficultyMod, output));
+                GC.KeepAlive(this);
+            }
+        }
+
+        public void CalculateManiaRateStars(uint keyMod, double[] stars, int offset) {
+            if (stars == null) {
+                throw new ArgumentNullException("stars");
+            }
+            if (offset < 0 || offset > stars.Length - 3) {
+                throw new ArgumentOutOfRangeException("offset");
+            }
+            fixed (double* output = &stars[offset]) {
+                Native.Check(Native.Pppp_Beatmap_CalculateManiaRateStars(Map, keyMod, output));
+                GC.KeepAlive(this);
+            }
+        }
+
+        public void CalculateTaikoGroupStars(double[] stars, int offset) {
+            if (stars == null) {
+                throw new ArgumentNullException("stars");
+            }
+            if (offset < 0 || offset > stars.Length - 9) {
+                throw new ArgumentOutOfRangeException("offset");
+            }
+            fixed (double* output = &stars[offset]) {
+                Native.Check(Native.Pppp_Beatmap_CalculateTaikoGroupStars(Map, output));
+                GC.KeepAlive(this);
+            }
+        }
+
+        public void CalculateCatchGroupStars(double[] stars, int offset) {
+            if (stars == null) {
+                throw new ArgumentNullException("stars");
+            }
+            if (offset < 0 || offset > stars.Length - 9) {
+                throw new ArgumentOutOfRangeException("offset");
+            }
+            fixed (double* output = &stars[offset]) {
+                Native.Check(Native.Pppp_Beatmap_CalculateCatchGroupStars(Map, output));
+                GC.KeepAlive(this);
+            }
+        }
+
+        /// <summary>Default key count when converting a standard beatmap to mania.</summary>
+        public int DefaultManiaKeyCount {
+            get {
+                int columns = 0;
+                Native.Check(Native.Pppp_Beatmap_GetDefaultManiaKeyCount(Map, &columns));
+                GC.KeepAlive(this);
+
+                return columns;
+            }
+        }
+
         public void Dispose() {
             handle.Dispose();
         }

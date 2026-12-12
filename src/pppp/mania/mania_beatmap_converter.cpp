@@ -23,6 +23,10 @@ namespace pppp { namespace mania {
     namespace math = ::pppp::utils::math;
 
     namespace {
+        bool start_time_less(const ManiaHitObject& a, const ManiaHitObject& b) {
+            return math::compare_to(a.start_time, b.start_time) < 0;
+        }
+
         bool has_duration(const beatmaps::HitObject& ho) {
             return (ho.type & (beatmaps::slider | beatmaps::spinner | beatmaps::hold)) != 0;
         }
@@ -121,10 +125,14 @@ namespace pppp { namespace mania {
         }
     } // namespace
 
+    int ManiaBeatmapConverter::default_column_count(const beatmaps::Beatmap& beatmap) {
+        return get_column_count(beatmap);
+    }
+
     ManiaBeatmapConverter::ManiaBeatmapConverter(const beatmaps::Beatmap& beatmap_in,
                                                  const pppp::mods::Mod* mods_in, size_t mod_count_in)
         : beatmap(beatmap_in),
-          target_columns(get_column_count(beatmap_in)),
+          target_columns(beatmap_in.mode == 3 ? get_column_count(beatmap_in) : 0),
           dual(false),
           is_for_current_ruleset(beatmap_in.mode == 3),
           random(random_seed_of(beatmap_in)),
@@ -161,6 +169,12 @@ namespace pppp { namespace mania {
             }
         }
 
+        // An explicit key mod overrides the default conversion column count.
+        if (!is_for_current_ruleset && target_columns == 0) {
+            target_columns = get_column_count(beatmap);
+        }
+
+        previous_note_times.reserve(MAX_NOTES_FOR_DENSITY + 1);
         last_position.x = 0.0;
         last_position.y = 0.0;
     }
@@ -195,10 +209,22 @@ namespace pppp { namespace mania {
         const int columns = total_columns();
 
         std::vector<patterns::Pattern> generated;
+        generated.reserve(2);
+        pb.objects.reserve(beatmap.hit_objects.size());
+
+        const double* precomputed_conversion_difficulty = 0;
+#if defined(__SSE2__) || (defined(_M_X64) && !defined(_M_ARM64EC)) || (defined(_M_IX86_FP) && _M_IX86_FP >= 2)
+        double conversion_difficulty = 0.0;
+        if (!beatmap.hit_objects.empty() && object_converted.invoke == 0) {
+            conversion_difficulty = patterns::LegacyPatternGenerator::get_conversion_difficulty(beatmap);
+            precomputed_conversion_difficulty = &conversion_difficulty;
+        }
+#endif
 
         for (size_t i = 0; i < beatmap.hit_objects.size(); i++) {
             const beatmaps::HitObject& ho = beatmap.hit_objects[i];
-            const patterns::SourceObject src = source_of(beatmap, info, ho);
+            patterns::SourceObject src = source_of(beatmap, info, ho);
+            src.precomputed_conversion_difficulty = precomputed_conversion_difficulty;
             const size_t first = pb.objects.size();
 
             generated.clear();
@@ -264,11 +290,10 @@ namespace pppp { namespace mania {
             }
 
             for (size_t p = 0; p < generated.size(); p++) {
+                pb.objects.insert(pb.objects.end(), generated[p].hit_objects.begin(),
+                                  generated[p].hit_objects.end());
                 if (keeps_pattern) {
-                    last_pattern = generated[p];
-                }
-                for (size_t o = 0; o < generated[p].hit_objects.size(); o++) {
-                    pb.objects.push_back(generated[p].hit_objects[o]);
+                    last_pattern.swap(generated[p]);
                 }
             }
 
@@ -278,11 +303,13 @@ namespace pppp { namespace mania {
             }
         }
 
-        std::vector<object::ManiaHitObject> sorted =
-            linq::from(pb.objects)
-                .order_by(linq::bind(&object::ManiaHitObject::start_time, linq::_1))
-                .to_list();
-        pb.objects.swap(sorted);
+        // Match LINQ's stable ordering, including NaN and equal-time objects.
+        for (size_t i = 1; i < pb.objects.size(); i++) {
+            if (start_time_less(pb.objects[i], pb.objects[i - 1])) {
+                std::stable_sort(pb.objects.begin(), pb.objects.end(), start_time_less);
+                break;
+            }
+        }
 
         for (size_t i = 0; i < mod_count; i++) {
             switch (mods[i].id) {

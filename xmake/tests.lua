@@ -72,6 +72,12 @@ local function pppp_test(name, deps, scalar, setup)
             if pppp.ssse3_engine then
                 add_tests("ssse3", {run_timeout = 300000, group = "library", runenvs = {FOSU_BACKEND = "ssse3"}})
             end
+            if pppp.x86_engine then
+                add_tests("avx2", {run_timeout = 300000, group = "library", runenvs = {FOSU_BACKEND = "avx2"}})
+            end
+            if pppp.arm_engine then
+                add_tests("neon", {run_timeout = 300000, group = "library", runenvs = {FOSU_BACKEND = "neon"}})
+            end
         end
     target_end()
 end

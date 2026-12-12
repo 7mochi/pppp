@@ -6,6 +6,7 @@ pppp = {
     doctest_dir = get_config("doctest_dir") or "",
     cjson_dir = get_config("cjson_dir") or "",
     isa = get_config("pppp_isa") or "auto",
+    x86_avx2 = get_config("pppp_x86_avx2") == true,
     x86_baseline = get_config("pppp_x86_baseline") or "sse2",
     legacy_windows = get_config("pppp_legacy_windows") == true,
     windows = is_plat("windows", "mingw"),
@@ -16,8 +17,8 @@ if (pppp.isa == "sse2" or pppp.isa == "ssse3") and not (pppp.x86_32 or is_arch("
     raise("SSE parser engines need an x86 target")
 end
 
-if pppp.isa == "avx2" and not is_arch("x64", "x86_64") then
-    raise("isa=avx2 needs an x86-64 target")
+if pppp.isa == "avx2" and not (pppp.x86_32 or is_arch("x64", "x86_64")) then
+    raise("isa=avx2 needs an x86 target")
 end
 
 if pppp.isa == "neon" and not is_arch("arm64", "aarch64") then
@@ -34,8 +35,9 @@ if pppp.legacy_windows then
 end
 
 pppp.engine_suffix = pppp.windows and ".dll" or is_plat("macosx") and ".dylib" or ".so"
--- The AVX2 engine is x86-64 only.
-pppp.x86_engine = (pppp.isa == "auto" or pppp.isa == "avx2") and is_arch("x64", "x86_64")
+-- Keep 32-bit AVX2 opt-in; SSSE3 was faster in the starter-map benchmark.
+pppp.x86_engine = (pppp.isa == "auto" or pppp.isa == "avx2") and
+                  (is_arch("x64", "x86_64") or (pppp.x86_32 and (pppp.x86_avx2 or pppp.isa == "avx2")))
 pppp.sse2_engine = (pppp.isa == "auto" or pppp.isa == "sse2") and (pppp.x86_32 or is_arch("x64", "x86_64"))
 pppp.ssse3_engine = (pppp.isa == "auto" or pppp.isa == "ssse3") and (pppp.x86_32 or is_arch("x64", "x86_64"))
 pppp.arm_engine = (pppp.isa == "auto" or pppp.isa == "neon") and is_arch("arm64", "aarch64")

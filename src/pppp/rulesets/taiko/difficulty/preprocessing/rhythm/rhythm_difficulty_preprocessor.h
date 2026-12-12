@@ -26,9 +26,8 @@ namespace pppp { namespace taiko { namespace internal {
             // A constant positive interval already equals its normalised median.
             double first = hit_objects[0]->delta_time;
             bool constant = first > 0.0 && first <= std::numeric_limits<double>::max();
-            for (size_t i = 1; constant && i < hit_objects.size(); i++) {
+            for (size_t i = 1; constant && i < hit_objects.size(); i++)
                 constant = hit_objects[i]->delta_time == first;
-            }
 
             double modal_delta;
             if (constant) {
@@ -36,9 +35,8 @@ namespace pppp { namespace taiko { namespace internal {
             } else {
                 std::vector<double> delta_times;
                 delta_times.reserve(hit_objects.size());
-                for (size_t i = 0; i < hit_objects.size(); i++) {
+                for (size_t i = 0; i < hit_objects.size(); i++)
                     delta_times.push_back(hit_objects[i]->delta_time);
-                }
 
                 std::vector<double> normalised;
                 normalise_delta_times(normalised, delta_times, SNAP_TOLERANCE);

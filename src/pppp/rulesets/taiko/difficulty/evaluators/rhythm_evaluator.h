@@ -62,9 +62,7 @@ namespace pppp { namespace taiko { namespace internal {
         static double ratio_difficulty(double ratio, int terms = 8) {
             // Equal intervals give a negative unclamped difficulty: the periodic penalties sum
             // to -terms, the bonus is terms / 2, and the two bell curves cancel.
-            if (ratio == 1.0 && terms == 8) {
-                return 0.0;
-            }
+            if (ratio == 1.0 && terms == 8) return 0.0;
 
             double difficulty = 0;
 
@@ -136,17 +134,19 @@ namespace pppp { namespace taiko { namespace internal {
                                double hit_window) {
             double interval_difficulty =
                 ratio_difficulty(same_rhythm_grouped_hit_objects.hit_object_interval_ratio);
-            nonstd::optional<double> previous_interval =
-                same_rhythm_grouped_hit_objects.previous != 0
-                    ? same_rhythm_grouped_hit_objects.previous->hit_object_interval
-                    : nonstd::optional<double>();
+            bool has_previous_interval =
+                same_rhythm_grouped_hit_objects.previous != 0 &&
+                same_rhythm_grouped_hit_objects.previous->hit_object_interval.has_value();
+            double previous_interval =
+                has_previous_interval ? same_rhythm_grouped_hit_objects.previous->hit_object_interval.value()
+                                      : 0.0;
 
             interval_difficulty *= repeated_interval_penalty(same_rhythm_grouped_hit_objects, hit_window);
 
             // If a previous interval exists and there are multiple hit objects in the sequence:
-            if (previous_interval.has_value() && same_rhythm_grouped_hit_objects.hit_objects.size() > 1) {
+            if (has_previous_interval && same_rhythm_grouped_hit_objects.hit_objects.size() > 1) {
                 double expected_duration_from_previous =
-                    previous_interval.value() *
+                    previous_interval *
                     static_cast<double>(same_rhythm_grouped_hit_objects.hit_objects.size());
                 double duration_difference =
                     same_rhythm_grouped_hit_objects.duration() - expected_duration_from_previous;

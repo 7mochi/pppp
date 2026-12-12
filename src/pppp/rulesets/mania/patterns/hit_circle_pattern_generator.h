@@ -64,9 +64,7 @@ namespace pppp { namespace mania { namespace internal {
                         const pppp::control_points::EffectControlPoint* ep =
                             info.effect_point_at(hit_object.start_time);
                         const bool kiai = ep != 0 && ep->kiai_mode;
-                        if (!kiai) {
-                            convert_type |= PATTERN_LOW_PROBABILITY;
-                        }
+                        if (!kiai) convert_type |= PATTERN_LOW_PROBABILITY;
                     }
                 }
             }

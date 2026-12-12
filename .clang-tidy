@@ -1,3 +1,8 @@
+# clang-analyzer-* also enables a few noisy checks. These are disabled:
+#   UninitializedObject - false positives here.
+#   Padding - layout advice, not a bug.
+#   FloatLoopCounter - duplicate of cert-flp30-c.
+#   unix.* - POSIX APIs are not used.
 Checks: >
     -*,
     clang-diagnostic-*,
@@ -20,11 +25,14 @@ Checks: >
     performance-unnecessary-copy-initialization,
     performance-unnecessary-value-param,
     readability-identifier-naming
+# Only project headers are checked. Third-party code is skipped.
 HeaderFilterRegex: '.*/(include|src)/pppp/.*|.*/pppp[^/]*/tests/.*\.h'
 FormatStyle: file
+# GCC flags are unknown to clang-tidy. Without this it stops before checking.
 ExtraArgs: ['-Wno-unknown-warning-option']
 
 CheckOptions:
+    # A missing include that comes through another header is harmless.
     - { key: misc-include-cleaner.MissingIncludes, value: false }
     - { key: readability-identifier-naming.NamespaceCase,         value: lower_case }
     - { key: readability-identifier-naming.ClassCase,             value: CamelCase }
@@ -34,6 +42,7 @@ CheckOptions:
     - { key: readability-identifier-naming.FunctionCase,          value: lower_case }
     - { key: readability-identifier-naming.FunctionIgnoredRegexp, value: '.*_' }
     - { key: readability-identifier-naming.VariableCase,          value: lower_case }
+    # Constants and enum values are uppercase. `_1` is a fixed name in the linq code.
     - { key: readability-identifier-naming.VariableIgnoredRegexp, value: '^([A-Z][A-Z0-9_]*|_1)$' }
     - { key: readability-identifier-naming.ParameterCase,         value: lower_case }
     - { key: readability-identifier-naming.MemberCase,            value: lower_case }

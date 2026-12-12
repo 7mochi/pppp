@@ -139,9 +139,9 @@ namespace pppp { namespace isa {
         // Windows must support saving XMM state as well as the CPU itself.
         typedef BOOL(WINAPI * processor_feature)(DWORD);
         HMODULE kernel = GetModuleHandleA("kernel32.dll");
-        processor_feature feature =
-            kernel ? reinterpret_cast<processor_feature>(GetProcAddress(kernel, "IsProcessorFeaturePresent"))
-                   : 0;
+        processor_feature feature = kernel ? reinterpret_cast<processor_feature>(reinterpret_cast<void*>(
+                                                 GetProcAddress(kernel, "IsProcessorFeaturePresent")))
+                                           : 0;
         return feature && feature(10); // PF_XMMI64_INSTRUCTIONS_AVAILABLE
 #else
         return true;

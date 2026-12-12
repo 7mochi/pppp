@@ -3,7 +3,8 @@ local flags = {
     sse2 = {gcc = {"-msse2", "-mno-avx", "-fno-lto"}, msvc = {"/arch:SSE2", "/GL-"}},
     ssse3 = {gcc = {"-mssse3", "-mno-avx", "-fno-lto"}, msvc = {"/arch:SSE2", "/GL-"}},
     avx = {gcc = {"-mavx", "-mno-avx2", "-mno-fma", "-fno-lto"}, msvc = {"/arch:AVX", "/GL-"}},
-    avx2 = {gcc = {"-mavx2", "-mno-fma", "-fno-lto"}, msvc = {"/arch:AVX2", "/GL-"}},
+    avx2 = {gcc = {"-mavx2", "-mno-fma", "-mbmi", "-mbmi2", "-mlzcnt", "-mpopcnt", "-fno-lto"},
+            msvc = {"/arch:AVX2", "/GL-"}},
     avx512 = {gcc = {"-mavx512f", "-mno-fma", "-fno-lto"}, msvc = {"/arch:AVX512", "/GL-"}},
     neon = {gcc = {}, msvc = {}},
 }
@@ -74,7 +75,7 @@ local function level_flags(level)
         table.insert(result, flag)
     end
     if x86_32() and level ~= "scalar" and not is_plat("windows") then
-        table.insert(result, 1, "-march=i586")
+        table.insert(result, 1, level == "avx2" and "-march=i686" or "-march=i586")
         table.insert(result, "-mfpmath=sse")
         table.insert(result, "-mstackrealign")
     end

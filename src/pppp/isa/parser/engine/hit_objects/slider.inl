@@ -31,7 +31,7 @@ inline bool parse_curve_type(char value, pppp::SliderPathType& out) {
     }
 }
 
-#if defined(PPPP_ENGINE_AVX2) || defined(PPPP_ENGINE_NEON)
+#if defined(PPPP_ENGINE_AVX2) || defined(PPPP_ENGINE_NEON) || defined(PPPP_ENGINE_SSSE3)
 // one 16-byte entry per (x_digits, y_digits) pair, 0x80 lanes decode to zero
 struct __attribute__((aligned(16))) SliderPointShuffle {
     signed char bytes[16];
@@ -55,13 +55,18 @@ struct SliderPointShuffleTable {
 static const SliderPointShuffleTable SLIDER_POINT_SHUFFLE_TABLE;
 static const SliderPointShuffle (&SLIDER_POINT_SHUFFLES)[16] = SLIDER_POINT_SHUFFLE_TABLE.entries;
 
-#if defined(PPPP_ENGINE_AVX2)
+#if defined(PPPP_ENGINE_AVX2) || defined(PPPP_ENGINE_SSSE3)
 inline __m128i load16(const char* p) { return _mm_loadu_si128(reinterpret_cast<const __m128i*>(p)); }
 
 inline utils::Vector2 decode_slider_point(__m128i input, unsigned x_digits, unsigned y_digits,
                                           const HitObjectParseConstants& constants) {
     const SliderPointShuffle& shuffle = SLIDER_POINT_SHUFFLES[(x_digits - 1) * 4 + y_digits - 1];
-    const __m128i placed = _mm_shuffle_epi8(_mm_sub_epi8(input, _mm256_castsi256_si128(constants.zero)),
+#if defined(PPPP_ENGINE_AVX2)
+    const __m128i zero = _mm256_castsi256_si128(constants.zero);
+#else
+    const __m128i zero = constants.zero;
+#endif
+    const __m128i placed = _mm_shuffle_epi8(_mm_sub_epi8(input, zero),
                                             _mm_load_si128(reinterpret_cast<const __m128i*>(shuffle.bytes)));
     const __m128i coordinates =
         _mm_madd_epi16(_mm_maddubs_epi16(placed, constants.pair_weights), constants.word_weights);
@@ -132,7 +137,7 @@ inline bool parse_slider_point(const char* p, const char* end, bool lazer_format
     return true;
 }
 
-#if defined(PPPP_ENGINE_AVX2) || defined(PPPP_ENGINE_NEON)
+#if defined(PPPP_ENGINE_AVX2) || defined(PPPP_ENGINE_NEON) || defined(PPPP_ENGINE_SSSE3)
 #if defined(PPPP_ENGINE_NEON)
 inline unsigned marks(pppp_uint64 mask, unsigned offset) {
     return static_cast<unsigned>((mask >> ((4 * offset) & 63)) & 1);
@@ -210,10 +215,24 @@ inline const char* parse_ordinary_slider_points(utils::Vector2* points, size_t& 
     const bool second =
         (((second_x_digits - 1) | (second_y_digits - 1)) <= 3) &
         static_cast<bool>((pipes >> first_end) & (colons >> second_colon) & (ends >> second_end) & 1);
+#if defined(PPPP_ENGINE_SSSE3)
+    const SliderPointShuffle& first_shuffle =
+        SLIDER_POINT_SHUFFLES[(first_x_digits - 1) * 4 + first_y_digits - 1];
+    const SliderPointShuffle& second_shuffle =
+        SLIDER_POINT_SHUFFLES[((second_x_digits - 1) & 3) * 4 + ((second_y_digits - 1) & 3)];
+    const __m128i first_digits =
+        _mm_shuffle_epi8(_mm_sub_epi8(load16(p), constants.zero),
+                         _mm_load_si128(reinterpret_cast<const __m128i*>(first_shuffle.bytes)));
+    const __m128i second_digits =
+        _mm_shuffle_epi8(_mm_sub_epi8(load16(p + first_end), constants.zero),
+                         _mm_load_si128(reinterpret_cast<const __m128i*>(second_shuffle.bytes)));
+    const __m128 positions = _mm_cvtepi32_ps(decimal_groups(_mm_unpacklo_epi64(first_digits, second_digits)));
+    std::memcpy(points, &positions, sizeof(positions));
+#else
     points[0] = decode_slider_point(load16(p), first_x_digits, first_y_digits, constants);
-    if (second)
-        points[1] = decode_slider_point(load16(p + first_end), ((second_x_digits - 1) & 3) + 1,
-                                        ((second_y_digits - 1) & 3) + 1, constants);
+    points[1] = decode_slider_point(load16(p + first_end), ((second_x_digits - 1) & 3) + 1,
+                                    ((second_y_digits - 1) & 3) + 1, constants);
+#endif
     count = 1 + (second ? 1 : 0);
     const unsigned points_end = second ? second_end : first_end;
     const unsigned list_end = trailing_zeros(commas);
@@ -268,7 +287,7 @@ inline bool parse_slider_as(pppp::Beatmap& beatmap, pppp::HitObject& object, con
     bool has_explicit_segments = false;
 
     while (p < end && *p == '|') {
-#if defined(PPPP_ENGINE_AVX2) || defined(PPPP_ENGINE_NEON)
+#if defined(PPPP_ENGINE_AVX2) || defined(PPPP_ENGINE_NEON) || defined(PPPP_ENGINE_SSSE3)
         utils::Vector2 ordinary[2];
         size_t ordinary_count = 0;
         const char* ordinary_end =

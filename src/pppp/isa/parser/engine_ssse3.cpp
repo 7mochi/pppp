@@ -3,6 +3,7 @@
 
 #define PPPP_ENGINE_NS ssse3
 #define PPPP_ENGINE_SSE2
+#define PPPP_ENGINE_SSSE3
 
 #include "engine/parse_document.inl"
 

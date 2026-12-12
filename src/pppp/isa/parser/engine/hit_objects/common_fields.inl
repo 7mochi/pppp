@@ -1,4 +1,4 @@
-#if defined(PPPP_ENGINE_AVX2) || defined(PPPP_ENGINE_NEON)
+#if defined(PPPP_ENGINE_AVX2) || defined(PPPP_ENGINE_NEON) || defined(PPPP_ENGINE_SSSE3)
 // fixed-time passes decode the whole prefix with one vector classify and a
 // shuffle/madd chain, any other shape falls back to the scalar path,
 // HitObjectParseConstants defines the prefix masks and slider-point weights
@@ -15,12 +15,22 @@ struct HitObjectParseConstants {
           pair_weights(_mm_setr_epi8(10, 1, 10, 1, 10, 1, 10, 1, 0, 0, 0, 0, 0, 0, 0, 0)),
           word_weights(_mm_setr_epi16(100, 1, 100, 1, 0, 0, 0, 0)) {}
 };
-#elif defined(PPPP_ENGINE_NEON)
+#elif defined(PPPP_ENGINE_NEON) || defined(PPPP_ENGINE_SSSE3)
 struct HitObjectParseConstants {
     ByteVector comma, zero;
+#if defined(PPPP_ENGINE_SSSE3)
+    __m128i pair_weights, word_weights;
+#endif
     HitObjectParseConstants()
         : comma(broadcast_byte(',')),
-          zero(broadcast_byte('0')) {}
+          zero(broadcast_byte('0'))
+#if defined(PPPP_ENGINE_SSSE3)
+          ,
+          pair_weights(_mm_setr_epi8(10, 1, 10, 1, 10, 1, 10, 1, 0, 0, 0, 0, 0, 0, 0, 0)),
+          word_weights(_mm_setr_epi16(100, 1, 100, 1, 0, 0, 0, 0))
+#endif
+    {
+    }
 };
 #endif
 
@@ -113,11 +123,16 @@ struct LaneMaskTable {
 static const LaneMaskTable LANE_MASK_TABLE;
 static const LaneMasks (&LANE_MASKS)[N_PREFIX_VARIANTS * 2] = LANE_MASK_TABLE.entries;
 
-#elif defined(PPPP_ENGINE_NEON)
-// one 32-byte entry per shape, vqtbl2q_u8 indexes both halves, entries need
-// 32-byte alignment for vld1q_u8
+#elif defined(PPPP_ENGINE_NEON) || defined(PPPP_ENGINE_SSSE3)
+// Byte indices address both 16-byte input registers (NEON TBL or two SSSE3 shuffles).
+// Each prefix shape occupies 32 bytes instead of AVX2's 64.
+// The first shuffle decodes x, y, type and hitSound; the second decodes time.
+// SSSE3 additionally stores the precomputed high-register mask (48 bytes per shape).
 struct __attribute__((aligned(32))) PrefixShuffle {
     unsigned char bytes[32];
+#if defined(PPPP_ENGINE_SSSE3)
+    unsigned char high[16];
+#endif
 };
 
 // make_prefix_shuffles, built once at first use, 255 maps to zero in vqtbl2q_u8
@@ -139,6 +154,14 @@ inline void make_prefix_shuffles(PrefixShuffle* out) {
                             m.bytes[32 - t + i] = static_cast<unsigned char>(x + y + 2 + i);
                         for (int i = 0; i < sound; ++i)
                             m.bytes[16 - sound + i] = static_cast<unsigned char>(x + y + t + type + 4 + i);
+#if defined(PPPP_ENGINE_SSSE3)
+                        for (int i = 0; i < 16; ++i) {
+                            const unsigned char index = m.bytes[i];
+                            m.high[i] =
+                                index >= 16 && index < 32 ? static_cast<unsigned char>(index - 16) : 255;
+                            m.bytes[i] = index < 16 ? index : 255;
+                        }
+#endif
                     }
                 }
             }

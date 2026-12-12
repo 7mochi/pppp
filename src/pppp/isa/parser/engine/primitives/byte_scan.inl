@@ -7,6 +7,15 @@ inline unsigned first_line_end32(Bytes32 bytes) {
 }
 #endif
 
+#if defined(PPPP_ENGINE_SSSE3)
+const size_t BUFFER_PADDING = 128;
+
+inline unsigned first_line_end32(Bytes32 bytes) {
+    const unsigned endings = line_end_mask32(bytes);
+    return endings ? trailing_zeros(endings) : 32u;
+}
+#endif
+
 #if defined(PPPP_ENGINE_NEON)
 const size_t BUFFER_PADDING = 128;
 

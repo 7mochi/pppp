@@ -17,6 +17,9 @@
 #if defined(PPPP_ENGINE_SSE2)
 #include <emmintrin.h>
 #endif
+#if defined(PPPP_ENGINE_SSSE3)
+#include <tmmintrin.h>
+#endif
 #if defined(PPPP_ENGINE_AVX2)
 #include <immintrin.h>
 #include <cstdlib>

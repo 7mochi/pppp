@@ -47,6 +47,39 @@ inline unsigned nondigit_mask32(Bytes32 v) {
 }
 #endif
 
+#if defined(PPPP_ENGINE_SSSE3)
+typedef __m128i ByteVector;
+struct Bytes32 {
+    __m128i low, high;
+};
+
+inline Bytes32 load32(const char* p) {
+    Bytes32 result;
+    result.low = _mm_loadu_si128(reinterpret_cast<const __m128i*>(p));
+    result.high = _mm_loadu_si128(reinterpret_cast<const __m128i*>(p + 16));
+    return result;
+}
+
+inline ByteVector broadcast_byte(unsigned char value) { return _mm_set1_epi8(static_cast<char>(value)); }
+inline unsigned byte_mask32(__m128i low, __m128i high) {
+    return static_cast<unsigned>(_mm_movemask_epi8(low)) |
+           (static_cast<unsigned>(_mm_movemask_epi8(high)) << 16);
+}
+inline unsigned equal_mask32(Bytes32 v, ByteVector c) {
+    return byte_mask32(_mm_cmpeq_epi8(v.low, c), _mm_cmpeq_epi8(v.high, c));
+}
+inline unsigned line_end_mask32(Bytes32 v) {
+    const ByteVector cr = broadcast_byte('\r'), lf = broadcast_byte('\n');
+    return byte_mask32(_mm_or_si128(_mm_cmpeq_epi8(v.low, cr), _mm_cmpeq_epi8(v.low, lf)),
+                       _mm_or_si128(_mm_cmpeq_epi8(v.high, cr), _mm_cmpeq_epi8(v.high, lf)));
+}
+inline unsigned nondigit_mask32(Bytes32 v) {
+    const ByteVector bias = broadcast_byte(80), limit = broadcast_byte(137);
+    return byte_mask32(_mm_cmpgt_epi8(_mm_add_epi8(v.low, bias), limit),
+                       _mm_cmpgt_epi8(_mm_add_epi8(v.high, bias), limit));
+}
+#endif
+
 #if defined(PPPP_ENGINE_NEON)
 typedef uint8x16_t ByteVector;
 typedef uint8x16x2_t Bytes32;

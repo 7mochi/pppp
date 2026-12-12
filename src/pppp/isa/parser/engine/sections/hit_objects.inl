@@ -181,7 +181,7 @@ inline pppp::HitObject normalize_hitobject(pppp::HitObject object, HitObjectKind
     return object;
 }
 
-#if defined(PPPP_ENGINE_AVX2) || defined(PPPP_ENGINE_NEON)
+#if defined(PPPP_ENGINE_AVX2) || defined(PPPP_ENGINE_NEON) || defined(PPPP_ENGINE_SSSE3)
 // publish a prefix-decoded record through classify/normalize/reject, the
 // hit sample is discarded as everywhere in pppp
 inline void accept_hitobject(pppp::Beatmap& beatmap, bool& preceding_was_spinner, pppp::HitObject object,
@@ -264,6 +264,22 @@ parse_hitobjects_fixed_time(pppp::Beatmap& beatmap, const HitObjectParseConstant
         unsigned groups[4];
         _mm_storeu_si128(reinterpret_cast<__m128i*>(groups), time_groups);
         time = static_cast<double>(groups[2] * 10000u + groups[3]);
+#elif defined(PPPP_ENGINE_SSSE3)
+        Bytes32 digits;
+        digits.low = _mm_sub_epi8(ascii.low, constants.zero);
+        digits.high = _mm_sub_epi8(ascii.high, constants.zero);
+        const PrefixShuffle& masks = PREFIX_SHUFFLES[mask_index];
+        const __m128i low =
+            _mm_shuffle_epi8(digits.low, _mm_load_si128(reinterpret_cast<const __m128i*>(masks.bytes)));
+        const __m128i high =
+            _mm_shuffle_epi8(digits.high, _mm_load_si128(reinterpret_cast<const __m128i*>(masks.high)));
+        _mm_storeu_si128(reinterpret_cast<__m128i*>(fields), decimal_groups(_mm_or_si128(low, high)));
+        unsigned time_groups[4];
+        _mm_storeu_si128(
+            reinterpret_cast<__m128i*>(time_groups),
+            decimal_groups(_mm_shuffle_epi8(
+                digits.low, _mm_load_si128(reinterpret_cast<const __m128i*>(masks.bytes + 16)))));
+        time = static_cast<double>(time_groups[2] * 10000u + time_groups[3]);
 #elif defined(PPPP_ENGINE_NEON)
         // vqtbl2q_u8 indexes both halves, one shuffle for x/y/type/hitSound and one
         // for time, the time combine adds the 10000 and 1 groups as u64
@@ -344,7 +360,7 @@ struct HitObjectsSectionLine {
 inline const char* parse_hitobjects_section(pppp::Beatmap& beatmap, const char* p, const char* end,
                                             int time_offset, bool lazer_format, bool& preceding_was_spinner,
                                             pppp::Client::Value client, const char** unloadable) {
-#if defined(PPPP_ENGINE_AVX2) || defined(PPPP_ENGINE_NEON)
+#if defined(PPPP_ENGINE_AVX2) || defined(PPPP_ENGINE_NEON) || defined(PPPP_ENGINE_SSSE3)
     if (client == pppp::Client::LAZER) {
         // every outer iteration drains runs of lines through the seven fixed-time
         // passes, then processes one line with the scalar body, same as

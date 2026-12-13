@@ -26,6 +26,32 @@ namespace pppp { namespace test {
         CHECK(beatmap.difficulty.circle_size > 0.0);
     }
 
+    TEST_CASE("common three-digit slider point pairs decode") {
+        static const char map[] = "osu file format v14\n"
+                                  "[Difficulty]\n"
+                                  "SliderMultiplier:1.4\n"
+                                  "SliderTickRate:1\n"
+                                  "[HitObjects]\n"
+                                  "0,0,1000,2,0,B|123:456|789:123|321:654,1,200\n";
+
+        pppp::Beatmap beatmap;
+
+        REQUIRE(beatmap.load_buffer(map, sizeof(map) - 1).ok());
+        REQUIRE(beatmap.sliders.size() == 1);
+
+        const std::vector<pppp::utils::Vector2>& points = beatmap.sliders[0].control_points;
+
+        REQUIRE(points.size() == 4);
+        CHECK(points[0].x == 0.0f);
+        CHECK(points[0].y == 0.0f);
+        CHECK(points[1].x == 123.0f);
+        CHECK(points[1].y == 456.0f);
+        CHECK(points[2].x == 789.0f);
+        CHECK(points[2].y == 123.0f);
+        CHECK(points[3].x == 321.0f);
+        CHECK(points[3].y == 654.0f);
+    }
+
     TEST_CASE("from_file fills a beatmap and clear() empties it") {
         pppp::Beatmap beatmap;
 

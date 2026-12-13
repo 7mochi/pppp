@@ -191,11 +191,37 @@ inline const char* parse_ordinary_slider_points(utils::Vector2* points, size_t& 
     }
 #endif
     const Bytes32 bytes = load32(p);
+    const unsigned non_digits = nondigit_mask32(bytes);
+#if defined(PPPP_ENGINE_AVX2)
+    // Common fixed-width points need no delimiter scan or shuffle-table index.
+    if ((non_digits & 0xffu) == 0x11u && p[0] == '|' && p[4] == ':' && (p[8] == '|' || p[8] == ',')) {
+        const __m128i digits =
+            _mm_sub_epi8(_mm256_castsi256_si128(bytes), _mm256_castsi256_si128(constants.zero));
+        // Right-align four three-digit coordinates in separate 32-bit lanes.
+        const __m128i placed = _mm_shuffle_epi8(
+            digits, _mm_setr_epi8(-128, 1, 2, 3, -128, 5, 6, 7, -128, 9, 10, 11, -128, 13, 14, 15));
+        const __m128i coordinates =
+            _mm_madd_epi16(_mm_maddubs_epi16(placed, _mm_set1_epi16(0x010a)), _mm_set1_epi32(0x00010064));
+        const __m128 positions = _mm_cvtepi32_ps(coordinates);
+
+        __m128i* destination = reinterpret_cast<__m128i*>(points + count);
+        if (p[8] == '|' && ((non_digits >> 8) & 0xffu) == 0x11u && p[12] == ':' &&
+            (p[16] == '|' || p[16] == ',')) {
+            _mm_storeu_si128(destination, _mm_castps_si128(positions));
+            count += 2;
+            return p + 16;
+        }
+
+        _mm_storel_epi64(destination, _mm_castps_si128(positions));
+        ++count;
+        return p + 8;
+    }
+#endif
     const pppp_uint64 colons = equal_mask32(bytes, broadcast_byte(':'));
     const pppp_uint64 pipes = equal_mask32(bytes, broadcast_byte('|'));
     const pppp_uint64 commas = equal_mask32(bytes, constants.comma);
     const pppp_uint64 ends = pipes | commas;
-    unsigned boundaries = nondigit_mask32(bytes) & ~1u;
+    unsigned boundaries = non_digits & ~1u;
     const unsigned first_colon = trailing_zeros(boundaries);
     boundaries &= boundaries - 1;
     const unsigned first_end = trailing_zeros(boundaries);

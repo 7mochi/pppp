@@ -161,10 +161,10 @@ namespace pppp {
         void clear();
 
         /// Loads the .osu file at `path`, replacing the current contents.
-        Status load_file(const char* path, Client::Value client = Client::STABLE);
+        Status load_file(const char* path, Client::Value client = Client::LAZER);
 
         /// Decodes `size` bytes of .osu text at `data`, replacing the current contents.
-        Status load_buffer(const void* data, size_t size, Client::Value client = Client::STABLE);
+        Status load_buffer(const void* data, size_t size, Client::Value client = Client::LAZER);
 
     private:
         Beatmap(const Beatmap&);

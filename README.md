@@ -95,7 +95,7 @@ just test-aarch64 releasedbg
 Use the Nix development shell:
 
 ```sh
-nix develop        # compilers, xmake, pkg-config, Python, .NET and pre-commit
+nix develop        # compilers, xmake, Python, .NET and pre-commit
 just test          # build and run the C++98 and C API test suites
 just test-python   # test the Python bindings
 just test-csharp   # test the C# bindings

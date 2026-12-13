@@ -9,6 +9,8 @@
             [
               just
               xmake
+              cmake
+              ninja
               gcc
               gnumake
               clang-tools
@@ -40,6 +42,8 @@
           packages = [
             pkgs.just
             pkgs.xmake
+            pkgs.cmake
+            pkgs.ninja
             (import ./lib/win32-threads.nix {
               inherit pkgs;
               cross = pkgs.pkgsCross.mingw32;
@@ -61,6 +65,8 @@
           packages = [
             pkgs.just
             pkgs.xmake
+            pkgs.cmake
+            pkgs.ninja
             pkgs.gnumake
             pkgs.qemu
             pkgs.pkgsCross.aarch64-multiplatform.stdenv.cc
@@ -78,8 +84,9 @@
           packages = [
             pkgs.just
             pkgs.xmake
+            pkgs.cmake
+            pkgs.ninja
             pkgs.gnumake
-            pkgs.pkg-config
           ];
 
           shellHook = ''

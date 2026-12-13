@@ -4,8 +4,7 @@ default:
 
 # Create the project Python environment
 venv:
-    uv venv --clear .venv
-    uv pip install --python .venv/bin/python -e '.[benchmarks,dev,tools]'
+    uv sync --no-install-project --extra benchmarks --extra dev --extra tools
 
 [private]
 _check-mode mode:
@@ -113,7 +112,7 @@ test-aarch64 mode="debug": (build-aarch64 mode)
 
 # Test the Python bindings
 test-python mode="debug": (build mode)
-    python3 -m pytest python/tests -q
+    uv run --no-sync python -m pytest python/tests -q
 
 # Build the C# bindings
 build-csharp:
@@ -163,27 +162,27 @@ check-tidy: configure
 
 # Check Python types
 check-python:
-    python3 -m mypy
+    uv run --no-sync python -m mypy
 
 # Run all checks
 check: check-format check-python-format check-headers check-tidy check-python
 
 # Rebuild mods.json from the C# reference
 fetch-mods:
-    python3 codegen/mods/fetch_mods.py
+    uv run --no-sync python codegen/mods/fetch_mods.py
 
 # Regenerate the mods tables
 generate-mods:
-    python3 codegen/mods/gen_mods.py
+    uv run --no-sync python codegen/mods/gen_mods.py
     clang-format -i src/pppp/mods/generated_mods.h src/pppp/mods/generated_mods.cpp
 
 # Regenerate parity.json from the C# reference
 generate-parity-tests:
-    python3 tests/parity/gen_parity.py
+    uv run --no-sync python tests/parity/gen_parity.py
 
 # Regenerate the Python ctypes bindings
 generate-python:
-    ctypesgen --no-embed-preamble -l pppp_c --strip-build-path "$PWD" --header-template /dev/null -I include -o python/pppp/_ctypes/_native.py include/pppp/capi.h
+    uv run --no-sync ctypesgen --no-embed-preamble -l pppp_c --strip-build-path "$PWD" --header-template /dev/null -I include -o python/pppp/_ctypes/_native.py include/pppp/capi.h
 
 # Regenerate the C# P/Invoke bindings
 generate-csharp:
@@ -197,8 +196,8 @@ generate-csharp:
 
 # Run native benchmarks and normalize the JSON
 benchmarks:
-    .venv/bin/python benchmarks/run_benchmarks.py
+    uv run --no-sync python benchmarks/run_benchmarks.py
 
 # Plot normalized benchmark JSON
 charts:
-    .venv/bin/python benchmarks/charts/plot_benchmarks.py
+    uv run --no-sync python benchmarks/charts/plot_benchmarks.py

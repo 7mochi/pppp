@@ -27,6 +27,8 @@
               pkgs.libclang.lib
             ];
 
+          LD_LIBRARY_PATH = pkgs.lib.makeLibraryPath [ pkgs.stdenv.cc.cc.lib ];
+
           shellHook = ''
             echo "pp++"
             just --list

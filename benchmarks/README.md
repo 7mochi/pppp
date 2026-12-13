@@ -29,8 +29,8 @@ The charts show the average of the two maps for each mode. The JSON keeps each m
 ```sh
 nix develop
 just venv
-.venv/bin/python benchmarks/run_benchmarks.py
-.venv/bin/python benchmarks/charts/plot_benchmarks.py
+uv run --no-sync python benchmarks/run_benchmarks.py
+uv run --no-sync python benchmarks/charts/plot_benchmarks.py
 ```
 
 Use `--skip-cpp`, `--skip-rust`, `--skip-csharp` or `--isas` to run less. `--run-id` is optional; the default includes the date and hostname. Each run writes to `benchmarks/results/<run-id>`; charts read the latest run by default.

@@ -8,5 +8,5 @@
 Every figure includes the CPU, RAM, OS and kernel. NEON was not measured. It needs an arm64 or macOS machine.
 
 ```sh
-.venv/bin/python benchmarks/charts/plot_benchmarks.py
+uv run --no-sync python benchmarks/charts/plot_benchmarks.py
 ```

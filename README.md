@@ -12,6 +12,7 @@ The project uses [xmake](https://xmake.io). The `just` recipes wrap the common c
 ```sh
 just build [mode]       # build the library (default: debug)
 just test  [mode]       # build and run the C++98 and C API test suites
+just venv               # create the Python tooling environment
 just test-python        # test the Python bindings
 just test-csharp        # test the C# bindings
 just bump <core|python|csharp> [patch|minor|major]

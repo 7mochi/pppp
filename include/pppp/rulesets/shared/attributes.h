@@ -5,7 +5,7 @@
 
 namespace pppp { namespace shared {
     /// The fields every per-mode difficulty-attributes struct shares. Internal:
-    /// public consumers read them through `DifficultyResult`.
+    /// public consumers read them through `DifficultyAttributes`.
     struct DifficultyAttributesBase {
         /// The combined star rating of all skills.
         double star_rating;
@@ -20,7 +20,7 @@ namespace pppp { namespace shared {
     };
 
     /// The fields every per-mode performance-attributes struct shares.
-    /// Internal: public consumers read them through `PerformanceResult`.
+    /// Internal: public consumers read them through `PerformanceAttributes`.
     struct PerformanceAttributesBase {
         /// Calculated score performance points.
         double total;

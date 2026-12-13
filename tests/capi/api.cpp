@@ -659,8 +659,10 @@ namespace pppp { namespace test {
         pppp::Beatmap source;
         pppp::test::load(source, PPPP_TEST_RESOURCES "/osu/diffcalc-test.osu");
         const pppp::Mods dt = pppp::test::parse_mods("DT");
-        const pppp::DifficultyResult with_rate = pppp::test::calculate(pppp::RulesetId::OSU, source, dt, 1.5);
-        const pppp::DifficultyResult without_rate = pppp::test::calculate(pppp::RulesetId::OSU, source, dt);
+        const pppp::DifficultyAttributes with_rate =
+            pppp::test::calculate(pppp::RulesetId::OSU, source, dt, 1.5);
+        const pppp::DifficultyAttributes without_rate =
+            pppp::test::calculate(pppp::RulesetId::OSU, source, dt);
 
         PpppNativeBeatmap map;
         REQUIRE(Pppp_Beatmap_CreateFromFile(PPPP_TEST_RESOURCES "/osu/diffcalc-test.osu", Pppp_Lazer, &map) ==

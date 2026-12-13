@@ -285,25 +285,6 @@ PPPP_C_API void Pppp_Beatmap_Destroy(PpppBeatmap* beatmap);
 /* Default key count when converting a standard beatmap to mania. */
 PPPP_C_API PpppErrorCode Pppp_Beatmap_GetDefaultManiaKeyCount(PpppBeatmap* beatmap, PpppInt32* out);
 
-/* Write four star ratings (base, HD, FL, HDFL) into a buffer of at least four doubles. */
-PPPP_C_API PpppErrorCode Pppp_Beatmap_CalculateOsuVisibilityStarRatings(PpppBeatmap* beatmap,
-                                                                        PpppUint32 base_mods, double* stars);
-
-/* Write three mania star ratings (base, DT, HT) into a buffer of at least three doubles. */
-PPPP_C_API PpppErrorCode Pppp_Beatmap_CalculateManiaRateStarRatings(PpppBeatmap* beatmap, PpppUint32 key_mod,
-                                                                    double* stars);
-
-/* Write nine taiko star ratings (NM/DT/HT, EZ/EZDT/EZHT, HR/HRDT/HRHT) into nine doubles. */
-PPPP_C_API PpppErrorCode Pppp_Beatmap_CalculateTaikoModGroupStarRatings(PpppBeatmap* beatmap, double* stars);
-
-/* Write nine catch star ratings (NM/DT/HT, EZ/EZDT/EZHT, HR/HRDT/HRHT) into nine doubles. */
-PPPP_C_API PpppErrorCode Pppp_Beatmap_CalculateCatchModGroupStarRatings(PpppBeatmap* beatmap, double* stars);
-
-/* Write twelve star ratings: base, HD, FL, HDFL at each of NM, DT, HT rates. */
-PPPP_C_API PpppErrorCode Pppp_Beatmap_CalculateOsuRateVisibilityStarRatings(PpppBeatmap* beatmap,
-                                                                            PpppUint32 difficulty_mod,
-                                                                            double* stars);
-
 PPPP_C_API PpppErrorCode Pppp_Ruleset_CreateFromId(PpppInt32 id, PpppNativeRuleset* out);
 
 /* Short names: "osu", "taiko", "fruits" and "mania". */
@@ -340,6 +321,12 @@ PPPP_C_API PpppErrorCode Pppp_OsuDifficultyCalculator_CalculateTimed(PpppOsuDiff
                                                                      PpppMods* mods, PpppTimedResult** out);
 PPPP_C_API PpppErrorCode Pppp_OsuDifficultyCalculator_CalculateStrains(
     PpppOsuDifficultyCalculator* calculator, PpppMods* mods, PpppStrains** out);
+/* Writes four star ratings (base, HD, FL, HDFL). */
+PPPP_C_API PpppErrorCode Pppp_OsuDifficultyCalculator_CalculateVisibilityStarRatings(
+    PpppOsuDifficultyCalculator* calculator, PpppUint32 base_mods, double* stars);
+/* Writes twelve star ratings: base, HD, FL, HDFL at each of NM, DT, HT rates. */
+PPPP_C_API PpppErrorCode Pppp_OsuDifficultyCalculator_CalculateRateVisibilityStarRatings(
+    PpppOsuDifficultyCalculator* calculator, PpppUint32 difficulty_mod, double* stars);
 PPPP_C_API PpppErrorCode Pppp_OsuDifficultyCalculator_SetClockRate(PpppOsuDifficultyCalculator* calculator,
                                                                    double clock_rate);
 PPPP_C_API PpppErrorCode Pppp_OsuDifficultyCalculator_ClearClockRate(PpppOsuDifficultyCalculator* calculator);
@@ -357,6 +344,9 @@ PPPP_C_API PpppErrorCode Pppp_TaikoDifficultyCalculator_CalculateTimed(
     PpppTaikoDifficultyCalculator* calculator, PpppMods* mods, PpppTimedResult** out);
 PPPP_C_API PpppErrorCode Pppp_TaikoDifficultyCalculator_CalculateStrains(
     PpppTaikoDifficultyCalculator* calculator, PpppMods* mods, PpppStrains** out);
+/* Writes nine taiko star ratings. */
+PPPP_C_API PpppErrorCode Pppp_TaikoDifficultyCalculator_CalculateModGroupStarRatings(
+    PpppTaikoDifficultyCalculator* calculator, double* stars);
 PPPP_C_API PpppErrorCode
 Pppp_TaikoDifficultyCalculator_SetClockRate(PpppTaikoDifficultyCalculator* calculator, double clock_rate);
 PPPP_C_API PpppErrorCode
@@ -375,6 +365,9 @@ PPPP_C_API PpppErrorCode Pppp_CatchDifficultyCalculator_CalculateTimed(
     PpppCatchDifficultyCalculator* calculator, PpppMods* mods, PpppTimedResult** out);
 PPPP_C_API PpppErrorCode Pppp_CatchDifficultyCalculator_CalculateStrains(
     PpppCatchDifficultyCalculator* calculator, PpppMods* mods, PpppStrains** out);
+/* Writes nine catch star ratings. */
+PPPP_C_API PpppErrorCode Pppp_CatchDifficultyCalculator_CalculateModGroupStarRatings(
+    PpppCatchDifficultyCalculator* calculator, double* stars);
 PPPP_C_API PpppErrorCode
 Pppp_CatchDifficultyCalculator_SetClockRate(PpppCatchDifficultyCalculator* calculator, double clock_rate);
 PPPP_C_API PpppErrorCode
@@ -393,6 +386,9 @@ PPPP_C_API PpppErrorCode Pppp_ManiaDifficultyCalculator_CalculateTimed(
     PpppManiaDifficultyCalculator* calculator, PpppMods* mods, PpppTimedResult** out);
 PPPP_C_API PpppErrorCode Pppp_ManiaDifficultyCalculator_CalculateStrains(
     PpppManiaDifficultyCalculator* calculator, PpppMods* mods, PpppStrains** out);
+/* Writes three mania star ratings (base, DT, HT). */
+PPPP_C_API PpppErrorCode Pppp_ManiaDifficultyCalculator_CalculateRateStarRatings(
+    PpppManiaDifficultyCalculator* calculator, PpppUint32 key_mod, double* stars);
 PPPP_C_API PpppErrorCode
 Pppp_ManiaDifficultyCalculator_SetClockRate(PpppManiaDifficultyCalculator* calculator, double clock_rate);
 PPPP_C_API PpppErrorCode

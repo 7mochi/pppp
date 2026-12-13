@@ -1,4 +1,3 @@
-#include "pppp/capi.h"
 #include "pppp/pppp.h"
 
 #include <benchmark/benchmark.h>
@@ -25,25 +24,6 @@ namespace {
         double stars;
         int max_combo;
         double pp;
-    };
-
-    struct ApiBeatmap {
-        PpppNativeBeatmap value;
-
-        explicit ApiBeatmap(const Case& c) {
-            value.handle = 0;
-            PpppErrorCode code =
-                Pppp_Beatmap_CreateFromBytes(c.bytes.data(), c.bytes.size(), Pppp_Lazer, &value);
-            if (code != Pppp_Success) throw std::runtime_error(c.id + ": C API beatmap creation failed");
-        }
-
-        ~ApiBeatmap() {
-            if (value.handle) Pppp_Beatmap_Destroy(value.handle);
-        }
-
-    private:
-        ApiBeatmap(const ApiBeatmap&);
-        ApiBeatmap& operator=(const ApiBeatmap&);
     };
 
     static std::string root_directory() {
@@ -124,7 +104,7 @@ namespace {
     }
 
     static pppp::ScoreInfo make_score(const Case& c, const pppp::Mods& mods,
-                                      const pppp::DifficultyResult& difficulty) {
+                                      const pppp::DifficultyAttributes& difficulty) {
         pppp::ScoreInfo score;
         score.mods = mods;
         score.accuracy = c.score.value("accuracy", 1.0);
@@ -153,27 +133,20 @@ namespace {
         pppp::Mods mods;
         parse_mods(c, mods);
 
-        pppp::DifficultyRequest difficulty_request;
-        difficulty_request.beatmap = &map;
-        difficulty_request.mods = &mods;
-        difficulty_request.clock_rate = mods.clock_rate();
-        difficulty_request.ruleset = static_cast<pppp::RulesetId::Value>(c.ruleset);
+        pppp::Difficulty difficulty_calculator;
+        difficulty_calculator.ruleset(static_cast<pppp::RulesetId::Value>(c.ruleset)).mods(mods);
 
-        pppp::DifficultyResult difficulty;
-        const pppp::Status difficulty_status = pppp::calculate_difficulty(difficulty_request, difficulty);
+        pppp::DifficultyAttributes difficulty;
+        const pppp::Status difficulty_status = difficulty_calculator.calculate(map, difficulty);
         if (!difficulty_status.ok()) throw std::runtime_error(c.id + ": " + difficulty_status.message());
 
         pppp::ScoreInfo score = make_score(c, mods, difficulty);
 
-        pppp::PerformanceRequest performance_request;
-        performance_request.difficulty = &difficulty;
-        performance_request.score = &score;
-        performance_request.beatmap = &map;
-        performance_request.mods = &mods;
-        performance_request.clock_rate = mods.clock_rate();
+        pppp::Performance performance_calculator(map, difficulty);
+        performance_calculator.score(score);
 
-        pppp::PerformanceResult performance;
-        const pppp::Status performance_status = pppp::calculate_performance(performance_request, performance);
+        pppp::PerformanceAttributes performance;
+        const pppp::Status performance_status = performance_calculator.calculate(performance);
         if (!performance_status.ok()) throw std::runtime_error(c.id + ": " + performance_status.message());
 
         Values values;
@@ -232,15 +205,12 @@ namespace {
             return;
         }
 
-        pppp::DifficultyRequest request;
-        request.beatmap = &map;
-        request.mods = &mods;
-        request.clock_rate = mods.clock_rate();
-        request.ruleset = static_cast<pppp::RulesetId::Value>(c->ruleset);
+        pppp::Difficulty calculator;
+        calculator.ruleset(static_cast<pppp::RulesetId::Value>(c->ruleset)).mods(mods);
 
         for (auto _ : state) {
-            pppp::DifficultyResult difficulty;
-            const pppp::Status status = pppp::calculate_difficulty(request, difficulty);
+            pppp::DifficultyAttributes difficulty;
+            const pppp::Status status = calculator.calculate(map, difficulty);
             int code = status.code();
             benchmark::DoNotOptimize(code);
             benchmark::DoNotOptimize(difficulty.star_rating());
@@ -250,17 +220,14 @@ namespace {
     static void benchmark_performance(benchmark::State& state, const Case* c) {
         pppp::Beatmap map;
         pppp::Mods mods;
-        pppp::DifficultyResult difficulty;
+        pppp::DifficultyAttributes difficulty;
         try {
             load_map(*c, map);
             parse_mods(*c, mods);
 
-            pppp::DifficultyRequest difficulty_request;
-            difficulty_request.beatmap = &map;
-            difficulty_request.mods = &mods;
-            difficulty_request.clock_rate = mods.clock_rate();
-            difficulty_request.ruleset = static_cast<pppp::RulesetId::Value>(c->ruleset);
-            const pppp::Status status = pppp::calculate_difficulty(difficulty_request, difficulty);
+            pppp::Difficulty difficulty_calculator;
+            difficulty_calculator.ruleset(static_cast<pppp::RulesetId::Value>(c->ruleset)).mods(mods);
+            const pppp::Status status = difficulty_calculator.calculate(map, difficulty);
             if (!status.ok()) throw std::runtime_error(c->id + ": " + status.message());
         } catch (const std::exception& error) {
             state.SkipWithError(error.what());
@@ -269,16 +236,12 @@ namespace {
 
         const pppp::ScoreInfo score = make_score(*c, mods, difficulty);
 
-        pppp::PerformanceRequest request;
-        request.difficulty = &difficulty;
-        request.score = &score;
-        request.beatmap = &map;
-        request.mods = &mods;
-        request.clock_rate = mods.clock_rate();
+        pppp::Performance calculator(map, difficulty);
+        calculator.score(score);
 
         for (auto _ : state) {
-            pppp::PerformanceResult performance;
-            const pppp::Status status = pppp::calculate_performance(request, performance);
+            pppp::PerformanceAttributes performance;
+            const pppp::Status status = calculator.calculate(performance);
             int code = status.code();
             benchmark::DoNotOptimize(code);
             benchmark::DoNotOptimize(performance.total());
@@ -296,15 +259,12 @@ namespace {
             return;
         }
 
-        pppp::DifficultyRequest request;
-        request.beatmap = &map;
-        request.mods = &mods;
-        request.clock_rate = mods.clock_rate();
-        request.ruleset = static_cast<pppp::RulesetId::Value>(c->ruleset);
+        pppp::Difficulty calculator;
+        calculator.ruleset(static_cast<pppp::RulesetId::Value>(c->ruleset)).mods(mods);
 
         for (auto _ : state) {
             pppp::DifficultySummary summary;
-            const pppp::Status status = pppp::calculate_summary(request, summary);
+            const pppp::Status status = calculator.calculate_summary(map, summary);
             int code = status.code();
             benchmark::DoNotOptimize(code);
             benchmark::DoNotOptimize(summary.star_rating);
@@ -313,74 +273,92 @@ namespace {
     }
 
     static void benchmark_osu_visibility(benchmark::State& state, const Case* c) {
+        pppp::Beatmap map;
+        pppp::Difficulty calculator;
         try {
-            ApiBeatmap map(*c);
-            for (auto _ : state) {
-                double stars[4];
-                PpppErrorCode code =
-                    Pppp_Beatmap_CalculateOsuVisibilityStarRatings(map.value.handle, 0, stars);
-                benchmark::DoNotOptimize(code);
-                benchmark::DoNotOptimize(stars[0]);
-            }
+            load_map(*c, map);
         } catch (const std::exception& error) {
             state.SkipWithError(error.what());
+            return;
+        }
+
+        for (auto _ : state) {
+            double stars[4];
+            const pppp::Status status = calculator.calculate_osu_visibility_star_ratings(map, 0, stars);
+            benchmark::DoNotOptimize(status.code());
+            benchmark::DoNotOptimize(stars[0]);
         }
     }
 
     static void benchmark_osu_rate_visibility(benchmark::State& state, const Case* c) {
+        pppp::Beatmap map;
+        pppp::Difficulty calculator;
         try {
-            ApiBeatmap map(*c);
-            for (auto _ : state) {
-                double stars[12];
-                PpppErrorCode code =
-                    Pppp_Beatmap_CalculateOsuRateVisibilityStarRatings(map.value.handle, 0, stars);
-                benchmark::DoNotOptimize(code);
-                benchmark::DoNotOptimize(stars[0]);
-            }
+            load_map(*c, map);
         } catch (const std::exception& error) {
             state.SkipWithError(error.what());
+            return;
+        }
+
+        for (auto _ : state) {
+            double stars[12];
+            const pppp::Status status = calculator.calculate_osu_rate_visibility_star_ratings(map, 0, stars);
+            benchmark::DoNotOptimize(status.code());
+            benchmark::DoNotOptimize(stars[0]);
         }
     }
 
     static void benchmark_mania_rate(benchmark::State& state, const Case* c) {
+        pppp::Beatmap map;
+        pppp::Difficulty calculator;
         try {
-            ApiBeatmap map(*c);
-            for (auto _ : state) {
-                double stars[3];
-                PpppErrorCode code = Pppp_Beatmap_CalculateManiaRateStarRatings(map.value.handle, 0, stars);
-                benchmark::DoNotOptimize(code);
-                benchmark::DoNotOptimize(stars[0]);
-            }
+            load_map(*c, map);
         } catch (const std::exception& error) {
             state.SkipWithError(error.what());
+            return;
+        }
+
+        for (auto _ : state) {
+            double stars[3];
+            const pppp::Status status = calculator.calculate_mania_rate_star_ratings(map, 0, stars);
+            benchmark::DoNotOptimize(status.code());
+            benchmark::DoNotOptimize(stars[0]);
         }
     }
 
     static void benchmark_taiko_mod_group(benchmark::State& state, const Case* c) {
+        pppp::Beatmap map;
+        pppp::Difficulty calculator;
         try {
-            ApiBeatmap map(*c);
-            for (auto _ : state) {
-                double stars[9];
-                PpppErrorCode code = Pppp_Beatmap_CalculateTaikoModGroupStarRatings(map.value.handle, stars);
-                benchmark::DoNotOptimize(code);
-                benchmark::DoNotOptimize(stars[0]);
-            }
+            load_map(*c, map);
         } catch (const std::exception& error) {
             state.SkipWithError(error.what());
+            return;
+        }
+
+        for (auto _ : state) {
+            double stars[9];
+            const pppp::Status status = calculator.calculate_taiko_mod_group_star_ratings(map, stars);
+            benchmark::DoNotOptimize(status.code());
+            benchmark::DoNotOptimize(stars[0]);
         }
     }
 
     static void benchmark_catch_mod_group(benchmark::State& state, const Case* c) {
+        pppp::Beatmap map;
+        pppp::Difficulty calculator;
         try {
-            ApiBeatmap map(*c);
-            for (auto _ : state) {
-                double stars[9];
-                PpppErrorCode code = Pppp_Beatmap_CalculateCatchModGroupStarRatings(map.value.handle, stars);
-                benchmark::DoNotOptimize(code);
-                benchmark::DoNotOptimize(stars[0]);
-            }
+            load_map(*c, map);
         } catch (const std::exception& error) {
             state.SkipWithError(error.what());
+            return;
+        }
+
+        for (auto _ : state) {
+            double stars[9];
+            const pppp::Status status = calculator.calculate_catch_mod_group_star_ratings(map, stars);
+            benchmark::DoNotOptimize(status.code());
+            benchmark::DoNotOptimize(stars[0]);
         }
     }
 } // namespace
@@ -423,24 +401,33 @@ int main(int argc, char** argv) {
                     ->MinWarmUpTime(0.01)
                     ->MinTime(0.05)
                     ->Unit(benchmark::kNanosecond);
+            }
+
+            if (has_operation(c, "osu_rate_visibility")) {
                 benchmark::RegisterBenchmark(("osu_rate_visibility/" + c.id).c_str(),
                                              benchmark_osu_rate_visibility, &c)
                     ->MinWarmUpTime(0.01)
                     ->MinTime(0.05)
                     ->Unit(benchmark::kNanosecond);
-            } else if (has_operation(c, "taiko_mod_group")) {
+            }
+
+            if (has_operation(c, "taiko_mod_group")) {
                 benchmark::RegisterBenchmark(("taiko_mod_group/" + c.id).c_str(), benchmark_taiko_mod_group,
                                              &c)
                     ->MinWarmUpTime(0.01)
                     ->MinTime(0.05)
                     ->Unit(benchmark::kNanosecond);
-            } else if (has_operation(c, "catch_mod_group")) {
+            }
+
+            if (has_operation(c, "catch_mod_group")) {
                 benchmark::RegisterBenchmark(("catch_mod_group/" + c.id).c_str(), benchmark_catch_mod_group,
                                              &c)
                     ->MinWarmUpTime(0.01)
                     ->MinTime(0.05)
                     ->Unit(benchmark::kNanosecond);
-            } else if (has_operation(c, "mania_rate")) {
+            }
+
+            if (has_operation(c, "mania_rate")) {
                 benchmark::RegisterBenchmark(("mania_rate/" + c.id).c_str(), benchmark_mania_rate, &c)
                     ->MinWarmUpTime(0.01)
                     ->MinTime(0.05)

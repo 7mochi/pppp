@@ -14,28 +14,17 @@
 
 namespace pppp {
     namespace internal {
-        inline Status validate_difficulty(const Beatmap* beatmap, RulesetId::Value ruleset) {
-            if (!beatmap) return Status(StatusCode::INVALID_ARGUMENT);
+        inline Status validate_difficulty(RulesetId::Value ruleset) {
             if (ruleset < RulesetId::OSU || ruleset > RulesetId::MANIA)
                 return Status(StatusCode::INVALID_ARGUMENT);
             return Status();
         }
+
+        inline bool is_rate_mod(ModId id) {
+            return id == MOD_DT || id == MOD_NC || id == MOD_HT || id == MOD_DC || id == MOD_WU ||
+                   id == MOD_WD || id == MOD_AS;
+        }
     } // namespace internal
-
-    /// One difficulty request. `ruleset` selects the ruleset. A converted map
-    /// has `ruleset != beatmap->mode` and is still valid.
-    struct DifficultyRequest {
-        const Beatmap* beatmap;
-        const Mods* mods;
-        double clock_rate;
-        RulesetId::Value ruleset;
-
-        DifficultyRequest()
-            : beatmap(0),
-              mods(0),
-              clock_rate(1.0),
-              ruleset(RulesetId::OSU) {}
-    };
 
     /// Star rating and maximum combo.
     struct DifficultySummary {
@@ -49,17 +38,17 @@ namespace pppp {
 
     /// Difficulty attributes for one ruleset. `ruleset()` reports the ruleset.
     /// The mode-specific functions return the attributes or null.
-    class DifficultyResult {
+    class DifficultyAttributes {
     public:
-        DifficultyResult()
+        DifficultyAttributes()
             : value() {}
-        DifficultyResult(const osu::DifficultyAttributes& attributes)
+        DifficultyAttributes(const osu::DifficultyAttributes& attributes)
             : value(attributes) {}
-        DifficultyResult(const taiko::DifficultyAttributes& attributes)
+        DifficultyAttributes(const taiko::DifficultyAttributes& attributes)
             : value(attributes) {}
-        DifficultyResult(const fruits::DifficultyAttributes& attributes)
+        DifficultyAttributes(const fruits::DifficultyAttributes& attributes)
             : value(attributes) {}
-        DifficultyResult(const mania::DifficultyAttributes& attributes)
+        DifficultyAttributes(const mania::DifficultyAttributes& attributes)
             : value(attributes) {}
 
         RulesetId::Value ruleset() const {
@@ -112,7 +101,7 @@ namespace pppp {
     /// A difficulty result with its timestamp.
     struct TimedDifficultyAttributes {
         double time;
-        DifficultyResult attributes;
+        DifficultyAttributes attributes;
 
         TimedDifficultyAttributes()
             : time(0.0),
@@ -169,37 +158,163 @@ namespace pppp {
         nonstd::variant<osu::Strains, taiko::Strains, fruits::Strains, mania::Strains> value;
     };
 
-    /// Calculates difficulty attributes for `request.ruleset`. Rejects a null
-    /// beatmap or an invalid ruleset.
-    inline Status calculate_difficulty(const DifficultyRequest& request, DifficultyResult& out) {
-        const Status status = internal::validate_difficulty(request.beatmap, request.ruleset);
-        if (!status.ok()) return status;
+    /// Difficulty calculator on maps of any mode.
+    class Difficulty {
+    public:
+        Difficulty();
 
-        return ruleset(request.ruleset).difficulty(request, out);
+        /// Specify mods.
+        Difficulty& mods(const Mods& mods);
+
+        /// Calculate for this ruleset instead of the beatmap's own mode.
+        Difficulty& ruleset(RulesetId::Value ruleset);
+
+        /// Adjust the clock rate used in the calculation.
+        Difficulty& clock_rate(double clock_rate);
+
+        /// Perform the difficulty calculation.
+        Status calculate(const Beatmap& map, DifficultyAttributes& out) const;
+
+        /// Calculate only stars and maximum combo.
+        Status calculate_summary(const Beatmap& map, DifficultySummary& out) const;
+
+        /// Calculate difficulty attributes after each object.
+        Status calculate_timed(const Beatmap& map, std::vector<TimedDifficultyAttributes>& out) const;
+
+        /// Calculate the strain series.
+        Status calculate_strains(const Beatmap& map, Strains& out) const;
+
+        /// Calculate osu! visibility star ratings.
+        Status calculate_osu_visibility_star_ratings(const Beatmap& map, unsigned base_mods,
+                                                     double* stars) const;
+
+        /// Calculate osu! rate and visibility star ratings.
+        Status calculate_osu_rate_visibility_star_ratings(const Beatmap& map, unsigned difficulty_mod,
+                                                          double* stars) const;
+
+        /// Calculate mania rate star ratings.
+        Status calculate_mania_rate_star_ratings(const Beatmap& map, unsigned key_mod, double* stars) const;
+
+        /// Calculate taiko mod group star ratings.
+        Status calculate_taiko_mod_group_star_ratings(const Beatmap& map, double* stars) const;
+
+        /// Calculate catch mod group star ratings.
+        Status calculate_catch_mod_group_star_ratings(const Beatmap& map, double* stars) const;
+
+    private:
+        Mods effective_mods() const;
+        RulesetId::Value effective_ruleset(const Beatmap& map) const;
+
+        Mods mod_list;
+        bool has_ruleset;
+        RulesetId::Value ruleset_value;
+        bool has_clock_rate;
+        double clock_rate_value;
+    };
+
+    inline Difficulty::Difficulty()
+        : mod_list(),
+          has_ruleset(false),
+          ruleset_value(RulesetId::OSU),
+          has_clock_rate(false),
+          clock_rate_value(1.0) {}
+
+    inline Difficulty& Difficulty::mods(const Mods& mods) {
+        mod_list = mods;
+        return *this;
     }
 
-    /// Calculates only the star rating and maximum combo.
-    inline Status calculate_summary(const DifficultyRequest& request, DifficultySummary& out) {
-        const Status status = internal::validate_difficulty(request.beatmap, request.ruleset);
-        if (!status.ok()) return status;
-
-        return ruleset(request.ruleset).calculate_summary(request, out);
+    inline Difficulty& Difficulty::ruleset(RulesetId::Value ruleset) {
+        has_ruleset = true;
+        ruleset_value = ruleset;
+        return *this;
     }
 
-    /// Calculates difficulty attributes after each object.
-    inline Status calculate_timed_difficulty(const DifficultyRequest& request,
-                                             std::vector<TimedDifficultyAttributes>& out) {
-        const Status status = internal::validate_difficulty(request.beatmap, request.ruleset);
-        if (!status.ok()) return status;
-
-        return ruleset(request.ruleset).timed_difficulty(request, out);
+    inline Difficulty& Difficulty::clock_rate(double clock_rate) {
+        has_clock_rate = true;
+        clock_rate_value = clock_rate;
+        return *this;
     }
 
-    /// Calculates the strain series.
-    inline Status calculate_strains(const DifficultyRequest& request, Strains& out) {
-        const Status status = internal::validate_difficulty(request.beatmap, request.ruleset);
+    inline RulesetId::Value Difficulty::effective_ruleset(const Beatmap& map) const {
+        return has_ruleset ? ruleset_value : static_cast<RulesetId::Value>(map.mode);
+    }
+
+    inline Mods Difficulty::effective_mods() const {
+        if (!has_clock_rate || clock_rate_value == mod_list.clock_rate()) return mod_list;
+
+        Mods mods;
+        for (Mods::const_iterator it = mod_list.begin(); it != mod_list.end(); ++it)
+            if (!internal::is_rate_mod(it->id)) mods.push_back(*it);
+
+        Mod rate;
+        mod_make(&rate, MOD_AS);
+        mod_variable_rate(rate).initial_rate = clock_rate_value;
+        mods.push_back(rate);
+        return mods;
+    }
+
+    inline Status Difficulty::calculate(const Beatmap& map, DifficultyAttributes& out) const {
+        out = DifficultyAttributes();
+        const RulesetId::Value mode = effective_ruleset(map);
+        const Status status = internal::validate_difficulty(mode);
         if (!status.ok()) return status;
 
-        return ruleset(request.ruleset).strains(request, out);
+        return pppp::ruleset(mode).difficulty(map, effective_mods(), out);
+    }
+
+    inline Status Difficulty::calculate_summary(const Beatmap& map, DifficultySummary& out) const {
+        out = DifficultySummary();
+        const RulesetId::Value mode = effective_ruleset(map);
+        const Status status = internal::validate_difficulty(mode);
+        if (!status.ok()) return status;
+
+        return pppp::ruleset(mode).calculate_summary(map, effective_mods(), out);
+    }
+
+    inline Status Difficulty::calculate_timed(const Beatmap& map,
+                                              std::vector<TimedDifficultyAttributes>& out) const {
+        out.clear();
+        const RulesetId::Value mode = effective_ruleset(map);
+        const Status status = internal::validate_difficulty(mode);
+        if (!status.ok()) return status;
+
+        return pppp::ruleset(mode).timed_difficulty(map, effective_mods(), out);
+    }
+
+    inline Status Difficulty::calculate_strains(const Beatmap& map, Strains& out) const {
+        out = Strains();
+        const RulesetId::Value mode = effective_ruleset(map);
+        const Status status = internal::validate_difficulty(mode);
+        if (!status.ok()) return status;
+
+        return pppp::ruleset(mode).strains(map, effective_mods(), out);
+    }
+
+    inline Status Difficulty::calculate_osu_visibility_star_ratings(const Beatmap& map, unsigned base_mods,
+                                                                    double* stars) const {
+        return pppp::ruleset(RulesetId::OSU).calculate_osu_visibility_star_ratings(map, base_mods, stars);
+    }
+
+    inline Status Difficulty::calculate_osu_rate_visibility_star_ratings(const Beatmap& map,
+                                                                         unsigned difficulty_mod,
+                                                                         double* stars) const {
+        return pppp::ruleset(RulesetId::OSU)
+            .calculate_osu_rate_visibility_star_ratings(map, difficulty_mod, stars);
+    }
+
+    inline Status Difficulty::calculate_mania_rate_star_ratings(const Beatmap& map, unsigned key_mod,
+                                                                double* stars) const {
+        return pppp::ruleset(RulesetId::MANIA).calculate_mania_rate_star_ratings(map, key_mod, stars);
+    }
+
+    inline Status Difficulty::calculate_taiko_mod_group_star_ratings(const Beatmap& map,
+                                                                     double* stars) const {
+        return pppp::ruleset(RulesetId::TAIKO).calculate_taiko_mod_group_star_ratings(map, stars);
+    }
+
+    inline Status Difficulty::calculate_catch_mod_group_star_ratings(const Beatmap& map,
+                                                                     double* stars) const {
+        return pppp::ruleset(RulesetId::FRUITS).calculate_catch_mod_group_star_ratings(map, stars);
     }
 } // namespace pppp

@@ -19,7 +19,7 @@ namespace pppp { namespace test {
 
         const pppp::Mods mods = pppp::test::parse_mods("HR");
 
-        const pppp::DifficultyResult attributes =
+        const pppp::DifficultyAttributes attributes =
             pppp::test::calculate(pppp::RulesetId::TAIKO, beatmap, mods);
 
         pppp::ScoreInfo score;
@@ -28,9 +28,9 @@ namespace pppp { namespace test {
         score.max_combo = attributes.max_combo();
         score.accuracy = 1.0;
 
-        const pppp::PerformanceResult from_score =
+        const pppp::PerformanceAttributes from_score =
             pppp::test::calculate(attributes, beatmap, score, pppp::Mods());
-        const pppp::PerformanceResult given = pppp::test::calculate(attributes, beatmap, score, mods);
+        const pppp::PerformanceAttributes given = pppp::test::calculate(attributes, beatmap, score, mods);
 
         CHECK(from_score.total() == given.total());
     }
@@ -49,7 +49,7 @@ namespace pppp { namespace test {
         from_bits.add_classic();
         CHECK(from_bits.size() == size);
 
-        const pppp::DifficultyResult attributes =
+        const pppp::DifficultyAttributes attributes =
             pppp::test::calculate(pppp::RulesetId::OSU, beatmap, from_bits);
 
         pppp::ScoreInfo score;
@@ -59,10 +59,11 @@ namespace pppp { namespace test {
         score.max_combo = 909;
         score.accuracy = pppp::test::classic_accuracy(601, 0, 0, 0);
 
-        const pppp::PerformanceResult actual = pppp::test::calculate(attributes, beatmap, score, from_bits);
+        const pppp::PerformanceAttributes actual =
+            pppp::test::calculate(attributes, beatmap, score, from_bits);
         CHECK(actual.osu()->total == pppp::test::pp_approx(298.5325815982227));
 
-        const pppp::PerformanceResult expected =
+        const pppp::PerformanceAttributes expected =
             pppp::test::calculate(attributes, beatmap, score, pppp::test::parse_mods("CL"));
         CHECK(actual.osu()->total == expected.osu()->total);
     }

@@ -11,35 +11,19 @@
 #include "pppp/status.h"
 
 namespace pppp {
-    /// One performance calculation. The ruleset comes from `difficulty`.
-    struct PerformanceRequest {
-        const DifficultyResult* difficulty;
-        const ScoreInfo* score;
-        const Beatmap* beatmap;
-        const Mods* mods;
-        double clock_rate;
-
-        PerformanceRequest()
-            : difficulty(0),
-              score(0),
-              beatmap(0),
-              mods(0),
-              clock_rate(1.0) {}
-    };
-
     /// The per-mode performance attributes, tagged by ruleset. Same accessor
-    /// shape as `DifficultyResult`, with `total()` for the common field.
-    class PerformanceResult {
+    /// shape as `DifficultyAttributes`, with `total()` for the common field.
+    class PerformanceAttributes {
     public:
-        PerformanceResult()
+        PerformanceAttributes()
             : value() {}
-        PerformanceResult(const osu::PerformanceAttributes& attributes)
+        PerformanceAttributes(const osu::PerformanceAttributes& attributes)
             : value(attributes) {}
-        PerformanceResult(const taiko::PerformanceAttributes& attributes)
+        PerformanceAttributes(const taiko::PerformanceAttributes& attributes)
             : value(attributes) {}
-        PerformanceResult(const fruits::PerformanceAttributes& attributes)
+        PerformanceAttributes(const fruits::PerformanceAttributes& attributes)
             : value(attributes) {}
-        PerformanceResult(const mania::PerformanceAttributes& attributes)
+        PerformanceAttributes(const mania::PerformanceAttributes& attributes)
             : value(attributes) {}
 
         RulesetId::Value ruleset() const {
@@ -81,12 +65,121 @@ namespace pppp {
             value;
     };
 
-    /// Dispatches the request to the ruleset named by `request.difficulty`.
-    /// Rejects a null `difficulty`, `score` or `beatmap` with `INVALID_ARGUMENT`.
-    inline Status calculate_performance(const PerformanceRequest& request, PerformanceResult& out) {
-        if (!request.difficulty || !request.score || !request.beatmap)
-            return Status(StatusCode::INVALID_ARGUMENT);
+    /// Performance calculator on maps of any mode.
+    class Performance {
+    public:
+        explicit Performance(const Beatmap& map);
 
-        return ruleset(request.difficulty->ruleset()).performance(request, out);
+        Performance(const Beatmap& map, const DifficultyAttributes& attributes);
+
+        Performance& attributes(const DifficultyAttributes& attributes);
+
+        Performance& mods(const Mods& mods);
+
+        Performance& combo(int combo);
+
+        Performance& accuracy(double accuracy);
+
+        Performance& misses(int misses);
+
+        Performance& score(const ScoreInfo& score);
+
+        Status calculate(PerformanceAttributes& out) const;
+
+    private:
+        const Beatmap* beatmap;
+        DifficultyAttributes difficulty_attributes;
+        bool has_attributes;
+        Mods mod_list;
+        bool has_mods;
+        ScoreInfo score_state;
+        bool has_combo;
+        bool has_accuracy;
+        bool has_misses;
+        int combo_value;
+        double accuracy_value;
+        int misses_value;
+    };
+
+    inline Performance::Performance(const Beatmap& map)
+        : beatmap(&map),
+          difficulty_attributes(),
+          has_attributes(false),
+          mod_list(),
+          has_mods(false),
+          score_state(),
+          has_combo(false),
+          has_accuracy(false),
+          has_misses(false),
+          combo_value(0),
+          accuracy_value(0.0),
+          misses_value(0) {}
+
+    inline Performance::Performance(const Beatmap& map, const DifficultyAttributes& attributes)
+        : beatmap(&map),
+          difficulty_attributes(attributes),
+          has_attributes(true),
+          mod_list(),
+          has_mods(false),
+          score_state(),
+          has_combo(false),
+          has_accuracy(false),
+          has_misses(false),
+          combo_value(0),
+          accuracy_value(0.0),
+          misses_value(0) {}
+
+    inline Performance& Performance::attributes(const DifficultyAttributes& attributes) {
+        difficulty_attributes = attributes;
+        has_attributes = true;
+        return *this;
+    }
+
+    inline Performance& Performance::mods(const Mods& mods) {
+        mod_list = mods;
+        has_mods = true;
+        return *this;
+    }
+
+    inline Performance& Performance::combo(int combo) {
+        has_combo = true;
+        combo_value = combo;
+        return *this;
+    }
+
+    inline Performance& Performance::accuracy(double accuracy) {
+        has_accuracy = true;
+        accuracy_value = accuracy;
+        return *this;
+    }
+
+    inline Performance& Performance::misses(int misses) {
+        has_misses = true;
+        misses_value = misses;
+        return *this;
+    }
+
+    inline Performance& Performance::score(const ScoreInfo& score) {
+        score_state = score;
+        return *this;
+    }
+
+    inline Status Performance::calculate(PerformanceAttributes& out) const {
+        out = PerformanceAttributes();
+        if (!beatmap) return Status(StatusCode::INVALID_ARGUMENT);
+
+        ScoreInfo score = score_state;
+        if (has_mods) score.mods = mod_list;
+        if (has_combo) score.max_combo = combo_value;
+        if (has_accuracy) score.accuracy = accuracy_value;
+        if (has_misses) score.statistics[HIT_RESULT_MISS] = misses_value;
+
+        DifficultyAttributes attributes = difficulty_attributes;
+        if (!has_attributes) {
+            const Status status = Difficulty().mods(score.mods).calculate(*beatmap, attributes);
+            if (!status.ok()) return status;
+        }
+
+        return ruleset(attributes.ruleset()).performance(*beatmap, attributes, score, out);
     }
 } // namespace pppp

@@ -32,7 +32,7 @@ struct PpppMods {
 
 struct PpppDifficultyCalculator {
     PpppBeatmap* beatmap;
-    pppp::DifficultyRequest difficulty;
+    pppp::Difficulty difficulty;
     int ruleset_id;
     bool clock_rate_explicit;
 };
@@ -197,52 +197,27 @@ namespace {
         return false;
     }
 
+    pppp::Difficulty prepare_difficulty(const PpppDifficultyCalculator* calculator, PpppMods* mods) {
+        pppp::Difficulty difficulty = calculator->difficulty;
+        difficulty.mods(mods ? mods->mods : pppp::Mods());
+        return difficulty;
+    }
+
     void set_calculator_clock_rate(PpppDifficultyCalculator* calculator, double clock_rate) {
-        calculator->difficulty.clock_rate = clock_rate;
+        calculator->difficulty.clock_rate(clock_rate);
         calculator->clock_rate_explicit = true;
     }
 
     void clear_calculator_clock_rate(PpppDifficultyCalculator* calculator) {
-        calculator->difficulty.clock_rate = 1.0;
+        calculator->difficulty =
+            pppp::Difficulty().ruleset(static_cast<pppp::RulesetId::Value>(calculator->ruleset_id));
         calculator->clock_rate_explicit = false;
     }
 
-    bool is_rate_mod(pppp::ModId id) {
-        return id == pppp::MOD_DT || id == pppp::MOD_NC || id == pppp::MOD_HT || id == pppp::MOD_DC ||
-               id == pppp::MOD_WU || id == pppp::MOD_WD || id == pppp::MOD_AS;
-    }
-
-    void prepare_request(const PpppDifficultyCalculator* calculator, PpppMods* mods, pppp::Mods& effective,
-                         pppp::DifficultyRequest& request) {
-        request = calculator->difficulty;
-        if (mods) request.mods = &mods->mods;
-
-        if (!calculator->clock_rate_explicit) {
-            if (mods) request.clock_rate = mods->mods.clock_rate();
-            return;
-        }
-
-        if (mods && calculator->difficulty.clock_rate == mods->mods.clock_rate()) return;
-
-        if (mods) {
-            for (size_t i = 0; i < mods->mods.size(); i++)
-                if (!is_rate_mod(mods->mods[i].id)) effective.push_back(mods->mods[i]);
-        }
-
-        pppp::Mod rate;
-        pppp::mod_make(&rate, pppp::MOD_AS);
-        pppp::mod_variable_rate(rate).initial_rate = calculator->difficulty.clock_rate;
-        effective.push_back(rate);
-        request.mods = &effective;
-    }
-
     PpppErrorCode calculate_into(const PpppDifficultyCalculator* calculator, PpppMods* mods,
-                                 pppp::DifficultyResult& out) {
-        pppp::Mods effective;
-        pppp::DifficultyRequest request;
-        prepare_request(calculator, mods, effective, request);
-
-        return status_error(pppp::calculate_difficulty(request, out));
+                                 pppp::DifficultyAttributes& out) {
+        pppp::Difficulty difficulty = prepare_difficulty(calculator, mods);
+        return status_error(difficulty.calculate(calculator->beatmap->map, out));
     }
 
     template <class Calculator, class Native>
@@ -271,10 +246,8 @@ namespace {
 
         calculator->beatmap = beatmap;
         calculator->ruleset_id = expected_ruleset;
-        calculator->difficulty.beatmap = &beatmap->map;
-        calculator->difficulty.mods = 0;
-        calculator->difficulty.clock_rate = 1.0;
-        calculator->difficulty.ruleset = static_cast<pppp::RulesetId::Value>(expected_ruleset);
+        calculator->difficulty =
+            pppp::Difficulty().ruleset(static_cast<pppp::RulesetId::Value>(expected_ruleset));
         calculator->clock_rate_explicit = false;
         retain(beatmap);
         out->handle = calculator;
@@ -338,7 +311,7 @@ namespace {
         out->max_combo = attributes.max_combo;
     }
 
-    void from_native(const PpppOsuDifficultyAttributes& in, pppp::DifficultyResult& out) {
+    void from_native(const PpppOsuDifficultyAttributes& in, pppp::DifficultyAttributes& out) {
         pppp::osu::DifficultyAttributes attributes;
         attributes.star_rating = in.star_rating;
         attributes.max_combo = in.max_combo;
@@ -361,10 +334,10 @@ namespace {
         attributes.nested_score_per_object = in.nested_score_per_object;
         attributes.legacy_score_base_multiplier = in.legacy_score_base_multiplier;
         attributes.maximum_legacy_combo_score = in.maximum_legacy_combo_score;
-        out = pppp::DifficultyResult(attributes);
+        out = pppp::DifficultyAttributes(attributes);
     }
 
-    void from_native(const PpppTaikoDifficultyAttributes& in, pppp::DifficultyResult& out) {
+    void from_native(const PpppTaikoDifficultyAttributes& in, pppp::DifficultyAttributes& out) {
         pppp::taiko::DifficultyAttributes attributes;
         attributes.star_rating = in.star_rating;
         attributes.max_combo = in.max_combo;
@@ -376,21 +349,21 @@ namespace {
         attributes.mono_stamina_factor = in.mono_stamina_factor;
         attributes.consistency_factor = in.consistency_factor;
         attributes.stamina_top_strains = in.stamina_top_strains;
-        out = pppp::DifficultyResult(attributes);
+        out = pppp::DifficultyAttributes(attributes);
     }
 
-    void from_native(const PpppCatchDifficultyAttributes& in, pppp::DifficultyResult& out) {
+    void from_native(const PpppCatchDifficultyAttributes& in, pppp::DifficultyAttributes& out) {
         pppp::fruits::DifficultyAttributes attributes;
         attributes.star_rating = in.star_rating;
         attributes.max_combo = in.max_combo;
-        out = pppp::DifficultyResult(attributes);
+        out = pppp::DifficultyAttributes(attributes);
     }
 
-    void from_native(const PpppManiaDifficultyAttributes& in, pppp::DifficultyResult& out) {
+    void from_native(const PpppManiaDifficultyAttributes& in, pppp::DifficultyAttributes& out) {
         pppp::mania::DifficultyAttributes attributes;
         attributes.star_rating = in.star_rating;
         attributes.max_combo = in.max_combo;
-        out = pppp::DifficultyResult(attributes);
+        out = pppp::DifficultyAttributes(attributes);
     }
 
     void fill_optional(PpppOptionalDouble* out, const nonstd::optional<double>& value) {
@@ -480,17 +453,15 @@ namespace {
     template <class NativeDifficulty>
     PpppErrorCode prepare_difficulty(const PpppPerformanceCalculator* calculator,
                                      const PpppNativeScoreInfo* score, const NativeDifficulty* difficulty,
-                                     pppp::DifficultyResult& out) {
+                                     pppp::DifficultyAttributes& out) {
         if (difficulty) {
             from_native(*difficulty, out);
         } else {
-            pppp::DifficultyRequest request;
-            request.beatmap = &score->beatmap->map;
-            request.mods = score->mods ? &score->mods->mods : 0;
-            request.clock_rate = score->mods ? score->mods->mods.clock_rate() : 1.0;
-            request.ruleset = static_cast<pppp::RulesetId::Value>(calculator->ruleset_id);
+            pppp::Difficulty difficulty_calculator;
+            difficulty_calculator.ruleset(static_cast<pppp::RulesetId::Value>(calculator->ruleset_id));
+            if (score->mods) difficulty_calculator.mods(score->mods->mods);
 
-            const pppp::Status status = pppp::calculate_difficulty(request, out);
+            const pppp::Status status = difficulty_calculator.calculate(score->beatmap->map, out);
             if (!status.ok()) return status_error(status);
         }
 
@@ -506,25 +477,21 @@ namespace {
     template <class NativeDifficulty>
     PpppErrorCode
     calculate_performance_into(const PpppPerformanceCalculator* calculator, const PpppNativeScoreInfo* score,
-                               const NativeDifficulty* difficulty, pppp::PerformanceResult& out) {
+                               const NativeDifficulty* difficulty, pppp::PerformanceAttributes& out) {
         const PpppErrorCode checked = validate_performance(calculator, score);
         if (checked != Pppp_Success) return checked;
 
-        pppp::DifficultyResult attributes;
+        pppp::DifficultyAttributes attributes;
         const PpppErrorCode prepared = prepare_difficulty(calculator, score, difficulty, attributes);
         if (prepared != Pppp_Success) return prepared;
 
         pppp::ScoreInfo info;
         fill_score_info(info, *score);
 
-        pppp::PerformanceRequest request;
-        request.difficulty = &attributes;
-        request.score = &info;
-        request.beatmap = &score->beatmap->map;
-        request.mods = score->mods ? &score->mods->mods : 0;
-        request.clock_rate = score->mods ? score->mods->mods.clock_rate() : 1.0;
+        pppp::Performance performance(score->beatmap->map, attributes);
+        performance.score(info);
 
-        return status_error(pppp::calculate_performance(request, out));
+        return status_error(performance.calculate(out));
     }
 
     template <class Calculator, class Native>
@@ -586,12 +553,10 @@ namespace {
 
     PpppErrorCode calculate_timed_into(const PpppDifficultyCalculator* calculator, PpppMods* mods,
                                        PpppTimedResult** out) {
-        pppp::Mods effective;
-        pppp::DifficultyRequest request;
-        prepare_request(calculator, mods, effective, request);
+        pppp::Difficulty difficulty = prepare_difficulty(calculator, mods);
 
         std::vector<pppp::TimedDifficultyAttributes> entries;
-        const pppp::Status status = pppp::calculate_timed_difficulty(request, entries);
+        const pppp::Status status = difficulty.calculate_timed(calculator->beatmap->map, entries);
         if (!status.ok()) return status_error(status);
 
         PpppTimedResult* result = new (std::nothrow) PpppTimedResult;
@@ -647,12 +612,10 @@ namespace {
 
     PpppErrorCode calculate_strains_into(const PpppDifficultyCalculator* calculator, PpppMods* mods,
                                          PpppStrains** out) {
-        pppp::Mods effective;
-        pppp::DifficultyRequest request;
-        prepare_request(calculator, mods, effective, request);
+        pppp::Difficulty difficulty = prepare_difficulty(calculator, mods);
 
         pppp::Strains strains;
-        const pppp::Status status = pppp::calculate_strains(request, strains);
+        const pppp::Status status = difficulty.calculate_strains(calculator->beatmap->map, strains);
         if (!status.ok()) return status_error(status);
 
         PpppStrains* result = new (std::nothrow) PpppStrains;
@@ -1091,7 +1054,7 @@ PpppErrorCode Pppp_OsuDifficultyCalculator_Calculate(PpppOsuDifficultyCalculator
         return Pppp_InvalidArgument;
     }
 
-    pppp::DifficultyResult result;
+    pppp::DifficultyAttributes result;
     const PpppErrorCode code = calculate_into(calculator, mods, result);
     if (code != Pppp_Success) return code;
 
@@ -1115,12 +1078,9 @@ PpppErrorCode Pppp_OsuDifficultyCalculator_CalculateSummary(PpppOsuDifficultyCal
         return Pppp_InvalidArgument;
     }
 
-    pppp::Mods effective;
-    pppp::DifficultyRequest request;
-    prepare_request(calculator, mods, effective, request);
-
+    pppp::Difficulty difficulty = prepare_difficulty(calculator, mods);
     pppp::DifficultySummary summary;
-    const pppp::Status status = pppp::calculate_summary(request, summary);
+    const pppp::Status status = difficulty.calculate_summary(calculator->beatmap->map, summary);
     if (!status.ok()) return status_error(status);
 
     *stars = summary.star_rating;
@@ -1195,7 +1155,7 @@ PpppErrorCode Pppp_TaikoDifficultyCalculator_Calculate(PpppTaikoDifficultyCalcul
         return Pppp_InvalidArgument;
     }
 
-    pppp::DifficultyResult result;
+    pppp::DifficultyAttributes result;
     const PpppErrorCode code = calculate_into(calculator, mods, result);
     if (code != Pppp_Success) return code;
 
@@ -1219,12 +1179,9 @@ PpppErrorCode Pppp_TaikoDifficultyCalculator_CalculateSummary(PpppTaikoDifficult
         return Pppp_InvalidArgument;
     }
 
-    pppp::Mods effective;
-    pppp::DifficultyRequest request;
-    prepare_request(calculator, mods, effective, request);
-
+    pppp::Difficulty difficulty = prepare_difficulty(calculator, mods);
     pppp::DifficultySummary summary;
-    const pppp::Status status = pppp::calculate_summary(request, summary);
+    const pppp::Status status = difficulty.calculate_summary(calculator->beatmap->map, summary);
     if (!status.ok()) return status_error(status);
 
     *stars = summary.star_rating;
@@ -1299,7 +1256,7 @@ PpppErrorCode Pppp_CatchDifficultyCalculator_Calculate(PpppCatchDifficultyCalcul
         return Pppp_InvalidArgument;
     }
 
-    pppp::DifficultyResult result;
+    pppp::DifficultyAttributes result;
     const PpppErrorCode code = calculate_into(calculator, mods, result);
     if (code != Pppp_Success) return code;
 
@@ -1323,12 +1280,9 @@ PpppErrorCode Pppp_CatchDifficultyCalculator_CalculateSummary(PpppCatchDifficult
         return Pppp_InvalidArgument;
     }
 
-    pppp::Mods effective;
-    pppp::DifficultyRequest request;
-    prepare_request(calculator, mods, effective, request);
-
+    pppp::Difficulty difficulty = prepare_difficulty(calculator, mods);
     pppp::DifficultySummary summary;
-    const pppp::Status status = pppp::calculate_summary(request, summary);
+    const pppp::Status status = difficulty.calculate_summary(calculator->beatmap->map, summary);
     if (!status.ok()) return status_error(status);
 
     *stars = summary.star_rating;
@@ -1403,7 +1357,7 @@ PpppErrorCode Pppp_ManiaDifficultyCalculator_Calculate(PpppManiaDifficultyCalcul
         return Pppp_InvalidArgument;
     }
 
-    pppp::DifficultyResult result;
+    pppp::DifficultyAttributes result;
     const PpppErrorCode code = calculate_into(calculator, mods, result);
     if (code != Pppp_Success) return code;
 
@@ -1427,12 +1381,9 @@ PpppErrorCode Pppp_ManiaDifficultyCalculator_CalculateSummary(PpppManiaDifficult
         return Pppp_InvalidArgument;
     }
 
-    pppp::Mods effective;
-    pppp::DifficultyRequest request;
-    prepare_request(calculator, mods, effective, request);
-
+    pppp::Difficulty difficulty = prepare_difficulty(calculator, mods);
     pppp::DifficultySummary summary;
-    const pppp::Status status = pppp::calculate_summary(request, summary);
+    const pppp::Status status = difficulty.calculate_summary(calculator->beatmap->map, summary);
     if (!status.ok()) return status_error(status);
 
     *stars = summary.star_rating;
@@ -1508,7 +1459,7 @@ PpppErrorCode Pppp_OsuPerformanceCalculator_Calculate(PpppOsuPerformanceCalculat
         return Pppp_InvalidArgument;
     }
 
-    pppp::PerformanceResult result;
+    pppp::PerformanceAttributes result;
     const PpppErrorCode code = calculate_performance_into(calculator, score, difficulty, result);
     if (code != Pppp_Success) return code;
 
@@ -1539,7 +1490,7 @@ PpppErrorCode Pppp_TaikoPerformanceCalculator_Calculate(PpppTaikoPerformanceCalc
         return Pppp_InvalidArgument;
     }
 
-    pppp::PerformanceResult result;
+    pppp::PerformanceAttributes result;
     const PpppErrorCode code = calculate_performance_into(calculator, score, difficulty, result);
     if (code != Pppp_Success) return code;
 
@@ -1572,7 +1523,7 @@ PpppErrorCode Pppp_CatchPerformanceCalculator_Calculate(PpppCatchPerformanceCalc
         return Pppp_InvalidArgument;
     }
 
-    pppp::PerformanceResult result;
+    pppp::PerformanceAttributes result;
     const PpppErrorCode code = calculate_performance_into(calculator, score, difficulty, result);
     if (code != Pppp_Success) return code;
 
@@ -1605,7 +1556,7 @@ PpppErrorCode Pppp_ManiaPerformanceCalculator_Calculate(PpppManiaPerformanceCalc
         return Pppp_InvalidArgument;
     }
 
-    pppp::PerformanceResult result;
+    pppp::PerformanceAttributes result;
     const PpppErrorCode code = calculate_performance_into(calculator, score, difficulty, result);
     if (code != Pppp_Success) return code;
 
@@ -1976,62 +1927,72 @@ PpppErrorCode Pppp_Beatmap_GetDefaultManiaKeyCount(PpppBeatmap* beatmap, PpppInt
     return Pppp_Success;
 }
 
-PpppErrorCode Pppp_Beatmap_CalculateOsuVisibilityStarRatings(PpppBeatmap* beatmap, PpppUint32 base_mods,
-                                                             double* stars) {
+PpppErrorCode
+Pppp_OsuDifficultyCalculator_CalculateVisibilityStarRatings(PpppOsuDifficultyCalculator* calculator,
+                                                            PpppUint32 base_mods, double* stars) {
     clear_error();
 
-    if (!beatmap || !stars) {
-        set_error("a beatmap and an output buffer are required");
+    if (!calculator || !calculator->beatmap || !stars) {
+        set_error("a calculator and an output buffer are required");
         return Pppp_InvalidArgument;
     }
 
     return status_error(
-        pppp::osu::internal::calculate_visibility_star_ratings(stars, beatmap->map, base_mods));
+        pppp::osu::internal::calculate_visibility_star_ratings(stars, calculator->beatmap->map, base_mods));
 }
 
-PpppErrorCode Pppp_Beatmap_CalculateManiaRateStarRatings(PpppBeatmap* beatmap, PpppUint32 key_mod,
-                                                         double* stars) {
+PpppErrorCode
+Pppp_OsuDifficultyCalculator_CalculateRateVisibilityStarRatings(PpppOsuDifficultyCalculator* calculator,
+                                                                PpppUint32 difficulty_mod, double* stars) {
     clear_error();
 
-    if (!beatmap || !stars) {
-        set_error("a beatmap and an output buffer are required");
+    if (!calculator || !calculator->beatmap || !stars) {
+        set_error("a calculator and an output buffer are required");
         return Pppp_InvalidArgument;
     }
 
-    return status_error(pppp::mania::internal::calculate_rate_star_ratings(stars, beatmap->map, key_mod));
+    return status_error(pppp::osu::internal::calculate_rate_visibility_star_ratings(
+        stars, calculator->beatmap->map, difficulty_mod));
 }
 
-PpppErrorCode Pppp_Beatmap_CalculateTaikoModGroupStarRatings(PpppBeatmap* beatmap, double* stars) {
+PpppErrorCode
+Pppp_ManiaDifficultyCalculator_CalculateRateStarRatings(PpppManiaDifficultyCalculator* calculator,
+                                                        PpppUint32 key_mod, double* stars) {
     clear_error();
 
-    if (!beatmap || !stars) {
-        set_error("a beatmap and an output buffer are required");
-        return Pppp_InvalidArgument;
-    }
-
-    return status_error(pppp::taiko::internal::calculate_mod_group_star_ratings(stars, beatmap->map));
-}
-
-PpppErrorCode Pppp_Beatmap_CalculateCatchModGroupStarRatings(PpppBeatmap* beatmap, double* stars) {
-    clear_error();
-
-    if (!beatmap || !stars) {
-        set_error("a beatmap and an output buffer are required");
-        return Pppp_InvalidArgument;
-    }
-
-    return status_error(pppp::fruits::internal::calculate_mod_group_star_ratings(stars, beatmap->map));
-}
-
-PpppErrorCode Pppp_Beatmap_CalculateOsuRateVisibilityStarRatings(PpppBeatmap* beatmap,
-                                                                 PpppUint32 difficulty_mod, double* stars) {
-    clear_error();
-
-    if (!beatmap || !stars) {
-        set_error("a beatmap and an output buffer are required");
+    if (!calculator || !calculator->beatmap || !stars) {
+        set_error("a calculator and an output buffer are required");
         return Pppp_InvalidArgument;
     }
 
     return status_error(
-        pppp::osu::internal::calculate_rate_visibility_star_ratings(stars, beatmap->map, difficulty_mod));
+        pppp::mania::internal::calculate_rate_star_ratings(stars, calculator->beatmap->map, key_mod));
+}
+
+PpppErrorCode
+Pppp_TaikoDifficultyCalculator_CalculateModGroupStarRatings(PpppTaikoDifficultyCalculator* calculator,
+                                                            double* stars) {
+    clear_error();
+
+    if (!calculator || !calculator->beatmap || !stars) {
+        set_error("a calculator and an output buffer are required");
+        return Pppp_InvalidArgument;
+    }
+
+    return status_error(
+        pppp::taiko::internal::calculate_mod_group_star_ratings(stars, calculator->beatmap->map));
+}
+
+PpppErrorCode
+Pppp_CatchDifficultyCalculator_CalculateModGroupStarRatings(PpppCatchDifficultyCalculator* calculator,
+                                                            double* stars) {
+    clear_error();
+
+    if (!calculator || !calculator->beatmap || !stars) {
+        set_error("a calculator and an output buffer are required");
+        return Pppp_InvalidArgument;
+    }
+
+    return status_error(
+        pppp::fruits::internal::calculate_mod_group_star_ratings(stars, calculator->beatmap->map));
 }

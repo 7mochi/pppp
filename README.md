@@ -37,13 +37,11 @@ if (!mods.parse("HDDT").ok()) return 1;                 // "DT:speed_change=1.4"
 // pppp::Mods::from_legacy(bits, pppp::RulesetId::OSU) for osu!stable's bitmask
 // mods.push_back(pppp::MOD_HD) for a single mod
 
-pppp::DifficultyRequest difficulty_request;
-difficulty_request.beatmap = &beatmap;
-difficulty_request.mods = &mods;
-difficulty_request.ruleset = static_cast<pppp::RulesetId::Value>(beatmap.mode);
+pppp::Difficulty difficulty;
+difficulty.mods(mods).ruleset(static_cast<pppp::RulesetId::Value>(beatmap.mode));
 
-pppp::DifficultyResult diff_attrs;
-if (!pppp::calculate_difficulty(difficulty_request, diff_attrs).ok()) return 1;
+pppp::DifficultyAttributes diff_attrs;
+if (!difficulty.calculate(beatmap, diff_attrs).ok()) return 1;
 if (const pppp::osu::DifficultyAttributes* osu = diff_attrs.osu()) printf("aim %.2f\n", osu->aim_difficulty);
 
 pppp::ScoreInfo score;
@@ -53,14 +51,11 @@ score.statistics[pppp::HIT_RESULT_OK] = 1;
 score.max_combo = diff_attrs.max_combo();
 score.accuracy = 0.9994;
 
-pppp::PerformanceRequest performance_request;
-performance_request.beatmap = &beatmap;
-performance_request.difficulty = &diff_attrs;
-performance_request.mods = &mods;
-performance_request.score = &score;
+pppp::Performance performance(beatmap, diff_attrs);
+performance.mods(mods).score(score);
 
-pppp::PerformanceResult pp_attrs;
-if (!pppp::calculate_performance(performance_request, pp_attrs).ok()) return 1;
+pppp::PerformanceAttributes pp_attrs;
+if (!performance.calculate(pp_attrs).ok()) return 1;
 
 printf("%.2f* %.2fpp\n", diff_attrs.star_rating(), pp_attrs.total());
 

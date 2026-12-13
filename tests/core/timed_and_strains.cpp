@@ -12,39 +12,26 @@
 namespace pppp { namespace test {
     TEST_CASE("an empty beatmap has default attributes") {
         const pppp::Beatmap empty;
-        const pppp::DifficultyResult attributes = pppp::test::calculate(pppp::RulesetId::OSU, empty);
+        const pppp::DifficultyAttributes attributes = pppp::test::calculate(pppp::RulesetId::OSU, empty);
 
         REQUIRE_UNARY(attributes.osu() != 0);
         CHECK(attributes.star_rating() == 0.0);
         CHECK(attributes.osu()->slider_factor == 0.0);
     }
 
-    TEST_CASE("every ruleset rejects a null beatmap") {
-        const pppp::RulesetId::Value rulesets[] = {pppp::RulesetId::OSU, pppp::RulesetId::TAIKO,
-                                                   pppp::RulesetId::FRUITS, pppp::RulesetId::MANIA};
-
-        for (size_t i = 0; i < sizeof(rulesets) / sizeof(rulesets[0]); i++) {
-            pppp::DifficultyRequest request;
-            request.ruleset = rulesets[i];
-            pppp::DifficultyResult result;
-            CHECK(pppp::calculate_difficulty(request, result).code() == pppp::StatusCode::INVALID_ARGUMENT);
-        }
-    }
-
     TEST_CASE("the facade reports a calculation that could not run") {
         pppp::Beatmap beatmap;
         pppp::test::load(beatmap, PPPP_TEST_RESOURCES "/shared/2785319.osu");
 
-        pppp::DifficultyRequest request;
-        request.beatmap = &beatmap;
-        request.ruleset = static_cast<pppp::RulesetId::Value>(4);
+        pppp::Difficulty calculator;
+        calculator.ruleset(static_cast<pppp::RulesetId::Value>(4));
 
-        pppp::DifficultyResult attributes;
+        pppp::DifficultyAttributes attributes;
         std::vector<pppp::TimedDifficultyAttributes> timed;
         pppp::Strains strains;
-        CHECK(pppp::calculate_difficulty(request, attributes).code() == pppp::StatusCode::INVALID_ARGUMENT);
-        CHECK(pppp::calculate_timed_difficulty(request, timed).code() == pppp::StatusCode::INVALID_ARGUMENT);
-        CHECK(pppp::calculate_strains(request, strains).code() == pppp::StatusCode::INVALID_ARGUMENT);
+        CHECK(calculator.calculate(beatmap, attributes).code() == pppp::StatusCode::INVALID_ARGUMENT);
+        CHECK(calculator.calculate_timed(beatmap, timed).code() == pppp::StatusCode::INVALID_ARGUMENT);
+        CHECK(calculator.calculate_strains(beatmap, strains).code() == pppp::StatusCode::INVALID_ARGUMENT);
     }
 
     struct TimedRow {

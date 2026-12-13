@@ -8,7 +8,7 @@
 #include <string>
 
 namespace pppp { namespace test {
-    pppp::DifficultyResult calculate(const char* map, pppp::RulesetId::Value ruleset, const char* mods) {
+    pppp::DifficultyAttributes calculate(const char* map, pppp::RulesetId::Value ruleset, const char* mods) {
         const std::string path = std::string(PPPP_TEST_RESOURCES) + "/" + map;
 
         pppp::Beatmap beatmap;
@@ -29,7 +29,8 @@ namespace pppp { namespace test {
             const char* mods = row.text("mods");
             INFO(name << " " << map << " " << mods);
 
-            const pppp::DifficultyResult attributes = pppp::test::calculate(map, pppp::RulesetId::OSU, mods);
+            const pppp::DifficultyAttributes attributes =
+                pppp::test::calculate(map, pppp::RulesetId::OSU, mods);
 
             const pppp::osu::DifficultyAttributes* a = attributes.osu();
             REQUIRE_UNARY(a != 0);
@@ -80,7 +81,7 @@ namespace pppp { namespace test {
             const char* mods = row.text("mods");
             INFO(name << " " << map << " " << mods);
 
-            const pppp::DifficultyResult attributes =
+            const pppp::DifficultyAttributes attributes =
                 pppp::test::calculate(map, pppp::RulesetId::TAIKO, mods);
 
             const pppp::taiko::DifficultyAttributes* a = attributes.taiko();
@@ -119,7 +120,7 @@ namespace pppp { namespace test {
             const char* mods = row.text("mods");
             INFO(name << " " << map << " " << mods);
 
-            const pppp::DifficultyResult attributes =
+            const pppp::DifficultyAttributes attributes =
                 pppp::test::calculate(map, pppp::RulesetId::FRUITS, mods);
 
             const pppp::fruits::DifficultyAttributes* a = attributes.fruits();
@@ -142,7 +143,7 @@ namespace pppp { namespace test {
             const char* mods = row.text("mods");
             INFO(name << " " << map << " " << mods);
 
-            const pppp::DifficultyResult attributes =
+            const pppp::DifficultyAttributes attributes =
                 pppp::test::calculate(map, pppp::RulesetId::MANIA, mods);
 
             const pppp::mania::DifficultyAttributes* a = attributes.mania();

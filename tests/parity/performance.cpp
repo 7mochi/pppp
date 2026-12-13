@@ -9,19 +9,19 @@
 #include <string>
 
 namespace pppp { namespace test {
-    pppp::DifficultyResult difficulty(const char* map, pppp::RulesetId::Value ruleset, const char* mods) {
+    pppp::DifficultyAttributes difficulty(const char* map, pppp::RulesetId::Value ruleset, const char* mods) {
         pppp::Beatmap beatmap;
         pppp::test::load(beatmap, map);
 
         return pppp::test::calculate(ruleset, beatmap, pppp::test::parse_mods(mods));
     }
 
-    pppp::PerformanceResult performance(const char* map, pppp::RulesetId::Value ruleset, const char* mods,
-                                        const pppp::ScoreInfo& score) {
+    pppp::PerformanceAttributes performance(const char* map, pppp::RulesetId::Value ruleset, const char* mods,
+                                            const pppp::ScoreInfo& score) {
         pppp::Beatmap beatmap;
         pppp::test::load(beatmap, map);
 
-        const pppp::DifficultyResult attributes = difficulty(map, ruleset, mods);
+        const pppp::DifficultyAttributes attributes = difficulty(map, ruleset, mods);
         return pppp::test::calculate(attributes, beatmap, score, pppp::test::parse_mods(mods));
     }
 
@@ -49,7 +49,7 @@ namespace pppp { namespace test {
             score.statistics[pppp::HIT_RESULT_OK] = given.integer("ok");
             score.statistics[pppp::HIT_RESULT_MEH] = given.integer("meh");
             score.statistics[pppp::HIT_RESULT_MISS] = given.integer("miss");
-            const pppp::DifficultyResult attributes =
+            const pppp::DifficultyAttributes attributes =
                 pppp::test::difficulty(path.c_str(), pppp::RulesetId::OSU, mods);
             const pppp::osu::DifficultyAttributes* attrs = attributes.osu();
             REQUIRE_UNARY(attrs != 0);
@@ -63,7 +63,7 @@ namespace pppp { namespace test {
             if (given.integer("legacy_total_score") != 0)
                 score.legacy_total_score = given.integer("legacy_total_score");
 
-            const pppp::PerformanceResult result =
+            const pppp::PerformanceAttributes result =
                 pppp::test::performance(path.c_str(), pppp::RulesetId::OSU, mods, score);
             const pppp::osu::PerformanceAttributes* pp = result.osu();
             REQUIRE_UNARY(pp != 0);
@@ -115,7 +115,7 @@ namespace pppp { namespace test {
             score.statistics[pppp::HIT_RESULT_GREAT] = great;
             score.statistics[pppp::HIT_RESULT_OK] = ok;
             score.statistics[pppp::HIT_RESULT_MISS] = miss;
-            const pppp::DifficultyResult attributes =
+            const pppp::DifficultyAttributes attributes =
                 pppp::test::difficulty(path.c_str(), pppp::RulesetId::TAIKO, mods);
             const pppp::taiko::DifficultyAttributes* attrs = attributes.taiko();
             REQUIRE_UNARY(attrs != 0);
@@ -124,7 +124,7 @@ namespace pppp { namespace test {
             // Taiko accuracy comes from the judgements, not the table.
             score.accuracy = (great * 300.0 + ok * 150.0) / ((great + ok + miss) * 300.0);
 
-            const pppp::PerformanceResult result =
+            const pppp::PerformanceAttributes result =
                 pppp::test::performance(path.c_str(), pppp::RulesetId::TAIKO, mods, score);
             const pppp::taiko::PerformanceAttributes* pp = result.taiko();
             REQUIRE_UNARY(pp != 0);
@@ -166,7 +166,7 @@ namespace pppp { namespace test {
             score.statistics[pppp::HIT_RESULT_SMALL_TICK_HIT] = tiny_droplets;
             score.statistics[pppp::HIT_RESULT_SMALL_TICK_MISS] = tiny_misses;
             score.statistics[pppp::HIT_RESULT_MISS] = miss;
-            const pppp::DifficultyResult attributes =
+            const pppp::DifficultyAttributes attributes =
                 pppp::test::difficulty(path.c_str(), pppp::RulesetId::FRUITS, mods);
             const pppp::fruits::DifficultyAttributes* attrs = attributes.fruits();
             REQUIRE_UNARY(attrs != 0);
@@ -174,7 +174,7 @@ namespace pppp { namespace test {
             score.accuracy = static_cast<double>(fruits + droplets + tiny_droplets) /
                              (fruits + droplets + tiny_droplets + tiny_misses + miss);
 
-            const pppp::PerformanceResult result =
+            const pppp::PerformanceAttributes result =
                 pppp::test::performance(path.c_str(), pppp::RulesetId::FRUITS, mods, score);
             const pppp::fruits::PerformanceAttributes* pp = result.fruits();
             REQUIRE_UNARY(pp != 0);
@@ -211,7 +211,7 @@ namespace pppp { namespace test {
             score.statistics[pppp::HIT_RESULT_OK] = ok;
             score.statistics[pppp::HIT_RESULT_MEH] = meh;
             score.statistics[pppp::HIT_RESULT_MISS] = miss;
-            const pppp::DifficultyResult attributes =
+            const pppp::DifficultyAttributes attributes =
                 pppp::test::difficulty(path.c_str(), pppp::RulesetId::MANIA, mods);
             const pppp::mania::DifficultyAttributes* attrs = attributes.mania();
             REQUIRE_UNARY(attrs != 0);
@@ -219,7 +219,7 @@ namespace pppp { namespace test {
             score.accuracy = (perfect * 305.0 + great * 300.0 + good * 200.0 + ok * 100.0 + meh * 50.0) /
                              ((perfect + great + good + ok + meh + miss) * 305.0);
 
-            const pppp::PerformanceResult result =
+            const pppp::PerformanceAttributes result =
                 pppp::test::performance(path.c_str(), pppp::RulesetId::MANIA, mods, score);
             const pppp::mania::PerformanceAttributes* pp = result.mania();
             REQUIRE_UNARY(pp != 0);

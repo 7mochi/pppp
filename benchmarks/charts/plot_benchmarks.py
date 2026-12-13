@@ -46,9 +46,9 @@ OPERATION_TITLES = {
 }
 OPERATION_METHODS = {
     "parse": "pp++ Beatmap::load_buffer | rosu-pp Beatmap::from_bytes | osu Decoder.Decode",
-    "difficulty": "pp++ calculate_difficulty | rosu-pp Difficulty::calculate | osu DifficultyCalculator.Calculate",
-    "performance": "pp++ calculate_performance | rosu-pp Performance::calculate | osu PerformanceCalculator.Calculate",
-    "summary": "pp++ calculate_summary (stars + max combo) | rosu-pp Difficulty::calculate (stars + max combo)\nosu DifficultyCalculator.Calculate (stars + max combo)",
+    "difficulty": "pp++ Difficulty::calculate | rosu-pp Difficulty::calculate | osu DifficultyCalculator.Calculate",
+    "performance": "pp++ Performance::calculate | rosu-pp Performance::calculate | osu PerformanceCalculator.Calculate",
+    "summary": "pp++ Difficulty::calculate_summary (stars + max combo) | rosu-pp Difficulty::calculate (stars + max combo)\nosu DifficultyCalculator.Calculate (stars + max combo)",
 }
 
 

@@ -10,7 +10,7 @@ from enum import IntEnum
 from pppp._ctypes import _native
 from pppp._ctypes._native import struct_PpppNativeBeatmap as PpppNativeBeatmap
 from pppp.errors import ParseError
-from pppp.native import check_status, read_star_ratings, read_string
+from pppp.native import check_status, read_string
 
 
 class Client(IntEnum):
@@ -142,56 +142,6 @@ class Beatmap:
             approach_rate=float(native.approach_rate),
             slider_multiplier=float(native.slider_multiplier),
             slider_tick_rate=float(native.slider_tick_rate),
-        )
-
-    def calculate_osu_visibility_star_ratings(self, base_mods: int = 0) -> list[float]:
-        """Return NM, HD, FL and HDFL star ratings."""
-        native = self.ensure_open()
-        return read_star_ratings(
-            _native.Pppp_Beatmap_CalculateOsuVisibilityStarRatings,
-            native.handle,
-            4,
-            int(base_mods),
-        )
-
-    def calculate_osu_rate_visibility_star_ratings(
-        self, difficulty_mod: int = 0
-    ) -> list[float]:
-        """Return NM/HD/FL/HDFL star ratings for NM, DT and HT."""
-        native = self.ensure_open()
-        return read_star_ratings(
-            _native.Pppp_Beatmap_CalculateOsuRateVisibilityStarRatings,
-            native.handle,
-            12,
-            int(difficulty_mod),
-        )
-
-    def calculate_mania_rate_star_ratings(self, key_mod: int = 0) -> list[float]:
-        """Return NM, DT and HT star ratings for a mania key mod."""
-        native = self.ensure_open()
-        return read_star_ratings(
-            _native.Pppp_Beatmap_CalculateManiaRateStarRatings,
-            native.handle,
-            3,
-            int(key_mod),
-        )
-
-    def calculate_taiko_mod_group_star_ratings(self) -> list[float]:
-        """Return the 3×3 NM/EZ/HR and NM/DT/HT star ratings."""
-        native = self.ensure_open()
-        return read_star_ratings(
-            _native.Pppp_Beatmap_CalculateTaikoModGroupStarRatings,
-            native.handle,
-            9,
-        )
-
-    def calculate_catch_mod_group_star_ratings(self) -> list[float]:
-        """Return the 3×3 NM/EZ/HR and NM/DT/HT star ratings."""
-        native = self.ensure_open()
-        return read_star_ratings(
-            _native.Pppp_Beatmap_CalculateCatchModGroupStarRatings,
-            native.handle,
-            9,
         )
 
     @property

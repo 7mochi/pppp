@@ -18,7 +18,7 @@ from pppp.attributes import (
 from pppp.attributes import TimedDifficultyAttributes
 from pppp.beatmap import Beatmap, require
 from pppp.errors import Error
-from pppp.native import check_status, read_doubles
+from pppp.native import check_status, read_doubles, read_star_ratings
 from pppp.ruleset import Ruleset
 from pppp.strains import CatchStrains, ManiaStrains, OsuStrains, Strains, TaikoStrains
 
@@ -137,6 +137,91 @@ class Difficulty:
                     )
                 finally:
                     destroy(calculator.handle)
+        finally:
+            _native.Pppp_Ruleset_Destroy(native_ruleset.handle)
+
+    def calculate_osu_visibility_star_ratings(
+        self, beatmap: Beatmap, base_mods: int = 0
+    ) -> list[float]:
+        """Calculate NM, HD, FL and HDFL star ratings."""
+        return self._calculate_star_ratings(
+            beatmap,
+            int(Ruleset.OSU),
+            4,
+            _native.Pppp_OsuDifficultyCalculator_CalculateVisibilityStarRatings,
+            int(base_mods),
+        )
+
+    def calculate_osu_rate_visibility_star_ratings(
+        self, beatmap: Beatmap, difficulty_mod: int = 0
+    ) -> list[float]:
+        """Calculate NM/HD/FL/HDFL star ratings for NM, DT and HT."""
+        return self._calculate_star_ratings(
+            beatmap,
+            int(Ruleset.OSU),
+            12,
+            _native.Pppp_OsuDifficultyCalculator_CalculateRateVisibilityStarRatings,
+            int(difficulty_mod),
+        )
+
+    def calculate_mania_rate_star_ratings(
+        self, beatmap: Beatmap, key_mod: int = 0
+    ) -> list[float]:
+        """Calculate NM, DT and HT star ratings for a mania key mod."""
+        return self._calculate_star_ratings(
+            beatmap,
+            int(Ruleset.MANIA),
+            3,
+            _native.Pppp_ManiaDifficultyCalculator_CalculateRateStarRatings,
+            int(key_mod),
+        )
+
+    def calculate_taiko_mod_group_star_ratings(self, beatmap: Beatmap) -> list[float]:
+        """Calculate the 3x3 NM/EZ/HR and NM/DT/HT star ratings."""
+        return self._calculate_star_ratings(
+            beatmap,
+            int(Ruleset.TAIKO),
+            9,
+            _native.Pppp_TaikoDifficultyCalculator_CalculateModGroupStarRatings,
+        )
+
+    def calculate_catch_mod_group_star_ratings(self, beatmap: Beatmap) -> list[float]:
+        """Calculate the 3x3 NM/EZ/HR and NM/DT/HT star ratings."""
+        return self._calculate_star_ratings(
+            beatmap,
+            int(Ruleset.CATCH),
+            9,
+            _native.Pppp_CatchDifficultyCalculator_CalculateModGroupStarRatings,
+        )
+
+    def _calculate_star_ratings(
+        self,
+        beatmap: Beatmap,
+        ruleset: int,
+        size: int,
+        function: Any,
+        *args: object,
+    ) -> list[float]:
+        beatmap = require(beatmap)
+        native_ruleset = _native.PpppNativeRuleset()
+        check_status(
+            _native.Pppp_Ruleset_CreateFromId(ruleset, ctypes.byref(native_ruleset))
+        )
+
+        calculator_type, create, _calculate, destroy = _calculator(ruleset)[:4]
+        calculator = calculator_type()
+        try:
+            check_status(
+                create(
+                    native_ruleset.handle,
+                    beatmap.ensure_open().handle,
+                    ctypes.byref(calculator),
+                )
+            )
+            try:
+                return read_star_ratings(function, calculator.handle, size, *args)
+            finally:
+                destroy(calculator.handle)
         finally:
             _native.Pppp_Ruleset_Destroy(native_ruleset.handle)
 

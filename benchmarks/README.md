@@ -11,7 +11,7 @@ This folder compares pp++ with [rosu-pp](https://github.com/MaxOhn/rosu-pp) and 
 | `performance` | Calculates performance for the score in `cases.json`. |
 | `summary` | Returns the star rating and maximum combo. |
 
-The star rating tests are `osu_visibility`, `osu_rate_visibility`, `mania_rate`, `taiko_mod_group` and `catch_mod_group`. pp++ has a method that returns all ratings together, rosu-pp and osu must calculate each mod combination separately.
+The star rating tests are `osu_visibility`, `osu_rate_visibility`, `mania_rate`, `taiko_mod_group` and `catch_mod_group`. pp++ exposes these as `Difficulty` methods that return all ratings together; rosu-pp and osu must calculate each mod combination separately.
 
 ## Maps
 

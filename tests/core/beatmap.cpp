@@ -180,7 +180,7 @@ namespace pppp { namespace test {
         pppp::Beatmap beatmap;
 
         pppp::test::load_empty(beatmap);
-        const pppp::DifficultyResult attributes = pppp::test::calculate(pppp::RulesetId::OSU, beatmap);
+        const pppp::DifficultyAttributes attributes = pppp::test::calculate(pppp::RulesetId::OSU, beatmap);
 
         REQUIRE_UNARY(attributes.osu() != 0);
     }
@@ -189,7 +189,7 @@ namespace pppp { namespace test {
         pppp::Beatmap beatmap;
 
         pppp::test::load_empty(beatmap);
-        const pppp::DifficultyResult attributes = pppp::test::calculate(pppp::RulesetId::TAIKO, beatmap);
+        const pppp::DifficultyAttributes attributes = pppp::test::calculate(pppp::RulesetId::TAIKO, beatmap);
 
         REQUIRE_UNARY(attributes.taiko() != 0);
     }
@@ -198,7 +198,7 @@ namespace pppp { namespace test {
         pppp::Beatmap beatmap;
 
         pppp::test::load_empty(beatmap);
-        const pppp::DifficultyResult attributes = pppp::test::calculate(pppp::RulesetId::FRUITS, beatmap);
+        const pppp::DifficultyAttributes attributes = pppp::test::calculate(pppp::RulesetId::FRUITS, beatmap);
 
         REQUIRE_UNARY(attributes.fruits() != 0);
     }
@@ -207,7 +207,7 @@ namespace pppp { namespace test {
         pppp::Beatmap beatmap;
 
         pppp::test::load_empty(beatmap);
-        const pppp::DifficultyResult attributes = pppp::test::calculate(pppp::RulesetId::MANIA, beatmap);
+        const pppp::DifficultyAttributes attributes = pppp::test::calculate(pppp::RulesetId::MANIA, beatmap);
 
         REQUIRE_UNARY(attributes.mania() != 0);
     }

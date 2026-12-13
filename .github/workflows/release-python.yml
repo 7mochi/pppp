@@ -19,7 +19,6 @@ jobs:
     steps:
       - uses: actions/checkout@v7.0.1
         with:
-          fetch-depth: 0
           persist-credentials: false
 
       - name: Check version
@@ -86,10 +85,16 @@ jobs:
           retention-days: 3
           compression-level: 0
 
-  sdist:
-    name: Build source
-    needs: verify-tag
+  publish:
+    name: Publish
+    needs: [wheels]
     runs-on: ubuntu-24.04
+    environment:
+      name: pypi
+      url: https://pypi.org/p/pppp-py
+    permissions:
+      contents: read
+      id-token: write
     steps:
       - uses: actions/checkout@v7.0.1
         with:
@@ -99,84 +104,18 @@ jobs:
         with:
           python-version: "3.14"
 
-      - run: python -m pip install build
-
-      - run: python -m build --sdist
-
-      - uses: actions/upload-artifact@v7.0.2
-        with:
-          name: pppp-sdist
-          path: dist/*.tar.gz
-          if-no-files-found: error
-          retention-days: 3
-
-  publish:
-    name: Publish
-    needs: [wheels, sdist]
-    runs-on: ubuntu-24.04
-    environment:
-      name: pypi
-      url: https://pypi.org/p/pppp-py
-    permissions:
-      contents: write
-      id-token: write
-    steps:
-      - uses: actions/checkout@v7.0.1
-        with:
-          fetch-depth: 0
-          persist-credentials: false
-
       - uses: actions/download-artifact@v8.0.2
         with:
-          pattern: pppp-*
+          pattern: pppp-wheel-*
           path: dist
           merge-multiple: true
+
+      - name: Build source
+        run: |
+          python -m pip install build
+          python -m build --sdist
 
       - uses: pypa/gh-action-pypi-publish@v1.14.3
         with:
           packages-dir: dist
           skip-existing: true
-
-      - name: Create release
-        env:
-          GH_TOKEN: ${{ github.token }}
-          RELEASE_TAG: ${{ github.ref_name }}
-        run: |
-          set -eu
-          version="${RELEASE_TAG#py-v}"
-          previous="$(
-            git tag --list 'py-v*' --sort=-version:refname \
-              | grep -v "^${RELEASE_TAG}$" \
-              | head -1 || true
-          )"
-
-          if ! gh release view "$RELEASE_TAG" \
-            --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
-            args=(
-              --draft
-              --verify-tag
-              --generate-notes
-              --latest=false
-              --title "Python v${version}"
-              --repo "$GITHUB_REPOSITORY"
-            )
-
-            if [ -n "$previous" ]; then
-              args+=(--notes-start-tag "$previous")
-            fi
-            gh release create "$RELEASE_TAG" "${args[@]}"
-          fi
-
-          gh release upload "$RELEASE_TAG" dist/* \
-            --clobber \
-            --repo "$GITHUB_REPOSITORY"
-
-      - name: Publish
-        env:
-          GH_TOKEN: ${{ github.token }}
-          RELEASE_TAG: ${{ github.ref_name }}
-        run: |
-          gh release edit "$RELEASE_TAG" \
-            --draft=false \
-            --latest=false \
-            --repo "$GITHUB_REPOSITORY"

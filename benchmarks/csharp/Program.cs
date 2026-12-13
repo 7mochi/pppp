@@ -6,7 +6,9 @@ using System.Text.Json;
 using System.Text.Json.Serialization;
 using BenchmarkDotNet.Attributes;
 using BenchmarkDotNet.Configs;
+using BenchmarkDotNet.Jobs;
 using BenchmarkDotNet.Running;
+using Perfolizer.Horology;
 using osu.Game.Beatmaps;
 using osu.Game.Beatmaps.Formats;
 using osu.Game.Database;
@@ -34,10 +36,24 @@ internal static class Program
             return 0;
         }
 
+        var config = DefaultConfig.Instance
+            .WithOption(ConfigOptions.DisableOptimizationsValidator, true)
+            .AddJob(Job.Default
+                .WithWarmupCount(EnvInt("PPPP_BENCH_WARMUP_COUNT", 1))
+                .WithIterationCount(EnvInt("PPPP_BENCH_ITERATION_COUNT", 1))
+                .WithMinIterationTime(TimeInterval.FromMilliseconds(
+                    EnvInt("PPPP_BENCH_ITERATION_TIME_MS", 20))));
+
         BenchmarkSwitcher
             .FromAssembly(typeof(Program).Assembly)
-            .Run(args, DefaultConfig.Instance.WithOption(ConfigOptions.DisableOptimizationsValidator, true));
+            .Run(args, config);
         return 0;
+    }
+
+    private static int EnvInt(string name, int fallback)
+    {
+        string value = Environment.GetEnvironmentVariable(name);
+        return int.TryParse(value, out int parsed) ? parsed : fallback;
     }
 }
 
@@ -292,8 +308,6 @@ internal static class Runner
     }
 }
 
-[SimpleJob(warmupCount: 1, iterationCount: 1)]
-[MinIterationTime(20)]
 [JsonExporterAttribute.Full]
 public class BenchmarkBeatmapParsing
 {
@@ -311,8 +325,6 @@ public class BenchmarkBeatmapParsing
     public Beatmap Parse() => Runner.decode(bytes);
 }
 
-[SimpleJob(warmupCount: 1, iterationCount: 1)]
-[MinIterationTime(20)]
 [JsonExporterAttribute.Full]
 public class BenchmarkDifficultyCalculation
 {
@@ -337,8 +349,6 @@ public class BenchmarkDifficultyCalculation
     public DifficultyAttributes Difficulty() => Runner.calculate_difficulty(benchmark_case, map, mods);
 }
 
-[SimpleJob(warmupCount: 1, iterationCount: 1)]
-[MinIterationTime(20)]
 [JsonExporterAttribute.Full]
 public class BenchmarkPerformanceCalculation
 {
@@ -368,8 +378,6 @@ public class BenchmarkPerformanceCalculation
         Runner.calculate_performance(benchmark_case, map, mods, difficulty, score);
 }
 
-[SimpleJob(warmupCount: 1, iterationCount: 1)]
-[MinIterationTime(20)]
 [JsonExporterAttribute.Full]
 public class BenchmarkSummaryCalculation
 {
@@ -391,8 +399,6 @@ public class BenchmarkSummaryCalculation
     public double Summary() => Runner.calculate_summary(calculator);
 }
 
-[SimpleJob(warmupCount: 1, iterationCount: 1)]
-[MinIterationTime(20)]
 [JsonExporterAttribute.Full]
 public class BenchmarkOsuStarRatings
 {
@@ -425,8 +431,6 @@ public class BenchmarkOsuStarRatings
     [Benchmark] public double RateVisibility() => Runner.calculate_stars(calculator, rateVisibility);
 }
 
-[SimpleJob(warmupCount: 1, iterationCount: 1)]
-[MinIterationTime(20)]
 [JsonExporterAttribute.Full]
 public class BenchmarkManiaStarRatings
 {
@@ -452,8 +456,6 @@ public class BenchmarkManiaStarRatings
     [Benchmark] public double Rates() => Runner.calculate_stars(calculator, rates);
 }
 
-[SimpleJob(warmupCount: 1, iterationCount: 1)]
-[MinIterationTime(20)]
 [JsonExporterAttribute.Full]
 public class BenchmarkTaikoStarRatings
 {
@@ -482,8 +484,6 @@ public class BenchmarkTaikoStarRatings
     [Benchmark] public double ModGroups() => Runner.calculate_stars(calculator, groups);
 }
 
-[SimpleJob(warmupCount: 1, iterationCount: 1)]
-[MinIterationTime(20)]
 [JsonExporterAttribute.Full]
 public class BenchmarkCatchStarRatings
 {

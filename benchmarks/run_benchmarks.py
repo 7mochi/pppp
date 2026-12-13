@@ -21,6 +21,15 @@ RESULTS_DIR = BENCH_DIR / "results"
 
 BASE_OPERATIONS: tuple[str, ...] = ("parse", "difficulty", "performance", "summary")
 
+BENCHMARK_WARMUP_SECONDS = 0.005
+BENCHMARK_MEASUREMENT_SECONDS = 0.02
+
+RUST_SAMPLE_COUNT = 3
+
+CSHARP_WARMUP_COUNT = 1
+CSHARP_ITERATION_COUNT = 1
+CSHARP_ITERATION_TIME_MS = int(BENCHMARK_MEASUREMENT_SECONDS * 1000)
+
 raw_dir = RESULTS_DIR / "raw"
 normalized_dir = RESULTS_DIR / "normalized"
 
@@ -210,6 +219,8 @@ def cpp(isas: list[str]) -> None:
                 "--benchmark_out_format=json",
                 "--benchmark_format=json",
                 "--benchmark_repetitions=1",
+                f"--benchmark_min_time={BENCHMARK_MEASUREMENT_SECONDS}s",
+                f"--benchmark_min_warmup_time={BENCHMARK_WARMUP_SECONDS}s",
             ],
             env=env,
         )
@@ -232,8 +243,8 @@ def cpp(isas: list[str]) -> None:
             host_info(),
             {
                 "build": "release",
-                "warmup_seconds": 0.005,
-                "measurement_seconds": 0.02,
+                "warmup_seconds": BENCHMARK_WARMUP_SECONDS,
+                "measurement_seconds": BENCHMARK_MEASUREMENT_SECONDS,
                 "sample_size": 10,
                 "framework": "Google Benchmark",
             },
@@ -335,9 +346,9 @@ def rust(cases: dict[str, Any]) -> None:
                 "--color",
                 "never",
                 "--sample-count",
-                "3",
+                str(RUST_SAMPLE_COUNT),
                 "--min-time",
-                "0.02",
+                str(BENCHMARK_MEASUREMENT_SECONDS),
             ]
         )
         parsed = divan_parse(output)
@@ -367,9 +378,9 @@ def rust(cases: dict[str, Any]) -> None:
         host_info(),
         {
             "build": "release",
-            "warmup_seconds": 0.005,
-            "measurement_seconds": 0.02,
-            "sample_size": 10,
+            "warmup_seconds": None,
+            "measurement_seconds": BENCHMARK_MEASUREMENT_SECONDS,
+            "sample_size": RUST_SAMPLE_COUNT,
             "framework": "Divan",
         },
     )
@@ -444,7 +455,12 @@ def csharp() -> None:
     _ = run(
         ["dotnet", "exec", str(assembly), "--filter", "*"],
         cwd=project,
-        env={"PPPP_BENCH_ROOT": str(ROOT_DIR)},
+        env={
+            "PPPP_BENCH_ROOT": str(ROOT_DIR),
+            "PPPP_BENCH_WARMUP_COUNT": str(CSHARP_WARMUP_COUNT),
+            "PPPP_BENCH_ITERATION_COUNT": str(CSHARP_ITERATION_COUNT),
+            "PPPP_BENCH_ITERATION_TIME_MS": str(CSHARP_ITERATION_TIME_MS),
+        },
     )
 
     results: list[dict[str, Any]] = []
@@ -469,8 +485,9 @@ def csharp() -> None:
         host_info(),
         {
             "build": "release",
-            "warmup_seconds": 0.005,
-            "measurement_seconds": 0.02,
+            "warmup_seconds": None,
+            "warmup_count": CSHARP_WARMUP_COUNT,
+            "measurement_seconds": BENCHMARK_MEASUREMENT_SECONDS,
             "sample_size": 10,
             "framework": "BenchmarkDotNet",
         },

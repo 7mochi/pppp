@@ -37,7 +37,7 @@ All runners use release mode.
 - rosu-pp uses `opt-level = 3`, `lto = "fat"` and `codegen-units = 1`\
 - osu! uses a Release BenchmarkDotNet build. 
 
-Warmup is 0.005 seconds and each measurement is 0.02 seconds for pp++, rosu-pp and osu!.
+Warmup is 0.005 seconds and each measurement is 0.02 seconds.
 The C++ runner tests `scalar`, `sse2`, `ssse3`, `avx`, `avx2` and `avx512`. `PPPP_ISA` selects a compiled engine. 
 
 It doesn't emulate missing instructions. If a component has no engine with that name, it uses the best engine the CPU supports.

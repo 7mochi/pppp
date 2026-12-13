@@ -379,60 +379,33 @@ int main(int argc, char** argv) {
         }
 
         for (const Case& c : cases) {
-            benchmark::RegisterBenchmark(("parse/" + c.id).c_str(), benchmark_parse, &c)
-                ->MinWarmUpTime(0.005)
-                ->MinTime(0.02)
-                ->Unit(benchmark::kNanosecond);
-            benchmark::RegisterBenchmark(("difficulty/" + c.id).c_str(), benchmark_difficulty, &c)
-                ->MinWarmUpTime(0.005)
-                ->MinTime(0.02)
-                ->Unit(benchmark::kNanosecond);
-            benchmark::RegisterBenchmark(("performance/" + c.id).c_str(), benchmark_performance, &c)
-                ->MinWarmUpTime(0.005)
-                ->MinTime(0.02)
-                ->Unit(benchmark::kNanosecond);
-            benchmark::RegisterBenchmark(("summary/" + c.id).c_str(), benchmark_summary, &c)
-                ->MinWarmUpTime(0.005)
-                ->MinTime(0.02)
-                ->Unit(benchmark::kNanosecond);
+            benchmark::RegisterBenchmark(("parse/" + c.id).c_str(), benchmark_parse, &c);
+            benchmark::RegisterBenchmark(("difficulty/" + c.id).c_str(), benchmark_difficulty, &c);
+            benchmark::RegisterBenchmark(("performance/" + c.id).c_str(), benchmark_performance, &c);
+            benchmark::RegisterBenchmark(("summary/" + c.id).c_str(), benchmark_summary, &c);
 
             if (has_operation(c, "osu_visibility")) {
-                benchmark::RegisterBenchmark(("osu_visibility/" + c.id).c_str(), benchmark_osu_visibility, &c)
-                    ->MinWarmUpTime(0.005)
-                    ->MinTime(0.02)
-                    ->Unit(benchmark::kNanosecond);
+                benchmark::RegisterBenchmark(("osu_visibility/" + c.id).c_str(), benchmark_osu_visibility,
+                                             &c);
             }
 
             if (has_operation(c, "osu_rate_visibility")) {
                 benchmark::RegisterBenchmark(("osu_rate_visibility/" + c.id).c_str(),
-                                             benchmark_osu_rate_visibility, &c)
-                    ->MinWarmUpTime(0.005)
-                    ->MinTime(0.02)
-                    ->Unit(benchmark::kNanosecond);
+                                             benchmark_osu_rate_visibility, &c);
             }
 
             if (has_operation(c, "taiko_mod_group")) {
                 benchmark::RegisterBenchmark(("taiko_mod_group/" + c.id).c_str(), benchmark_taiko_mod_group,
-                                             &c)
-                    ->MinWarmUpTime(0.005)
-                    ->MinTime(0.02)
-                    ->Unit(benchmark::kNanosecond);
+                                             &c);
             }
 
             if (has_operation(c, "catch_mod_group")) {
                 benchmark::RegisterBenchmark(("catch_mod_group/" + c.id).c_str(), benchmark_catch_mod_group,
-                                             &c)
-                    ->MinWarmUpTime(0.005)
-                    ->MinTime(0.02)
-                    ->Unit(benchmark::kNanosecond);
+                                             &c);
             }
 
-            if (has_operation(c, "mania_rate")) {
-                benchmark::RegisterBenchmark(("mania_rate/" + c.id).c_str(), benchmark_mania_rate, &c)
-                    ->MinWarmUpTime(0.005)
-                    ->MinTime(0.02)
-                    ->Unit(benchmark::kNanosecond);
-            }
+            if (has_operation(c, "mania_rate"))
+                benchmark::RegisterBenchmark(("mania_rate/" + c.id).c_str(), benchmark_mania_rate, &c);
         }
 
         benchmark::Initialize(&argc, argv);

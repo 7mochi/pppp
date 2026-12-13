@@ -2227,6 +2227,1366 @@
         "breaks": 0,
         "stack_leniency": 0.699999988079071
       }
+    },
+    {
+      "map": "osu/5655466.osu",
+      "decode": {
+        "format": 14,
+        "mode": 0,
+        "ar": 5,
+        "od": 4,
+        "cs": 3.200000047683716,
+        "hp": 3,
+        "slider_multiplier": 0.999999932944769,
+        "slider_tick_rate": 1,
+        "hit_objects": 112,
+        "uninherited_points": 1,
+        "breaks": 2,
+        "stack_leniency": 0.699999988079071
+      }
+    },
+    {
+      "map": "osu/5983424.osu",
+      "decode": {
+        "format": 14,
+        "mode": 0,
+        "ar": 4.5,
+        "od": 3.5,
+        "cs": 3.5999999046325684,
+        "hp": 3,
+        "slider_multiplier": 1.1,
+        "slider_tick_rate": 1,
+        "hit_objects": 114,
+        "uninherited_points": 1,
+        "breaks": 0,
+        "stack_leniency": 0.699999988079071
+      }
+    },
+    {
+      "map": "osu/5442901.osu",
+      "decode": {
+        "format": 14,
+        "mode": 0,
+        "ar": 5,
+        "od": 3.5,
+        "cs": 3.4000000953674316,
+        "hp": 3,
+        "slider_multiplier": 0.95,
+        "slider_tick_rate": 1,
+        "hit_objects": 163,
+        "uninherited_points": 22,
+        "breaks": 0,
+        "stack_leniency": 0.699999988079071
+      }
+    },
+    {
+      "map": "osu/5735756.osu",
+      "decode": {
+        "format": 14,
+        "mode": 0,
+        "ar": 3,
+        "od": 3,
+        "cs": 2,
+        "hp": 3,
+        "slider_multiplier": 1,
+        "slider_tick_rate": 1,
+        "hit_objects": 113,
+        "uninherited_points": 26,
+        "breaks": 0,
+        "stack_leniency": 0.699999988079071
+      }
+    },
+    {
+      "map": "osu/845254.osu",
+      "decode": {
+        "format": 14,
+        "mode": 0,
+        "ar": 3,
+        "od": 2,
+        "cs": 2.5,
+        "hp": 2,
+        "slider_multiplier": 0.8,
+        "slider_tick_rate": 0.5,
+        "hit_objects": 193,
+        "uninherited_points": 1,
+        "breaks": 1,
+        "stack_leniency": 0.699999988079071
+      }
+    },
+    {
+      "map": "osu/75.osu",
+      "decode": {
+        "format": 3,
+        "mode": 0,
+        "ar": 6,
+        "od": 6,
+        "cs": 4,
+        "hp": 6,
+        "slider_multiplier": 1.4,
+        "slider_tick_rate": 2,
+        "hit_objects": 194,
+        "uninherited_points": 1,
+        "breaks": 3,
+        "stack_leniency": 0.699999988079071
+      }
+    },
+    {
+      "map": "osu/53.osu",
+      "decode": {
+        "format": 3,
+        "mode": 0,
+        "ar": 4,
+        "od": 4,
+        "cs": 5,
+        "hp": 3,
+        "slider_multiplier": 1.4,
+        "slider_tick_rate": 1,
+        "hit_objects": 83,
+        "uninherited_points": 1,
+        "breaks": 0,
+        "stack_leniency": 0.699999988079071
+      }
+    },
+    {
+      "map": "osu/54.osu",
+      "decode": {
+        "format": 3,
+        "mode": 0,
+        "ar": 7,
+        "od": 7,
+        "cs": 7,
+        "hp": 5,
+        "slider_multiplier": 1.4,
+        "slider_tick_rate": 1,
+        "hit_objects": 126,
+        "uninherited_points": 1,
+        "breaks": 0,
+        "stack_leniency": 0.699999988079071
+      }
+    },
+    {
+      "map": "osu/55.osu",
+      "decode": {
+        "format": 3,
+        "mode": 0,
+        "ar": 6,
+        "od": 6,
+        "cs": 6,
+        "hp": 4,
+        "slider_multiplier": 1.4,
+        "slider_tick_rate": 1,
+        "hit_objects": 119,
+        "uninherited_points": 1,
+        "breaks": 0,
+        "stack_leniency": 0.699999988079071
+      }
+    },
+    {
+      "map": "osu/91.osu",
+      "decode": {
+        "format": 7,
+        "mode": 0,
+        "ar": 3,
+        "od": 3,
+        "cs": 4,
+        "hp": 2,
+        "slider_multiplier": 0.7,
+        "slider_tick_rate": 1,
+        "hit_objects": 44,
+        "uninherited_points": 1,
+        "breaks": 0,
+        "stack_leniency": 0.699999988079071
+      }
+    },
+    {
+      "map": "osu/119.osu",
+      "decode": {
+        "format": 3,
+        "mode": 0,
+        "ar": 5,
+        "od": 5,
+        "cs": 4,
+        "hp": 3,
+        "slider_multiplier": 1.5,
+        "slider_tick_rate": 2,
+        "hit_objects": 339,
+        "uninherited_points": 1,
+        "breaks": 0,
+        "stack_leniency": 0.699999988079071
+      }
+    },
+    {
+      "map": "osu/87.osu",
+      "decode": {
+        "format": 7,
+        "mode": 0,
+        "ar": 4,
+        "od": 4,
+        "cs": 5,
+        "hp": 3,
+        "slider_multiplier": 1.4,
+        "slider_tick_rate": 1,
+        "hit_objects": 333,
+        "uninherited_points": 1,
+        "breaks": 0,
+        "stack_leniency": 0.699999988079071
+      }
+    },
+    {
+      "map": "osu/88.osu",
+      "decode": {
+        "format": 7,
+        "mode": 0,
+        "ar": 5,
+        "od": 5,
+        "cs": 5,
+        "hp": 5,
+        "slider_multiplier": 1.4,
+        "slider_tick_rate": 1,
+        "hit_objects": 343,
+        "uninherited_points": 1,
+        "breaks": 0,
+        "stack_leniency": 0.699999988079071
+      }
+    },
+    {
+      "map": "osu/122.osu",
+      "decode": {
+        "format": 8,
+        "mode": 0,
+        "ar": 5,
+        "od": 5,
+        "cs": 5,
+        "hp": 5,
+        "slider_multiplier": 1.4,
+        "slider_tick_rate": 1,
+        "hit_objects": 228,
+        "uninherited_points": 1,
+        "breaks": 0,
+        "stack_leniency": 0.699999988079071
+      }
+    },
+    {
+      "map": "osu/277.osu",
+      "decode": {
+        "format": 6,
+        "mode": 0,
+        "ar": 4,
+        "od": 4,
+        "cs": 4,
+        "hp": 5,
+        "slider_multiplier": 1.4,
+        "slider_tick_rate": 1,
+        "hit_objects": 89,
+        "uninherited_points": 1,
+        "breaks": 0,
+        "stack_leniency": 0.699999988079071
+      }
+    },
+    {
+      "map": "osu/283.osu",
+      "decode": {
+        "format": 13,
+        "mode": 0,
+        "ar": 5,
+        "od": 5,
+        "cs": 5,
+        "hp": 5,
+        "slider_multiplier": 1.4,
+        "slider_tick_rate": 2,
+        "hit_objects": 331,
+        "uninherited_points": 1,
+        "breaks": 2,
+        "stack_leniency": 0.699999988079071
+      }
+    },
+    {
+      "map": "osu/554242.osu",
+      "decode": {
+        "format": 13,
+        "mode": 0,
+        "ar": 2,
+        "od": 2,
+        "cs": 5,
+        "hp": 2,
+        "slider_multiplier": 1.4,
+        "slider_tick_rate": 2,
+        "hit_objects": 179,
+        "uninherited_points": 1,
+        "breaks": 2,
+        "stack_leniency": 0.699999988079071
+      }
+    },
+    {
+      "map": "osu/330.osu",
+      "decode": {
+        "format": 6,
+        "mode": 0,
+        "ar": 9,
+        "od": 9,
+        "cs": 5,
+        "hp": 4,
+        "slider_multiplier": 1.4,
+        "slider_tick_rate": 1,
+        "hit_objects": 211,
+        "uninherited_points": 1,
+        "breaks": 1,
+        "stack_leniency": 0.699999988079071
+      }
+    },
+    {
+      "map": "osu/333.osu",
+      "decode": {
+        "format": 6,
+        "mode": 0,
+        "ar": 5,
+        "od": 5,
+        "cs": 5,
+        "hp": 5,
+        "slider_multiplier": 1.3,
+        "slider_tick_rate": 2,
+        "hit_objects": 172,
+        "uninherited_points": 3,
+        "breaks": 3,
+        "stack_leniency": 0.699999988079071
+      }
+    },
+    {
+      "map": "osu/352.osu",
+      "decode": {
+        "format": 6,
+        "mode": 0,
+        "ar": 5,
+        "od": 5,
+        "cs": 5,
+        "hp": 4,
+        "slider_multiplier": 1.5,
+        "slider_tick_rate": 1,
+        "hit_objects": 213,
+        "uninherited_points": 4,
+        "breaks": 3,
+        "stack_leniency": 0.699999988079071
+      }
+    },
+    {
+      "map": "taiko/5991880.osu",
+      "decode": {
+        "format": 14,
+        "mode": 1,
+        "ar": 3,
+        "od": 3,
+        "cs": 5,
+        "hp": 9,
+        "slider_multiplier": 1.4,
+        "slider_tick_rate": 1,
+        "hit_objects": 100,
+        "uninherited_points": 2,
+        "breaks": 0,
+        "stack_leniency": 0.699999988079071
+      }
+    },
+    {
+      "map": "taiko/6031341.osu",
+      "decode": {
+        "format": 14,
+        "mode": 1,
+        "ar": 5,
+        "od": 3,
+        "cs": 5,
+        "hp": 9,
+        "slider_multiplier": 1.4,
+        "slider_tick_rate": 1,
+        "hit_objects": 117,
+        "uninherited_points": 1,
+        "breaks": 0,
+        "stack_leniency": 0.699999988079071
+      }
+    },
+    {
+      "map": "taiko/5921300.osu",
+      "decode": {
+        "format": 14,
+        "mode": 1,
+        "ar": 5,
+        "od": 3.5,
+        "cs": 5,
+        "hp": 8,
+        "slider_multiplier": 1.4,
+        "slider_tick_rate": 1,
+        "hit_objects": 263,
+        "uninherited_points": 10,
+        "breaks": 2,
+        "stack_leniency": 0.699999988079071
+      }
+    },
+    {
+      "map": "taiko/5310585.osu",
+      "decode": {
+        "format": 14,
+        "mode": 1,
+        "ar": 10,
+        "od": 3,
+        "cs": 2,
+        "hp": 8,
+        "slider_multiplier": 1.4,
+        "slider_tick_rate": 1,
+        "hit_objects": 152,
+        "uninherited_points": 1,
+        "breaks": 0,
+        "stack_leniency": 0.699999988079071
+      }
+    },
+    {
+      "map": "taiko/5882593.osu",
+      "decode": {
+        "format": 14,
+        "mode": 1,
+        "ar": 5,
+        "od": 3,
+        "cs": 5,
+        "hp": 8,
+        "slider_multiplier": 1.4,
+        "slider_tick_rate": 1,
+        "hit_objects": 137,
+        "uninherited_points": 48,
+        "breaks": 0,
+        "stack_leniency": 0.699999988079071
+      }
+    },
+    {
+      "map": "taiko/69929.osu",
+      "decode": {
+        "format": 8,
+        "mode": 1,
+        "ar": 7,
+        "od": 7,
+        "cs": 4,
+        "hp": 3,
+        "slider_multiplier": 2.4,
+        "slider_tick_rate": 2,
+        "hit_objects": 313,
+        "uninherited_points": 8,
+        "breaks": 1,
+        "stack_leniency": 0.699999988079071
+      }
+    },
+    {
+      "map": "taiko/79301.osu",
+      "decode": {
+        "format": 9,
+        "mode": 1,
+        "ar": 6,
+        "od": 6,
+        "cs": 5,
+        "hp": 7,
+        "slider_multiplier": 1.2,
+        "slider_tick_rate": 2,
+        "hit_objects": 512,
+        "uninherited_points": 1,
+        "breaks": 0,
+        "stack_leniency": 0.699999988079071
+      }
+    },
+    {
+      "map": "taiko/105790.osu",
+      "decode": {
+        "format": 9,
+        "mode": 1,
+        "ar": 5,
+        "od": 5,
+        "cs": 5,
+        "hp": 5,
+        "slider_multiplier": 1.4,
+        "slider_tick_rate": 1,
+        "hit_objects": 447,
+        "uninherited_points": 1,
+        "breaks": 0,
+        "stack_leniency": 0.699999988079071
+      }
+    },
+    {
+      "map": "taiko/107099.osu",
+      "decode": {
+        "format": 9,
+        "mode": 1,
+        "ar": 5,
+        "od": 5,
+        "cs": 5,
+        "hp": 5,
+        "slider_multiplier": 1.6,
+        "slider_tick_rate": 0.5,
+        "hit_objects": 849,
+        "uninherited_points": 7,
+        "breaks": 0,
+        "stack_leniency": 0.4000000059604645
+      }
+    },
+    {
+      "map": "taiko/128672.osu",
+      "decode": {
+        "format": 9,
+        "mode": 1,
+        "ar": 5,
+        "od": 5,
+        "cs": 5,
+        "hp": 5,
+        "slider_multiplier": 1.4,
+        "slider_tick_rate": 2,
+        "hit_objects": 892,
+        "uninherited_points": 1,
+        "breaks": 0,
+        "stack_leniency": 0.699999988079071
+      }
+    },
+    {
+      "map": "taiko/128791.osu",
+      "decode": {
+        "format": 9,
+        "mode": 1,
+        "ar": 5,
+        "od": 5,
+        "cs": 5,
+        "hp": 5,
+        "slider_multiplier": 1.4,
+        "slider_tick_rate": 2,
+        "hit_objects": 879,
+        "uninherited_points": 4,
+        "breaks": 0,
+        "stack_leniency": 0.699999988079071
+      }
+    },
+    {
+      "map": "taiko/174633.osu",
+      "decode": {
+        "format": 10,
+        "mode": 1,
+        "ar": 5,
+        "od": 4,
+        "cs": 5,
+        "hp": 4,
+        "slider_multiplier": 1.4,
+        "slider_tick_rate": 2,
+        "hit_objects": 155,
+        "uninherited_points": 1,
+        "breaks": 0,
+        "stack_leniency": 0.699999988079071
+      }
+    },
+    {
+      "map": "taiko/307654.osu",
+      "decode": {
+        "format": 12,
+        "mode": 1,
+        "ar": 5,
+        "od": 6,
+        "cs": 4,
+        "hp": 6,
+        "slider_multiplier": 1.4,
+        "slider_tick_rate": 1,
+        "hit_objects": 643,
+        "uninherited_points": 1,
+        "breaks": 0,
+        "stack_leniency": 0.6000000238418579
+      }
+    },
+    {
+      "map": "taiko/315035.osu",
+      "decode": {
+        "format": 12,
+        "mode": 1,
+        "ar": 5,
+        "od": 5,
+        "cs": 4,
+        "hp": 5,
+        "slider_multiplier": 1.4,
+        "slider_tick_rate": 1,
+        "hit_objects": 383,
+        "uninherited_points": 1,
+        "breaks": 0,
+        "stack_leniency": 0.6000000238418579
+      }
+    },
+    {
+      "map": "taiko/65693.osu",
+      "decode": {
+        "format": 7,
+        "mode": 1,
+        "ar": 7,
+        "od": 7,
+        "cs": 5,
+        "hp": 8,
+        "slider_multiplier": 1.9,
+        "slider_tick_rate": 0.5,
+        "hit_objects": 984,
+        "uninherited_points": 1,
+        "breaks": 1,
+        "stack_leniency": 0.30000001192092896
+      }
+    },
+    {
+      "map": "taiko/379738.osu",
+      "decode": {
+        "format": 13,
+        "mode": 1,
+        "ar": 3,
+        "od": 3,
+        "cs": 4,
+        "hp": 3,
+        "slider_multiplier": 1.4,
+        "slider_tick_rate": 2,
+        "hit_objects": 207,
+        "uninherited_points": 9,
+        "breaks": 0,
+        "stack_leniency": 0.699999988079071
+      }
+    },
+    {
+      "map": "taiko/379739.osu",
+      "decode": {
+        "format": 13,
+        "mode": 1,
+        "ar": 5,
+        "od": 5,
+        "cs": 4,
+        "hp": 5,
+        "slider_multiplier": 1.4,
+        "slider_tick_rate": 2,
+        "hit_objects": 421,
+        "uninherited_points": 9,
+        "breaks": 0,
+        "stack_leniency": 0.699999988079071
+      }
+    },
+    {
+      "map": "taiko/380236.osu",
+      "decode": {
+        "format": 13,
+        "mode": 1,
+        "ar": 4,
+        "od": 4,
+        "cs": 4,
+        "hp": 4,
+        "slider_multiplier": 1.4,
+        "slider_tick_rate": 2,
+        "hit_objects": 296,
+        "uninherited_points": 9,
+        "breaks": 0,
+        "stack_leniency": 0.699999988079071
+      }
+    },
+    {
+      "map": "taiko/90934.osu",
+      "decode": {
+        "format": 12,
+        "mode": 1,
+        "ar": 5,
+        "od": 5,
+        "cs": 5,
+        "hp": 5,
+        "slider_multiplier": 1.4,
+        "slider_tick_rate": 0.5,
+        "hit_objects": 1535,
+        "uninherited_points": 2,
+        "breaks": 0,
+        "stack_leniency": 0.30000001192092896
+      }
+    },
+    {
+      "map": "taiko/276709.osu",
+      "decode": {
+        "format": 12,
+        "mode": 1,
+        "ar": 5,
+        "od": 5,
+        "cs": 4,
+        "hp": 5,
+        "slider_multiplier": 1.4,
+        "slider_tick_rate": 1,
+        "hit_objects": 605,
+        "uninherited_points": 1,
+        "breaks": 0,
+        "stack_leniency": 0.30000001192092896
+      }
+    },
+    {
+      "map": "fruits/6026483.osu",
+      "decode": {
+        "format": 14,
+        "mode": 2,
+        "ar": 6,
+        "od": 6,
+        "cs": 2.5,
+        "hp": 3,
+        "slider_multiplier": 1.5,
+        "slider_tick_rate": 0.5,
+        "hit_objects": 82,
+        "uninherited_points": 1,
+        "breaks": 0,
+        "stack_leniency": 1
+      }
+    },
+    {
+      "map": "fruits/5528452.osu",
+      "decode": {
+        "format": 14,
+        "mode": 2,
+        "ar": 6,
+        "od": 6,
+        "cs": 2.5,
+        "hp": 2,
+        "slider_multiplier": 1.2,
+        "slider_tick_rate": 1,
+        "hit_objects": 216,
+        "uninherited_points": 19,
+        "breaks": 0,
+        "stack_leniency": 0.699999988079071
+      }
+    },
+    {
+      "map": "fruits/6026485.osu",
+      "decode": {
+        "format": 14,
+        "mode": 2,
+        "ar": 7,
+        "od": 7,
+        "cs": 3,
+        "hp": 4,
+        "slider_multiplier": 1.7,
+        "slider_tick_rate": 1,
+        "hit_objects": 91,
+        "uninherited_points": 1,
+        "breaks": 0,
+        "stack_leniency": 1
+      }
+    },
+    {
+      "map": "fruits/5990925.osu",
+      "decode": {
+        "format": 14,
+        "mode": 2,
+        "ar": 7,
+        "od": 7,
+        "cs": 2,
+        "hp": 3,
+        "slider_multiplier": 1.8,
+        "slider_tick_rate": 1,
+        "hit_objects": 221,
+        "uninherited_points": 1,
+        "breaks": 0,
+        "stack_leniency": 0.699999988079071
+      }
+    },
+    {
+      "map": "fruits/5528454.osu",
+      "decode": {
+        "format": 14,
+        "mode": 2,
+        "ar": 7,
+        "od": 7,
+        "cs": 3,
+        "hp": 3,
+        "slider_multiplier": 1.3,
+        "slider_tick_rate": 1,
+        "hit_objects": 239,
+        "uninherited_points": 19,
+        "breaks": 0,
+        "stack_leniency": 0.699999988079071
+      }
+    },
+    {
+      "map": "fruits/292286.osu",
+      "decode": {
+        "format": 12,
+        "mode": 2,
+        "ar": 8,
+        "od": 5,
+        "cs": 4,
+        "hp": 6,
+        "slider_multiplier": 2.5,
+        "slider_tick_rate": 2,
+        "hit_objects": 496,
+        "uninherited_points": 1,
+        "breaks": 0,
+        "stack_leniency": 0.800000011920929
+      }
+    },
+    {
+      "map": "fruits/292661.osu",
+      "decode": {
+        "format": 12,
+        "mode": 2,
+        "ar": 7,
+        "od": 7,
+        "cs": 4,
+        "hp": 5,
+        "slider_multiplier": 2,
+        "slider_tick_rate": 2,
+        "hit_objects": 409,
+        "uninherited_points": 1,
+        "breaks": 0,
+        "stack_leniency": 0.800000011920929
+      }
+    },
+    {
+      "map": "fruits/292911.osu",
+      "decode": {
+        "format": 12,
+        "mode": 2,
+        "ar": 6,
+        "od": 6,
+        "cs": 3,
+        "hp": 4,
+        "slider_multiplier": 1.5,
+        "slider_tick_rate": 2,
+        "hit_objects": 323,
+        "uninherited_points": 1,
+        "breaks": 0,
+        "stack_leniency": 0.800000011920929
+      }
+    },
+    {
+      "map": "fruits/328412.osu",
+      "decode": {
+        "format": 12,
+        "mode": 2,
+        "ar": 8,
+        "od": 8,
+        "cs": 5,
+        "hp": 7,
+        "slider_multiplier": 2.1,
+        "slider_tick_rate": 2,
+        "hit_objects": 504,
+        "uninherited_points": 1,
+        "breaks": 0,
+        "stack_leniency": 0.800000011920929
+      }
+    },
+    {
+      "map": "fruits/181233.osu",
+      "decode": {
+        "format": 10,
+        "mode": 2,
+        "ar": 9,
+        "od": 9,
+        "cs": 4,
+        "hp": 7,
+        "slider_multiplier": 2,
+        "slider_tick_rate": 2,
+        "hit_objects": 669,
+        "uninherited_points": 1,
+        "breaks": 0,
+        "stack_leniency": 0.699999988079071
+      }
+    },
+    {
+      "map": "fruits/256312.osu",
+      "decode": {
+        "format": 12,
+        "mode": 2,
+        "ar": 9,
+        "od": 9,
+        "cs": 4,
+        "hp": 7,
+        "slider_multiplier": 2,
+        "slider_tick_rate": 2,
+        "hit_objects": 398,
+        "uninherited_points": 9,
+        "breaks": 1,
+        "stack_leniency": 0.699999988079071
+      }
+    },
+    {
+      "map": "fruits/337929.osu",
+      "decode": {
+        "format": 13,
+        "mode": 2,
+        "ar": 5,
+        "od": 5,
+        "cs": 3,
+        "hp": 3,
+        "slider_multiplier": 0.9,
+        "slider_tick_rate": 2,
+        "hit_objects": 91,
+        "uninherited_points": 2,
+        "breaks": 0,
+        "stack_leniency": 0.699999988079071
+      }
+    },
+    {
+      "map": "fruits/337930.osu",
+      "decode": {
+        "format": 13,
+        "mode": 2,
+        "ar": 8,
+        "od": 8,
+        "cs": 3.5,
+        "hp": 6,
+        "slider_multiplier": 1.6,
+        "slider_tick_rate": 2,
+        "hit_objects": 165,
+        "uninherited_points": 2,
+        "breaks": 0,
+        "stack_leniency": 0.699999988079071
+      }
+    },
+    {
+      "map": "fruits/337931.osu",
+      "decode": {
+        "format": 13,
+        "mode": 2,
+        "ar": 9,
+        "od": 9,
+        "cs": 4,
+        "hp": 7,
+        "slider_multiplier": 1.9,
+        "slider_tick_rate": 2,
+        "hit_objects": 186,
+        "uninherited_points": 2,
+        "breaks": 0,
+        "stack_leniency": 0.699999988079071
+      }
+    },
+    {
+      "map": "fruits/337932.osu",
+      "decode": {
+        "format": 13,
+        "mode": 2,
+        "ar": 6.5,
+        "od": 6.5,
+        "cs": 3,
+        "hp": 4.5,
+        "slider_multiplier": 1.2,
+        "slider_tick_rate": 2,
+        "hit_objects": 109,
+        "uninherited_points": 2,
+        "breaks": 0,
+        "stack_leniency": 0.699999988079071
+      }
+    },
+    {
+      "map": "fruits/398554.osu",
+      "decode": {
+        "format": 13,
+        "mode": 2,
+        "ar": 8.300000190734863,
+        "od": 8,
+        "cs": 4,
+        "hp": 6,
+        "slider_multiplier": 1.5,
+        "slider_tick_rate": 1,
+        "hit_objects": 316,
+        "uninherited_points": 1,
+        "breaks": 0,
+        "stack_leniency": 0.699999988079071
+      }
+    },
+    {
+      "map": "fruits/257229.osu",
+      "decode": {
+        "format": 12,
+        "mode": 2,
+        "ar": 8,
+        "od": 8,
+        "cs": 3,
+        "hp": 5,
+        "slider_multiplier": 1.5,
+        "slider_tick_rate": 2,
+        "hit_objects": 226,
+        "uninherited_points": 9,
+        "breaks": 1,
+        "stack_leniency": 0.699999988079071
+      }
+    },
+    {
+      "map": "fruits/257546.osu",
+      "decode": {
+        "format": 12,
+        "mode": 2,
+        "ar": 6,
+        "od": 6,
+        "cs": 2,
+        "hp": 4,
+        "slider_multiplier": 1,
+        "slider_tick_rate": 2,
+        "hit_objects": 197,
+        "uninherited_points": 9,
+        "breaks": 1,
+        "stack_leniency": 0.699999988079071
+      }
+    },
+    {
+      "map": "fruits/259513.osu",
+      "decode": {
+        "format": 12,
+        "mode": 2,
+        "ar": 9,
+        "od": 9,
+        "cs": 4,
+        "hp": 6,
+        "slider_multiplier": 2,
+        "slider_tick_rate": 2,
+        "hit_objects": 345,
+        "uninherited_points": 9,
+        "breaks": 1,
+        "stack_leniency": 0.699999988079071
+      }
+    },
+    {
+      "map": "fruits/245184.osu",
+      "decode": {
+        "format": 12,
+        "mode": 2,
+        "ar": 9,
+        "od": 8,
+        "cs": 4,
+        "hp": 7,
+        "slider_multiplier": 1.4,
+        "slider_tick_rate": 2,
+        "hit_objects": 497,
+        "uninherited_points": 1,
+        "breaks": 1,
+        "stack_leniency": 0.699999988079071
+      }
+    },
+    {
+      "map": "mania/5899021.osu",
+      "decode": {
+        "format": 14,
+        "mode": 3,
+        "ar": 5,
+        "od": 6,
+        "cs": 4,
+        "hp": 6,
+        "slider_multiplier": 1.4,
+        "slider_tick_rate": 1,
+        "hit_objects": 114,
+        "uninherited_points": 1,
+        "breaks": 0,
+        "stack_leniency": 0.699999988079071
+      }
+    },
+    {
+      "map": "mania/5984739.osu",
+      "decode": {
+        "format": 14,
+        "mode": 3,
+        "ar": 10,
+        "od": 6.5,
+        "cs": 4,
+        "hp": 6.5,
+        "slider_multiplier": 1.39999996870756,
+        "slider_tick_rate": 1,
+        "hit_objects": 234,
+        "uninherited_points": 1,
+        "breaks": 0,
+        "stack_leniency": 0.699999988079071
+      }
+    },
+    {
+      "map": "mania/6013990.osu",
+      "decode": {
+        "format": 14,
+        "mode": 3,
+        "ar": 5,
+        "od": 6.5,
+        "cs": 4,
+        "hp": 6.5,
+        "slider_multiplier": 1.4,
+        "slider_tick_rate": 1,
+        "hit_objects": 164,
+        "uninherited_points": 1,
+        "breaks": 0,
+        "stack_leniency": 0.699999988079071
+      }
+    },
+    {
+      "map": "mania/6032190.osu",
+      "decode": {
+        "format": 14,
+        "mode": 3,
+        "ar": 5,
+        "od": 7,
+        "cs": 4,
+        "hp": 7,
+        "slider_multiplier": 1.4,
+        "slider_tick_rate": 1,
+        "hit_objects": 157,
+        "uninherited_points": 1,
+        "breaks": 0,
+        "stack_leniency": 0.699999988079071
+      }
+    },
+    {
+      "map": "mania/6022092.osu",
+      "decode": {
+        "format": 14,
+        "mode": 3,
+        "ar": 5,
+        "od": 6.5,
+        "cs": 4,
+        "hp": 6.5,
+        "slider_multiplier": 1.4,
+        "slider_tick_rate": 1,
+        "hit_objects": 193,
+        "uninherited_points": 3,
+        "breaks": 0,
+        "stack_leniency": 0.699999988079071
+      }
+    },
+    {
+      "map": "mania/192492.osu",
+      "decode": {
+        "format": 12,
+        "mode": 3,
+        "ar": 7,
+        "od": 7,
+        "cs": 7,
+        "hp": 7,
+        "slider_multiplier": 0.400000005960464,
+        "slider_tick_rate": 1,
+        "hit_objects": 948,
+        "uninherited_points": 3,
+        "breaks": 0,
+        "stack_leniency": 0.699999988079071
+      }
+    },
+    {
+      "map": "mania/222257.osu",
+      "decode": {
+        "format": 12,
+        "mode": 3,
+        "ar": 7,
+        "od": 8,
+        "cs": 4,
+        "hp": 7,
+        "slider_multiplier": 0.400000005960464,
+        "slider_tick_rate": 1,
+        "hit_objects": 618,
+        "uninherited_points": 3,
+        "breaks": 0,
+        "stack_leniency": 0.699999988079071
+      }
+    },
+    {
+      "map": "mania/222258.osu",
+      "decode": {
+        "format": 12,
+        "mode": 3,
+        "ar": 7,
+        "od": 7,
+        "cs": 7,
+        "hp": 7,
+        "slider_multiplier": 0.400000005960464,
+        "slider_tick_rate": 1,
+        "hit_objects": 536,
+        "uninherited_points": 3,
+        "breaks": 0,
+        "stack_leniency": 0.699999988079071
+      }
+    },
+    {
+      "map": "mania/222330.osu",
+      "decode": {
+        "format": 12,
+        "mode": 3,
+        "ar": 7,
+        "od": 7,
+        "cs": 4,
+        "hp": 7,
+        "slider_multiplier": 0.400000005960464,
+        "slider_tick_rate": 1,
+        "hit_objects": 964,
+        "uninherited_points": 3,
+        "breaks": 0,
+        "stack_leniency": 0.699999988079071
+      }
+    },
+    {
+      "map": "mania/222331.osu",
+      "decode": {
+        "format": 12,
+        "mode": 3,
+        "ar": 7,
+        "od": 7,
+        "cs": 7,
+        "hp": 7,
+        "slider_multiplier": 0.400000005960464,
+        "slider_tick_rate": 1,
+        "hit_objects": 1264,
+        "uninherited_points": 3,
+        "breaks": 0,
+        "stack_leniency": 0.699999988079071
+      }
+    },
+    {
+      "map": "mania/225307.osu",
+      "decode": {
+        "format": 12,
+        "mode": 3,
+        "ar": 7,
+        "od": 7,
+        "cs": 4,
+        "hp": 7,
+        "slider_multiplier": 0.400000005960464,
+        "slider_tick_rate": 1,
+        "hit_objects": 270,
+        "uninherited_points": 3,
+        "breaks": 0,
+        "stack_leniency": 0.699999988079071
+      }
+    },
+    {
+      "map": "mania/226023.osu",
+      "decode": {
+        "format": 12,
+        "mode": 3,
+        "ar": 7,
+        "od": 7,
+        "cs": 4,
+        "hp": 7,
+        "slider_multiplier": 0.400000005960464,
+        "slider_tick_rate": 1,
+        "hit_objects": 248,
+        "uninherited_points": 3,
+        "breaks": 0,
+        "stack_leniency": 0.699999988079071
+      }
+    },
+    {
+      "map": "mania/204359.osu",
+      "decode": {
+        "format": 12,
+        "mode": 3,
+        "ar": 5,
+        "od": 7,
+        "cs": 7,
+        "hp": 6,
+        "slider_multiplier": 1.26,
+        "slider_tick_rate": 1,
+        "hit_objects": 949,
+        "uninherited_points": 1,
+        "breaks": 0,
+        "stack_leniency": 0.699999988079071
+      }
+    },
+    {
+      "map": "mania/204360.osu",
+      "decode": {
+        "format": 12,
+        "mode": 3,
+        "ar": 5,
+        "od": 7,
+        "cs": 7,
+        "hp": 8,
+        "slider_multiplier": 1.26,
+        "slider_tick_rate": 1,
+        "hit_objects": 1883,
+        "uninherited_points": 1,
+        "breaks": 0,
+        "stack_leniency": 0.699999988079071
+      }
+    },
+    {
+      "map": "mania/204361.osu",
+      "decode": {
+        "format": 12,
+        "mode": 3,
+        "ar": 5,
+        "od": 7,
+        "cs": 7,
+        "hp": 7,
+        "slider_multiplier": 1.26,
+        "slider_tick_rate": 1,
+        "hit_objects": 1373,
+        "uninherited_points": 1,
+        "breaks": 0,
+        "stack_leniency": 0.699999988079071
+      }
+    },
+    {
+      "map": "mania/249346.osu",
+      "decode": {
+        "format": 12,
+        "mode": 3,
+        "ar": 7,
+        "od": 9,
+        "cs": 7,
+        "hp": 7,
+        "slider_multiplier": 0.4,
+        "slider_tick_rate": 1,
+        "hit_objects": 2697,
+        "uninherited_points": 1,
+        "breaks": 0,
+        "stack_leniency": 0.4000000059604645
+      }
+    },
+    {
+      "map": "mania/249408.osu",
+      "decode": {
+        "format": 12,
+        "mode": 3,
+        "ar": 7,
+        "od": 9,
+        "cs": 7,
+        "hp": 7,
+        "slider_multiplier": 0.4,
+        "slider_tick_rate": 1,
+        "hit_objects": 1189,
+        "uninherited_points": 1,
+        "breaks": 0,
+        "stack_leniency": 0.4000000059604645
+      }
+    },
+    {
+      "map": "mania/257173.osu",
+      "decode": {
+        "format": 12,
+        "mode": 3,
+        "ar": 7,
+        "od": 9,
+        "cs": 7,
+        "hp": 7,
+        "slider_multiplier": 0.4,
+        "slider_tick_rate": 1,
+        "hit_objects": 562,
+        "uninherited_points": 1,
+        "breaks": 0,
+        "stack_leniency": 0.4000000059604645
+      }
+    },
+    {
+      "map": "mania/259067.osu",
+      "decode": {
+        "format": 12,
+        "mode": 3,
+        "ar": 7,
+        "od": 9,
+        "cs": 4,
+        "hp": 7,
+        "slider_multiplier": 0.4,
+        "slider_tick_rate": 1,
+        "hit_objects": 1902,
+        "uninherited_points": 1,
+        "breaks": 0,
+        "stack_leniency": 0.4000000059604645
+      }
+    },
+    {
+      "map": "mania/259497.osu",
+      "decode": {
+        "format": 12,
+        "mode": 3,
+        "ar": 7,
+        "od": 9,
+        "cs": 7,
+        "hp": 7,
+        "slider_multiplier": 0.4,
+        "slider_tick_rate": 1,
+        "hit_objects": 1929,
+        "uninherited_points": 1,
+        "breaks": 0,
+        "stack_leniency": 0.4000000059604645
+      }
     }
   ],
   "difficulty": {
@@ -3445,6 +4805,546 @@
           "slider_count": 7,
           "spinner_count": 10
         }
+      },
+      {
+        "name": "current osu map 5655466",
+        "map": "osu/5655466.osu",
+        "mods": "NM",
+        "attributes": {
+          "star_rating": 1.7739207881222396,
+          "max_combo": 183,
+          "aim_difficulty": 0.982842645735198,
+          "aim_difficult_slider_count": 47.560611006012174,
+          "speed_difficulty": 0.7102630668305019,
+          "speed_note_count": 45.853488372524296,
+          "flashlight_difficulty": 0,
+          "reading_difficulty": 0.21090809129696125,
+          "slider_factor": 0.9374733577130473,
+          "aim_top_weighted_slider_factor": 1.1011053758731377,
+          "speed_top_weighted_slider_factor": 1.621519940754257,
+          "aim_difficult_strain_count": 44.27844475415786,
+          "speed_difficult_strain_count": 26.171002141863188,
+          "reading_difficult_note_count": 13.561084626768787,
+          "nested_score_per_object": 182.32142857142858,
+          "legacy_score_base_multiplier": 3,
+          "maximum_legacy_combo_score": 371844,
+          "hit_circle_count": 47,
+          "slider_count": 63,
+          "spinner_count": 2
+        }
+      },
+      {
+        "name": "current osu map 5983424",
+        "map": "osu/5983424.osu",
+        "mods": "NM",
+        "attributes": {
+          "star_rating": 1.8247174420099834,
+          "max_combo": 200,
+          "aim_difficulty": 1.0482551096316406,
+          "aim_difficult_slider_count": 46.39489756120451,
+          "speed_difficulty": 0.6401485964251333,
+          "speed_note_count": 45.96529175945548,
+          "flashlight_difficulty": 0,
+          "reading_difficulty": 0.09123568593178717,
+          "slider_factor": 0.9390740574762901,
+          "aim_top_weighted_slider_factor": 1.366812216325306,
+          "speed_top_weighted_slider_factor": 2.37155540395173,
+          "aim_difficult_strain_count": 45.28293386670069,
+          "speed_difficult_strain_count": 31.19604765494828,
+          "reading_difficult_note_count": 10.262954679606008,
+          "nested_score_per_object": 383.1578947368421,
+          "legacy_score_base_multiplier": 3,
+          "maximum_legacy_combo_score": 438012,
+          "hit_circle_count": 44,
+          "slider_count": 68,
+          "spinner_count": 2
+        }
+      },
+      {
+        "name": "current osu map 5442901",
+        "map": "osu/5442901.osu",
+        "mods": "NM",
+        "attributes": {
+          "star_rating": 1.8320680648408338,
+          "max_combo": 257,
+          "aim_difficulty": 0.9705202883145265,
+          "aim_difficult_slider_count": 75.03813364783036,
+          "speed_difficulty": 0.7780791869180439,
+          "speed_note_count": 77.45617965956832,
+          "flashlight_difficulty": 0,
+          "reading_difficulty": 0.4541280587964803,
+          "slider_factor": 0.9658073177435427,
+          "aim_top_weighted_slider_factor": 1.1308377281377744,
+          "speed_top_weighted_slider_factor": 2.1966719736190936,
+          "aim_difficult_strain_count": 68.0548655948584,
+          "speed_difficult_strain_count": 42.91276136922079,
+          "reading_difficult_note_count": 29.734953710270222,
+          "nested_score_per_object": 132.08588957055215,
+          "legacy_score_base_multiplier": 3,
+          "maximum_legacy_combo_score": 757692,
+          "hit_circle_count": 73,
+          "slider_count": 89,
+          "spinner_count": 1
+        }
+      },
+      {
+        "name": "current osu map 5735756",
+        "map": "osu/5735756.osu",
+        "mods": "NM",
+        "attributes": {
+          "star_rating": 1.863838802729334,
+          "max_combo": 242,
+          "aim_difficulty": 1.0730374652378611,
+          "aim_difficult_slider_count": 57.18234608095621,
+          "speed_difficulty": 0.6333282251130408,
+          "speed_note_count": 37.69320677583283,
+          "flashlight_difficulty": 0,
+          "reading_difficulty": 0.28600569732260833,
+          "slider_factor": 0.89943720047321,
+          "aim_top_weighted_slider_factor": 2.0729526293169847,
+          "speed_top_weighted_slider_factor": 2.160904922120259,
+          "aim_difficult_strain_count": 45.29822687200517,
+          "speed_difficult_strain_count": 26.392058438748464,
+          "reading_difficult_note_count": 31.610061643464846,
+          "nested_score_per_object": 43.45132743362832,
+          "legacy_score_base_multiplier": 3,
+          "maximum_legacy_combo_score": 465948,
+          "hit_circle_count": 47,
+          "slider_count": 66,
+          "spinner_count": 0
+        }
+      },
+      {
+        "name": "current osu map 845254",
+        "map": "osu/845254.osu",
+        "mods": "NM",
+        "attributes": {
+          "star_rating": 1.873077223860813,
+          "max_combo": 309,
+          "aim_difficulty": 1.0578115071591812,
+          "aim_difficult_slider_count": 73.58017158323037,
+          "speed_difficulty": 0.6280664199673647,
+          "speed_note_count": 97.63340449542272,
+          "flashlight_difficulty": 0,
+          "reading_difficulty": 0.5049470791613472,
+          "slider_factor": 0.9588167270018902,
+          "aim_top_weighted_slider_factor": 1.1476423547494274,
+          "speed_top_weighted_slider_factor": 1.6114875815405447,
+          "aim_difficult_strain_count": 64.87296329558147,
+          "speed_difficult_strain_count": 50.49501010666383,
+          "reading_difficult_note_count": 14.2310991718749,
+          "nested_score_per_object": 158.70466321243524,
+          "legacy_score_base_multiplier": 2,
+          "maximum_legacy_combo_score": 722448,
+          "hit_circle_count": 98,
+          "slider_count": 93,
+          "spinner_count": 2
+        }
+      },
+      {
+        "name": "old osu map 75",
+        "map": "osu/75.osu",
+        "mods": "NM",
+        "attributes": {
+          "star_rating": 2.4143080739407754,
+          "max_combo": 314,
+          "aim_difficulty": 1.3319102435600392,
+          "aim_difficult_slider_count": 18.77651922891594,
+          "speed_difficulty": 0.9312869958154305,
+          "speed_note_count": 61.943796403379736,
+          "flashlight_difficulty": 0,
+          "reading_difficulty": 0.5701522028057534,
+          "slider_factor": 0.9642145971427525,
+          "aim_top_weighted_slider_factor": 0.18349040771438463,
+          "speed_top_weighted_slider_factor": 0.2196595610616259,
+          "aim_difficult_strain_count": 45.073463929706655,
+          "speed_difficult_strain_count": 48.469095507345145,
+          "reading_difficult_note_count": 17.023947414650102,
+          "nested_score_per_object": 115.4639175257732,
+          "legacy_score_base_multiplier": 4,
+          "maximum_legacy_combo_score": 1416576,
+          "hit_circle_count": 160,
+          "slider_count": 30,
+          "spinner_count": 4
+        }
+      },
+      {
+        "name": "old osu map 53",
+        "map": "osu/53.osu",
+        "mods": "NM",
+        "attributes": {
+          "star_rating": 2.361931243150855,
+          "max_combo": 124,
+          "aim_difficulty": 1.4197779843906082,
+          "aim_difficult_slider_count": 13.907125764124256,
+          "speed_difficulty": 0.4930877870752403,
+          "speed_note_count": 11.514659231610448,
+          "flashlight_difficulty": 0,
+          "reading_difficulty": 0,
+          "slider_factor": 0.6993740000478161,
+          "aim_top_weighted_slider_factor": 0.401789335123102,
+          "speed_top_weighted_slider_factor": 0.2527484207542266,
+          "aim_difficult_strain_count": 15.765966074333026,
+          "speed_difficult_strain_count": 12.828996726894841,
+          "reading_difficult_note_count": 0,
+          "nested_score_per_object": 147.710843373494,
+          "legacy_score_base_multiplier": 3,
+          "maximum_legacy_combo_score": 168084,
+          "hit_circle_count": 67,
+          "slider_count": 15,
+          "spinner_count": 1
+        }
+      },
+      {
+        "name": "old osu map 54",
+        "map": "osu/54.osu",
+        "mods": "NM",
+        "attributes": {
+          "star_rating": 3.782836837450089,
+          "max_combo": 189,
+          "aim_difficulty": 2.273362812604983,
+          "aim_difficult_slider_count": 20.033638556106542,
+          "speed_difficulty": 0.7950510344836471,
+          "speed_note_count": 34.23433325528892,
+          "flashlight_difficulty": 0,
+          "reading_difficulty": 0.13544341954374806,
+          "slider_factor": 0.7836299221218614,
+          "aim_top_weighted_slider_factor": 0.37783510295333705,
+          "speed_top_weighted_slider_factor": 0.28745165472796613,
+          "aim_difficult_strain_count": 21.550699281953953,
+          "speed_difficult_strain_count": 24.874451943500684,
+          "reading_difficult_note_count": 27.832244575860557,
+          "nested_score_per_object": 102.6984126984127,
+          "legacy_score_base_multiplier": 4,
+          "maximum_legacy_combo_score": 564960,
+          "hit_circle_count": 102,
+          "slider_count": 23,
+          "spinner_count": 1
+        }
+      },
+      {
+        "name": "old osu map 55",
+        "map": "osu/55.osu",
+        "mods": "NM",
+        "attributes": {
+          "star_rating": 3.214531384328999,
+          "max_combo": 182,
+          "aim_difficulty": 1.9191506780125016,
+          "aim_difficult_slider_count": 20.446461473053592,
+          "speed_difficulty": 0.7710670130178494,
+          "speed_note_count": 27.626750420823413,
+          "flashlight_difficulty": 0,
+          "reading_difficulty": 0.3762652477332513,
+          "slider_factor": 0.7924402742858172,
+          "aim_top_weighted_slider_factor": 0.3108819918909624,
+          "speed_top_weighted_slider_factor": 0.2750717798420705,
+          "aim_difficult_strain_count": 22.554956449422047,
+          "speed_difficult_strain_count": 21.679076916983544,
+          "reading_difficult_note_count": 17.17736293880994,
+          "nested_score_per_object": 108.73949579831933,
+          "legacy_score_base_multiplier": 4,
+          "maximum_legacy_combo_score": 512784,
+          "hit_circle_count": 95,
+          "slider_count": 23,
+          "spinner_count": 1
+        }
+      },
+      {
+        "name": "old osu map 91",
+        "map": "osu/91.osu",
+        "mods": "NM",
+        "attributes": {
+          "star_rating": 1.5235987683851717,
+          "max_combo": 96,
+          "aim_difficulty": 0.9190508845969417,
+          "aim_difficult_slider_count": 6.229396476234557,
+          "speed_difficulty": 0.2752080708004728,
+          "speed_note_count": 10.54788984822139,
+          "flashlight_difficulty": 0,
+          "reading_difficulty": 0,
+          "slider_factor": 0.8723021722897589,
+          "aim_top_weighted_slider_factor": 0.15437102010638742,
+          "speed_top_weighted_slider_factor": 0.019792591510110633,
+          "aim_difficult_strain_count": 13.928335696498634,
+          "speed_difficult_strain_count": 8.39471089760597,
+          "reading_difficult_note_count": 0,
+          "nested_score_per_object": 273.40909090909093,
+          "legacy_score_base_multiplier": 2,
+          "maximum_legacy_combo_score": 46560,
+          "hit_circle_count": 36,
+          "slider_count": 7,
+          "spinner_count": 1
+        }
+      },
+      {
+        "name": "old osu map 119",
+        "map": "osu/119.osu",
+        "mods": "NM",
+        "attributes": {
+          "star_rating": 3.3723847330520704,
+          "max_combo": 453,
+          "aim_difficulty": 1.6039351815810485,
+          "aim_difficult_slider_count": 32.183822177438074,
+          "speed_difficulty": 1.5749826033990721,
+          "speed_note_count": 85.34782791155544,
+          "flashlight_difficulty": 0,
+          "reading_difficulty": 1.1024932972004284,
+          "slider_factor": 0.9628713178423068,
+          "aim_top_weighted_slider_factor": 0.23463544338703293,
+          "speed_top_weighted_slider_factor": 0.03961062345384146,
+          "aim_difficult_strain_count": 68.4669405054432,
+          "speed_difficult_strain_count": 50.68517879330651,
+          "reading_difficult_note_count": 55.818315450269424,
+          "nested_score_per_object": 95.42772861356931,
+          "legacy_score_base_multiplier": 4,
+          "maximum_legacy_combo_score": 3600432,
+          "hit_circle_count": 286,
+          "slider_count": 47,
+          "spinner_count": 6
+        }
+      },
+      {
+        "name": "old osu map 87",
+        "map": "osu/87.osu",
+        "mods": "NM",
+        "attributes": {
+          "star_rating": 2.8765248970414485,
+          "max_combo": 475,
+          "aim_difficulty": 1.6298881018229359,
+          "aim_difficult_slider_count": 51.576582740116706,
+          "speed_difficulty": 0.7537215451746557,
+          "speed_note_count": 100.43455244425692,
+          "flashlight_difficulty": 0,
+          "reading_difficulty": 0.9593162422014783,
+          "slider_factor": 0.9048749653034961,
+          "aim_top_weighted_slider_factor": 0.15508603444925895,
+          "speed_top_weighted_slider_factor": 0.15965148443680918,
+          "aim_difficult_strain_count": 47.68631005025603,
+          "speed_difficult_strain_count": 69.60274953883066,
+          "reading_difficult_note_count": 23.233082898676216,
+          "nested_score_per_object": 13.843843843843844,
+          "legacy_score_base_multiplier": 3,
+          "maximum_legacy_combo_score": 2911464,
+          "hit_circle_count": 278,
+          "slider_count": 55,
+          "spinner_count": 0
+        }
+      },
+      {
+        "name": "old osu map 88",
+        "map": "osu/88.osu",
+        "mods": "NM",
+        "attributes": {
+          "star_rating": 2.893581836714763,
+          "max_combo": 485,
+          "aim_difficulty": 1.6331596459660023,
+          "aim_difficult_slider_count": 51.63214625218297,
+          "speed_difficulty": 0.9276090520486,
+          "speed_note_count": 29.677725097254644,
+          "flashlight_difficulty": 0,
+          "reading_difficulty": 0.8457554600507288,
+          "slider_factor": 0.915464345527653,
+          "aim_top_weighted_slider_factor": 0.12431658984692516,
+          "speed_top_weighted_slider_factor": 0.0906381433267694,
+          "aim_difficult_strain_count": 51.92377080548115,
+          "speed_difficult_strain_count": 21.617070775201388,
+          "reading_difficult_note_count": 25.19195217077508,
+          "nested_score_per_object": 13.440233236151604,
+          "legacy_score_base_multiplier": 4,
+          "maximum_legacy_combo_score": 4110000,
+          "hit_circle_count": 288,
+          "slider_count": 55,
+          "spinner_count": 0
+        }
+      },
+      {
+        "name": "old osu map 122",
+        "map": "osu/122.osu",
+        "mods": "NM",
+        "attributes": {
+          "star_rating": 3.1409520705752465,
+          "max_combo": 363,
+          "aim_difficulty": 1.823175830292516,
+          "aim_difficult_slider_count": 16.594556947880243,
+          "speed_difficulty": 0.7990245180194668,
+          "speed_note_count": 26.21252933621435,
+          "flashlight_difficulty": 0,
+          "reading_difficulty": 0.8813097702959976,
+          "slider_factor": 0.9489095249922157,
+          "aim_top_weighted_slider_factor": 0.17553920345113208,
+          "speed_top_weighted_slider_factor": 0.07675919734348031,
+          "aim_difficult_strain_count": 35.84141169309913,
+          "speed_difficult_strain_count": 19.852091243417632,
+          "reading_difficult_note_count": 18.14233018793281,
+          "nested_score_per_object": 105.70175438596492,
+          "legacy_score_base_multiplier": 3,
+          "maximum_legacy_combo_score": 1573416,
+          "hit_circle_count": 196,
+          "slider_count": 27,
+          "spinner_count": 5
+        }
+      },
+      {
+        "name": "old osu map 277",
+        "map": "osu/277.osu",
+        "mods": "NM",
+        "attributes": {
+          "star_rating": 1.7401095089383065,
+          "max_combo": 104,
+          "aim_difficulty": 0.9255844676917153,
+          "aim_difficult_slider_count": 5.7217023669420515,
+          "speed_difficulty": 0.7657477348869236,
+          "speed_note_count": 33.26309615912077,
+          "flashlight_difficulty": 0,
+          "reading_difficulty": 0.21350751140174185,
+          "slider_factor": 0.9766180707736741,
+          "aim_top_weighted_slider_factor": 0.12718920727003857,
+          "speed_top_weighted_slider_factor": 0.06764919105643169,
+          "aim_difficult_strain_count": 23.316934199401395,
+          "speed_difficult_strain_count": 20.372616374542805,
+          "reading_difficult_note_count": 25.72726853650775,
+          "nested_score_per_object": 331.34831460674155,
+          "legacy_score_base_multiplier": 3,
+          "maximum_legacy_combo_score": 155340,
+          "hit_circle_count": 78,
+          "slider_count": 8,
+          "spinner_count": 3
+        }
+      },
+      {
+        "name": "old osu map 283",
+        "map": "osu/283.osu",
+        "mods": "NM",
+        "attributes": {
+          "star_rating": 2.584289179346364,
+          "max_combo": 389,
+          "aim_difficulty": 1.413126144998524,
+          "aim_difficult_slider_count": 10.007692774484594,
+          "speed_difficulty": 0.933525373834485,
+          "speed_note_count": 92.61171162968901,
+          "flashlight_difficulty": 0,
+          "reading_difficulty": 0.8013361718034852,
+          "slider_factor": 0.9733682273369305,
+          "aim_top_weighted_slider_factor": 0.04292122047371176,
+          "speed_top_weighted_slider_factor": 0.03274394391502244,
+          "aim_difficult_strain_count": 62.19726564604834,
+          "speed_difficult_strain_count": 54.15711089785159,
+          "reading_difficult_note_count": 28.31108522391407,
+          "nested_score_per_object": 49.03323262839879,
+          "legacy_score_base_multiplier": 4,
+          "maximum_legacy_combo_score": 2847648,
+          "hit_circle_count": 318,
+          "slider_count": 11,
+          "spinner_count": 2
+        }
+      },
+      {
+        "name": "old osu map 554242",
+        "map": "osu/554242.osu",
+        "mods": "NM",
+        "attributes": {
+          "star_rating": 2.0332428598705063,
+          "max_combo": 289,
+          "aim_difficulty": 1.2082244831026185,
+          "aim_difficult_slider_count": 18.13885240696082,
+          "speed_difficulty": 0.5368713619652394,
+          "speed_note_count": 34.46330313195366,
+          "flashlight_difficulty": 0,
+          "reading_difficulty": 0.1711210173184105,
+          "slider_factor": 0.7493881754617532,
+          "aim_top_weighted_slider_factor": 0.062428882951869796,
+          "speed_top_weighted_slider_factor": 0.09379798124639928,
+          "aim_difficult_strain_count": 21.405579979773425,
+          "speed_difficult_strain_count": 24.74814086632761,
+          "reading_difficult_note_count": 11.148415051512737,
+          "nested_score_per_object": 143.85474860335196,
+          "legacy_score_base_multiplier": 2,
+          "maximum_legacy_combo_score": 594600,
+          "hit_circle_count": 155,
+          "slider_count": 21,
+          "spinner_count": 3
+        }
+      },
+      {
+        "name": "old osu map 330",
+        "map": "osu/330.osu",
+        "mods": "NM",
+        "attributes": {
+          "star_rating": 2.9657035195463397,
+          "max_combo": 228,
+          "aim_difficulty": 1.6409678471919473,
+          "aim_difficult_slider_count": 4.781448755348697,
+          "speed_difficulty": 1.1984712477317314,
+          "speed_note_count": 92.8920990713061,
+          "flashlight_difficulty": 0,
+          "reading_difficulty": 0,
+          "slider_factor": 0.9913622599913033,
+          "aim_top_weighted_slider_factor": 0.0011795540832920638,
+          "speed_top_weighted_slider_factor": 4.74750390625509e-05,
+          "aim_difficult_strain_count": 29.959979073798362,
+          "speed_difficult_strain_count": 57.7143560901806,
+          "reading_difficult_note_count": 0,
+          "nested_score_per_object": 47.203791469194314,
+          "legacy_score_base_multiplier": 4,
+          "maximum_legacy_combo_score": 1176528,
+          "hit_circle_count": 205,
+          "slider_count": 5,
+          "spinner_count": 1
+        }
+      },
+      {
+        "name": "old osu map 333",
+        "map": "osu/333.osu",
+        "mods": "NM",
+        "attributes": {
+          "star_rating": 1.8769207776053476,
+          "max_combo": 248,
+          "aim_difficulty": 1.0249708280336975,
+          "aim_difficult_slider_count": 13.739555141320116,
+          "speed_difficulty": 0.7814711704265997,
+          "speed_note_count": 21.185377907904133,
+          "flashlight_difficulty": 0,
+          "reading_difficulty": 0.2172626259547623,
+          "slider_factor": 0.964992237260783,
+          "aim_top_weighted_slider_factor": 0.1369088379931684,
+          "speed_top_weighted_slider_factor": 0.431833281443821,
+          "aim_difficult_strain_count": 36.353064729265675,
+          "speed_difficult_strain_count": 19.657240210895953,
+          "reading_difficult_note_count": 19.419969681868263,
+          "nested_score_per_object": 130.58139534883722,
+          "legacy_score_base_multiplier": 3,
+          "maximum_legacy_combo_score": 692244,
+          "hit_circle_count": 147,
+          "slider_count": 24,
+          "spinner_count": 1
+        }
+      },
+      {
+        "name": "old osu map 352",
+        "map": "osu/352.osu",
+        "mods": "NM",
+        "attributes": {
+          "star_rating": 2.5191424889002905,
+          "max_combo": 343,
+          "aim_difficulty": 1.4268015539674608,
+          "aim_difficult_slider_count": 46.65087951954478,
+          "speed_difficulty": 0.8306122978145333,
+          "speed_note_count": 99.9704254878376,
+          "flashlight_difficulty": 0,
+          "reading_difficulty": 0.6792511713886406,
+          "slider_factor": 0.8622611598249138,
+          "aim_top_weighted_slider_factor": 0.3250282247643505,
+          "speed_top_weighted_slider_factor": 0.33555278795321347,
+          "aim_difficult_strain_count": 48.1631435766297,
+          "speed_difficult_strain_count": 62.04680302219872,
+          "reading_difficult_note_count": 38.12202936000159,
+          "nested_score_per_object": 51.40845070422535,
+          "legacy_score_base_multiplier": 3,
+          "maximum_legacy_combo_score": 1184292,
+          "hit_circle_count": 153,
+          "slider_count": 59,
+          "spinner_count": 1
+        }
       }
     ],
     "taiko": [
@@ -4008,6 +5908,346 @@
           "consistency_factor": 0.8806302550152602,
           "stamina_top_strains": 54.393992576672325
         }
+      },
+      {
+        "name": "current taiko map 5991880",
+        "map": "taiko/5991880.osu",
+        "mods": "NM",
+        "attributes": {
+          "star_rating": 1.0874274941129165,
+          "max_combo": 100,
+          "mechanical_difficulty": 1.0315773520715288,
+          "rhythm_difficulty": 0.055850141887727814,
+          "reading_difficulty": 1.5366002515387774e-10,
+          "colour_difficulty": 0.36968924973022727,
+          "stamina_difficulty": 0.6618881023413015,
+          "mono_stamina_factor": 8.231615319202031e-11,
+          "consistency_factor": 0.7418714116614071,
+          "stamina_top_strains": 38.0203192317559
+        }
+      },
+      {
+        "name": "current taiko map 6031341",
+        "map": "taiko/6031341.osu",
+        "mods": "NM",
+        "attributes": {
+          "star_rating": 1.1324928394881362,
+          "max_combo": 117,
+          "mechanical_difficulty": 1.084965687945083,
+          "rhythm_difficulty": 0.04752715028083554,
+          "reading_difficulty": 1.262217399437741e-09,
+          "colour_difficulty": 0.36917966479533126,
+          "stamina_difficulty": 0.7157860231497519,
+          "mono_stamina_factor": 1.1303659298398648e-09,
+          "consistency_factor": 0.7385318575697477,
+          "stamina_top_strains": 44.95541223935522
+        }
+      },
+      {
+        "name": "current taiko map 5921300",
+        "map": "taiko/5921300.osu",
+        "mods": "NM",
+        "attributes": {
+          "star_rating": 1.2085284769647693,
+          "max_combo": 261,
+          "mechanical_difficulty": 1.1705380121446711,
+          "rhythm_difficulty": 0.03799046481823986,
+          "reading_difficulty": 1.85832223291831e-12,
+          "colour_difficulty": 0.41046729934744514,
+          "stamina_difficulty": 0.7600707127972259,
+          "mono_stamina_factor": 1.9411751000014385e-10,
+          "consistency_factor": 0.7393410911645951,
+          "stamina_top_strains": 76.48453171954827
+        }
+      },
+      {
+        "name": "current taiko map 5310585",
+        "map": "taiko/5310585.osu",
+        "mods": "NM",
+        "attributes": {
+          "star_rating": 1.3161557267579627,
+          "max_combo": 152,
+          "mechanical_difficulty": 1.269441041392518,
+          "rhythm_difficulty": 0.04671092170123323,
+          "reading_difficulty": 3.7636642114622733e-06,
+          "colour_difficulty": 0.4370984215305087,
+          "stamina_difficulty": 0.8323426198620091,
+          "mono_stamina_factor": 6.463945818224342e-09,
+          "consistency_factor": 0.7033590970914865,
+          "stamina_top_strains": 46.516249396689
+        }
+      },
+      {
+        "name": "current taiko map 5882593",
+        "map": "taiko/5882593.osu",
+        "mods": "NM",
+        "attributes": {
+          "star_rating": 1.3235398233004518,
+          "max_combo": 137,
+          "mechanical_difficulty": 1.2585921876143231,
+          "rhythm_difficulty": 0.06494752125882455,
+          "reading_difficulty": 1.144273041922232e-07,
+          "colour_difficulty": 0.4105349334492287,
+          "stamina_difficulty": 0.8480572541650944,
+          "mono_stamina_factor": 1.5568059968575247e-10,
+          "consistency_factor": 0.7706733249530161,
+          "stamina_top_strains": 48.713411902271496
+        }
+      },
+      {
+        "name": "old taiko map 69929",
+        "map": "taiko/69929.osu",
+        "mods": "NM",
+        "attributes": {
+          "star_rating": 3.5392890254845346,
+          "max_combo": 313,
+          "mechanical_difficulty": 3.1909882868377397,
+          "rhythm_difficulty": 0.3480339238439869,
+          "reading_difficulty": 0.0002668148028081546,
+          "colour_difficulty": 1.0128033165263086,
+          "stamina_difficulty": 2.178184970311431,
+          "mono_stamina_factor": 4.7537729458937666e-08,
+          "consistency_factor": 0.8069403159595928,
+          "stamina_top_strains": 136.7426407176867
+        }
+      },
+      {
+        "name": "old taiko map 79301",
+        "map": "taiko/79301.osu",
+        "mods": "NM",
+        "attributes": {
+          "star_rating": 4.020756311910114,
+          "max_combo": 507,
+          "mechanical_difficulty": 3.3355868368948713,
+          "rhythm_difficulty": 0.6851673368442174,
+          "reading_difficulty": 2.1381710251954617e-06,
+          "colour_difficulty": 0.9660646087397756,
+          "stamina_difficulty": 2.3695222281550956,
+          "mono_stamina_factor": 0.0022898081028273056,
+          "consistency_factor": 0.7202766973787186,
+          "stamina_top_strains": 134.6119552059128
+        }
+      },
+      {
+        "name": "old taiko map 105790",
+        "map": "taiko/105790.osu",
+        "mods": "NM",
+        "attributes": {
+          "star_rating": 3.468110827801636,
+          "max_combo": 444,
+          "mechanical_difficulty": 2.944076416786416,
+          "rhythm_difficulty": 0.5240342739233916,
+          "reading_difficulty": 1.3709182811919914e-07,
+          "colour_difficulty": 0.8816906604020308,
+          "stamina_difficulty": 2.0623857563843853,
+          "mono_stamina_factor": 1.1589116438063195e-06,
+          "consistency_factor": 0.7437088043886229,
+          "stamina_top_strains": 141.2651672777972
+        }
+      },
+      {
+        "name": "old taiko map 107099",
+        "map": "taiko/107099.osu",
+        "mods": "NM",
+        "attributes": {
+          "star_rating": 4.171135728780814,
+          "max_combo": 848,
+          "mechanical_difficulty": 3.5316242440411614,
+          "rhythm_difficulty": 0.6395110762691331,
+          "reading_difficulty": 4.0847051914639586e-07,
+          "colour_difficulty": 1.107878358795752,
+          "stamina_difficulty": 2.4237458852454097,
+          "mono_stamina_factor": 1.96465071287717e-05,
+          "consistency_factor": 0.7780721102579936,
+          "stamina_top_strains": 232.844958365705
+        }
+      },
+      {
+        "name": "old taiko map 128672",
+        "map": "taiko/128672.osu",
+        "mods": "NM",
+        "attributes": {
+          "star_rating": 5.581859137466827,
+          "max_combo": 892,
+          "mechanical_difficulty": 4.731741599929956,
+          "rhythm_difficulty": 0.8501173981963988,
+          "reading_difficulty": 1.393404728475184e-07,
+          "colour_difficulty": 1.4354121165145677,
+          "stamina_difficulty": 3.2963294834153882,
+          "mono_stamina_factor": 3.952394709473155e-05,
+          "consistency_factor": 0.7204505190377843,
+          "stamina_top_strains": 298.2481287272934
+        }
+      },
+      {
+        "name": "old taiko map 128791",
+        "map": "taiko/128791.osu",
+        "mods": "NM",
+        "attributes": {
+          "star_rating": 4.8257571095002,
+          "max_combo": 879,
+          "mechanical_difficulty": 4.1785768329079005,
+          "rhythm_difficulty": 0.6471801473354744,
+          "reading_difficulty": 1.2925682598755826e-07,
+          "colour_difficulty": 1.2426399840774356,
+          "stamina_difficulty": 2.935936848830465,
+          "mono_stamina_factor": 2.4099386568798543e-08,
+          "consistency_factor": 0.7908859194955692,
+          "stamina_top_strains": 285.46306362728035
+        }
+      },
+      {
+        "name": "old taiko map 174633",
+        "map": "taiko/174633.osu",
+        "mods": "NM",
+        "attributes": {
+          "star_rating": 1.295540417491077,
+          "max_combo": 152,
+          "mechanical_difficulty": 1.182717885133163,
+          "rhythm_difficulty": 0.11282247693654024,
+          "reading_difficulty": 5.5421373606738674e-08,
+          "colour_difficulty": 0.43251555399654334,
+          "stamina_difficulty": 0.7502023311366197,
+          "mono_stamina_factor": 6.67590842495292e-05,
+          "consistency_factor": 0.7915240676266057,
+          "stamina_top_strains": 56.58786343088939
+        }
+      },
+      {
+        "name": "old taiko map 307654",
+        "map": "taiko/307654.osu",
+        "mods": "NM",
+        "attributes": {
+          "star_rating": 4.178509412061214,
+          "max_combo": 643,
+          "mechanical_difficulty": 3.5561104231486462,
+          "rhythm_difficulty": 0.622398618065251,
+          "reading_difficulty": 3.708473165168981e-07,
+          "colour_difficulty": 1.0144736303516442,
+          "stamina_difficulty": 2.541636792797002,
+          "mono_stamina_factor": 0.001012166954574917,
+          "consistency_factor": 0.6467653226291221,
+          "stamina_top_strains": 87.93489797446139
+        }
+      },
+      {
+        "name": "old taiko map 315035",
+        "map": "taiko/315035.osu",
+        "mods": "NM",
+        "attributes": {
+          "star_rating": 2.5270853836505456,
+          "max_combo": 383,
+          "mechanical_difficulty": 2.2996738599679105,
+          "rhythm_difficulty": 0.22741152262452757,
+          "reading_difficulty": 1.0581079365258115e-09,
+          "colour_difficulty": 0.7197195897787625,
+          "stamina_difficulty": 1.5799542701891478,
+          "mono_stamina_factor": 3.6061512328186175e-05,
+          "consistency_factor": 0.698889137723951,
+          "stamina_top_strains": 102.9793547361451
+        }
+      },
+      {
+        "name": "old taiko map 65693",
+        "map": "taiko/65693.osu",
+        "mods": "NM",
+        "attributes": {
+          "star_rating": 4.689543253832167,
+          "max_combo": 970,
+          "mechanical_difficulty": 4.140078224086712,
+          "rhythm_difficulty": 0.5493666734962657,
+          "reading_difficulty": 9.835624918957057e-05,
+          "colour_difficulty": 1.069617694093069,
+          "stamina_difficulty": 3.070460529993643,
+          "mono_stamina_factor": 1.1807118112093859e-06,
+          "consistency_factor": 0.6324751823137365,
+          "stamina_top_strains": 143.62437164079654
+        }
+      },
+      {
+        "name": "old taiko map 379738",
+        "map": "taiko/379738.osu",
+        "mods": "NM",
+        "attributes": {
+          "star_rating": 1.9863509625396787,
+          "max_combo": 203,
+          "mechanical_difficulty": 1.8990416325192503,
+          "rhythm_difficulty": 0.08730932520960354,
+          "reading_difficulty": 4.810824785162689e-09,
+          "colour_difficulty": 0.6983654463588661,
+          "stamina_difficulty": 1.200676186160384,
+          "mono_stamina_factor": 4.257401408280798e-09,
+          "consistency_factor": 0.7086715560205276,
+          "stamina_top_strains": 64.84980327781095
+        }
+      },
+      {
+        "name": "old taiko map 379739",
+        "map": "taiko/379739.osu",
+        "mods": "NM",
+        "attributes": {
+          "star_rating": 3.4737622206089935,
+          "max_combo": 421,
+          "mechanical_difficulty": 3.0084261112004675,
+          "rhythm_difficulty": 0.46533610208303794,
+          "reading_difficulty": 7.325488130808939e-09,
+          "colour_difficulty": 1.0000651768199644,
+          "stamina_difficulty": 2.008360934380503,
+          "mono_stamina_factor": 3.806570982485159e-09,
+          "consistency_factor": 0.7630947654476241,
+          "stamina_top_strains": 136.0725820773313
+        }
+      },
+      {
+        "name": "old taiko map 380236",
+        "map": "taiko/380236.osu",
+        "mods": "NM",
+        "attributes": {
+          "star_rating": 2.6836004742563415,
+          "max_combo": 293,
+          "mechanical_difficulty": 2.477691472500712,
+          "rhythm_difficulty": 0.2059089954109248,
+          "reading_difficulty": 6.344705001800728e-09,
+          "colour_difficulty": 0.8215865155674039,
+          "stamina_difficulty": 1.656104956933308,
+          "mono_stamina_factor": 3.9606568970079524e-08,
+          "consistency_factor": 0.7294090977014042,
+          "stamina_top_strains": 80.44124693683855
+        }
+      },
+      {
+        "name": "old taiko map 90934",
+        "map": "taiko/90934.osu",
+        "mods": "NM",
+        "attributes": {
+          "star_rating": 4.876710683619966,
+          "max_combo": 1529,
+          "mechanical_difficulty": 4.264412560470553,
+          "rhythm_difficulty": 0.6122977906962771,
+          "reading_difficulty": 3.324531367325527e-07,
+          "colour_difficulty": 1.219987003059755,
+          "stamina_difficulty": 3.0444255574107975,
+          "mono_stamina_factor": 0.06500905393389092,
+          "consistency_factor": 0.7337794750968776,
+          "stamina_top_strains": 274.5008574586267
+        }
+      },
+      {
+        "name": "old taiko map 276709",
+        "map": "taiko/276709.osu",
+        "mods": "NM",
+        "attributes": {
+          "star_rating": 4.720179732238401,
+          "max_combo": 605,
+          "mechanical_difficulty": 4.073892405575743,
+          "rhythm_difficulty": 0.6462768116512554,
+          "reading_difficulty": 1.051501140323983e-05,
+          "colour_difficulty": 1.2336945070722571,
+          "stamina_difficulty": 2.8401978985034857,
+          "mono_stamina_factor": 1.4864791548683831e-06,
+          "consistency_factor": 0.7765823293628504,
+          "stamina_top_strains": 202.78547536047387
+        }
       }
     ],
     "catch": [
@@ -4316,6 +6556,186 @@
           "star_rating": 4.308291009137178,
           "max_combo": 730
         }
+      },
+      {
+        "name": "current fruits map 6026483",
+        "map": "fruits/6026483.osu",
+        "mods": "NM",
+        "attributes": {
+          "star_rating": 1.354891283853312,
+          "max_combo": 125
+        }
+      },
+      {
+        "name": "current fruits map 5528452",
+        "map": "fruits/5528452.osu",
+        "mods": "NM",
+        "attributes": {
+          "star_rating": 1.5551805708313986,
+          "max_combo": 340
+        }
+      },
+      {
+        "name": "current fruits map 6026485",
+        "map": "fruits/6026485.osu",
+        "mods": "NM",
+        "attributes": {
+          "star_rating": 1.7603694505344605,
+          "max_combo": 137
+        }
+      },
+      {
+        "name": "current fruits map 5990925",
+        "map": "fruits/5990925.osu",
+        "mods": "NM",
+        "attributes": {
+          "star_rating": 2.056219332503743,
+          "max_combo": 297
+        }
+      },
+      {
+        "name": "current fruits map 5528454",
+        "map": "fruits/5528454.osu",
+        "mods": "NM",
+        "attributes": {
+          "star_rating": 2.220198270776028,
+          "max_combo": 403
+        }
+      },
+      {
+        "name": "old fruits map 292286",
+        "map": "fruits/292286.osu",
+        "mods": "NM",
+        "attributes": {
+          "star_rating": 4.081612124820804,
+          "max_combo": 654
+        }
+      },
+      {
+        "name": "old fruits map 292661",
+        "map": "fruits/292661.osu",
+        "mods": "NM",
+        "attributes": {
+          "star_rating": 3.2344529816855947,
+          "max_combo": 562
+        }
+      },
+      {
+        "name": "old fruits map 292911",
+        "map": "fruits/292911.osu",
+        "mods": "NM",
+        "attributes": {
+          "star_rating": 2.38954540626982,
+          "max_combo": 485
+        }
+      },
+      {
+        "name": "old fruits map 328412",
+        "map": "fruits/328412.osu",
+        "mods": "NM",
+        "attributes": {
+          "star_rating": 5.709867896790432,
+          "max_combo": 700
+        }
+      },
+      {
+        "name": "old fruits map 181233",
+        "map": "fruits/181233.osu",
+        "mods": "NM",
+        "attributes": {
+          "star_rating": 3.89955066742844,
+          "max_combo": 702
+        }
+      },
+      {
+        "name": "old fruits map 256312",
+        "map": "fruits/256312.osu",
+        "mods": "NM",
+        "attributes": {
+          "star_rating": 4.386029338587936,
+          "max_combo": 565
+        }
+      },
+      {
+        "name": "old fruits map 337929",
+        "map": "fruits/337929.osu",
+        "mods": "NM",
+        "attributes": {
+          "star_rating": 1.5242785593797066,
+          "max_combo": 212
+        }
+      },
+      {
+        "name": "old fruits map 337930",
+        "map": "fruits/337930.osu",
+        "mods": "NM",
+        "attributes": {
+          "star_rating": 2.6574549153005576,
+          "max_combo": 273
+        }
+      },
+      {
+        "name": "old fruits map 337931",
+        "map": "fruits/337931.osu",
+        "mods": "NM",
+        "attributes": {
+          "star_rating": 3.467031480160717,
+          "max_combo": 298
+        }
+      },
+      {
+        "name": "old fruits map 337932",
+        "map": "fruits/337932.osu",
+        "mods": "NM",
+        "attributes": {
+          "star_rating": 1.9203794878453027,
+          "max_combo": 247
+        }
+      },
+      {
+        "name": "old fruits map 398554",
+        "map": "fruits/398554.osu",
+        "mods": "NM",
+        "attributes": {
+          "star_rating": 3.2305454825451942,
+          "max_combo": 398
+        }
+      },
+      {
+        "name": "old fruits map 257229",
+        "map": "fruits/257229.osu",
+        "mods": "NM",
+        "attributes": {
+          "star_rating": 3.0070893082415284,
+          "max_combo": 406
+        }
+      },
+      {
+        "name": "old fruits map 257546",
+        "map": "fruits/257546.osu",
+        "mods": "NM",
+        "attributes": {
+          "star_rating": 1.761931076932179,
+          "max_combo": 383
+        }
+      },
+      {
+        "name": "old fruits map 259513",
+        "map": "fruits/259513.osu",
+        "mods": "NM",
+        "attributes": {
+          "star_rating": 3.97043188158281,
+          "max_combo": 509
+        }
+      },
+      {
+        "name": "old fruits map 245184",
+        "map": "fruits/245184.osu",
+        "mods": "NM",
+        "attributes": {
+          "star_rating": 4.255403317452805,
+          "max_combo": 630
+        }
       }
     ],
     "mania": [
@@ -4488,6 +6908,186 @@
         "attributes": {
           "star_rating": 3.935063867313232,
           "max_combo": 197
+        }
+      },
+      {
+        "name": "current mania map 5899021",
+        "map": "mania/5899021.osu",
+        "mods": "NM",
+        "attributes": {
+          "star_rating": 1.0919462275818248,
+          "max_combo": 262
+        }
+      },
+      {
+        "name": "current mania map 5984739",
+        "map": "mania/5984739.osu",
+        "mods": "NM",
+        "attributes": {
+          "star_rating": 1.281150447841992,
+          "max_combo": 247
+        }
+      },
+      {
+        "name": "current mania map 6013990",
+        "map": "mania/6013990.osu",
+        "mods": "NM",
+        "attributes": {
+          "star_rating": 1.435478772157384,
+          "max_combo": 432
+        }
+      },
+      {
+        "name": "current mania map 6032190",
+        "map": "mania/6032190.osu",
+        "mods": "NM",
+        "attributes": {
+          "star_rating": 1.5283700427856037,
+          "max_combo": 157
+        }
+      },
+      {
+        "name": "current mania map 6022092",
+        "map": "mania/6022092.osu",
+        "mods": "NM",
+        "attributes": {
+          "star_rating": 1.5526536272548386,
+          "max_combo": 211
+        }
+      },
+      {
+        "name": "old mania map 192492",
+        "map": "mania/192492.osu",
+        "mods": "NM",
+        "attributes": {
+          "star_rating": 3.05423734491526,
+          "max_combo": 1651
+        }
+      },
+      {
+        "name": "old mania map 222257",
+        "map": "mania/222257.osu",
+        "mods": "NM",
+        "attributes": {
+          "star_rating": 1.9372230171727345,
+          "max_combo": 973
+        }
+      },
+      {
+        "name": "old mania map 222258",
+        "map": "mania/222258.osu",
+        "mods": "NM",
+        "attributes": {
+          "star_rating": 1.840196554554695,
+          "max_combo": 948
+        }
+      },
+      {
+        "name": "old mania map 222330",
+        "map": "mania/222330.osu",
+        "mods": "NM",
+        "attributes": {
+          "star_rating": 3.0251295801840556,
+          "max_combo": 2028
+        }
+      },
+      {
+        "name": "old mania map 222331",
+        "map": "mania/222331.osu",
+        "mods": "NM",
+        "attributes": {
+          "star_rating": 3.4539453771097075,
+          "max_combo": 2147
+        }
+      },
+      {
+        "name": "old mania map 225307",
+        "map": "mania/225307.osu",
+        "mods": "NM",
+        "attributes": {
+          "star_rating": 1.2081682647975718,
+          "max_combo": 304
+        }
+      },
+      {
+        "name": "old mania map 226023",
+        "map": "mania/226023.osu",
+        "mods": "NM",
+        "attributes": {
+          "star_rating": 1.0454723501256569,
+          "max_combo": 307
+        }
+      },
+      {
+        "name": "old mania map 204359",
+        "map": "mania/204359.osu",
+        "mods": "NM",
+        "attributes": {
+          "star_rating": 2.550713939628734,
+          "max_combo": 1512
+        }
+      },
+      {
+        "name": "old mania map 204360",
+        "map": "mania/204360.osu",
+        "mods": "NM",
+        "attributes": {
+          "star_rating": 5.030978715715842,
+          "max_combo": 4296
+        }
+      },
+      {
+        "name": "old mania map 204361",
+        "map": "mania/204361.osu",
+        "mods": "NM",
+        "attributes": {
+          "star_rating": 3.2646599635525617,
+          "max_combo": 2881
+        }
+      },
+      {
+        "name": "old mania map 249346",
+        "map": "mania/249346.osu",
+        "mods": "NM",
+        "attributes": {
+          "star_rating": 7.263321089386908,
+          "max_combo": 2771
+        }
+      },
+      {
+        "name": "old mania map 249408",
+        "map": "mania/249408.osu",
+        "mods": "NM",
+        "attributes": {
+          "star_rating": 3.2760567923654906,
+          "max_combo": 1189
+        }
+      },
+      {
+        "name": "old mania map 257173",
+        "map": "mania/257173.osu",
+        "mods": "NM",
+        "attributes": {
+          "star_rating": 2.280943196077193,
+          "max_combo": 573
+        }
+      },
+      {
+        "name": "old mania map 259067",
+        "map": "mania/259067.osu",
+        "mods": "NM",
+        "attributes": {
+          "star_rating": 5.355142009765779,
+          "max_combo": 1976
+        }
+      },
+      {
+        "name": "old mania map 259497",
+        "map": "mania/259497.osu",
+        "mods": "NM",
+        "attributes": {
+          "star_rating": 5.55880117914842,
+          "max_combo": 2050
         }
       }
     ]

@@ -232,8 +232,8 @@ def cpp(isas: list[str]) -> None:
             host_info(),
             {
                 "build": "release",
-                "warmup_seconds": 0.01,
-                "measurement_seconds": 0.05,
+                "warmup_seconds": 0.005,
+                "measurement_seconds": 0.02,
                 "sample_size": 10,
                 "framework": "Google Benchmark",
             },
@@ -335,9 +335,9 @@ def rust(cases: dict[str, Any]) -> None:
                 "--color",
                 "never",
                 "--sample-count",
-                "5",
+                "3",
                 "--min-time",
-                "0.05",
+                "0.02",
             ]
         )
         parsed = divan_parse(output)
@@ -367,8 +367,8 @@ def rust(cases: dict[str, Any]) -> None:
         host_info(),
         {
             "build": "release",
-            "warmup_seconds": 0.01,
-            "measurement_seconds": 0.05,
+            "warmup_seconds": 0.005,
+            "measurement_seconds": 0.02,
             "sample_size": 10,
             "framework": "Divan",
         },
@@ -469,8 +469,8 @@ def csharp() -> None:
         host_info(),
         {
             "build": "release",
-            "warmup_seconds": 0.01,
-            "measurement_seconds": 0.05,
+            "warmup_seconds": 0.005,
+            "measurement_seconds": 0.02,
             "sample_size": 10,
             "framework": "BenchmarkDotNet",
         },

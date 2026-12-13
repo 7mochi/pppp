@@ -293,7 +293,7 @@ internal static class Runner
 }
 
 [SimpleJob(warmupCount: 1, iterationCount: 1)]
-[MinIterationTime(50)]
+[MinIterationTime(20)]
 [JsonExporterAttribute.Full]
 public class BenchmarkBeatmapParsing
 {
@@ -312,7 +312,7 @@ public class BenchmarkBeatmapParsing
 }
 
 [SimpleJob(warmupCount: 1, iterationCount: 1)]
-[MinIterationTime(50)]
+[MinIterationTime(20)]
 [JsonExporterAttribute.Full]
 public class BenchmarkDifficultyCalculation
 {
@@ -338,7 +338,7 @@ public class BenchmarkDifficultyCalculation
 }
 
 [SimpleJob(warmupCount: 1, iterationCount: 1)]
-[MinIterationTime(50)]
+[MinIterationTime(20)]
 [JsonExporterAttribute.Full]
 public class BenchmarkPerformanceCalculation
 {
@@ -369,7 +369,7 @@ public class BenchmarkPerformanceCalculation
 }
 
 [SimpleJob(warmupCount: 1, iterationCount: 1)]
-[MinIterationTime(50)]
+[MinIterationTime(20)]
 [JsonExporterAttribute.Full]
 public class BenchmarkSummaryCalculation
 {
@@ -392,7 +392,7 @@ public class BenchmarkSummaryCalculation
 }
 
 [SimpleJob(warmupCount: 1, iterationCount: 1)]
-[MinIterationTime(50)]
+[MinIterationTime(20)]
 [JsonExporterAttribute.Full]
 public class BenchmarkOsuStarRatings
 {
@@ -426,7 +426,7 @@ public class BenchmarkOsuStarRatings
 }
 
 [SimpleJob(warmupCount: 1, iterationCount: 1)]
-[MinIterationTime(50)]
+[MinIterationTime(20)]
 [JsonExporterAttribute.Full]
 public class BenchmarkManiaStarRatings
 {
@@ -453,7 +453,7 @@ public class BenchmarkManiaStarRatings
 }
 
 [SimpleJob(warmupCount: 1, iterationCount: 1)]
-[MinIterationTime(50)]
+[MinIterationTime(20)]
 [JsonExporterAttribute.Full]
 public class BenchmarkTaikoStarRatings
 {
@@ -483,7 +483,7 @@ public class BenchmarkTaikoStarRatings
 }
 
 [SimpleJob(warmupCount: 1, iterationCount: 1)]
-[MinIterationTime(50)]
+[MinIterationTime(20)]
 [JsonExporterAttribute.Full]
 public class BenchmarkCatchStarRatings
 {

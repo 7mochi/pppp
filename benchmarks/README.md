@@ -1,6 +1,6 @@
 # Benchmarks
 
-This folder compares pp++ with [rosu-pp](https://github.com/MaxOhn/rosu-pp) and [ppy/osu](https://github.com/ppy/osu) on two real beatmaps per mode. The maps, mods and scores are in `cases.json`.
+This folder compares pp++ with [rosu-pp](https://github.com/MaxOhn/rosu-pp) and [ppy/osu](https://github.com/ppy/osu) on 20 real beatmaps per mode. The maps, mods and scores are in `cases.json`.
 
 ## Tests
 
@@ -15,14 +15,9 @@ The star rating tests are `osu_visibility`, `osu_rate_visibility`, `mania_rate`,
 
 ## Maps
 
-| Mode | Maps |
-| --- | --- |
-| osu | `re[in]flaw` (2785319), beatmap 801165 |
-| taiko | `Inferno` (1028484), `E.T. (Nightcore Mix)` (v9) |
-| catch | `trappola bewitching` (2118524), `World's End Dancehall` (v12) |
-| mania | `Future Son` (1638954), `SAS, SSS, ASA, AAS` (keys_4_holds) |
+Each mode has 20 cases: the original two hand-picked maps, three current ranked maps and fifteen older ranked/loved maps. The older maps use format versions 3, 6, 7, 8, 9, 10, 12 and 13, so the benchmark covers both the current and legacy parsers.
 
-The charts show the average of the two maps for each mode. The JSON keeps each map separately.
+The charts show the average of all cases for each mode. The JSON keeps each map separately.
 
 ## Run
 
@@ -42,7 +37,7 @@ All runners use release mode.
 - rosu-pp uses `opt-level = 3`, `lto = "fat"` and `codegen-units = 1`\
 - osu! uses a Release BenchmarkDotNet build. 
 
-Warmup is 0.01 seconds and each measurement is 0.05 seconds. 
+Warmup is 0.005 seconds and each measurement is 0.02 seconds for pp++, rosu-pp and osu!.
 The C++ runner tests `scalar`, `sse2`, `ssse3`, `avx`, `avx2` and `avx512`. `PPPP_ISA` selects a compiled engine. 
 
 It doesn't emulate missing instructions. If a component has no engine with that name, it uses the best engine the CPU supports.

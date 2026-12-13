@@ -1418,5 +1418,645 @@
       "count_large_tick_hit": 2,
       "count_small_tick_hit": 263
     }
+  },
+  {
+    "case": "current osu map 5655466",
+    "map": "osu/5655466.osu",
+    "ruleset": 0,
+    "mods": [
+      "NM"
+    ]
+  },
+  {
+    "case": "current osu map 5983424",
+    "map": "osu/5983424.osu",
+    "ruleset": 0,
+    "mods": [
+      "NM"
+    ]
+  },
+  {
+    "case": "current osu map 5442901",
+    "map": "osu/5442901.osu",
+    "ruleset": 0,
+    "mods": [
+      "NM"
+    ]
+  },
+  {
+    "case": "current osu map 5735756",
+    "map": "osu/5735756.osu",
+    "ruleset": 0,
+    "mods": [
+      "NM"
+    ]
+  },
+  {
+    "case": "current osu map 845254",
+    "map": "osu/845254.osu",
+    "ruleset": 0,
+    "mods": [
+      "NM"
+    ]
+  },
+  {
+    "case": "old osu map 75",
+    "map": "osu/75.osu",
+    "ruleset": 0,
+    "mods": [
+      "NM"
+    ]
+  },
+  {
+    "case": "old osu map 53",
+    "map": "osu/53.osu",
+    "ruleset": 0,
+    "mods": [
+      "NM"
+    ]
+  },
+  {
+    "case": "old osu map 54",
+    "map": "osu/54.osu",
+    "ruleset": 0,
+    "mods": [
+      "NM"
+    ]
+  },
+  {
+    "case": "old osu map 55",
+    "map": "osu/55.osu",
+    "ruleset": 0,
+    "mods": [
+      "NM"
+    ]
+  },
+  {
+    "case": "old osu map 91",
+    "map": "osu/91.osu",
+    "ruleset": 0,
+    "mods": [
+      "NM"
+    ]
+  },
+  {
+    "case": "old osu map 119",
+    "map": "osu/119.osu",
+    "ruleset": 0,
+    "mods": [
+      "NM"
+    ]
+  },
+  {
+    "case": "old osu map 87",
+    "map": "osu/87.osu",
+    "ruleset": 0,
+    "mods": [
+      "NM"
+    ]
+  },
+  {
+    "case": "old osu map 88",
+    "map": "osu/88.osu",
+    "ruleset": 0,
+    "mods": [
+      "NM"
+    ]
+  },
+  {
+    "case": "old osu map 122",
+    "map": "osu/122.osu",
+    "ruleset": 0,
+    "mods": [
+      "NM"
+    ]
+  },
+  {
+    "case": "old osu map 277",
+    "map": "osu/277.osu",
+    "ruleset": 0,
+    "mods": [
+      "NM"
+    ]
+  },
+  {
+    "case": "old osu map 283",
+    "map": "osu/283.osu",
+    "ruleset": 0,
+    "mods": [
+      "NM"
+    ]
+  },
+  {
+    "case": "old osu map 554242",
+    "map": "osu/554242.osu",
+    "ruleset": 0,
+    "mods": [
+      "NM"
+    ]
+  },
+  {
+    "case": "old osu map 330",
+    "map": "osu/330.osu",
+    "ruleset": 0,
+    "mods": [
+      "NM"
+    ]
+  },
+  {
+    "case": "old osu map 333",
+    "map": "osu/333.osu",
+    "ruleset": 0,
+    "mods": [
+      "NM"
+    ]
+  },
+  {
+    "case": "old osu map 352",
+    "map": "osu/352.osu",
+    "ruleset": 0,
+    "mods": [
+      "NM"
+    ]
+  },
+  {
+    "case": "current taiko map 5991880",
+    "map": "taiko/5991880.osu",
+    "ruleset": 1,
+    "mods": [
+      "NM"
+    ]
+  },
+  {
+    "case": "current taiko map 6031341",
+    "map": "taiko/6031341.osu",
+    "ruleset": 1,
+    "mods": [
+      "NM"
+    ]
+  },
+  {
+    "case": "current taiko map 5921300",
+    "map": "taiko/5921300.osu",
+    "ruleset": 1,
+    "mods": [
+      "NM"
+    ]
+  },
+  {
+    "case": "current taiko map 5310585",
+    "map": "taiko/5310585.osu",
+    "ruleset": 1,
+    "mods": [
+      "NM"
+    ]
+  },
+  {
+    "case": "current taiko map 5882593",
+    "map": "taiko/5882593.osu",
+    "ruleset": 1,
+    "mods": [
+      "NM"
+    ]
+  },
+  {
+    "case": "old taiko map 69929",
+    "map": "taiko/69929.osu",
+    "ruleset": 1,
+    "mods": [
+      "NM"
+    ]
+  },
+  {
+    "case": "old taiko map 79301",
+    "map": "taiko/79301.osu",
+    "ruleset": 1,
+    "mods": [
+      "NM"
+    ]
+  },
+  {
+    "case": "old taiko map 105790",
+    "map": "taiko/105790.osu",
+    "ruleset": 1,
+    "mods": [
+      "NM"
+    ]
+  },
+  {
+    "case": "old taiko map 107099",
+    "map": "taiko/107099.osu",
+    "ruleset": 1,
+    "mods": [
+      "NM"
+    ]
+  },
+  {
+    "case": "old taiko map 128672",
+    "map": "taiko/128672.osu",
+    "ruleset": 1,
+    "mods": [
+      "NM"
+    ]
+  },
+  {
+    "case": "old taiko map 128791",
+    "map": "taiko/128791.osu",
+    "ruleset": 1,
+    "mods": [
+      "NM"
+    ]
+  },
+  {
+    "case": "old taiko map 174633",
+    "map": "taiko/174633.osu",
+    "ruleset": 1,
+    "mods": [
+      "NM"
+    ]
+  },
+  {
+    "case": "old taiko map 307654",
+    "map": "taiko/307654.osu",
+    "ruleset": 1,
+    "mods": [
+      "NM"
+    ]
+  },
+  {
+    "case": "old taiko map 315035",
+    "map": "taiko/315035.osu",
+    "ruleset": 1,
+    "mods": [
+      "NM"
+    ]
+  },
+  {
+    "case": "old taiko map 65693",
+    "map": "taiko/65693.osu",
+    "ruleset": 1,
+    "mods": [
+      "NM"
+    ]
+  },
+  {
+    "case": "old taiko map 379738",
+    "map": "taiko/379738.osu",
+    "ruleset": 1,
+    "mods": [
+      "NM"
+    ]
+  },
+  {
+    "case": "old taiko map 379739",
+    "map": "taiko/379739.osu",
+    "ruleset": 1,
+    "mods": [
+      "NM"
+    ]
+  },
+  {
+    "case": "old taiko map 380236",
+    "map": "taiko/380236.osu",
+    "ruleset": 1,
+    "mods": [
+      "NM"
+    ]
+  },
+  {
+    "case": "old taiko map 90934",
+    "map": "taiko/90934.osu",
+    "ruleset": 1,
+    "mods": [
+      "NM"
+    ]
+  },
+  {
+    "case": "old taiko map 276709",
+    "map": "taiko/276709.osu",
+    "ruleset": 1,
+    "mods": [
+      "NM"
+    ]
+  },
+  {
+    "case": "current fruits map 6026483",
+    "map": "fruits/6026483.osu",
+    "ruleset": 2,
+    "mods": [
+      "NM"
+    ]
+  },
+  {
+    "case": "current fruits map 5528452",
+    "map": "fruits/5528452.osu",
+    "ruleset": 2,
+    "mods": [
+      "NM"
+    ]
+  },
+  {
+    "case": "current fruits map 6026485",
+    "map": "fruits/6026485.osu",
+    "ruleset": 2,
+    "mods": [
+      "NM"
+    ]
+  },
+  {
+    "case": "current fruits map 5990925",
+    "map": "fruits/5990925.osu",
+    "ruleset": 2,
+    "mods": [
+      "NM"
+    ]
+  },
+  {
+    "case": "current fruits map 5528454",
+    "map": "fruits/5528454.osu",
+    "ruleset": 2,
+    "mods": [
+      "NM"
+    ]
+  },
+  {
+    "case": "old fruits map 292286",
+    "map": "fruits/292286.osu",
+    "ruleset": 2,
+    "mods": [
+      "NM"
+    ]
+  },
+  {
+    "case": "old fruits map 292661",
+    "map": "fruits/292661.osu",
+    "ruleset": 2,
+    "mods": [
+      "NM"
+    ]
+  },
+  {
+    "case": "old fruits map 292911",
+    "map": "fruits/292911.osu",
+    "ruleset": 2,
+    "mods": [
+      "NM"
+    ]
+  },
+  {
+    "case": "old fruits map 328412",
+    "map": "fruits/328412.osu",
+    "ruleset": 2,
+    "mods": [
+      "NM"
+    ]
+  },
+  {
+    "case": "old fruits map 181233",
+    "map": "fruits/181233.osu",
+    "ruleset": 2,
+    "mods": [
+      "NM"
+    ]
+  },
+  {
+    "case": "old fruits map 256312",
+    "map": "fruits/256312.osu",
+    "ruleset": 2,
+    "mods": [
+      "NM"
+    ]
+  },
+  {
+    "case": "old fruits map 337929",
+    "map": "fruits/337929.osu",
+    "ruleset": 2,
+    "mods": [
+      "NM"
+    ]
+  },
+  {
+    "case": "old fruits map 337930",
+    "map": "fruits/337930.osu",
+    "ruleset": 2,
+    "mods": [
+      "NM"
+    ]
+  },
+  {
+    "case": "old fruits map 337931",
+    "map": "fruits/337931.osu",
+    "ruleset": 2,
+    "mods": [
+      "NM"
+    ]
+  },
+  {
+    "case": "old fruits map 337932",
+    "map": "fruits/337932.osu",
+    "ruleset": 2,
+    "mods": [
+      "NM"
+    ]
+  },
+  {
+    "case": "old fruits map 398554",
+    "map": "fruits/398554.osu",
+    "ruleset": 2,
+    "mods": [
+      "NM"
+    ]
+  },
+  {
+    "case": "old fruits map 257229",
+    "map": "fruits/257229.osu",
+    "ruleset": 2,
+    "mods": [
+      "NM"
+    ]
+  },
+  {
+    "case": "old fruits map 257546",
+    "map": "fruits/257546.osu",
+    "ruleset": 2,
+    "mods": [
+      "NM"
+    ]
+  },
+  {
+    "case": "old fruits map 259513",
+    "map": "fruits/259513.osu",
+    "ruleset": 2,
+    "mods": [
+      "NM"
+    ]
+  },
+  {
+    "case": "old fruits map 245184",
+    "map": "fruits/245184.osu",
+    "ruleset": 2,
+    "mods": [
+      "NM"
+    ]
+  },
+  {
+    "case": "current mania map 5899021",
+    "map": "mania/5899021.osu",
+    "ruleset": 3,
+    "mods": [
+      "NM"
+    ]
+  },
+  {
+    "case": "current mania map 5984739",
+    "map": "mania/5984739.osu",
+    "ruleset": 3,
+    "mods": [
+      "NM"
+    ]
+  },
+  {
+    "case": "current mania map 6013990",
+    "map": "mania/6013990.osu",
+    "ruleset": 3,
+    "mods": [
+      "NM"
+    ]
+  },
+  {
+    "case": "current mania map 6032190",
+    "map": "mania/6032190.osu",
+    "ruleset": 3,
+    "mods": [
+      "NM"
+    ]
+  },
+  {
+    "case": "current mania map 6022092",
+    "map": "mania/6022092.osu",
+    "ruleset": 3,
+    "mods": [
+      "NM"
+    ]
+  },
+  {
+    "case": "old mania map 192492",
+    "map": "mania/192492.osu",
+    "ruleset": 3,
+    "mods": [
+      "NM"
+    ]
+  },
+  {
+    "case": "old mania map 222257",
+    "map": "mania/222257.osu",
+    "ruleset": 3,
+    "mods": [
+      "NM"
+    ]
+  },
+  {
+    "case": "old mania map 222258",
+    "map": "mania/222258.osu",
+    "ruleset": 3,
+    "mods": [
+      "NM"
+    ]
+  },
+  {
+    "case": "old mania map 222330",
+    "map": "mania/222330.osu",
+    "ruleset": 3,
+    "mods": [
+      "NM"
+    ]
+  },
+  {
+    "case": "old mania map 222331",
+    "map": "mania/222331.osu",
+    "ruleset": 3,
+    "mods": [
+      "NM"
+    ]
+  },
+  {
+    "case": "old mania map 225307",
+    "map": "mania/225307.osu",
+    "ruleset": 3,
+    "mods": [
+      "NM"
+    ]
+  },
+  {
+    "case": "old mania map 226023",
+    "map": "mania/226023.osu",
+    "ruleset": 3,
+    "mods": [
+      "NM"
+    ]
+  },
+  {
+    "case": "old mania map 204359",
+    "map": "mania/204359.osu",
+    "ruleset": 3,
+    "mods": [
+      "NM"
+    ]
+  },
+  {
+    "case": "old mania map 204360",
+    "map": "mania/204360.osu",
+    "ruleset": 3,
+    "mods": [
+      "NM"
+    ]
+  },
+  {
+    "case": "old mania map 204361",
+    "map": "mania/204361.osu",
+    "ruleset": 3,
+    "mods": [
+      "NM"
+    ]
+  },
+  {
+    "case": "old mania map 249346",
+    "map": "mania/249346.osu",
+    "ruleset": 3,
+    "mods": [
+      "NM"
+    ]
+  },
+  {
+    "case": "old mania map 249408",
+    "map": "mania/249408.osu",
+    "ruleset": 3,
+    "mods": [
+      "NM"
+    ]
+  },
+  {
+    "case": "old mania map 257173",
+    "map": "mania/257173.osu",
+    "ruleset": 3,
+    "mods": [
+      "NM"
+    ]
+  },
+  {
+    "case": "old mania map 259067",
+    "map": "mania/259067.osu",
+    "ruleset": 3,
+    "mods": [
+      "NM"
+    ]
+  },
+  {
+    "case": "old mania map 259497",
+    "map": "mania/259497.osu",
+    "ruleset": 3,
+    "mods": [
+      "NM"
+    ]
   }
 ]

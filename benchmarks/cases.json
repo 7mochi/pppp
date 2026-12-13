@@ -1,0 +1,132 @@
+{
+  "cases": [
+    {
+      "id": "osu/2785319",
+      "map": "tests/resources/shared/2785319.osu",
+      "ruleset": 0,
+      "mode": "osu",
+      "mods": "NM",
+      "operations": [
+        "osu_visibility",
+        "osu_rate_visibility"
+      ],
+      "score": {
+        "count_great": 601,
+        "max_combo": 909,
+        "accuracy": 1.0
+      }
+    },
+    {
+      "id": "osu/801165",
+      "map": "tests/resources/osu/801165.osu",
+      "ruleset": 0,
+      "mode": "osu",
+      "mods": "NM",
+      "score": {
+        "count_great": 1615,
+        "accuracy": 1.0
+      },
+      "operations": [
+        "osu_visibility",
+        "osu_rate_visibility"
+      ]
+    },
+    {
+      "id": "taiko/1028484",
+      "map": "tests/resources/shared/1028484.osu",
+      "ruleset": 1,
+      "mode": "taiko",
+      "mods": "NM",
+      "operations": [
+        "taiko_mod_group"
+      ],
+      "score": {
+        "count_great": 289,
+        "accuracy": 1.0
+      }
+    },
+    {
+      "id": "taiko/v9",
+      "map": "tests/resources/shared/v9.osu",
+      "ruleset": 1,
+      "mode": "taiko",
+      "mods": "NM",
+      "score": {
+        "count_great": 705,
+        "count_ok": 10,
+        "count_miss": 1,
+        "max_combo": 400
+      },
+      "operations": [
+        "taiko_mod_group"
+      ]
+    },
+    {
+      "id": "catch/2118524",
+      "map": "tests/resources/shared/2118524.osu",
+      "ruleset": 2,
+      "mode": "catch",
+      "mods": "NM",
+      "operations": [
+        "catch_mod_group"
+      ],
+      "score": {
+        "count_great": 728,
+        "count_small_tick_hit": 263,
+        "count_large_tick_hit": 2,
+        "accuracy": 1.0
+      }
+    },
+    {
+      "id": "catch/v12",
+      "map": "tests/resources/fruits/v12.osu",
+      "ruleset": 2,
+      "mode": "catch",
+      "mods": "NM",
+      "score": {
+        "count_great": 281,
+        "count_large_tick_hit": 10,
+        "count_small_tick_hit": 20,
+        "count_small_tick_miss": 2,
+        "count_miss": 1,
+        "max_combo": 300
+      },
+      "operations": [
+        "catch_mod_group"
+      ]
+    },
+    {
+      "id": "mania/1638954",
+      "map": "tests/resources/shared/1638954.osu",
+      "ruleset": 3,
+      "mode": "mania",
+      "mods": "NM",
+      "operations": [
+        "mania_rate"
+      ],
+      "score": {
+        "count_perfect": 715,
+        "accuracy": 1.0
+      }
+    },
+    {
+      "id": "mania/keys-4-holds",
+      "map": "tests/resources/shared/keys_4_holds.osu",
+      "ruleset": 3,
+      "mode": "mania",
+      "mods": "NM",
+      "score": {
+        "count_perfect": 499,
+        "count_great": 10,
+        "count_good": 5,
+        "count_ok": 3,
+        "count_meh": 2,
+        "count_miss": 1,
+        "max_combo": 2000
+      },
+      "operations": [
+        "mania_rate"
+      ]
+    }
+  ]
+}

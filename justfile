@@ -2,6 +2,11 @@
 default:
     @just --list
 
+# Create the project Python environment
+venv:
+    uv venv .venv
+    uv pip install --python .venv/bin/python -e '.[benchmarks,tools]'
+
 [private]
 _check-mode mode:
     @case "{{mode}}" in debug|releasedbg|minsizerel|release) ;; *) echo "invalid mode: {{mode}} (expected debug, releasedbg, minsizerel or release)"; exit 1 ;; esac
@@ -132,8 +137,8 @@ clean:
 
 # Format the C++ sources
 format:
-    find include src tests -type f \( -name '*.h' -o -name '*.cpp' \) -print0 | xargs -0 clang-format -i
-    find include src tests -type f -name '*.inl' -print0 | xargs -0 clang-format -i --sort-includes=false
+    find include src tests benchmarks/cpp -type f \( -name '*.h' -o -name '*.cpp' \) -print0 | xargs -0 clang-format -i
+    find include src tests benchmarks/cpp -type f -name '*.inl' -print0 | xargs -0 clang-format -i --sort-includes=false
 
 # Format the Python sources
 format-python:
@@ -141,8 +146,8 @@ format-python:
 
 # Check the C++ formatting
 check-format:
-    find include src tests -type f \( -name '*.h' -o -name '*.cpp' \) -print0 | xargs -0 clang-format --dry-run --Werror
-    find include src tests -type f -name '*.inl' -print0 | xargs -0 clang-format --dry-run --Werror --sort-includes=false
+    find include src tests benchmarks/cpp -type f \( -name '*.h' -o -name '*.cpp' \) -print0 | xargs -0 clang-format --dry-run --Werror
+    find include src tests benchmarks/cpp -type f -name '*.inl' -print0 | xargs -0 clang-format --dry-run --Werror --sort-includes=false
 
 # Check the Python formatting
 check-python-format:
@@ -189,3 +194,11 @@ generate-csharp:
         -n Pppp -m Native -o csharp/Generated/Native.g.cs -l pppp_c -c codegen=compatible \
         -was "*=internal" -wu "*=System.Runtime.CompilerServices" \
         --resource-directory "$resource" || test -s csharp/Generated/Native.g.cs
+
+# Run native benchmarks and normalize the JSON
+benchmarks:
+    .venv/bin/python benchmarks/run_benchmarks.py
+
+# Plot normalized benchmark JSON
+charts:
+    .venv/bin/python benchmarks/charts/plot_benchmarks.py

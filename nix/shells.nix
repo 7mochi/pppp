@@ -14,6 +14,9 @@
               clang-tools
               ruff
               dotnet-sdk_10
+              cargo
+              uv
+              rustc
               nixfmt-rfc-style
               pre-commit
               bump-my-version

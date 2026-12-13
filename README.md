@@ -114,6 +114,16 @@ pre-commit run --all-files
 
 The development shell provides `clang-format` and `nixfmt`. Outside it, the hooks use `nix develop`.
 
+## Benchmarks
+
+These charts compare pp++ with rosu-pp and osu. Results were measured on an Intel i5-11400 running NixOS 27.05. See [benchmarks/README.md](benchmarks/README.md) for the setup and commands.
+
+![beatmap parsing](benchmarks/charts/output/20261212-193021-workstation/parse.png)
+![difficulty calculation](benchmarks/charts/output/20261212-193021-workstation/difficulty.png)
+![performance calculation](benchmarks/charts/output/20261212-193021-workstation/performance.png)
+![difficulty summary](benchmarks/charts/output/20261212-193021-workstation/summary.png)
+![star ratings](benchmarks/charts/output/20261212-193021-workstation/star_ratings.png)
+
 ## AI Disclaimer
 
 The port was done with AI assistance (DeepSeek V4.1 Flash and Opus 5), working file by file against ppy/osu. I have gone through most of the code to check that it's correct and to fix what isn't. Not all of it though, some files have not been checked yet and I'm still working through the rest. If you find something, an issue is welcome.

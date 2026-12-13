@@ -4,8 +4,8 @@ default:
 
 # Create the project Python environment
 venv:
-    uv venv .venv
-    uv pip install --python .venv/bin/python -e '.[benchmarks,tools]'
+    uv venv --clear .venv
+    uv pip install --python .venv/bin/python -e '.[benchmarks,dev,tools]'
 
 [private]
 _check-mode mode:

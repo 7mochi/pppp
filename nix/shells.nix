@@ -20,15 +20,7 @@
               nixfmt-rfc-style
               pre-commit
               bump-my-version
-              (python3.withPackages (
-                ps: with ps; [
-                  jinja2
-                  mypy
-                  pytest
-                  ctypesgen
-                  hatchling
-                ]
-              ))
+              python3
             ]
             ++ pkgs.lib.optionals (pkgs.stdenv.hostPlatform.isLinux || pkgs.stdenv.hostPlatform.isAarch64) [
               (pkgs.callPackage ./packages/clangsharp-generator/package.nix { })

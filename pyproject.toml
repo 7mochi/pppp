@@ -53,4 +53,5 @@ pythonpath = ["python"]
 
 [project.optional-dependencies]
 benchmarks = ["matplotlib", "psutil", "py-cpuinfo"]
+dev = ["ctypesgen", "jinja2", "mypy", "pytest"]
 tools = ["hatchling"]

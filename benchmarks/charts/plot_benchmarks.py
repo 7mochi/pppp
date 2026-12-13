@@ -61,26 +61,35 @@ def load(path: Path) -> list[dict[str, Any]]:
     return documents
 
 
+def host_name(document: dict[str, Any]) -> str:
+    return str(document.get("host", {}).get("hostname") or "unknown")
+
+
 def label(document: dict[str, Any]) -> str:
+    prefix = f"{host_name(document)}: "
     if document["library"] != "pppp":
-        return document["library"]
+        return prefix + document["library"]
 
     requested = document["isa"]
     parser = document.get("parser_backend", requested)
     math = document.get("math_backend", requested)
     if parser == requested and math == requested:
-        return f"pp++/{requested}"
-    return f"pp++/{requested} (parser {parser}, math {math})"
+        return prefix + f"pp++/{requested}"
+    return prefix + f"pp++/{requested} (parser {parser}, math {math})"
 
 
 def unique_documents(documents: list[dict[str, Any]]) -> list[dict[str, Any]]:
     selected: list[dict[str, Any]] = []
-    pppp_by_backend: dict[tuple[str, str], dict[str, Any]] = {}
+    pppp_by_backend: dict[tuple[str, str, str], dict[str, Any]] = {}
     for document in documents:
         if document["library"] != "pppp":
             selected.append(document)
             continue
-        key = (document.get("parser_backend", ""), document.get("math_backend", ""))
+        key = (
+            host_name(document),
+            document.get("parser_backend", ""),
+            document.get("math_backend", ""),
+        )
         previous = pppp_by_backend.get(key)
         if previous is None or document.get("isa") == "avx512":
             pppp_by_backend[key] = document
@@ -88,18 +97,26 @@ def unique_documents(documents: list[dict[str, Any]]) -> list[dict[str, Any]]:
 
 
 def host_caption(documents: list[dict[str, Any]]) -> str:
-    host = documents[0].get("host", {})
-    memory = host.get("memory_bytes", 0)
-    memory_text = f"{memory / (1024**3):.1f} GiB" if memory else "unknown"
-    return (
-        f"CPU: {host.get('cpu', 'unknown')} | "
-        f"cores: {host.get('physical_cores', '?')} physical / "
-        f"{host.get('logical_cores', '?')} logical | "
-        f"RAM: {memory_text}\n"
-        f"OS: {host.get('os', 'unknown')} | "
-        f"kernel: {host.get('kernel', 'unknown')}"
-    )
+    hosts: dict[str, dict[str, Any]] = {}
+    for document in documents:
+        host = document.get("host", {})
+        _ = hosts.setdefault(host_name(document), host)
 
+    lines = []
+    multiple = len(hosts) > 1
+    for name, host in hosts.items():
+        memory = host.get("memory_bytes", 0)
+        memory_text = f"{memory / (1024**3):.1f} GiB" if memory else "unknown"
+        line = (
+            f"CPU: {host.get('cpu', 'unknown')} | "
+            f"cores: {host.get('physical_cores', '?')} physical / "
+            f"{host.get('logical_cores', '?')} logical | "
+            f"RAM: {memory_text}\n"
+            f"OS: {host.get('os', 'unknown')} | "
+            f"kernel: {host.get('kernel', 'unknown')}"
+        )
+        lines.append(f"{name}: {line}" if multiple else line)
+    return "\n".join(lines)
 
 def mode_speedups_for(
     documents: list[dict[str, Any]], operation: str
@@ -124,12 +141,17 @@ def mode_speedups_for(
             ]
             if times:
                 values[row_index, column_index] = float(np.mean(times))
-    osu_index = next(
-        (index for index, name in enumerate(series) if name == "osu"), None
-    )
-    if osu_index is None:
-        return series, modes, np.full_like(values, np.nan)
-    return series, modes, values[osu_index] / values
+    osu_by_host: dict[str, np.ndarray] = {}
+    for index, document in enumerate(documents):
+        if document["library"] == "osu":
+            osu_by_host[host_name(document)] = values[index]
+
+    speedups = np.full_like(values, np.nan)
+    for index, document in enumerate(documents):
+        baseline = osu_by_host.get(host_name(document))
+        if baseline is not None:
+            speedups[index] = baseline / values[index]
+    return series, modes, speedups
 
 
 def grouped_chart(
@@ -201,12 +223,7 @@ def star_chart(documents: list[dict[str, Any]], output: Path) -> None:
     if not operations:
         return
 
-    series = [
-        f"pp++/{document['isa']}"
-        if document["library"] == "pppp"
-        else document["library"]
-        for document in documents
-    ]
+    series = [label(document) for document in documents]
     speedups = np.full((len(series), len(operations)), np.nan)
     for column, operation in enumerate(operations):
         _, _, values = mode_speedups_for(documents, operation)
@@ -262,35 +279,17 @@ def star_chart(documents: list[dict[str, Any]], output: Path) -> None:
 
 def main() -> None:
     parser = argparse.ArgumentParser()
-    _ = parser.add_argument("--run", default=None)
     _ = parser.add_argument("--results", default=None)
     _ = parser.add_argument("--out", default=None)
     args = parser.parse_args()
 
-    if args.results:
-        results = Path(args.results)
-        run_id = results.parent.name if results.name == "normalized" else results.name
-    elif args.run:
-        run_id = args.run
-        results = RESULTS / run_id / "normalized"
-    else:
-        runs = sorted(
-            (path for path in RESULTS.iterdir() if (path / "normalized").is_dir()),
-            key=lambda path: path.stat().st_mtime,
-        )
-        if not runs:
-            raise SystemExit(f"no runs in {RESULTS}")
-        run_id = runs[-1].name
-        results = runs[-1] / "normalized"
-
+    results = Path(args.results) if args.results else RESULTS / "normalized"
     documents = unique_documents(load(results))
     if not documents:
         raise SystemExit(f"no results in {results}")
 
     output = (
-        Path(args.out)
-        if args.out
-        else Path(__file__).resolve().parent / "output" / run_id
+        Path(args.out) if args.out else Path(__file__).resolve().parent / "output"
     )
     _ = output.mkdir(parents=True, exist_ok=True)
     for operation in BASE_OPERATIONS:

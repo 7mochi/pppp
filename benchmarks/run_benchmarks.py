@@ -10,7 +10,6 @@ import shutil
 import socket
 import subprocess
 import sys
-from datetime import datetime
 from importlib import import_module
 from pathlib import Path
 from typing import Any, cast
@@ -32,11 +31,6 @@ CSHARP_ITERATION_TIME_MS = int(BENCHMARK_MEASUREMENT_SECONDS * 1000)
 
 raw_dir = RESULTS_DIR / "raw"
 normalized_dir = RESULTS_DIR / "normalized"
-
-def default_run_id() -> str:
-    stamp = datetime.now().strftime("%Y%m%d-%H%M%S")
-    host = re.sub(r"[^A-Za-z0-9_.-]+", "-", socket.gethostname() or "host")
-    return f"{stamp}-{host}"
 
 
 def run(
@@ -100,9 +94,14 @@ def host_info() -> dict[str, Any]:
         "logical_cores": logical,
         "physical_cores": physical,
         "os": os_name(),
+        "hostname": socket.gethostname() or "unknown",
         "kernel": platform.release(),
         "memory_bytes": memory,
     }
+
+
+def host_slug(host: dict[str, Any]) -> str:
+    return re.sub(r"[^A-Za-z0-9_.-]+", "-", str(host.get("hostname", "host")))
 
 
 def load_cases() -> dict[str, Any]:
@@ -205,13 +204,15 @@ def cpp(isas: list[str]) -> None:
     base_env = {"PPPP_LIB_DIR": str(lib_dir), "PPPP_BENCH_ROOT": str(ROOT_DIR)}
     _ = run(["xmake", "-P", str(bench_dir), "-y"], env=base_env)
     bench = next((ROOT_DIR / "build").rglob("release/pppp_bench"))
+    host = host_info()
+    host_name = host_slug(host)
 
     for isa in isas:
         env = {**base_env, "PPPP_ISA": isa}
-        values_path = raw_dir / f"pppp-{isa}-values.json"
+        values_path = raw_dir / f"pppp-{isa}-{host_name}-values.json"
         _ = run([str(bench), "--values", str(values_path)], env=env)
 
-        raw_path = raw_dir / f"pppp-{isa}.json"
+        raw_path = raw_dir / f"pppp-{isa}-{host_name}.json"
         _ = run(
             [
                 str(bench),
@@ -230,7 +231,7 @@ def cpp(isas: list[str]) -> None:
         results = parse_google_benchmark(raw_path)
         actual = values_document.get("parser_backend", isa)
         write_document(
-            normalized_dir / f"pppp-{isa}.json",
+            normalized_dir / f"pppp-{isa}-{host_name}.json",
             "pppp",
             "cpp",
             values_document.get("version", "0.0.0"),
@@ -240,7 +241,7 @@ def cpp(isas: list[str]) -> None:
             values_document.get("math_backend", actual),
             values,
             results,
-            host_info(),
+            host,
             {
                 "build": "release",
                 "warmup_seconds": BENCHMARK_WARMUP_SECONDS,
@@ -317,8 +318,10 @@ def rust(cases: dict[str, Any]) -> None:
     if not candidates:
         raise SystemExit("cannot find the Divan benchmark binary")
     binary = max(candidates, key=lambda path: path.stat().st_mtime)
+    host = host_info()
+    host_name = host_slug(host)
 
-    values_path = raw_dir / "rosu-values.json"
+    values_path = raw_dir / f"rosu-values-{host_name}.json"
     _ = run(
         [
             "cargo",
@@ -365,7 +368,7 @@ def rust(cases: dict[str, Any]) -> None:
         )
 
     write_document(
-        normalized_dir / "rosu-pp.json",
+        normalized_dir / f"rosu-pp-{host_name}.json",
         "rosu-pp",
         "rust",
         values_document.get("version", "4.0.1"),
@@ -439,8 +442,10 @@ def csharp() -> None:
     project = BENCH_DIR / "csharp"
     _ = run(["dotnet", "build", "-c", "Release"], cwd=project)
     assembly = project / "bin/Release/net10.0/Benchmarks.dll"
+    host = host_info()
+    host_name = host_slug(host)
 
-    values_path = raw_dir / "osu-values.json"
+    values_path = raw_dir / f"osu-values-{host_name}.json"
     _ = run(
         ["dotnet", "exec", str(assembly), "--values", str(values_path)],
         cwd=ROOT_DIR,
@@ -472,7 +477,7 @@ def csharp() -> None:
                 results.append(row)
 
     write_document(
-        normalized_dir / "osu.json",
+        normalized_dir / f"osu-{host_name}.json",
         "osu",
         "csharp",
         values_document.get("version", "2026.730.0"),
@@ -500,17 +505,8 @@ def main() -> None:
     _ = parser.add_argument("--skip-cpp", action="store_true")
     _ = parser.add_argument("--skip-rust", action="store_true")
     _ = parser.add_argument("--skip-csharp", action="store_true")
-    _ = parser.add_argument("--run-id", default=None)
     args = parser.parse_args()
 
-    run_id = args.run_id or default_run_id()
-    if not re.fullmatch(r"[A-Za-z0-9_.-]+", run_id):
-        raise SystemExit("run id may only contain letters, numbers, ., _ and -")
-
-    global raw_dir, normalized_dir
-    run_dir = RESULTS_DIR / run_id
-    raw_dir = run_dir / "raw"
-    normalized_dir = run_dir / "normalized"
     _ = raw_dir.mkdir(parents=True, exist_ok=True)
     _ = normalized_dir.mkdir(parents=True, exist_ok=True)
 
@@ -522,7 +518,7 @@ def main() -> None:
     if not args.skip_csharp:
         csharp()
 
-    print(f"wrote {run_dir.relative_to(ROOT_DIR)}")
+    print(f"wrote {normalized_dir.relative_to(ROOT_DIR)}")
 
 
 if __name__ == "__main__":

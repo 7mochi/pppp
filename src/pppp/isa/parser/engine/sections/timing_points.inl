@@ -13,5 +13,6 @@ inline const char* parse_timing_points_section(pppp::Beatmap& beatmap, const cha
     TimingPointsSectionLine parse_line;
     parse_line.beatmap = &beatmap;
     parse_line.time_offset = time_offset;
+
     return for_each_section_line(p, end, parse_line, client);
 }

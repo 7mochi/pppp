@@ -441,13 +441,15 @@ namespace pppp { namespace utils {
         return x;
     }
 
+    inline bool is_nan(double x) { return x != x; }
+
     inline int compare_to(double value, double other) {
         if (value < other) return -1;
         if (value > other) return 1;
         if (value == other) return 0;
 
         // at least one of the values is NaN
-        if (value != value) return other != other ? 0 : -1;
+        if (is_nan(value)) return is_nan(other) ? 0 : -1;
         return 1;
     }
 

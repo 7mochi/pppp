@@ -34,6 +34,7 @@ ExtraArgs: ['-Wno-unknown-warning-option']
 CheckOptions:
     # A missing include that comes through another header is harmless.
     - { key: misc-include-cleaner.MissingIncludes, value: false }
+    - { key: performance-unnecessary-value-param.AllowedTypes,    value: '.*string_view.*' }
     - { key: readability-identifier-naming.NamespaceCase,         value: lower_case }
     - { key: readability-identifier-naming.ClassCase,             value: CamelCase }
     - { key: readability-identifier-naming.StructCase,            value: CamelCase }

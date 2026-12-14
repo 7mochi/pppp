@@ -1,11 +1,12 @@
 inline bool parse_timing_point(const char* p, const char* end, int time_offset, pppp::TimingPoint& out) {
     double time, beat_length;
-    const char* q = parse_osu_double(p, end, time);
+    const char* q = utils::parse_osu_double(p, end, time);
     if (q == p || q >= end || *q != ',') return false;
     p = q + 1;
     q = parse_beat_length(p, end, beat_length);
     if (q == p) return false;
     p = q;
+
     // the six legacy fields after the beat length are meter, sample set, sample index,
     // volume, uninherited and effects, with the reference defaults
     pppp_int64 rest[6] = {4, 0, 0, 100, 1, 0};
@@ -21,11 +22,12 @@ inline bool parse_timing_point(const char* p, const char* end, int time_offset, 
             // the official decoder treats any meter field beginning in 0 as 4/4
             rest[i] = 4;
         } else {
-            q = parse_osu_int(p, field_end, rest[i]);
+            q = utils::parse_osu_int(p, field_end, rest[i]);
             if (q == p || q != field_end || (i == 0 && rest[i] <= 0)) return false;
         }
         p = field_end;
     }
+
     const nonstd::optional<pppp::SampleSet::Value> sample_set = parse_sample_set(rest[1]);
     // additional legacy columns are ignored by the official decoder, an uninherited
     // (red) point must have a real beat length, only an inherited one may be NaN

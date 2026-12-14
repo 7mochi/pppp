@@ -8,17 +8,18 @@ inline size_t set_default_velocity_presets(pppp::Beatmap& beatmap) {
 }
 
 inline nonstd::optional<double> parse_editor_scale(nonstd::string_view input) {
-    const nonstd::optional<double> value = parse_field_double(input);
+    const nonstd::optional<double> value = utils::parse_field_double(input);
     if (value) return nonstd::optional<double>(std::max(0.0, *value));
 
     return nonstd::optional<double>();
 }
 
 inline nonstd::optional<int> parse_beat_divisor(nonstd::string_view input) {
-    const nonstd::optional<pppp_int64> value = parse_field_integer(input);
+    const nonstd::optional<pppp_int64> value = utils::parse_field_integer(input);
     if (!value) return nonstd::optional<int>();
+
     return nonstd::optional<int>(
-        static_cast<int>(clamp_value(*value, static_cast<pppp_int64>(1), static_cast<pppp_int64>(64))));
+        static_cast<int>(utils::clamp(*value, static_cast<pppp_int64>(1), static_cast<pppp_int64>(64))));
 }
 
 inline bool equals_ci(const char* p, const char* end, const char* word) {
@@ -26,24 +27,25 @@ inline bool equals_ci(const char* p, const char* end, const char* word) {
     size_t i = 0;
     for (; i < length && word[i]; ++i)
         if (static_cast<char>(p[i] | 0x20) != word[i]) return false;
+
     return i == length && !word[i];
 }
 
 inline nonstd::optional<double> parse_velocity_preset(nonstd::string_view text) {
     const char* p = text.data();
     const char* end = p + text.size();
-    while (p < end && is_numeric_space(*p)) ++p;
-    while (end > p && is_numeric_space(end[-1])) --end;
+    while (p < end && utils::is_numeric_space(*p)) ++p;
+    while (end > p && utils::is_numeric_space(end[-1])) --end;
     const bool negative = p < end && *p == '-';
     if (p < end && (*p == '-' || *p == '+')) ++p;
     if (equals_ci(p, end, "nan")) return nonstd::optional<double>(std::numeric_limits<double>::quiet_NaN());
     if (equals_ci(p, end, "infinity"))
         return nonstd::optional<double>(negative ? -std::numeric_limits<double>::infinity()
                                                  : std::numeric_limits<double>::infinity());
-    if (p == end || !(is_digit(*p) || *p == '.')) return nonstd::optional<double>();
+    if (p == end || !(utils::is_digit(*p) || *p == '.')) return nonstd::optional<double>();
 
     double value;
-    const char* q = parse_double(p, end, value);
+    const char* q = utils::parse_double(p, end, value);
     if (q != end) return nonstd::optional<double>();
 
     return nonstd::optional<double>(negative ? -value : value);
@@ -66,6 +68,7 @@ inline bool parse_velocity_presets(pppp::Beatmap& beatmap, size_t& count, bool l
         p = comma == end ? end : comma + 1;
     }
     count = parsed;
+
     return true;
 }
 
@@ -90,7 +93,7 @@ struct EditorSectionLine {
             const nonstd::optional<int> value = parse_beat_divisor(field.value);
             if (value) beatmap->beat_divisor = *value;
         } else if (field.key == nonstd::string_view("GridSize")) {
-            const nonstd::optional<pppp_int64> value = parse_field_integer(field.value);
+            const nonstd::optional<pppp_int64> value = utils::parse_field_integer(field.value);
             if (value) beatmap->grid_size = static_cast<int>(*value);
         } else if (field.key == nonstd::string_view("TimelineZoom")) {
             const nonstd::optional<double> value = parse_editor_scale(field.value);

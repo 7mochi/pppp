@@ -46,10 +46,10 @@ namespace pppp { namespace utils {
             }
         };
 
-        inline bool is_nan(double x) { return x != x; }
+        inline bool key_is_nan(double x) { return utils::is_nan(x); }
 
         template <typename K>
-        bool is_nan(const K&) {
+        bool key_is_nan(const K&) {
             return false;
         }
 
@@ -84,7 +84,7 @@ namespace pppp { namespace utils {
             template <typename T, typename Key, bool Descending>
             static void apply(std::vector<T>& items, size_t first, size_t last, const Key& key) {
                 bool nan = false;
-                for (size_t i = first; i < last && !nan; i++) nan = is_nan(key(items[i]));
+                for (size_t i = first; i < last && !nan; i++) nan = key_is_nan(key(items[i]));
 
                 if (nan) {
                     KeyOrder<Key, Descending> order = {key};

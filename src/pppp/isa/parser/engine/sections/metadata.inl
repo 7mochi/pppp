@@ -17,7 +17,7 @@ struct MetadataSectionLine {
         } else if (field.key == nonstd::string_view("Version")) {
             assign_field_text(beatmap->version, field.value);
         } else if (field.key == nonstd::string_view("BeatmapID")) {
-            const nonstd::optional<pppp_int64> value = parse_field_integer(field.value);
+            const nonstd::optional<pppp_int64> value = utils::parse_field_integer(field.value);
             if (value.has_value()) beatmap->beatmap_id = *value;
         }
     }
@@ -27,5 +27,6 @@ inline const char* parse_metadata_section(pppp::Beatmap& beatmap, const char* p,
                                           pppp::Client::Value client) {
     MetadataSectionLine parse_line;
     parse_line.beatmap = &beatmap;
+
     return for_each_section_line(p, end, parse_line, client);
 }

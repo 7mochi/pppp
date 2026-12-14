@@ -3,7 +3,7 @@ inline nonstd::optional<unsigned> parse_colour(nonstd::string_view input) {
     for (int i = 0; i < 3; ++i) {
         const size_t comma = input.find(',');
         const nonstd::optional<pppp_int64> component =
-            parse_field_integer(comma == nonstd::string_view::npos ? input : input.substr(0, comma));
+            utils::parse_field_integer(comma == nonstd::string_view::npos ? input : input.substr(0, comma));
         if (!component || *component < 0 || *component > 255) return nonstd::optional<unsigned>();
 
         rgb = (rgb << 8) | static_cast<unsigned>(*component);
@@ -45,7 +45,7 @@ struct ColoursSectionLine {
         if (client == pppp::Client::STABLE) {
             if (key.size() == 6 && key[5] >= '1' && key[5] <= '8') slots->colour[key[5] - '1'] = *colour;
         } else {
-            const nonstd::optional<pppp_int64> index = parse_field_integer(key.substr(5));
+            const nonstd::optional<pppp_int64> index = utils::parse_field_integer(key.substr(5));
             if (index && *index >= 1 && *index <= 8) beatmap->combo_colours.push_back(*colour);
         }
     }
@@ -57,6 +57,7 @@ inline const char* parse_colours_section(pppp::Beatmap& beatmap, ComboColourSlot
     parse_line.beatmap = &beatmap;
     parse_line.slots = &slots;
     parse_line.client = client;
+
     return for_each_section_line(p, end, parse_line, client);
 }
 
@@ -64,5 +65,6 @@ inline size_t list_stable_combo_colours(pppp::Beatmap& beatmap, const ComboColou
     beatmap.combo_colours.clear();
     for (int i = 0; i < 8; ++i)
         if (slots.colour[i]) beatmap.combo_colours.push_back(*slots.colour[i]);
+
     return beatmap.combo_colours.size();
 }

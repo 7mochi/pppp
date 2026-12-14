@@ -4,19 +4,22 @@ struct Line {
 };
 
 inline bool ignored_line(const char* p, const char* end) {
-    p = skip_numeric_space(p, end);
+    p = utils::skip_numeric_space(p, end);
+
     return p == end || (end - p >= 2 && p[0] == '/' && p[1] == '/');
 }
 
 inline nonstd::string_view trim(const char* p, const char* end) {
     while (p < end && (*p == ' ' || *p == '\t')) ++p;
     while (end > p && (end[-1] == ' ' || end[-1] == '\t')) --end;
+
     return nonstd::string_view(p, static_cast<size_t>(end - p));
 }
 
 inline const char* after_line_ending(const char* line_end, const char* end) {
     if (line_end == end) return end;
     const char* next = line_end + 1;
+
     return *line_end == '\r' && next < end && *next == '\n' ? next + 1 : next;
 }
 
@@ -25,6 +28,7 @@ inline Line read_line(const char* p, const char* end) {
     Line line;
     line.text = nonstd::string_view(p, static_cast<size_t>(line_end - p));
     line.next = after_line_ending(line_end, end);
+
     return line;
 }
 
@@ -35,6 +39,7 @@ inline bool section_header_line(const char* p, const char* end, pppp::Client::Va
     if (p == end || *p != '[') return false;
     if (client == pppp::Client::STABLE) return true;
     while (end > p && (end[-1] == ' ' || end[-1] == '\t')) --end;
+
     return end - p >= 2 && end[-1] == ']';
 }
 

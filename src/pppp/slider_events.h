@@ -6,6 +6,7 @@
 #include "pppp/beatmap.h"
 #include "pppp/slider_path.h"
 #include "pppp/slider_timing.h"
+#include "pppp/utils/csharp/math.h"
 
 #include <algorithm>
 #include <cstddef>
@@ -40,7 +41,7 @@ namespace pppp { namespace internal {
         // This exists for edge cases such as /b/1573664 where the beatmap has been edited by the user, and
         // should never be reached in normal usage.
         const double length = std::min(100000.0, path_distance);
-        const double tick_distance = clamp_value(raw_tick_distance, 0.0, length);
+        const double tick_distance = utils::clamp(raw_tick_distance, 0.0, length);
         const double minimum_from_end = timing.velocity * 10;
         size_t tick_count = 0;
         // Count with the same repeated addition used to position ticks, avoiding a

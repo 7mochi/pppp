@@ -34,13 +34,13 @@ struct TimedHitObjectDetails {
 inline const char* parse_end_time(pppp::Client::Value client, const char* p, const char* end, double& out) {
     if (client == pppp::Client::STABLE) {
         pppp_int64 value = 0;
-        const char* next = parse_osu_int(p, end, value);
+        const char* next = utils::parse_osu_int(p, end, value);
         out = static_cast<double>(value);
 
         return next;
     }
 
-    return parse_osu_double(p, end, out);
+    return utils::parse_osu_double(p, end, out);
 }
 
 inline nonstd::optional<TimedHitObjectDetails> parse_spinner_details(const char* p, const char* end,
@@ -74,7 +74,7 @@ parse_hold_details(double start_time, const char* p, const char* end, pppp::Clie
     if (digits && digits <= static_cast<size_t>(end - field) &&
         (field + digits == end || field[digits] == ',' || field[digits] == ':')) {
         const pppp_uint64 value = swar_parse_u64(field, digits, end);
-        if (value <= static_cast<pppp_uint64>(INT32_MAX_VALUE)) {
+        if (value <= static_cast<pppp_uint64>((std::numeric_limits<int>::max)())) {
             end_time = static_cast<double>(value);
             next = field + digits;
         }

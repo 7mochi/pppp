@@ -8,7 +8,7 @@
 #include "pppp/utils/csharp/linq.h"
 #include "pppp/utils/csharp/math.h"
 #include "pppp/utils/math/precision.h"
-#include "pppp/utils/random/osu.h"
+#include "pppp/utils/osu/random.h"
 
 #include <algorithm>
 #include <cmath>

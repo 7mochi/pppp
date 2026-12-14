@@ -9,33 +9,33 @@ struct HitObjectPrefix {
 inline bool parse_hitobject_prefix(const char* p, const char* line_end, bool lazer_format,
                                    pppp::Client::Value client, HitObjectPrefix& out) {
     float x;
-    const char* next = parse_osu_float(p, line_end, x, coordinate_limit(client));
+    const char* next = utils::parse_osu_float(p, line_end, x, coordinate_limit(client));
     if (next == p || next >= line_end || *next != ',') return false;
     p = next + 1;
 
     float y;
-    next = parse_osu_float(p, line_end, y, coordinate_limit(client));
+    next = utils::parse_osu_float(p, line_end, y, coordinate_limit(client));
     if (next == p || next >= line_end || *next != ',') return false;
     p = next + 1;
 
     double time;
-    next = parse_osu_double(p, line_end, time);
+    next = utils::parse_osu_double(p, line_end, time);
     if (next == p || next >= line_end || *next != ',') return false;
     p = next + 1;
 
     pppp_int64 type;
-    next = parse_osu_int(p, line_end, type);
+    next = utils::parse_osu_int(p, line_end, type);
     if (next == p || next >= line_end || *next != ',') return false;
     p = next + 1;
 
     pppp_int64 hitsound;
-    next = parse_osu_int(p, line_end, hitsound);
+    next = utils::parse_osu_int(p, line_end, hitsound);
     if (next == p || (next < line_end && *next != ',')) return false;
 
     if (client == pppp::Client::STABLE) {
         time = ::trunc(time);
-        x = clamp_value(x, 0.0f, 512.0f);
-        y = clamp_value(y, 0.0f, 512.0f);
+        x = utils::clamp(x, 0.0f, 512.0f);
+        y = utils::clamp(y, 0.0f, 512.0f);
     }
 
     if (!lazer_format) {
@@ -108,7 +108,7 @@ inline bool preceding_spinner_after_rejection(unsigned type, bool preceding_was_
         case HitObjectKind::SPINNER: {
             if (rest == line_end || *rest != ',') return preceding_was_spinner;
             double end_time;
-            const char* next = parse_osu_double(rest + 1, line_end, end_time);
+            const char* next = utils::parse_osu_double(rest + 1, line_end, end_time);
             return (next != rest + 1 && (next == line_end || *next == ',')) || preceding_was_spinner;
         }
         default: return preceding_was_spinner;
@@ -178,6 +178,7 @@ inline pppp::HitObject normalize_hitobject(pppp::HitObject object, HitObjectKind
         object.duration = std::max(object.start_time, object.end_time) + offset - object.start_time;
         object.end_time = object.start_time + object.duration;
     }
+
     return object;
 }
 
@@ -319,6 +320,7 @@ parse_hitobjects_fixed_time(pppp::Beatmap& beatmap, const HitObjectParseConstant
         p = after_line_ending(line_end, file_end);
     }
     preceding_was_spinner_ref = preceding_was_spinner;
+
     return p;
 }
 #endif // PPPP_ENGINE_AVX2 || PPPP_ENGINE_NEON
@@ -409,6 +411,7 @@ inline const char* parse_hitobjects_section(pppp::Beatmap& beatmap, const char* 
             }
             p = after_line_ending(line_end, end);
         }
+
         return p;
     }
 #endif
@@ -422,5 +425,6 @@ inline const char* parse_hitobjects_section(pppp::Beatmap& beatmap, const char* 
     const char* next = for_each_section_line(p, end, parse_line, client);
     preceding_was_spinner = parse_line.preceding_was_spinner;
     if (unloadable && *unloadable) return end;
+
     return next;
 }

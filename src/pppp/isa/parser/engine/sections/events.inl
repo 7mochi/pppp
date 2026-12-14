@@ -40,11 +40,11 @@ inline void parse_video_event(pppp::Beatmap& beatmap, int, const char* rest, con
 
 inline void parse_break_event(pppp::Beatmap& beatmap, int time_offset, const char* rest, const char* end) {
     double start, stop;
-    const char* q = parse_osu_double(rest, end, start);
+    const char* q = utils::parse_osu_double(rest, end, start);
     if (q == rest || q >= end || *q != ',') return;
 
     // osu! ignores any fields after the end time
-    const char* r = parse_osu_double(q + 1, end, stop);
+    const char* r = utils::parse_osu_double(q + 1, end, stop);
     if (r == q + 1 || (r != end && *r != ',')) return;
 
     start += time_offset;

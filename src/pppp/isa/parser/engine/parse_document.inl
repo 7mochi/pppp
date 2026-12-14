@@ -2,7 +2,11 @@
 #include "pppp/config.h"
 #include "pppp/slider_geometry.h"
 #include "pppp/status.h"
+#include "pppp/utils/csharp/math.h"
+#include "pppp/utils/csharp/parse.h"
+#include "pppp/utils/csharp/trim.h"
 #include "pppp/utils/math/precision.h"
+#include "pppp/utils/osu/parse.h"
 #include "pppp/utils/vector2.h"
 
 #include "nonstd/string_view.hpp"
@@ -36,11 +40,9 @@ namespace pppp { namespace isa { namespace parser { namespace PPPP_ENGINE_NS {
 #include "primitives/byte_scan.inl"
 #include "primitives/packed_digits.inl"
 #include "primitives/digit_groups.inl"
-#include "parsing/numbers.inl"
 #include "parsing/lines.inl"
 #include "parsing/string_lookup.inl"
 #include "parsing/key_value.inl"
-#include "parsing/field_values.inl"
 #include "parsing/sample_sets.inl"
 #include "parsing/section_names.inl"
 #include "sections/difficulty.inl"
@@ -88,15 +90,15 @@ namespace pppp { namespace isa { namespace parser { namespace PPPP_ENGINE_NS {
         pppp_int64 value;
         const char* next;
         if (client == pppp::Client::STABLE) {
-            const char* first = skip_numeric_space(number, end);
-            const char* digits_end = parse_i64(first, end, value);
-            if (digits_end == first || value < -static_cast<pppp_int64>(INT32_MAX_VALUE) - 1 ||
-                value > INT32_MAX_VALUE)
+            const char* first = utils::skip_numeric_space(number, end);
+            const char* digits_end = utils::parse_i64(first, end, value);
+            if (digits_end == first || value < (std::numeric_limits<int>::min)() ||
+                value > (std::numeric_limits<int>::max)())
                 return false;
 
-            next = skip_numeric_space(digits_end, end);
+            next = utils::skip_numeric_space(digits_end, end);
         } else {
-            next = parse_osu_int(number, end, value);
+            next = utils::parse_osu_int(number, end, value);
             if (next == number) return false;
         }
 
@@ -112,6 +114,7 @@ namespace pppp { namespace isa { namespace parser { namespace PPPP_ENGINE_NS {
             static_cast<unsigned char>(p[1]) == 0xBB && static_cast<unsigned char>(p[2]) == 0xBF) {
             p += 3;
         }
+
         return p;
     }
 
@@ -123,6 +126,7 @@ namespace pppp { namespace isa { namespace parser { namespace PPPP_ENGINE_NS {
             const bool crlf = *p == '\r' && p + 1 < line && p[1] == '\n';
             if (*p == '\n' || (*p == '\r' && !crlf)) ++number;
         }
+
         return number;
     }
 
@@ -168,6 +172,7 @@ namespace pppp { namespace isa { namespace parser { namespace PPPP_ENGINE_NS {
                 section = match_section(first.text, section, client);
                 if (read_by_stable_header_reader(section)) section = Section::UNKNOWN;
             }
+
             return Preamble(first.next, section, true);
         }
 
@@ -249,8 +254,9 @@ namespace pppp { namespace isa { namespace parser { namespace PPPP_ENGINE_NS {
             approach_rate_seen ? static_cast<float>(approach_rate) : out.difficulty.overall_difficulty;
         // lazer General may follow Difficulty or repeat, CS depends on the final mode
         if (client == pppp::Client::LAZER) {
-            out.difficulty.circle_size = out.mode == 3 ? clamp_value(out.difficulty.circle_size, 1.0f, 18.0f)
-                                                       : clamp_value(out.difficulty.circle_size, 0.0f, 10.0f);
+            out.difficulty.circle_size = out.mode == 3
+                                             ? utils::clamp(out.difficulty.circle_size, 1.0f, 18.0f)
+                                             : utils::clamp(out.difficulty.circle_size, 0.0f, 10.0f);
         }
         if (!velocity_presets_seen) velocity_preset_count = set_default_velocity_presets(out);
         if (client == pppp::Client::STABLE) list_stable_combo_colours(out, colour_slots);

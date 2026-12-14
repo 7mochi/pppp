@@ -4,6 +4,7 @@
 #pragma once
 
 #include "pppp/beatmap.h"
+#include "pppp/utils/csharp/math.h"
 
 #include <algorithm>
 #include <cstddef>
@@ -11,19 +12,15 @@
 #include <vector>
 
 namespace pppp { namespace internal {
-    template <typename T>
-    inline T clamp_value(T v, T low, T high) {
-        return v < low ? low : (high < v ? high : v);
-    }
-
     inline double timing_point_velocity(double beat_length) {
-        return beat_length < 0 ? clamp_value(100.0 / -beat_length, 0.1, 10.0) : 1.0;
+        return beat_length < 0 ? utils::clamp(100.0 / -beat_length, 0.1, 10.0) : 1.0;
     }
 
     inline bool generate_ticks(double beat_length) { return beat_length == beat_length; }
 
     inline double pixels_per_millisecond(double slider_multiplier, double velocity, double beat_length) {
-        const double bpm_multiplier = clamp_value(static_cast<float>(100 / velocity), 10.0f, 1000.0f) / 100.0;
+        const double bpm_multiplier =
+            utils::clamp(static_cast<float>(100 / velocity), 10.0f, 1000.0f) / 100.0;
         return 100 * slider_multiplier / (beat_length * bpm_multiplier);
     }
 
@@ -59,8 +56,6 @@ namespace pppp { namespace internal {
         int spans;
     };
 
-    inline bool is_nan(double value) { return value != value; }
-
     struct TimingChangeOrder {
         bool operator()(const SliderTimingChange& a, const SliderTimingChange& b) const {
             return a.time < b.time || (a.time == b.time && a.input_order < b.input_order);
@@ -87,10 +82,10 @@ namespace pppp { namespace internal {
             SliderTimingChange change;
             change.time = time;
             change.beat_length =
-                red ? clamp_value(red->beat_length, 6.0, 60000.0) : std::numeric_limits<double>::quiet_NaN();
-            change.velocity = speed.beat_length < 0 ? clamp_value(100.0 / -speed.beat_length, 0.1, 10.0) : 1;
+                red ? utils::clamp(red->beat_length, 6.0, 60000.0) : std::numeric_limits<double>::quiet_NaN();
+            change.velocity = speed.beat_length < 0 ? utils::clamp(100.0 / -speed.beat_length, 0.1, 10.0) : 1;
             change.input_order = i;
-            change.generate_ticks = !is_nan(speed.beat_length);
+            change.generate_ticks = !utils::is_nan(speed.beat_length);
             changes.push_back(change);
         }
         const size_t count = changes.size();
@@ -111,7 +106,8 @@ namespace pppp { namespace internal {
                 double velocity = 1;
                 bool ticks = true;
                 for (size_t j = 0; j < i; ++j) {
-                    if (!is_nan(data[j].velocity) && data[j].time <= data[i].time && data[j].time >= latest) {
+                    if (!utils::is_nan(data[j].velocity) && data[j].time <= data[i].time &&
+                        data[j].time >= latest) {
                         latest = data[j].time;
                         velocity = data[j].velocity;
                         ticks = data[j].generate_ticks;
@@ -127,10 +123,10 @@ namespace pppp { namespace internal {
         double beat_length = 1000, velocity = 1;
         bool generate_ticks = true;
         for (size_t i = 0; i < count; ++i) {
-            if (!is_nan(data[i].beat_length)) {
+            if (!utils::is_nan(data[i].beat_length)) {
                 beat_length = data[i].beat_length;
                 for (size_t j = i + 1; j < count && data[j].time == data[i].time; ++j)
-                    if (!is_nan(data[j].beat_length)) beat_length = data[j].beat_length;
+                    if (!utils::is_nan(data[j].beat_length)) beat_length = data[j].beat_length;
                 break;
             }
         }
@@ -139,8 +135,8 @@ namespace pppp { namespace internal {
             pppp::HitObject& object = map.hit_objects[index];
             if (object.slider < 0) continue;
             while (next < count && data[next].time <= object.start_time) {
-                if (!is_nan(data[next].beat_length)) beat_length = data[next].beat_length;
-                if (!is_nan(data[next].velocity)) {
+                if (!utils::is_nan(data[next].beat_length)) beat_length = data[next].beat_length;
+                if (!utils::is_nan(data[next].velocity)) {
                     velocity = data[next].velocity;
                     generate_ticks = data[next].generate_ticks;
                 }
@@ -150,7 +146,7 @@ namespace pppp { namespace internal {
             const double distance =
                 slider.cumulative_lengths.empty() ? 0.0 : slider.cumulative_lengths.back();
             const double bpm_multiplier =
-                clamp_value(static_cast<float>(100 / velocity), 10.0f, 1000.0f) / 100.0;
+                utils::clamp(static_cast<float>(100 / velocity), 10.0f, 1000.0f) / 100.0;
             const double pixels_per_millisecond =
                 100 * map.difficulty.slider_multiplier / (beat_length * bpm_multiplier);
             // osu! suppresses repeats on effectively zero-length paths. Keep the

@@ -26,7 +26,8 @@ inline bool short_sample(const char* p) {
 // validates the sample's numeric fields, ignores trailing fields
 inline bool valid_sample(nonstd::string_view sample, bool banks_only = false) {
     if (sample.empty()) return true;
-    if (sample.size() == 3 && sample[1] == ':' && is_digit(sample[0]) && is_digit(sample[2])) return true;
+    if (sample.size() == 3 && sample[1] == ':' && utils::is_digit(sample[0]) && utils::is_digit(sample[2]))
+        return true;
     // handles the editor's d:d form without four integer conversions
     if (sample.size() >= 8 && short_sample(sample.data())) return true;
 
@@ -34,7 +35,7 @@ inline bool valid_sample(nonstd::string_view sample, bool banks_only = false) {
     const char* end = p + sample.size();
     for (int i = 0; i < (banks_only ? 2 : 4); ++i) {
         pppp_int64 value;
-        const char* q = parse_osu_int(p, end, value);
+        const char* q = utils::parse_osu_int(p, end, value);
         if (q == p || (q < end && *q != ':')) return false;
         if (q == end) return i >= 1;
         p = q + 1;
@@ -59,8 +60,8 @@ inline bool short_edge_sets(const char* p, const char* end) {
         return (text & separators) == pipes && four_sample_digits(text);
 #endif
     }
-    return p[1] == ':' && p[3] == '|' && p[5] == ':' && is_digit(p[0]) && is_digit(p[2]) && is_digit(p[4]) &&
-           is_digit(p[6]);
+    return p[1] == ':' && p[3] == '|' && p[5] == ':' && utils::is_digit(p[0]) && utils::is_digit(p[2]) &&
+           utils::is_digit(p[4]) && utils::is_digit(p[6]);
 }
 
 // validates the edge sets, valid lists are dropped because the model has no
@@ -74,7 +75,7 @@ inline bool valid_edge_sets(nonstd::string_view sets, int slides, const char* en
     const int nodes = (slides > 0 ? slides : 1) + 1;
     for (int i = 0; i < nodes; ++i) {
         // fast path for single-digit bank pairs, other values go through valid_sample
-        if (sets_end - p >= 3 && p[1] == ':' && is_digit(p[0]) && is_digit(p[2])) {
+        if (sets_end - p >= 3 && p[1] == ':' && utils::is_digit(p[0]) && utils::is_digit(p[2])) {
             if (sets_end - p == 3) return true;
             if (p[3] == '|') {
                 p += 4;

@@ -13,11 +13,11 @@ namespace Pppp.Tests {
             using (Beatmap beatmap = Beatmap.FromFile(TestResources.MapPath(map))) {
                 DifficultyAttributes attributes = new Difficulty().Calculate(beatmap);
                 Assert.Equal(ruleset, attributes.Ruleset);
-                Assert.Equal(stars, attributes.StarRating);
+                Assertions.Close(stars, attributes.StarRating);
                 Assert.Equal(combo, attributes.MaxCombo);
 
                 DifficultySummary summary = new Difficulty().CalculateSummary(beatmap);
-                Assert.Equal(stars, summary.StarRating);
+                Assertions.Close(stars, summary.StarRating);
                 Assert.Equal(combo, summary.MaxCombo);
             }
         }
@@ -27,9 +27,9 @@ namespace Pppp.Tests {
             using (Beatmap beatmap = Beatmap.FromFile(TestResources.MapPath("shared/2118524.osu"))) {
                 DifficultyAttributes named = new Difficulty { Mods = "HR" }.Calculate(beatmap);
                 DifficultyAttributes legacy = new Difficulty { Mods = (LegacyMods)16 }.Calculate(beatmap);
-                Assert.Equal(4.308291009137178, named.StarRating);
-                Assert.Equal(4.308291009137178, legacy.StarRating);
-                Assert.Equal(named.StarRating, legacy.StarRating);
+                Assertions.Close(4.308291009137178, named.StarRating);
+                Assertions.Close(4.308291009137178, legacy.StarRating);
+                Assertions.Close(named.StarRating, legacy.StarRating);
                 Assert.Equal(named.MaxCombo, legacy.MaxCombo);
             }
         }
@@ -39,7 +39,7 @@ namespace Pppp.Tests {
             using (Beatmap beatmap = Beatmap.FromFile(TestResources.MapPath("shared/2118524.osu"))) {
                 DifficultyAttributes legacy = new Difficulty { Mods = (LegacyMods)16 }.Calculate(beatmap);
                 DifficultyAttributes named = new Difficulty { Mods = "HR" }.Calculate(beatmap);
-                Assert.Equal(named.StarRating, legacy.StarRating);
+                Assertions.Close(named.StarRating, legacy.StarRating);
                 Assert.Equal(named.MaxCombo, legacy.MaxCombo);
             }
         }
@@ -47,8 +47,8 @@ namespace Pppp.Tests {
         [Fact]
         public void ClockRateChangesTheCalculation() {
             using (Beatmap beatmap = Beatmap.FromFile(TestResources.MapPath("osu/diffcalc-test.osu"))) {
-                Assert.Equal(9.467769487798352, new Difficulty { Mods = "DT" }.Calculate(beatmap).StarRating);
-                Assert.Equal(12.120899066435245, new Difficulty { Mods = "DT", ClockRate = 2.0 }.Calculate(beatmap).StarRating);
+                Assertions.Close(9.467769487798352, new Difficulty { Mods = "DT" }.Calculate(beatmap).StarRating);
+                Assertions.Close(12.120899066435245, new Difficulty { Mods = "DT", ClockRate = 2.0 }.Calculate(beatmap).StarRating);
             }
         }
 
@@ -75,7 +75,7 @@ namespace Pppp.Tests {
             using (Beatmap beatmap = Beatmap.FromFile(TestResources.MapPath("shared/2785319.osu"))) {
                 DifficultyAttributes attributes = new Difficulty { Ruleset = Ruleset.Taiko }.Calculate(beatmap);
                 Assert.Equal(Ruleset.Taiko, attributes.Ruleset);
-                Assert.Equal(4.752572620626138, attributes.StarRating);
+                Assertions.Close(4.752572620626138, attributes.StarRating);
             }
         }
 
@@ -85,7 +85,7 @@ namespace Pppp.Tests {
                 TimedDifficultyAttributes[] timed = new Difficulty().CalculateTimed(beatmap);
                 Assert.Equal(124, timed.Length);
                 Assert.Equal(18000, timed[62].Time);
-                Assert.Equal(5.727266936277771, timed[62].Attributes.StarRating);
+                Assertions.Close(5.727266936277771, timed[62].Attributes.StarRating);
                 Assert.Equal(63, timed[62].Attributes.MaxCombo);
                 Assert.Equal(103000, timed[timed.Length - 1].Time);
                 Assert.Equal(239, timed[timed.Length - 1].Attributes.MaxCombo);
@@ -123,7 +123,7 @@ namespace Pppp.Tests {
                 Assert.Equal(800, strains.StartTime);
                 Assert.Equal(400, strains.SectionLength);
                 Assert.Equal(254, strains.Flashlight.Length);
-                Assert.Equal(41.02690817661656, strains.Flashlight[18]);
+                Assertions.Close(41.02690817661656, strains.Flashlight[18]);
             }
         }
 

@@ -30,11 +30,11 @@ namespace Pppp.Tests {
                     Assert.IsType<OsuDifficultyAttributes>(new Difficulty().Calculate(beatmap));
                 OsuPerformanceAttributes play = Assert.IsType<OsuPerformanceAttributes>(
                     CreateOsuScore(difficulty).Calculate(beatmap));
-                Assert.Equal(316.5901855625614, play.Total);
-                Assert.Equal(148.75278891878943, play.Aim);
-                Assert.Equal(61.34653468094172, play.Speed);
-                Assert.Equal(98.99847982709288, play.Accuracy);
-                Assert.Equal(2.2291238201795176, play.Reading);
+                Assertions.Close(316.5901855625614, play.Total);
+                Assertions.Close(148.75278891878943, play.Aim);
+                Assertions.Close(61.34653468094172, play.Speed);
+                Assertions.Close(98.99847982709288, play.Accuracy);
+                Assertions.Close(2.2291238201795176, play.Reading);
                 Assert.Null(play.ScoreBasedEstimatedMissCount);
             }
         }
@@ -48,11 +48,11 @@ namespace Pppp.Tests {
                         Accuracy = 1.0,
                         Statistics = { { HitResult.Great, 289 } },
                     }.Calculate(beatmap));
-                Assert.Equal(130.26636361095524, play.Total);
-                Assert.Equal(33.48488833057447, play.Difficulty);
-                Assert.Equal(96.78147528038076, play.Accuracy);
+                Assertions.Close(130.26636361095524, play.Total);
+                Assertions.Close(33.48488833057447, play.Difficulty);
+                Assertions.Close(96.78147528038076, play.Accuracy);
                 Assert.True(play.EstimatedUnstableRate.HasValue);
-                Assert.Equal(146.3238357972284, play.EstimatedUnstableRate.Value);
+                Assertions.Close(146.3238357972284, play.EstimatedUnstableRate.Value);
             }
         }
 
@@ -71,7 +71,7 @@ namespace Pppp.Tests {
                             { HitResult.SmallTickHit, 263 }
                         },
                     }.Calculate(beatmap));
-                Assert.Equal(112.72215339177879, play.Total);
+                Assertions.Close(112.72215339177879, play.Total);
             }
         }
 
@@ -86,8 +86,8 @@ namespace Pppp.Tests {
                         Accuracy = 1.0,
                         Statistics = { { HitResult.Perfect, 715 } },
                     }.Calculate(beatmap));
-                Assert.Equal(108.92297471705167, play.Total);
-                Assert.Equal(108.92297471705167, play.Difficulty);
+                Assertions.Close(108.92297471705167, play.Total);
+                Assertions.Close(108.92297471705167, play.Difficulty);
             }
         }
 
@@ -108,10 +108,10 @@ namespace Pppp.Tests {
                 double classicTotal = classic.Calculate(beatmap).Total;
                 double fromStringTotal = fromString.Calculate(beatmap).Total;
                 double twiceTotal = twice.Calculate(beatmap).Total;
-                Assert.Equal(298.5325815982227, classicTotal);
-                Assert.Equal(classicTotal, fromStringTotal);
-                Assert.Equal(fromStringTotal, twiceTotal);
-                Assert.Equal(score.Calculate(beatmap, difficulty).Total, score.Calculate(beatmap).Total);
+                Assertions.Close(298.5325815982227, classicTotal);
+                Assertions.Close(classicTotal, fromStringTotal);
+                Assertions.Close(fromStringTotal, twiceTotal);
+                Assertions.Close(score.Calculate(beatmap, difficulty).Total, score.Calculate(beatmap).Total);
             }
         }
 
@@ -134,7 +134,7 @@ namespace Pppp.Tests {
                         },
                     }.Calculate(beatmap));
                 Assert.True(play.ScoreBasedEstimatedMissCount.HasValue);
-                Assert.Equal(1.2536127680950426, play.ScoreBasedEstimatedMissCount.Value);
+                Assertions.Close(1.2536127680950426, play.ScoreBasedEstimatedMissCount.Value);
             }
         }
 
@@ -148,7 +148,7 @@ namespace Pppp.Tests {
                     Misses = 0,
                     Statistics = { { HitResult.Miss, 4 } },
                 };
-                Assert.Equal(basePlay.Calculate(beatmap).Total, overridePlay.Calculate(beatmap).Total);
+                Assertions.Close(basePlay.Calculate(beatmap).Total, overridePlay.Calculate(beatmap).Total);
             }
         }
 

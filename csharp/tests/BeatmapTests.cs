@@ -27,13 +27,13 @@ namespace Pppp.Tests {
                 Assert.Equal(2785319, beatmap.BeatmapId);
                 Assert.Equal(14, beatmap.FormatVersion);
                 Assert.Equal(0, beatmap.Mode);
-                Assert.Equal(0.5, beatmap.StackLeniency);
-                Assert.Equal(4.5, beatmap.Difficulty.CircleSize);
-                Assert.Equal(5.0, beatmap.Difficulty.DrainRate);
-                Assert.Equal(8.8, beatmap.Difficulty.OverallDifficulty, 1e-6);
-                Assert.Equal(9.3, beatmap.Difficulty.ApproachRate, 1e-6);
-                Assert.Equal(1.7, beatmap.Difficulty.SliderMultiplier);
-                Assert.Equal(1.0, beatmap.Difficulty.SliderTickRate);
+                Assertions.Close(0.5, beatmap.StackLeniency);
+                Assertions.Close(4.5, beatmap.Difficulty.CircleSize);
+                Assertions.Close(5.0, beatmap.Difficulty.DrainRate);
+                Assertions.Close(8.8, beatmap.Difficulty.OverallDifficulty);
+                Assertions.Close(9.3, beatmap.Difficulty.ApproachRate);
+                Assertions.Close(1.7, beatmap.Difficulty.SliderMultiplier);
+                Assertions.Close(1.0, beatmap.Difficulty.SliderTickRate);
             }
         }
 

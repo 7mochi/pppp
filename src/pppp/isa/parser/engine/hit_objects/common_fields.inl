@@ -41,7 +41,7 @@ static const HitObjectParseConstants HIT_OBJECT_CONSTANTS;
 // one entry per (len_x, len_y, len_time, len_type, len_hit_sound), perm
 // maps field dwords to their lane, shuf writes digits at fixed offsets with
 // 0x80 lanes zero, entries need 64-byte alignment for _mm256_load_si256
-struct __attribute__((aligned(64))) LaneMasks {
+struct PPPP_ALIGNED(64) LaneMasks {
     int perm[8];
     signed char shuf[32];
 };
@@ -128,7 +128,7 @@ static const LaneMasks (&LANE_MASKS)[N_PREFIX_VARIANTS * 2] = LANE_MASK_TABLE.en
 // Each prefix shape occupies 32 bytes instead of AVX2's 64.
 // The first shuffle decodes x, y, type and hitSound; the second decodes time.
 // SSSE3 additionally stores the precomputed high-register mask (48 bytes per shape).
-struct __attribute__((aligned(32))) PrefixShuffle {
+struct PPPP_ALIGNED(32) PrefixShuffle {
     unsigned char bytes[32];
 #if defined(PPPP_ENGINE_SSSE3)
     unsigned char high[16];

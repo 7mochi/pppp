@@ -10,6 +10,12 @@
 #include <cstdlib>
 #include <cstring>
 
+#if defined(_MSC_VER)
+#define PPPP_ALIGNED(n) __declspec(align(n))
+#else
+#define PPPP_ALIGNED(n) __attribute__((aligned(n)))
+#endif
+
 namespace pppp { namespace isa {
     namespace detail {
         // The level names, indexed by the EngineKind values: SCALAR, AVX2,

@@ -33,7 +33,7 @@ inline bool parse_curve_type(char value, pppp::SliderPathType& out) {
 
 #if defined(PPPP_ENGINE_AVX2) || defined(PPPP_ENGINE_NEON) || defined(PPPP_ENGINE_SSSE3)
 // one 16-byte entry per (x_digits, y_digits) pair, 0x80 lanes decode to zero
-struct __attribute__((aligned(16))) SliderPointShuffle {
+struct PPPP_ALIGNED(16) SliderPointShuffle {
     signed char bytes[16];
 };
 

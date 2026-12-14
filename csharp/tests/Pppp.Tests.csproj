@@ -1,6 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <TargetFramework>net8.0</TargetFramework>
+    <TargetFramework>net10.0</TargetFramework>
     <IsPackable>false</IsPackable>
     <IsTestProject>true</IsTestProject>
   </PropertyGroup>
@@ -20,11 +20,8 @@
       <PpppNative Include="$(MSBuildThisFileDirectory)../../build/**/$(PpppBuildMode)/*pppp_c.so" />
       <PpppNative Include="$(MSBuildThisFileDirectory)../../build/**/$(PpppBuildMode)/*pppp_c.dylib" />
       <PpppNative Include="$(MSBuildThisFileDirectory)../../build/**/$(PpppBuildMode)/pppp_c.dll" />
-      <PpppNative Include="$(MSBuildThisFileDirectory)../../build/**/$(PpppBuildMode)/*fosu_engine_*.so" />
-      <PpppNative Include="$(MSBuildThisFileDirectory)../../build/**/$(PpppBuildMode)/*fosu_engine_*.dylib" />
-      <PpppNative Include="$(MSBuildThisFileDirectory)../../build/**/$(PpppBuildMode)/fosu_engine_*.dll" />
     </ItemGroup>
-    <Error Condition="'@(PpppNative)' == ''" Text="No pppp native library found under build/**/$(PpppBuildMode)/; run make build first." />
+    <Error Condition="'@(PpppNative)' == ''" Text="No pppp native library found under build/**/$(PpppBuildMode)/; run just build first." />
     <Copy SourceFiles="@(PpppNative)" DestinationFolder="$(OutDir)" SkipUnchangedFiles="true" />
   </Target>
 </Project>

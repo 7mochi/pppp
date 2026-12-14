@@ -1,6 +1,24 @@
 using System;
 
 namespace Pppp {
+    public sealed class DifficultySummary {
+        private readonly double starRating;
+        private readonly int maxCombo;
+
+        internal DifficultySummary(double starRating, int maxCombo) {
+            this.starRating = starRating;
+            this.maxCombo = maxCombo;
+        }
+
+        public double StarRating {
+            get { return starRating; }
+        }
+
+        public int MaxCombo {
+            get { return maxCombo; }
+        }
+    }
+
     public sealed unsafe class Difficulty {
         public Mods Mods { get; set; }
 
@@ -8,20 +26,12 @@ namespace Pppp {
 
         public double? ClockRate { get; set; }
 
-        public double CalculateStars(Beatmap beatmap, out int maxCombo) {
+        public DifficultySummary CalculateSummary(Beatmap beatmap) {
             if (beatmap == null) {
                 throw new ArgumentNullException("beatmap");
             }
 
             Ruleset ruleset = Ruleset.HasValue ? Ruleset.Value : (Pppp.Ruleset)beatmap.Mode;
-            if (ruleset != Pppp.Ruleset.Osu && ruleset != Pppp.Ruleset.Taiko) {
-                DifficultyAttributes attributes = Calculate(beatmap);
-                maxCombo = attributes.MaxCombo;
-                return attributes.StarRating;
-            }
-
-            double stars = 0.0;
-            int combo = 0;
             using (RulesetHandle rulesetHandle = Native.CreateRuleset(ruleset))
             using (ModsHandle mods = Native.CreateMods(Mods, ruleset)) {
                 PpppMods* modsPointer = mods != null ? mods.Pointer : null;
@@ -35,13 +45,18 @@ namespace Pppp {
                             Native.Check(Native.Pppp_OsuDifficultyCalculator_SetClockRate(calculator.handle,
                                                                                           ClockRate.Value));
                         }
-                        Native.Check(Native.Pppp_OsuDifficultyCalculator_CalculateStars(calculator.handle, modsPointer,
-                                                                                        &stars, &combo));
+
+                        double stars = 0.0;
+                        int combo = 0;
+                        Native.Check(Native.Pppp_OsuDifficultyCalculator_CalculateSummary(calculator.handle,
+                                                                                          modsPointer, &stars,
+                                                                                          &combo));
+
+                        return new DifficultySummary(stars, combo);
                     } finally {
                         Native.Pppp_OsuDifficultyCalculator_Destroy(calculator.handle);
                         GC.KeepAlive(beatmap);
                     }
-                    break;
                 }
                 case Pppp.Ruleset.Taiko: {
                     PpppNativeTaikoDifficultyCalculator calculator;
@@ -52,19 +67,179 @@ namespace Pppp {
                             Native.Check(Native.Pppp_TaikoDifficultyCalculator_SetClockRate(calculator.handle,
                                                                                             ClockRate.Value));
                         }
-                        Native.Check(Native.Pppp_TaikoDifficultyCalculator_CalculateStars(calculator.handle, modsPointer,
-                                                                                          &stars, &combo));
+
+                        double stars = 0.0;
+                        int combo = 0;
+                        Native.Check(Native.Pppp_TaikoDifficultyCalculator_CalculateSummary(calculator.handle,
+                                                                                            modsPointer, &stars,
+                                                                                            &combo));
+
+                        return new DifficultySummary(stars, combo);
                     } finally {
                         Native.Pppp_TaikoDifficultyCalculator_Destroy(calculator.handle);
                         GC.KeepAlive(beatmap);
                     }
-                    break;
                 }
+                case Pppp.Ruleset.Catch: {
+                    PpppNativeCatchDifficultyCalculator calculator;
+                    Native.Check(Native.Pppp_CatchDifficultyCalculator_Create(rulesetHandle.Pointer, beatmap.Map,
+                                                                              &calculator));
+                    try {
+                        if (ClockRate.HasValue) {
+                            Native.Check(Native.Pppp_CatchDifficultyCalculator_SetClockRate(calculator.handle,
+                                                                                            ClockRate.Value));
+                        }
+
+                        double stars = 0.0;
+                        int combo = 0;
+                        Native.Check(Native.Pppp_CatchDifficultyCalculator_CalculateSummary(calculator.handle,
+                                                                                            modsPointer, &stars,
+                                                                                            &combo));
+
+                        return new DifficultySummary(stars, combo);
+                    } finally {
+                        Native.Pppp_CatchDifficultyCalculator_Destroy(calculator.handle);
+                        GC.KeepAlive(beatmap);
+                    }
+                }
+                case Pppp.Ruleset.Mania: {
+                    PpppNativeManiaDifficultyCalculator calculator;
+                    Native.Check(Native.Pppp_ManiaDifficultyCalculator_Create(rulesetHandle.Pointer, beatmap.Map,
+                                                                              &calculator));
+                    try {
+                        if (ClockRate.HasValue) {
+                            Native.Check(Native.Pppp_ManiaDifficultyCalculator_SetClockRate(calculator.handle,
+                                                                                            ClockRate.Value));
+                        }
+
+                        double stars = 0.0;
+                        int combo = 0;
+                        Native.Check(Native.Pppp_ManiaDifficultyCalculator_CalculateSummary(calculator.handle,
+                                                                                            modsPointer, &stars,
+                                                                                            &combo));
+
+                        return new DifficultySummary(stars, combo);
+                    } finally {
+                        Native.Pppp_ManiaDifficultyCalculator_Destroy(calculator.handle);
+                        GC.KeepAlive(beatmap);
+                    }
+                }
+                default:
+                    throw new ArgumentOutOfRangeException("ruleset", "ruleset must be one of 0, 1, 2, 3");
                 }
             }
+        }
 
-            maxCombo = combo;
-            return stars;
+        /// <summary>Calculates NM, HD, FL and HDFL star ratings.</summary>
+        public void CalculateOsuVisibilityStarRatings(Beatmap beatmap, uint baseMods, double[] stars,
+                                                       int offset) {
+            CheckStarBuffer(beatmap, stars, offset, 4);
+            using (RulesetHandle ruleset = Native.CreateRuleset(Pppp.Ruleset.Osu)) {
+                PpppNativeOsuDifficultyCalculator calculator;
+                Native.Check(Native.Pppp_OsuDifficultyCalculator_Create(ruleset.Pointer, beatmap.Map,
+                                                                        &calculator));
+                try {
+                    fixed (double* output = &stars[offset]) {
+                        Native.Check(
+                            Native.Pppp_OsuDifficultyCalculator_CalculateVisibilityStarRatings(
+                                calculator.handle, baseMods, output));
+                    }
+                } finally {
+                    Native.Pppp_OsuDifficultyCalculator_Destroy(calculator.handle);
+                    GC.KeepAlive(beatmap);
+                }
+            }
+        }
+
+        /// <summary>Calculates NM/HD/FL/HDFL star ratings for NM, DT and HT.</summary>
+        public void CalculateOsuRateVisibilityStarRatings(Beatmap beatmap, uint difficultyMod,
+                                                           double[] stars, int offset) {
+            CheckStarBuffer(beatmap, stars, offset, 12);
+            using (RulesetHandle ruleset = Native.CreateRuleset(Pppp.Ruleset.Osu)) {
+                PpppNativeOsuDifficultyCalculator calculator;
+                Native.Check(Native.Pppp_OsuDifficultyCalculator_Create(ruleset.Pointer, beatmap.Map,
+                                                                        &calculator));
+                try {
+                    fixed (double* output = &stars[offset]) {
+                        Native.Check(
+                            Native.Pppp_OsuDifficultyCalculator_CalculateRateVisibilityStarRatings(
+                                calculator.handle, difficultyMod, output));
+                    }
+                } finally {
+                    Native.Pppp_OsuDifficultyCalculator_Destroy(calculator.handle);
+                    GC.KeepAlive(beatmap);
+                }
+            }
+        }
+
+        /// <summary>Calculates NM, DT and HT star ratings.</summary>
+        public void CalculateManiaRateStarRatings(Beatmap beatmap, uint keyMod, double[] stars,
+                                                   int offset) {
+            CheckStarBuffer(beatmap, stars, offset, 3);
+            using (RulesetHandle ruleset = Native.CreateRuleset(Pppp.Ruleset.Mania)) {
+                PpppNativeManiaDifficultyCalculator calculator;
+                Native.Check(Native.Pppp_ManiaDifficultyCalculator_Create(ruleset.Pointer, beatmap.Map,
+                                                                          &calculator));
+                try {
+                    fixed (double* output = &stars[offset]) {
+                        Native.Check(Native.Pppp_ManiaDifficultyCalculator_CalculateRateStarRatings(
+                            calculator.handle, keyMod, output));
+                    }
+                } finally {
+                    Native.Pppp_ManiaDifficultyCalculator_Destroy(calculator.handle);
+                    GC.KeepAlive(beatmap);
+                }
+            }
+        }
+
+        /// <summary>Calculates the 3x3 NM/EZ/HR and NM/DT/HT star ratings.</summary>
+        public void CalculateTaikoModGroupStarRatings(Beatmap beatmap, double[] stars, int offset) {
+            CheckStarBuffer(beatmap, stars, offset, 9);
+            using (RulesetHandle ruleset = Native.CreateRuleset(Pppp.Ruleset.Taiko)) {
+                PpppNativeTaikoDifficultyCalculator calculator;
+                Native.Check(Native.Pppp_TaikoDifficultyCalculator_Create(ruleset.Pointer, beatmap.Map,
+                                                                          &calculator));
+                try {
+                    fixed (double* output = &stars[offset]) {
+                        Native.Check(Native.Pppp_TaikoDifficultyCalculator_CalculateModGroupStarRatings(
+                            calculator.handle, output));
+                    }
+                } finally {
+                    Native.Pppp_TaikoDifficultyCalculator_Destroy(calculator.handle);
+                    GC.KeepAlive(beatmap);
+                }
+            }
+        }
+
+        /// <summary>Calculates the 3x3 NM/EZ/HR and NM/DT/HT star ratings.</summary>
+        public void CalculateCatchModGroupStarRatings(Beatmap beatmap, double[] stars, int offset) {
+            CheckStarBuffer(beatmap, stars, offset, 9);
+            using (RulesetHandle ruleset = Native.CreateRuleset(Pppp.Ruleset.Catch)) {
+                PpppNativeCatchDifficultyCalculator calculator;
+                Native.Check(Native.Pppp_CatchDifficultyCalculator_Create(ruleset.Pointer, beatmap.Map,
+                                                                          &calculator));
+                try {
+                    fixed (double* output = &stars[offset]) {
+                        Native.Check(Native.Pppp_CatchDifficultyCalculator_CalculateModGroupStarRatings(
+                            calculator.handle, output));
+                    }
+                } finally {
+                    Native.Pppp_CatchDifficultyCalculator_Destroy(calculator.handle);
+                    GC.KeepAlive(beatmap);
+                }
+            }
+        }
+
+        private static void CheckStarBuffer(Beatmap beatmap, double[] stars, int offset, int count) {
+            if (beatmap == null) {
+                throw new ArgumentNullException("beatmap");
+            }
+            if (stars == null) {
+                throw new ArgumentNullException("stars");
+            }
+            if (offset < 0 || offset > stars.Length - count) {
+                throw new ArgumentOutOfRangeException("offset");
+            }
         }
 
         public DifficultyAttributes Calculate(Beatmap beatmap) {

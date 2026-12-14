@@ -29,10 +29,22 @@ Testing/
 
 # local caches
 .cache/
+.mypy_cache/
+.pytest_cache/
+.ruff_cache/
 
 # python
+.venv/
 __pycache__/
-*.pyc
+*.py[cod]
+
+# benchmarks
+benchmarks/results/
+benchmarks/rust/target/
+benchmarks/csharp/BenchmarkDotNet.Artifacts/
+benchmarks/csharp/bin/
+benchmarks/csharp/obj/
+BenchmarkDotNet.Artifacts/
 
 # commandcode
 .commandcode/
@@ -46,3 +58,4 @@ csharp/**/obj/
 csharp/native/
 *.nupkg
 artifacts/
+dist/

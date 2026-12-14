@@ -5,11 +5,19 @@ from __future__ import annotations
 import ctypes
 import os
 from dataclasses import dataclass
+from enum import IntEnum
 
 from pppp._ctypes import _native
 from pppp._ctypes._native import struct_PpppNativeBeatmap as PpppNativeBeatmap
 from pppp.errors import ParseError
 from pppp.native import check_status, read_string
+
+
+class Client(IntEnum):
+    """Which client's beatmap parsing rules to use."""
+
+    STABLE = 0
+    LAZER = 1
 
 
 @dataclass(frozen=True)
@@ -33,7 +41,9 @@ class Beatmap:
         self._native: PpppNativeBeatmap | None = native
 
     @classmethod
-    def from_bytes(cls, data: bytes | bytearray | memoryview) -> Beatmap:
+    def from_bytes(
+        cls, data: bytes | bytearray | memoryview, client: Client = Client.LAZER
+    ) -> Beatmap:
         """Parse a beatmap from the bytes of a .osu file."""
         if isinstance(data, memoryview):
             data = data.tobytes()
@@ -47,27 +57,36 @@ class Beatmap:
         buffer = ctypes.create_string_buffer(data, max(len(data), 1))
         native = PpppNativeBeatmap()
         status = _native.Pppp_Beatmap_CreateFromBytes(
-            ctypes.cast(buffer, ctypes.c_void_p), len(data), ctypes.byref(native)
+            ctypes.cast(buffer, ctypes.c_void_p),
+            len(data),
+            int(client),
+            ctypes.byref(native),
         )
         check_status(status, ParseError)
 
         return cls(native)
 
     @classmethod
-    def from_file(cls, path: str | bytes | os.PathLike[str] | os.PathLike[bytes]) -> Beatmap:
+    def from_file(
+        cls,
+        path: str | bytes | os.PathLike[str] | os.PathLike[bytes],
+        client: Client = Client.LAZER,
+    ) -> Beatmap:
         """Parse a beatmap from a .osu file."""
         with open(path, "rb") as file:
-            return cls.from_bytes(file.read())
+            return cls.from_bytes(file.read(), client)
 
     @classmethod
-    def from_text(cls, text: str) -> Beatmap:
+    def from_text(cls, text: str, client: Client = Client.LAZER) -> Beatmap:
         """Parse a beatmap from the text of a .osu file."""
         # Without type checking, Beatmap.from_text(b"...") reaches this.
         if not isinstance(text, str):  # pyright: ignore[reportUnnecessaryIsInstance]
             raise TypeError("text must be a str")  # pyright: ignore[reportUnreachable]
 
         native = PpppNativeBeatmap()
-        status = _native.Pppp_Beatmap_CreateFromText(text.encode("utf-8"), ctypes.byref(native))
+        status = _native.Pppp_Beatmap_CreateFromText(
+            text.encode("utf-8"), int(client), ctypes.byref(native)
+        )
         check_status(status, ParseError)
 
         return cls(native)
@@ -124,6 +143,18 @@ class Beatmap:
             slider_multiplier=float(native.slider_multiplier),
             slider_tick_rate=float(native.slider_tick_rate),
         )
+
+    @property
+    def default_mania_key_count(self) -> int:
+        """Default key count when converting a standard beatmap to mania."""
+        native = self.ensure_open()
+        columns = _native.PpppInt32()
+        check_status(
+            _native.Pppp_Beatmap_GetDefaultManiaKeyCount(
+                native.handle, ctypes.byref(columns)
+            )
+        )
+        return int(columns.value)
 
     def close(self) -> None:
         native = self._native

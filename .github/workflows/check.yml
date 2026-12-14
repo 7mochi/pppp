@@ -2,9 +2,9 @@ name: Check
 
 on:
   push:
-    branches: [master]
+    branches: [main]
   pull_request:
-    branches: [master]
+    branches: [main]
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -12,46 +12,61 @@ concurrency:
 
 jobs:
   check:
-    name: Test ${{ matrix.os }}
+    name: Test ${{ matrix.os }} (${{ matrix.isa }})
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, macos-latest]
+        include:
+          - os: ubuntu-latest
+            isa: auto
+          - os: ubuntu-latest
+            isa: scalar
+          - os: ubuntu-latest
+            isa: avx2
+          - os: macos-latest
+            isa: auto
     steps:
-      - uses: actions/checkout@v7.0.1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      - uses: nixbuild/nix-quick-install-action@v35
+      - uses: nixbuild/nix-quick-install-action@e0ea8f6061c766e5c1d927cea8be769a1c5108a9 # v36
 
-      - uses: nix-community/cache-nix-action@v7.0.2
+      - uses: nix-community/cache-nix-action@7df957e333c1e5da7721f60227dbba6d06080569 # v7.0.2
         with:
           primary-key: nix-${{ runner.os }}-${{ hashFiles('**/flake.lock') }}
 
       - name: Build and test
-        run: nix develop -c make test-auto
+        run: |
+          if [ "${{ matrix.os }}" = "macos-latest" ]; then
+            nix develop -c just test-macos
+          else
+            nix develop -c just test debug ${{ matrix.isa }}
+          fi
 
       - name: Test Python
+        if: matrix.isa == 'auto'
         run: |
-          nix develop -c python3 -m pytest python/tests -q
-          nix develop -c python3 -m mypy
+          nix develop -c just venv
+          nix develop -c uv run --no-sync python -m pytest python/tests -q
+          nix develop -c just check-python
 
       - name: Test C#
-        if: matrix.os == 'ubuntu-latest'
-        run: nix develop -c dotnet test csharp/tests/Pppp.Tests.csproj -c Debug
+        if: matrix.os == 'ubuntu-latest' && matrix.isa == 'auto'
+        run: nix develop -c just test-csharp
 
   check-windows:
     name: Test Windows
     runs-on: windows-latest
     steps:
-      - uses: actions/checkout@v7.0.1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      - uses: xmake-io/github-action-setup-xmake@v1.2.5
+      - uses: xmake-io/github-action-setup-xmake@3a1a5dddfc7fa625d9a698738334bf55655a861a # v1.2.5
         with:
           xmake-version: "3.1.1"
 
-      - uses: actions/setup-dotnet@v6.1.0
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
-          dotnet-version: "8.0.x"
+          dotnet-version: "10.0.x"
 
       - name: Configure
         run: xmake f -y -c -m debug
@@ -60,77 +75,37 @@ jobs:
         run: xmake -y
 
       - name: Test
-        run: xmake test
+        run: |
+          xmake run pppp_tests
+          xmake run pppp_capi_c_tests
 
       - name: Test C#
-        run: dotnet test csharp/tests/Pppp.Tests.csproj -c Debug
+        run: dotnet test csharp/tests/Pppp.Tests.csproj -c Debug -p:PpppBuildMode=debug
 
-  check-configurations:
-    name: Test ${{ matrix.isa }}
-    runs-on: ${{ matrix.os }}
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - os: ubuntu-latest
-            isa: scalar
-          - os: ubuntu-latest
-            isa: avx2
-          - os: macos-latest
-            isa: neon
-    steps:
-      - uses: actions/checkout@v7.0.1
-
-      - uses: nixbuild/nix-quick-install-action@v35
-
-      - uses: nix-community/cache-nix-action@v7.0.2
-        with:
-          primary-key: nix-${{ runner.os }}-${{ hashFiles('**/flake.lock') }}
-
-      - name: Build and test
-        run: nix develop -c make test-${{ matrix.isa }}
-
-  generated:
-    name: Generated files
+  quality:
+    name: Generated and file checks
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7.0.1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      - uses: nixbuild/nix-quick-install-action@v35
+      - uses: nixbuild/nix-quick-install-action@e0ea8f6061c766e5c1d927cea8be769a1c5108a9 # v36
 
-      - uses: nix-community/cache-nix-action@v7.0.2
+      - uses: nix-community/cache-nix-action@7df957e333c1e5da7721f60227dbba6d06080569 # v7.0.2
         with:
           primary-key: nix-${{ runner.os }}-${{ hashFiles('**/flake.lock') }}
 
-      - name: Update mods
-        run: nix develop -c make fetch-mods generate-mods
-
-      - name: Check mods
+      - name: Check generated files
         run: |
+          nix develop -c just fetch-mods
+          nix develop -c just generate-mods
           git diff --exit-code -- \
             codegen/mods/mods.json \
             src/pppp/mods/generated_mods.h \
             src/pppp/mods/generated_mods.cpp
 
-      - name: Update parity
-        run: nix develop -c make generate-parity-tests
-
-      - name: Check parity
-        run: |
+          nix develop -c just generate-parity-tests
           git diff --exit-code -- \
             tests/parity/parity.json
 
-  pre-commit:
-    name: File checks
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v7.0.1
-
-      - uses: nixbuild/nix-quick-install-action@v35
-
-      - uses: nix-community/cache-nix-action@v7.0.2
-        with:
-          primary-key: nix-${{ runner.os }}-${{ hashFiles('**/flake.lock') }}
-
-      - name: Run checks
+      - name: Run file checks
         run: nix develop -c pre-commit run --all-files --show-diff-on-failure

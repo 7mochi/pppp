@@ -32,6 +32,8 @@ SCORE_FIELDS = {
               ("miss", "count_miss", "int"), ("combo", "max_combo", "int")],
 }
 
+_built = False
+
 
 def reference_version():
     root = ElementTree.parse(REFERENCE_CSPROJ).getroot()
@@ -52,9 +54,6 @@ def dotnet(arguments):
         check=True,
         env=environment,
     ).stdout
-
-
-_built = False
 
 
 def run_reference():

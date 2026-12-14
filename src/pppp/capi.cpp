@@ -1,18 +1,21 @@
 #include "pppp/capi.h"
+
 #include "pppp/backend.h"
 #include "pppp/beatmap.h"
 #include "pppp/difficulty.h"
-#include "pppp/fruits/difficulty/catch_difficulty_calculator.h"
-#include "pppp/mania/difficulty/mania_difficulty_calculator.h"
-#include "pppp/mania/mania_beatmap_converter.h"
-#include "pppp/mods/mods.h"
-#include "pppp/osu/difficulty/osu_difficulty_calculator.h"
+#include "pppp/isa/implementation.h"
+#include "pppp/mods.h"
 #include "pppp/performance.h"
-#include "pppp/taiko/difficulty/taiko_difficulty_calculator.h"
-#include <cstdio>
-#include <cstdlib>
+#include "pppp/rulesets/fruits/difficulty/calculator.h"
+#include "pppp/rulesets/mania/beatmap_converter.h"
+#include "pppp/rulesets/mania/difficulty/calculator.h"
+#include "pppp/rulesets/osu/difficulty/calculator.h"
+#include "pppp/rulesets/taiko/difficulty/calculator.h"
+#include "pppp/score.h"
+
 #include <cstring>
 #include <new>
+#include <vector>
 
 struct PpppBeatmap {
     pppp::Beatmap map;
@@ -24,13 +27,14 @@ struct PpppRuleset {
 };
 
 struct PpppMods {
-    pppp::mods::Mods mods;
+    pppp::Mods mods;
 };
 
 struct PpppDifficultyCalculator {
     PpppBeatmap* beatmap;
     pppp::Difficulty difficulty;
     int ruleset_id;
+    bool clock_rate_explicit;
 };
 
 struct PpppOsuDifficultyCalculator : PpppDifficultyCalculator {};
@@ -72,14 +76,10 @@ namespace {
     }
 
     void set_error(const char* message) {
-        if (!message) {
-            message = "unknown error";
-        }
+        if (!message) message = "unknown error";
 
         size_t length = std::strlen(message);
-        if (length >= sizeof(g_last_message)) {
-            length = sizeof(g_last_message) - 1;
-        }
+        if (length >= sizeof(g_last_message)) length = sizeof(g_last_message) - 1;
 
         std::memcpy(g_last_message, message, length);
         g_last_message[length] = '\0';
@@ -88,22 +88,21 @@ namespace {
 
     PpppErrorCode to_error_code(pppp::StatusCode::Value code) {
         switch (code) {
-        case pppp::StatusCode::OK: return Pppp_Success;
-        case pppp::StatusCode::INVALID_ARGUMENT: return Pppp_InvalidArgument;
-        case pppp::StatusCode::ALLOCATION: return Pppp_Allocation;
-        case pppp::StatusCode::PARSE: return Pppp_Parse;
-        case pppp::StatusCode::NO_SLIDER_PATH_BACKEND: return Pppp_NoSliderPathBackend;
-        case pppp::StatusCode::SLIDER_PATH: return Pppp_SliderPath;
-        case pppp::StatusCode::INTERNAL: return Pppp_Internal;
+            case pppp::StatusCode::OK: return Pppp_Success;
+            case pppp::StatusCode::INVALID_ARGUMENT: return Pppp_InvalidArgument;
+            case pppp::StatusCode::ALLOCATION: return Pppp_Allocation;
+            case pppp::StatusCode::PARSE: return Pppp_Parse;
+            case pppp::StatusCode::NO_SLIDER_PATH_BACKEND: return Pppp_NoSliderPathBackend;
+            case pppp::StatusCode::SLIDER_PATH: return Pppp_SliderPath;
+            case pppp::StatusCode::INTERNAL: return Pppp_Internal;
+            case pppp::StatusCode::UNLOADABLE: return Pppp_Parse;
         }
 
         return Pppp_Failure;
     }
 
     PpppErrorCode status_error(const pppp::Status& status) {
-        if (status.ok()) {
-            return Pppp_Success;
-        }
+        if (status.ok()) return Pppp_Success;
 
         set_error(status.message());
 
@@ -111,6 +110,11 @@ namespace {
     }
 
     PpppErrorCode get_text(const char* data, size_t length, char* buffer, PpppInt32* size) {
+        if (!size) {
+            set_error("a size is required");
+            return Pppp_InvalidArgument;
+        }
+
         const PpppInt32 required = static_cast<PpppInt32>(length + 1);
 
         if (!buffer) {
@@ -126,22 +130,16 @@ namespace {
         }
 
         PpppInt32 copy = static_cast<PpppInt32>(length);
-        if (copy > *size - 1) {
-            copy = *size - 1;
-        }
+        if (copy > *size - 1) copy = *size - 1;
 
-        if (copy > 0) {
-            std::memcpy(buffer, data, static_cast<size_t>(copy));
-        }
+        if (copy > 0) std::memcpy(buffer, data, static_cast<size_t>(copy));
         buffer[copy] = '\0';
 
         return Pppp_Success;
     }
 
     PpppErrorCode get_vector_text(const std::vector<char>& text, char* buffer, PpppInt32* size) {
-        if (text.empty()) {
-            return get_text("", 0, buffer, size);
-        }
+        if (text.empty()) return get_text("", 0, buffer, size);
 
         return get_text(&text[0], text.size() - 1, buffer, size);
     }
@@ -149,17 +147,13 @@ namespace {
     void retain(PpppBeatmap* beatmap) { beatmap->refs++; }
 
     void release(PpppBeatmap* beatmap) {
-        if (!beatmap) {
-            return;
-        }
+        if (!beatmap) return;
 
-        if (--beatmap->refs == 0) {
-            delete beatmap;
-        }
+        if (--beatmap->refs == 0) delete beatmap;
     }
 
     void fill_native(PpppNativeBeatmap* out, PpppBeatmap* handle) {
-        const pppp::beatmaps::Beatmap& map = handle->map;
+        const pppp::Beatmap& map = handle->map;
 
         out->handle = handle;
         out->ruleset_id = map.mode;
@@ -176,54 +170,53 @@ namespace {
 
     const char* ruleset_short_name(int id) {
         switch (id) {
-        case pppp::Ruleset::OSU: return "osu";
-        case pppp::Ruleset::TAIKO: return "taiko";
-        case pppp::Ruleset::CATCH: return "fruits";
-        case pppp::Ruleset::MANIA: return "mania";
+            case pppp::RulesetId::OSU: return "osu";
+            case pppp::RulesetId::TAIKO: return "taiko";
+            case pppp::RulesetId::FRUITS: return "fruits";
+            case pppp::RulesetId::MANIA: return "mania";
         }
 
         return 0;
     }
 
     int ruleset_id_from_short_name(const char* name) {
-        if (std::strcmp(name, "osu") == 0) {
-            return pppp::Ruleset::OSU;
-        }
-
-        if (std::strcmp(name, "taiko") == 0) {
-            return pppp::Ruleset::TAIKO;
-        }
-
-        if (std::strcmp(name, "fruits") == 0) {
-            return pppp::Ruleset::CATCH;
-        }
-
-        if (std::strcmp(name, "mania") == 0) {
-            return pppp::Ruleset::MANIA;
-        }
+        if (std::strcmp(name, "osu") == 0) return pppp::RulesetId::OSU;
+        if (std::strcmp(name, "taiko") == 0) return pppp::RulesetId::TAIKO;
+        if (std::strcmp(name, "fruits") == 0) return pppp::RulesetId::FRUITS;
+        if (std::strcmp(name, "mania") == 0) return pppp::RulesetId::MANIA;
 
         return -1;
     }
 
+    bool client_value(PpppClient client, pppp::Client::Value& out) {
+        switch (client) {
+            case Pppp_Stable: out = pppp::Client::STABLE; return true;
+            case Pppp_Lazer: out = pppp::Client::LAZER; return true;
+        }
+
+        return false;
+    }
+
+    pppp::Difficulty prepare_difficulty(const PpppDifficultyCalculator* calculator, PpppMods* mods) {
+        pppp::Difficulty difficulty = calculator->difficulty;
+        difficulty.mods(mods ? mods->mods : pppp::Mods());
+        return difficulty;
+    }
+
     void set_calculator_clock_rate(PpppDifficultyCalculator* calculator, double clock_rate) {
-        calculator->difficulty = pppp::Difficulty()
-                                     .ruleset(static_cast<pppp::Ruleset::Value>(calculator->ruleset_id))
-                                     .clock_rate(clock_rate);
+        calculator->difficulty.clock_rate(clock_rate);
+        calculator->clock_rate_explicit = true;
     }
 
     void clear_calculator_clock_rate(PpppDifficultyCalculator* calculator) {
         calculator->difficulty =
-            pppp::Difficulty().ruleset(static_cast<pppp::Ruleset::Value>(calculator->ruleset_id));
+            pppp::Difficulty().ruleset(static_cast<pppp::RulesetId::Value>(calculator->ruleset_id));
+        calculator->clock_rate_explicit = false;
     }
 
     PpppErrorCode calculate_into(const PpppDifficultyCalculator* calculator, PpppMods* mods,
                                  pppp::DifficultyAttributes& out) {
-        pppp::Difficulty difficulty = calculator->difficulty;
-
-        if (mods) {
-            difficulty.mods(mods->mods);
-        }
-
+        pppp::Difficulty difficulty = prepare_difficulty(calculator, mods);
         return status_error(difficulty.calculate(calculator->beatmap->map, out));
     }
 
@@ -254,7 +247,8 @@ namespace {
         calculator->beatmap = beatmap;
         calculator->ruleset_id = expected_ruleset;
         calculator->difficulty =
-            pppp::Difficulty().ruleset(static_cast<pppp::Ruleset::Value>(expected_ruleset));
+            pppp::Difficulty().ruleset(static_cast<pppp::RulesetId::Value>(expected_ruleset));
+        calculator->clock_rate_explicit = false;
         retain(beatmap);
         out->handle = calculator;
 
@@ -263,15 +257,13 @@ namespace {
 
     template <class Calculator>
     void destroy_calculator(Calculator* calculator) {
-        if (!calculator) {
-            return;
-        }
+        if (!calculator) return;
 
         release(calculator->beatmap);
         delete calculator;
     }
 
-    void fill_osu(PpppOsuDifficultyAttributes* out, const pppp::OsuDifficultyAttributes& attributes) {
+    void fill_osu(PpppOsuDifficultyAttributes* out, const pppp::osu::DifficultyAttributes& attributes) {
         out->star_rating = attributes.star_rating;
         out->max_combo = attributes.max_combo;
         out->aim_difficulty = attributes.aim_difficulty;
@@ -295,7 +287,7 @@ namespace {
         out->maximum_legacy_combo_score = attributes.maximum_legacy_combo_score;
     }
 
-    void fill_taiko(PpppTaikoDifficultyAttributes* out, const pppp::TaikoDifficultyAttributes& attributes) {
+    void fill_taiko(PpppTaikoDifficultyAttributes* out, const pppp::taiko::DifficultyAttributes& attributes) {
         out->star_rating = attributes.star_rating;
         out->max_combo = attributes.max_combo;
         out->mechanical_difficulty = attributes.mechanical_difficulty;
@@ -308,18 +300,19 @@ namespace {
         out->stamina_top_strains = attributes.stamina_top_strains;
     }
 
-    void fill_catch(PpppCatchDifficultyAttributes* out, const pppp::CatchDifficultyAttributes& attributes) {
+    void fill_catch(PpppCatchDifficultyAttributes* out,
+                    const pppp::fruits::DifficultyAttributes& attributes) {
         out->star_rating = attributes.star_rating;
         out->max_combo = attributes.max_combo;
     }
 
-    void fill_mania(PpppManiaDifficultyAttributes* out, const pppp::ManiaDifficultyAttributes& attributes) {
+    void fill_mania(PpppManiaDifficultyAttributes* out, const pppp::mania::DifficultyAttributes& attributes) {
         out->star_rating = attributes.star_rating;
         out->max_combo = attributes.max_combo;
     }
 
     void from_native(const PpppOsuDifficultyAttributes& in, pppp::DifficultyAttributes& out) {
-        pppp::OsuDifficultyAttributes attributes;
+        pppp::osu::DifficultyAttributes attributes;
         attributes.star_rating = in.star_rating;
         attributes.max_combo = in.max_combo;
         attributes.aim_difficulty = in.aim_difficulty;
@@ -345,7 +338,7 @@ namespace {
     }
 
     void from_native(const PpppTaikoDifficultyAttributes& in, pppp::DifficultyAttributes& out) {
-        pppp::TaikoDifficultyAttributes attributes;
+        pppp::taiko::DifficultyAttributes attributes;
         attributes.star_rating = in.star_rating;
         attributes.max_combo = in.max_combo;
         attributes.mechanical_difficulty = in.mechanical_difficulty;
@@ -360,14 +353,14 @@ namespace {
     }
 
     void from_native(const PpppCatchDifficultyAttributes& in, pppp::DifficultyAttributes& out) {
-        pppp::CatchDifficultyAttributes attributes;
+        pppp::fruits::DifficultyAttributes attributes;
         attributes.star_rating = in.star_rating;
         attributes.max_combo = in.max_combo;
         out = pppp::DifficultyAttributes(attributes);
     }
 
     void from_native(const PpppManiaDifficultyAttributes& in, pppp::DifficultyAttributes& out) {
-        pppp::ManiaDifficultyAttributes attributes;
+        pppp::mania::DifficultyAttributes attributes;
         attributes.star_rating = in.star_rating;
         attributes.max_combo = in.max_combo;
         out = pppp::DifficultyAttributes(attributes);
@@ -379,7 +372,7 @@ namespace {
     }
 
     void fill_performance(PpppOsuPerformanceAttributes* out,
-                          const pppp::OsuPerformanceAttributes& attributes) {
+                          const pppp::osu::PerformanceAttributes& attributes) {
         out->total = attributes.total;
         out->aim = attributes.aim;
         out->speed = attributes.speed;
@@ -395,7 +388,7 @@ namespace {
     }
 
     void fill_performance(PpppTaikoPerformanceAttributes* out,
-                          const pppp::TaikoPerformanceAttributes& attributes) {
+                          const pppp::taiko::PerformanceAttributes& attributes) {
         out->total = attributes.total;
         out->difficulty = attributes.difficulty;
         out->accuracy = attributes.accuracy;
@@ -403,12 +396,12 @@ namespace {
     }
 
     void fill_performance(PpppCatchPerformanceAttributes* out,
-                          const pppp::CatchPerformanceAttributes& attributes) {
+                          const pppp::fruits::PerformanceAttributes& attributes) {
         out->total = attributes.total;
     }
 
     void fill_performance(PpppManiaPerformanceAttributes* out,
-                          const pppp::ManiaPerformanceAttributes& attributes) {
+                          const pppp::mania::PerformanceAttributes& attributes) {
         out->total = attributes.total;
         out->difficulty = attributes.difficulty;
     }
@@ -428,13 +421,10 @@ namespace {
         out.max_combo = score.max_combo;
         out.accuracy = score.accuracy;
 
-        if (score.legacy_total_score.has_value) {
+        if (score.legacy_total_score.has_value)
             out.legacy_total_score = static_cast<pppp_int64>(score.legacy_total_score.value);
-        }
 
-        if (score.mods) {
-            out.mods = score.mods->mods;
-        }
+        if (score.mods) out.mods = score.mods->mods;
     }
 
     PpppErrorCode validate_performance(const PpppPerformanceCalculator* calculator,
@@ -467,20 +457,15 @@ namespace {
         if (difficulty) {
             from_native(*difficulty, out);
         } else {
-            pppp::Difficulty calculation;
-            calculation.ruleset(static_cast<pppp::Ruleset::Value>(calculator->ruleset_id));
+            pppp::Difficulty difficulty_calculator;
+            difficulty_calculator.ruleset(static_cast<pppp::RulesetId::Value>(calculator->ruleset_id));
+            if (score->mods) difficulty_calculator.mods(score->mods->mods);
 
-            if (score->mods) {
-                calculation.mods(score->mods->mods);
-            }
-
-            const pppp::Status status = calculation.calculate(score->beatmap->map, out);
-            if (!status.ok()) {
-                return status_error(status);
-            }
+            const pppp::Status status = difficulty_calculator.calculate(score->beatmap->map, out);
+            if (!status.ok()) return status_error(status);
         }
 
-        if (out.ruleset() != static_cast<pppp::Ruleset::Value>(calculator->ruleset_id)) {
+        if (out.ruleset() != static_cast<pppp::RulesetId::Value>(calculator->ruleset_id)) {
             set_error("the difficulty attributes are for another ruleset");
 
             return Pppp_UnexpectedRuleset;
@@ -490,22 +475,19 @@ namespace {
     }
 
     template <class NativeDifficulty>
-    PpppErrorCode calculate_performance(const PpppPerformanceCalculator* calculator,
-                                        const PpppNativeScoreInfo* score, const NativeDifficulty* difficulty,
-                                        pppp::PerformanceAttributes& out) {
+    PpppErrorCode
+    calculate_performance_into(const PpppPerformanceCalculator* calculator, const PpppNativeScoreInfo* score,
+                               const NativeDifficulty* difficulty, pppp::PerformanceAttributes& out) {
         const PpppErrorCode checked = validate_performance(calculator, score);
-        if (checked != Pppp_Success) {
-            return checked;
-        }
+        if (checked != Pppp_Success) return checked;
 
         pppp::DifficultyAttributes attributes;
         const PpppErrorCode prepared = prepare_difficulty(calculator, score, difficulty, attributes);
-        if (prepared != Pppp_Success) {
-            return prepared;
-        }
+        if (prepared != Pppp_Success) return prepared;
 
         pppp::ScoreInfo info;
         fill_score_info(info, *score);
+
         pppp::Performance performance(score->beatmap->map, attributes);
         performance.score(info);
 
@@ -534,66 +516,48 @@ namespace {
     }
 
     bool fill_timed(PpppTimedOsuDifficultyAttributes* out, const pppp::TimedDifficultyAttributes& entry) {
-        const pppp::OsuDifficultyAttributes* attributes = entry.attributes.osu();
-        if (!attributes) {
-            return false;
-        }
+        const pppp::osu::DifficultyAttributes* attributes = entry.attributes.osu();
+        if (!attributes) return false;
 
         out->time = entry.time;
         fill_osu(&out->attributes, *attributes);
-
         return true;
     }
 
     bool fill_timed(PpppTimedTaikoDifficultyAttributes* out, const pppp::TimedDifficultyAttributes& entry) {
-        const pppp::TaikoDifficultyAttributes* attributes = entry.attributes.taiko();
-        if (!attributes) {
-            return false;
-        }
+        const pppp::taiko::DifficultyAttributes* attributes = entry.attributes.taiko();
+        if (!attributes) return false;
 
         out->time = entry.time;
         fill_taiko(&out->attributes, *attributes);
-
         return true;
     }
 
     bool fill_timed(PpppTimedCatchDifficultyAttributes* out, const pppp::TimedDifficultyAttributes& entry) {
-        const pppp::CatchDifficultyAttributes* attributes = entry.attributes.fruits();
-        if (!attributes) {
-            return false;
-        }
+        const pppp::fruits::DifficultyAttributes* attributes = entry.attributes.fruits();
+        if (!attributes) return false;
 
         out->time = entry.time;
         fill_catch(&out->attributes, *attributes);
-
         return true;
     }
 
     bool fill_timed(PpppTimedManiaDifficultyAttributes* out, const pppp::TimedDifficultyAttributes& entry) {
-        const pppp::ManiaDifficultyAttributes* attributes = entry.attributes.mania();
-        if (!attributes) {
-            return false;
-        }
+        const pppp::mania::DifficultyAttributes* attributes = entry.attributes.mania();
+        if (!attributes) return false;
 
         out->time = entry.time;
         fill_mania(&out->attributes, *attributes);
-
         return true;
     }
 
     PpppErrorCode calculate_timed_into(const PpppDifficultyCalculator* calculator, PpppMods* mods,
                                        PpppTimedResult** out) {
-        pppp::Difficulty difficulty = calculator->difficulty;
-
-        if (mods) {
-            difficulty.mods(mods->mods);
-        }
+        pppp::Difficulty difficulty = prepare_difficulty(calculator, mods);
 
         std::vector<pppp::TimedDifficultyAttributes> entries;
         const pppp::Status status = difficulty.calculate_timed(calculator->beatmap->map, entries);
-        if (!status.ok()) {
-            return status_error(status);
-        }
+        if (!status.ok()) return status_error(status);
 
         PpppTimedResult* result = new (std::nothrow) PpppTimedResult;
         if (!result) {
@@ -613,13 +577,11 @@ namespace {
                             PpppInt32* size) {
         if (!result || !size) {
             set_error("a result and a size are required");
-
             return Pppp_InvalidArgument;
         }
 
         if (result->ruleset != expected_ruleset) {
             set_error("the result is for another ruleset");
-
             return Pppp_UnexpectedRuleset;
         }
 
@@ -627,7 +589,6 @@ namespace {
 
         if (!buffer) {
             *size = count;
-
             return Pppp_BufferSizeQuery;
         }
 
@@ -637,14 +598,11 @@ namespace {
         }
 
         PpppInt32 copy = count;
-        if (copy > *size) {
-            copy = *size;
-        }
+        if (copy > *size) copy = *size;
 
         for (PpppInt32 i = 0; i < copy; i++) {
             if (!fill_timed(&buffer[i], result->entries[static_cast<size_t>(i)])) {
                 set_error("the result entries do not match the result ruleset");
-
                 return Pppp_Internal;
             }
         }
@@ -654,17 +612,11 @@ namespace {
 
     PpppErrorCode calculate_strains_into(const PpppDifficultyCalculator* calculator, PpppMods* mods,
                                          PpppStrains** out) {
-        pppp::Difficulty difficulty = calculator->difficulty;
-
-        if (mods) {
-            difficulty.mods(mods->mods);
-        }
+        pppp::Difficulty difficulty = prepare_difficulty(calculator, mods);
 
         pppp::Strains strains;
         const pppp::Status status = difficulty.calculate_strains(calculator->beatmap->map, strains);
-        if (!status.ok()) {
-            return status_error(status);
-        }
+        if (!status.ok()) return status_error(status);
 
         PpppStrains* result = new (std::nothrow) PpppStrains;
         if (!result) {
@@ -680,6 +632,11 @@ namespace {
     }
 
     PpppErrorCode get_doubles(const std::vector<double>& values, double* buffer, PpppInt32* size) {
+        if (!size) {
+            set_error("a size is required");
+            return Pppp_InvalidArgument;
+        }
+
         const PpppInt32 count = static_cast<PpppInt32>(values.size());
 
         if (!buffer) {
@@ -693,13 +650,9 @@ namespace {
         }
 
         PpppInt32 copy = count;
-        if (copy > *size) {
-            copy = *size;
-        }
+        if (copy > *size) copy = *size;
 
-        for (PpppInt32 i = 0; i < copy; i++) {
-            buffer[i] = values[static_cast<size_t>(i)];
-        }
+        for (PpppInt32 i = 0; i < copy; i++) buffer[i] = values[static_cast<size_t>(i)];
 
         return Pppp_Success;
     }
@@ -729,21 +682,13 @@ const char* Pppp_Version(void) { return PPPP_VERSION_STRING; }
 
 PpppUint32 Pppp_VersionNumber(void) { return PPPP_VERSION_NUMBER; }
 
-const char* Pppp_Backend(void) {
-    switch (pppp::backend()) {
-    case pppp::EngineKind::SCALAR: return "scalar";
-    case pppp::EngineKind::AVX2: return "avx2";
-    case pppp::EngineKind::NEON: return "neon";
-    case pppp::EngineKind::SSE2: return "sse2";
-    case pppp::EngineKind::SSSE3: return "ssse3";
-    }
+const char* Pppp_ParserBackend(void) { return pppp::isa::name(pppp::parser_backend()); }
 
-    return "scalar";
-}
+const char* Pppp_MathBackend(void) { return pppp::isa::name(pppp::math_backend()); }
 
 const char* Pppp_ErrorHandler_GetLastMessage(void) { return g_has_message ? g_last_message : 0; }
 
-PpppErrorCode Pppp_Beatmap_CreateFromFile(const char* path, PpppNativeBeatmap* out) {
+PpppErrorCode Pppp_Beatmap_CreateFromFile(const char* path, PpppClient client, PpppNativeBeatmap* out) {
     clear_error();
 
     if (!path || !out) {
@@ -751,13 +696,19 @@ PpppErrorCode Pppp_Beatmap_CreateFromFile(const char* path, PpppNativeBeatmap* o
         return Pppp_InvalidArgument;
     }
 
+    pppp::Client::Value value;
+    if (!client_value(client, value)) {
+        set_error("unknown parser client");
+        return Pppp_InvalidArgument;
+    }
+
     PpppBeatmap* beatmap = new (std::nothrow) PpppBeatmap;
     if (!beatmap) {
         set_error("out of memory");
         return Pppp_Allocation;
     }
 
-    const pppp::Status status = beatmap->map.load_file(path);
+    const pppp::Status status = beatmap->map.load_file(path, value);
     if (!status.ok()) {
         const PpppErrorCode code = status_error(status);
         delete beatmap;
@@ -771,27 +722,30 @@ PpppErrorCode Pppp_Beatmap_CreateFromFile(const char* path, PpppNativeBeatmap* o
     return Pppp_Success;
 }
 
-PpppErrorCode Pppp_Beatmap_CreateFromText(const char* text, PpppNativeBeatmap* out) {
+PpppErrorCode Pppp_Beatmap_CreateFromText(const char* text, PpppClient client, PpppNativeBeatmap* out) {
     clear_error();
 
     if (!text || !out) {
         set_error("a text and an output are required");
+        return Pppp_InvalidArgument;
+    }
 
+    pppp::Client::Value value;
+    if (!client_value(client, value)) {
+        set_error("unknown parser client");
         return Pppp_InvalidArgument;
     }
 
     PpppBeatmap* beatmap = new (std::nothrow) PpppBeatmap;
     if (!beatmap) {
         set_error("out of memory");
-
         return Pppp_Allocation;
     }
 
-    const pppp::Status status = beatmap->map.load_buffer(text, std::strlen(text));
+    const pppp::Status status = beatmap->map.load_buffer(text, std::strlen(text), value);
     if (!status.ok()) {
         const PpppErrorCode code = status_error(status);
         delete beatmap;
-
         return code;
     }
 
@@ -802,27 +756,31 @@ PpppErrorCode Pppp_Beatmap_CreateFromText(const char* text, PpppNativeBeatmap* o
     return Pppp_Success;
 }
 
-PpppErrorCode Pppp_Beatmap_CreateFromBytes(const void* data, size_t size, PpppNativeBeatmap* out) {
+PpppErrorCode Pppp_Beatmap_CreateFromBytes(const void* data, size_t size, PpppClient client,
+                                           PpppNativeBeatmap* out) {
     clear_error();
 
     if (!data || !out) {
         set_error("data and an output are required");
+        return Pppp_InvalidArgument;
+    }
 
+    pppp::Client::Value value;
+    if (!client_value(client, value)) {
+        set_error("unknown parser client");
         return Pppp_InvalidArgument;
     }
 
     PpppBeatmap* beatmap = new (std::nothrow) PpppBeatmap;
     if (!beatmap) {
         set_error("out of memory");
-
         return Pppp_Allocation;
     }
 
-    const pppp::Status status = beatmap->map.load_buffer(data, size);
+    const pppp::Status status = beatmap->map.load_buffer(data, size, value);
     if (!status.ok()) {
         const PpppErrorCode code = status_error(status);
         delete beatmap;
-
         return code;
     }
 
@@ -836,8 +794,8 @@ PpppErrorCode Pppp_Beatmap_CreateFromBytes(const void* data, size_t size, PpppNa
 PpppErrorCode Pppp_Beatmap_GetTitle(PpppBeatmap* beatmap, char* buffer, PpppInt32* size) {
     clear_error();
 
-    if (!beatmap || !size) {
-        set_error("a beatmap and a size are required");
+    if (!beatmap) {
+        set_error("a beatmap is required");
         return Pppp_InvalidArgument;
     }
 
@@ -847,8 +805,8 @@ PpppErrorCode Pppp_Beatmap_GetTitle(PpppBeatmap* beatmap, char* buffer, PpppInt3
 PpppErrorCode Pppp_Beatmap_GetArtist(PpppBeatmap* beatmap, char* buffer, PpppInt32* size) {
     clear_error();
 
-    if (!beatmap || !size) {
-        set_error("a beatmap and a size are required");
+    if (!beatmap) {
+        set_error("a beatmap is required");
         return Pppp_InvalidArgument;
     }
 
@@ -858,8 +816,8 @@ PpppErrorCode Pppp_Beatmap_GetArtist(PpppBeatmap* beatmap, char* buffer, PpppInt
 PpppErrorCode Pppp_Beatmap_GetVersion(PpppBeatmap* beatmap, char* buffer, PpppInt32* size) {
     clear_error();
 
-    if (!beatmap || !size) {
-        set_error("a beatmap and a size are required");
+    if (!beatmap) {
+        set_error("a beatmap is required");
         return Pppp_InvalidArgument;
     }
 
@@ -873,20 +831,17 @@ PpppErrorCode Pppp_Ruleset_CreateFromId(PpppInt32 id, PpppNativeRuleset* out) {
 
     if (!out) {
         set_error("an output is required");
-
         return Pppp_InvalidArgument;
     }
 
     if (!ruleset_short_name(id)) {
         set_error("unknown ruleset id");
-
         return Pppp_RulesetUnavailable;
     }
 
     PpppRuleset* ruleset = new (std::nothrow) PpppRuleset;
     if (!ruleset) {
         set_error("out of memory");
-
         return Pppp_Allocation;
     }
 
@@ -901,22 +856,19 @@ PpppErrorCode Pppp_Ruleset_CreateFromShortName(const char* name, PpppNativeRules
     clear_error();
 
     if (!name || !out) {
-        set_error("a short name and an output are required");
-
+        set_error("a name and an output are required");
         return Pppp_InvalidArgument;
     }
 
     const int id = ruleset_id_from_short_name(name);
     if (id < 0) {
-        set_error("unknown ruleset short name");
-
+        set_error("unknown ruleset name");
         return Pppp_RulesetUnavailable;
     }
 
     PpppRuleset* ruleset = new (std::nothrow) PpppRuleset;
     if (!ruleset) {
         set_error("out of memory");
-
         return Pppp_Allocation;
     }
 
@@ -930,16 +882,14 @@ PpppErrorCode Pppp_Ruleset_CreateFromShortName(const char* name, PpppNativeRules
 PpppErrorCode Pppp_Ruleset_GetShortName(PpppRuleset* ruleset, char* buffer, PpppInt32* size) {
     clear_error();
 
-    if (!ruleset || !size) {
-        set_error("a ruleset and a size are required");
-
+    if (!ruleset) {
+        set_error("a ruleset is required");
         return Pppp_InvalidArgument;
     }
 
     const char* name = ruleset_short_name(ruleset->id);
     if (!name) {
         set_error("unknown ruleset id");
-
         return Pppp_Internal;
     }
 
@@ -953,19 +903,16 @@ PpppErrorCode Pppp_Mods_Create(PpppNativeMods* out) {
 
     if (!out) {
         set_error("an output is required");
-
         return Pppp_InvalidArgument;
     }
 
     PpppMods* mods = new (std::nothrow) PpppMods;
     if (!mods) {
         set_error("out of memory");
-
         return Pppp_Allocation;
     }
 
     out->handle = mods;
-
     return Pppp_Success;
 }
 
@@ -974,18 +921,10 @@ PpppErrorCode Pppp_Mods_Parse(PpppMods* mods, const char* specification) {
 
     if (!mods || !specification) {
         set_error("mods and a specification are required");
-
         return Pppp_InvalidArgument;
     }
 
-    const pppp::Status status = mods->mods.parse(specification);
-    if (!status.ok()) {
-        set_error(status.message());
-
-        return Pppp_InvalidArgument;
-    }
-
-    return Pppp_Success;
+    return status_error(mods->mods.parse(specification));
 }
 
 PpppErrorCode Pppp_Mods_FromLegacy(PpppMods* mods, PpppUint32 bits, PpppInt32 ruleset) {
@@ -993,17 +932,15 @@ PpppErrorCode Pppp_Mods_FromLegacy(PpppMods* mods, PpppUint32 bits, PpppInt32 ru
 
     if (!mods) {
         set_error("mods are required");
-
         return Pppp_InvalidArgument;
     }
 
     if (!ruleset_short_name(ruleset)) {
         set_error("unknown ruleset id");
-
         return Pppp_RulesetUnavailable;
     }
 
-    mods->mods = pppp::mods::Mods::from_legacy(bits, ruleset);
+    mods->mods = pppp::Mods::from_legacy(bits, static_cast<pppp::RulesetId::Value>(ruleset));
 
     return Pppp_Success;
 }
@@ -1013,12 +950,10 @@ PpppErrorCode Pppp_Mods_AddClassic(PpppMods* mods) {
 
     if (!mods) {
         set_error("mods are required");
-
         return Pppp_InvalidArgument;
     }
 
     mods->mods.add_classic();
-
     return Pppp_Success;
 }
 
@@ -1027,19 +962,16 @@ PpppErrorCode Pppp_Mods_Contains(PpppMods* mods, const char* acronym, PpppBool* 
 
     if (!mods || !acronym || !out) {
         set_error("mods, an acronym and an output are required");
-
         return Pppp_InvalidArgument;
     }
 
-    pppp::mods::Mod mod;
-    if (pppp::mods::mod_from_acronym(&mod, acronym) != 0) {
+    pppp::Mod mod;
+    if (pppp::mod_from_acronym(&mod, acronym) != 0) {
         set_error("unknown mod acronym");
-
         return Pppp_InvalidArgument;
     }
 
     *out = mods->mods.contains(mod.id) ? 1 : 0;
-
     return Pppp_Success;
 }
 
@@ -1048,12 +980,10 @@ PpppErrorCode Pppp_Mods_GetCount(PpppMods* mods, PpppInt32* out) {
 
     if (!mods || !out) {
         set_error("mods and an output are required");
-
         return Pppp_InvalidArgument;
     }
 
     *out = static_cast<PpppInt32>(mods->mods.size());
-
     return Pppp_Success;
 }
 
@@ -1062,20 +992,17 @@ PpppErrorCode Pppp_Mods_GetAcronym(PpppMods* mods, PpppInt32 index, char* buffer
 
     if (!mods || !size) {
         set_error("mods and a size are required");
-
         return Pppp_InvalidArgument;
     }
 
     if (index < 0 || static_cast<size_t>(index) >= mods->mods.size()) {
         set_error("the mod index is out of range");
-
         return Pppp_InvalidArgument;
     }
 
-    const char* acronym = pppp::mods::mod_acronym(mods->mods[static_cast<size_t>(index)].id);
+    const char* acronym = pppp::mod_acronym(mods->mods[static_cast<size_t>(index)].id);
     if (!acronym) {
         set_error("the mod has no acronym");
-
         return Pppp_Internal;
     }
 
@@ -1087,12 +1014,10 @@ PpppErrorCode Pppp_Mods_GetClockRate(PpppMods* mods, double* out) {
 
     if (!mods || !out) {
         set_error("mods and an output are required");
-
         return Pppp_InvalidArgument;
     }
 
     *out = mods->mods.clock_rate();
-
     return Pppp_Success;
 }
 
@@ -1101,18 +1026,15 @@ PpppErrorCode Pppp_Mods_GetLegacyBits(PpppMods* mods, PpppInt32 ruleset, PpppUin
 
     if (!mods || !out) {
         set_error("mods and an output are required");
-
         return Pppp_InvalidArgument;
     }
 
     if (!ruleset_short_name(ruleset)) {
         set_error("unknown ruleset id");
-
         return Pppp_RulesetUnavailable;
     }
 
-    *out = mods->mods.to_legacy(ruleset);
-
+    *out = mods->mods.to_legacy(static_cast<pppp::RulesetId::Value>(ruleset));
     return Pppp_Success;
 }
 
@@ -1120,7 +1042,7 @@ void Pppp_Mods_Destroy(PpppMods* mods) { delete mods; }
 
 PpppErrorCode Pppp_OsuDifficultyCalculator_Create(PpppRuleset* ruleset, PpppBeatmap* beatmap,
                                                   PpppNativeOsuDifficultyCalculator* out) {
-    return create_calculator<PpppOsuDifficultyCalculator>(0, ruleset, beatmap, out);
+    return create_calculator<PpppOsuDifficultyCalculator>(pppp::RulesetId::OSU, ruleset, beatmap, out);
 }
 
 PpppErrorCode Pppp_OsuDifficultyCalculator_Calculate(PpppOsuDifficultyCalculator* calculator, PpppMods* mods,
@@ -1129,49 +1051,41 @@ PpppErrorCode Pppp_OsuDifficultyCalculator_Calculate(PpppOsuDifficultyCalculator
 
     if (!calculator || !out) {
         set_error("a calculator and an output are required");
-
         return Pppp_InvalidArgument;
     }
 
-    pppp::DifficultyAttributes attributes;
-    const PpppErrorCode code = calculate_into(calculator, mods, attributes);
-    if (code != Pppp_Success) {
-        return code;
-    }
+    pppp::DifficultyAttributes result;
+    const PpppErrorCode code = calculate_into(calculator, mods, result);
+    if (code != Pppp_Success) return code;
 
-    const pppp::OsuDifficultyAttributes* value = attributes.osu();
-    if (!value) {
-        set_error("the calculator did not produce osu! attributes");
-
+    const pppp::osu::DifficultyAttributes* attributes = result.osu();
+    if (!attributes) {
+        set_error("the result has no osu attributes");
         return Pppp_Internal;
     }
 
-    fill_osu(out, *value);
-
+    fill_osu(out, *attributes);
     return Pppp_Success;
 }
 
-PpppErrorCode Pppp_OsuDifficultyCalculator_CalculateStars(PpppOsuDifficultyCalculator* calculator,
-                                                          PpppMods* mods, double* stars,
-                                                          PpppInt32* max_combo) {
+PpppErrorCode Pppp_OsuDifficultyCalculator_CalculateSummary(PpppOsuDifficultyCalculator* calculator,
+                                                            PpppMods* mods, double* stars,
+                                                            PpppInt32* max_combo) {
     clear_error();
 
     if (!calculator || !stars || !max_combo) {
         set_error("a calculator and both outputs are required");
-
         return Pppp_InvalidArgument;
     }
 
-    pppp::Difficulty difficulty = calculator->difficulty;
-    if (mods) {
-        difficulty.mods(mods->mods);
-    }
+    pppp::Difficulty difficulty = prepare_difficulty(calculator, mods);
+    pppp::DifficultySummary summary;
+    const pppp::Status status = difficulty.calculate_summary(calculator->beatmap->map, summary);
+    if (!status.ok()) return status_error(status);
 
-    int combo = 0;
-    const PpppErrorCode code =
-        status_error(difficulty.calculate_stars(calculator->beatmap->map, *stars, combo));
-    *max_combo = combo;
-    return code;
+    *stars = summary.star_rating;
+    *max_combo = summary.max_combo;
+    return Pppp_Success;
 }
 
 PpppErrorCode Pppp_OsuDifficultyCalculator_CalculateTimed(PpppOsuDifficultyCalculator* calculator,
@@ -1180,14 +1094,10 @@ PpppErrorCode Pppp_OsuDifficultyCalculator_CalculateTimed(PpppOsuDifficultyCalcu
 
     if (!calculator || !out) {
         set_error("a calculator and an output are required");
-
         return Pppp_InvalidArgument;
     }
 
-    *out = 0;
-
-    const PpppErrorCode result = calculate_timed_into(calculator, mods, out);
-    return result;
+    return calculate_timed_into(calculator, mods, out);
 }
 
 PpppErrorCode Pppp_OsuDifficultyCalculator_CalculateStrains(PpppOsuDifficultyCalculator* calculator,
@@ -1196,11 +1106,8 @@ PpppErrorCode Pppp_OsuDifficultyCalculator_CalculateStrains(PpppOsuDifficultyCal
 
     if (!calculator || !out) {
         set_error("a calculator and an output are required");
-
         return Pppp_InvalidArgument;
     }
-
-    *out = 0;
 
     return calculate_strains_into(calculator, mods, out);
 }
@@ -1211,12 +1118,10 @@ PpppErrorCode Pppp_OsuDifficultyCalculator_SetClockRate(PpppOsuDifficultyCalcula
 
     if (!calculator) {
         set_error("a calculator is required");
-
         return Pppp_InvalidArgument;
     }
 
     set_calculator_clock_rate(calculator, clock_rate);
-
     return Pppp_Success;
 }
 
@@ -1225,12 +1130,10 @@ PpppErrorCode Pppp_OsuDifficultyCalculator_ClearClockRate(PpppOsuDifficultyCalcu
 
     if (!calculator) {
         set_error("a calculator is required");
-
         return Pppp_InvalidArgument;
     }
 
     clear_calculator_clock_rate(calculator);
-
     return Pppp_Success;
 }
 
@@ -1240,7 +1143,7 @@ void Pppp_OsuDifficultyCalculator_Destroy(PpppOsuDifficultyCalculator* calculato
 
 PpppErrorCode Pppp_TaikoDifficultyCalculator_Create(PpppRuleset* ruleset, PpppBeatmap* beatmap,
                                                     PpppNativeTaikoDifficultyCalculator* out) {
-    return create_calculator<PpppTaikoDifficultyCalculator>(1, ruleset, beatmap, out);
+    return create_calculator<PpppTaikoDifficultyCalculator>(pppp::RulesetId::TAIKO, ruleset, beatmap, out);
 }
 
 PpppErrorCode Pppp_TaikoDifficultyCalculator_Calculate(PpppTaikoDifficultyCalculator* calculator,
@@ -1249,49 +1152,41 @@ PpppErrorCode Pppp_TaikoDifficultyCalculator_Calculate(PpppTaikoDifficultyCalcul
 
     if (!calculator || !out) {
         set_error("a calculator and an output are required");
-
         return Pppp_InvalidArgument;
     }
 
-    pppp::DifficultyAttributes attributes;
-    const PpppErrorCode code = calculate_into(calculator, mods, attributes);
-    if (code != Pppp_Success) {
-        return code;
-    }
+    pppp::DifficultyAttributes result;
+    const PpppErrorCode code = calculate_into(calculator, mods, result);
+    if (code != Pppp_Success) return code;
 
-    const pppp::TaikoDifficultyAttributes* value = attributes.taiko();
-    if (!value) {
-        set_error("the calculator did not produce taiko attributes");
-
+    const pppp::taiko::DifficultyAttributes* attributes = result.taiko();
+    if (!attributes) {
+        set_error("the result has no taiko attributes");
         return Pppp_Internal;
     }
 
-    fill_taiko(out, *value);
-
+    fill_taiko(out, *attributes);
     return Pppp_Success;
 }
 
-PpppErrorCode Pppp_TaikoDifficultyCalculator_CalculateStars(PpppTaikoDifficultyCalculator* calculator,
-                                                            PpppMods* mods, double* stars,
-                                                            PpppInt32* max_combo) {
+PpppErrorCode Pppp_TaikoDifficultyCalculator_CalculateSummary(PpppTaikoDifficultyCalculator* calculator,
+                                                              PpppMods* mods, double* stars,
+                                                              PpppInt32* max_combo) {
     clear_error();
 
     if (!calculator || !stars || !max_combo) {
         set_error("a calculator and both outputs are required");
-
         return Pppp_InvalidArgument;
     }
 
-    pppp::Difficulty difficulty = calculator->difficulty;
-    if (mods) {
-        difficulty.mods(mods->mods);
-    }
+    pppp::Difficulty difficulty = prepare_difficulty(calculator, mods);
+    pppp::DifficultySummary summary;
+    const pppp::Status status = difficulty.calculate_summary(calculator->beatmap->map, summary);
+    if (!status.ok()) return status_error(status);
 
-    int combo = 0;
-    const PpppErrorCode code =
-        status_error(difficulty.calculate_stars(calculator->beatmap->map, *stars, combo));
-    *max_combo = combo;
-    return code;
+    *stars = summary.star_rating;
+    *max_combo = summary.max_combo;
+    return Pppp_Success;
 }
 
 PpppErrorCode Pppp_TaikoDifficultyCalculator_CalculateTimed(PpppTaikoDifficultyCalculator* calculator,
@@ -1300,11 +1195,8 @@ PpppErrorCode Pppp_TaikoDifficultyCalculator_CalculateTimed(PpppTaikoDifficultyC
 
     if (!calculator || !out) {
         set_error("a calculator and an output are required");
-
         return Pppp_InvalidArgument;
     }
-
-    *out = 0;
 
     return calculate_timed_into(calculator, mods, out);
 }
@@ -1315,11 +1207,8 @@ PpppErrorCode Pppp_TaikoDifficultyCalculator_CalculateStrains(PpppTaikoDifficult
 
     if (!calculator || !out) {
         set_error("a calculator and an output are required");
-
         return Pppp_InvalidArgument;
     }
-
-    *out = 0;
 
     return calculate_strains_into(calculator, mods, out);
 }
@@ -1330,12 +1219,10 @@ PpppErrorCode Pppp_TaikoDifficultyCalculator_SetClockRate(PpppTaikoDifficultyCal
 
     if (!calculator) {
         set_error("a calculator is required");
-
         return Pppp_InvalidArgument;
     }
 
     set_calculator_clock_rate(calculator, clock_rate);
-
     return Pppp_Success;
 }
 
@@ -1344,12 +1231,10 @@ PpppErrorCode Pppp_TaikoDifficultyCalculator_ClearClockRate(PpppTaikoDifficultyC
 
     if (!calculator) {
         set_error("a calculator is required");
-
         return Pppp_InvalidArgument;
     }
 
     clear_calculator_clock_rate(calculator);
-
     return Pppp_Success;
 }
 
@@ -1359,7 +1244,7 @@ void Pppp_TaikoDifficultyCalculator_Destroy(PpppTaikoDifficultyCalculator* calcu
 
 PpppErrorCode Pppp_CatchDifficultyCalculator_Create(PpppRuleset* ruleset, PpppBeatmap* beatmap,
                                                     PpppNativeCatchDifficultyCalculator* out) {
-    return create_calculator<PpppCatchDifficultyCalculator>(2, ruleset, beatmap, out);
+    return create_calculator<PpppCatchDifficultyCalculator>(pppp::RulesetId::FRUITS, ruleset, beatmap, out);
 }
 
 PpppErrorCode Pppp_CatchDifficultyCalculator_Calculate(PpppCatchDifficultyCalculator* calculator,
@@ -1368,25 +1253,40 @@ PpppErrorCode Pppp_CatchDifficultyCalculator_Calculate(PpppCatchDifficultyCalcul
 
     if (!calculator || !out) {
         set_error("a calculator and an output are required");
-
         return Pppp_InvalidArgument;
     }
 
-    pppp::DifficultyAttributes attributes;
-    const PpppErrorCode code = calculate_into(calculator, mods, attributes);
-    if (code != Pppp_Success) {
-        return code;
-    }
+    pppp::DifficultyAttributes result;
+    const PpppErrorCode code = calculate_into(calculator, mods, result);
+    if (code != Pppp_Success) return code;
 
-    const pppp::CatchDifficultyAttributes* value = attributes.fruits();
-    if (!value) {
-        set_error("the calculator did not produce osu!catch attributes");
-
+    const pppp::fruits::DifficultyAttributes* attributes = result.fruits();
+    if (!attributes) {
+        set_error("the result has no catch attributes");
         return Pppp_Internal;
     }
 
-    fill_catch(out, *value);
+    fill_catch(out, *attributes);
+    return Pppp_Success;
+}
 
+PpppErrorCode Pppp_CatchDifficultyCalculator_CalculateSummary(PpppCatchDifficultyCalculator* calculator,
+                                                              PpppMods* mods, double* stars,
+                                                              PpppInt32* max_combo) {
+    clear_error();
+
+    if (!calculator || !stars || !max_combo) {
+        set_error("a calculator and both outputs are required");
+        return Pppp_InvalidArgument;
+    }
+
+    pppp::Difficulty difficulty = prepare_difficulty(calculator, mods);
+    pppp::DifficultySummary summary;
+    const pppp::Status status = difficulty.calculate_summary(calculator->beatmap->map, summary);
+    if (!status.ok()) return status_error(status);
+
+    *stars = summary.star_rating;
+    *max_combo = summary.max_combo;
     return Pppp_Success;
 }
 
@@ -1396,11 +1296,8 @@ PpppErrorCode Pppp_CatchDifficultyCalculator_CalculateTimed(PpppCatchDifficultyC
 
     if (!calculator || !out) {
         set_error("a calculator and an output are required");
-
         return Pppp_InvalidArgument;
     }
-
-    *out = 0;
 
     return calculate_timed_into(calculator, mods, out);
 }
@@ -1411,11 +1308,8 @@ PpppErrorCode Pppp_CatchDifficultyCalculator_CalculateStrains(PpppCatchDifficult
 
     if (!calculator || !out) {
         set_error("a calculator and an output are required");
-
         return Pppp_InvalidArgument;
     }
-
-    *out = 0;
 
     return calculate_strains_into(calculator, mods, out);
 }
@@ -1426,12 +1320,10 @@ PpppErrorCode Pppp_CatchDifficultyCalculator_SetClockRate(PpppCatchDifficultyCal
 
     if (!calculator) {
         set_error("a calculator is required");
-
         return Pppp_InvalidArgument;
     }
 
     set_calculator_clock_rate(calculator, clock_rate);
-
     return Pppp_Success;
 }
 
@@ -1440,12 +1332,10 @@ PpppErrorCode Pppp_CatchDifficultyCalculator_ClearClockRate(PpppCatchDifficultyC
 
     if (!calculator) {
         set_error("a calculator is required");
-
         return Pppp_InvalidArgument;
     }
 
     clear_calculator_clock_rate(calculator);
-
     return Pppp_Success;
 }
 
@@ -1455,7 +1345,7 @@ void Pppp_CatchDifficultyCalculator_Destroy(PpppCatchDifficultyCalculator* calcu
 
 PpppErrorCode Pppp_ManiaDifficultyCalculator_Create(PpppRuleset* ruleset, PpppBeatmap* beatmap,
                                                     PpppNativeManiaDifficultyCalculator* out) {
-    return create_calculator<PpppManiaDifficultyCalculator>(3, ruleset, beatmap, out);
+    return create_calculator<PpppManiaDifficultyCalculator>(pppp::RulesetId::MANIA, ruleset, beatmap, out);
 }
 
 PpppErrorCode Pppp_ManiaDifficultyCalculator_Calculate(PpppManiaDifficultyCalculator* calculator,
@@ -1464,25 +1354,40 @@ PpppErrorCode Pppp_ManiaDifficultyCalculator_Calculate(PpppManiaDifficultyCalcul
 
     if (!calculator || !out) {
         set_error("a calculator and an output are required");
-
         return Pppp_InvalidArgument;
     }
 
-    pppp::DifficultyAttributes attributes;
-    const PpppErrorCode code = calculate_into(calculator, mods, attributes);
-    if (code != Pppp_Success) {
-        return code;
-    }
+    pppp::DifficultyAttributes result;
+    const PpppErrorCode code = calculate_into(calculator, mods, result);
+    if (code != Pppp_Success) return code;
 
-    const pppp::ManiaDifficultyAttributes* value = attributes.mania();
-    if (!value) {
-        set_error("the calculator did not produce osu!mania attributes");
-
+    const pppp::mania::DifficultyAttributes* attributes = result.mania();
+    if (!attributes) {
+        set_error("the result has no mania attributes");
         return Pppp_Internal;
     }
 
-    fill_mania(out, *value);
+    fill_mania(out, *attributes);
+    return Pppp_Success;
+}
 
+PpppErrorCode Pppp_ManiaDifficultyCalculator_CalculateSummary(PpppManiaDifficultyCalculator* calculator,
+                                                              PpppMods* mods, double* stars,
+                                                              PpppInt32* max_combo) {
+    clear_error();
+
+    if (!calculator || !stars || !max_combo) {
+        set_error("a calculator and both outputs are required");
+        return Pppp_InvalidArgument;
+    }
+
+    pppp::Difficulty difficulty = prepare_difficulty(calculator, mods);
+    pppp::DifficultySummary summary;
+    const pppp::Status status = difficulty.calculate_summary(calculator->beatmap->map, summary);
+    if (!status.ok()) return status_error(status);
+
+    *stars = summary.star_rating;
+    *max_combo = summary.max_combo;
     return Pppp_Success;
 }
 
@@ -1492,11 +1397,8 @@ PpppErrorCode Pppp_ManiaDifficultyCalculator_CalculateTimed(PpppManiaDifficultyC
 
     if (!calculator || !out) {
         set_error("a calculator and an output are required");
-
         return Pppp_InvalidArgument;
     }
-
-    *out = 0;
 
     return calculate_timed_into(calculator, mods, out);
 }
@@ -1507,11 +1409,8 @@ PpppErrorCode Pppp_ManiaDifficultyCalculator_CalculateStrains(PpppManiaDifficult
 
     if (!calculator || !out) {
         set_error("a calculator and an output are required");
-
         return Pppp_InvalidArgument;
     }
-
-    *out = 0;
 
     return calculate_strains_into(calculator, mods, out);
 }
@@ -1522,12 +1421,10 @@ PpppErrorCode Pppp_ManiaDifficultyCalculator_SetClockRate(PpppManiaDifficultyCal
 
     if (!calculator) {
         set_error("a calculator is required");
-
         return Pppp_InvalidArgument;
     }
 
     set_calculator_clock_rate(calculator, clock_rate);
-
     return Pppp_Success;
 }
 
@@ -1536,12 +1433,10 @@ PpppErrorCode Pppp_ManiaDifficultyCalculator_ClearClockRate(PpppManiaDifficultyC
 
     if (!calculator) {
         set_error("a calculator is required");
-
         return Pppp_InvalidArgument;
     }
 
     clear_calculator_clock_rate(calculator);
-
     return Pppp_Success;
 }
 
@@ -1550,7 +1445,7 @@ void Pppp_ManiaDifficultyCalculator_Destroy(PpppManiaDifficultyCalculator* calcu
 }
 
 PpppErrorCode Pppp_OsuPerformanceCalculator_Create(PpppNativeOsuPerformanceCalculator* out) {
-    return create_performance_calculator<PpppOsuPerformanceCalculator>(0, out);
+    return create_performance_calculator<PpppOsuPerformanceCalculator>(pppp::RulesetId::OSU, out);
 }
 
 PpppErrorCode Pppp_OsuPerformanceCalculator_Calculate(PpppOsuPerformanceCalculator* calculator,
@@ -1561,32 +1456,27 @@ PpppErrorCode Pppp_OsuPerformanceCalculator_Calculate(PpppOsuPerformanceCalculat
 
     if (!out) {
         set_error("an output is required");
-
         return Pppp_InvalidArgument;
     }
 
     pppp::PerformanceAttributes result;
-    const PpppErrorCode code = calculate_performance(calculator, score, difficulty, result);
-    if (code != Pppp_Success) {
-        return code;
-    }
+    const PpppErrorCode code = calculate_performance_into(calculator, score, difficulty, result);
+    if (code != Pppp_Success) return code;
 
-    const pppp::OsuPerformanceAttributes* value = result.osu();
-    if (!value) {
-        set_error("the calculator did not produce osu! performance");
-
+    const pppp::osu::PerformanceAttributes* attributes = result.osu();
+    if (!attributes) {
+        set_error("the result has no osu performance attributes");
         return Pppp_Internal;
     }
 
-    fill_performance(out, *value);
-
+    fill_performance(out, *attributes);
     return Pppp_Success;
 }
 
 void Pppp_OsuPerformanceCalculator_Destroy(PpppOsuPerformanceCalculator* calculator) { delete calculator; }
 
 PpppErrorCode Pppp_TaikoPerformanceCalculator_Create(PpppNativeTaikoPerformanceCalculator* out) {
-    return create_performance_calculator<PpppTaikoPerformanceCalculator>(1, out);
+    return create_performance_calculator<PpppTaikoPerformanceCalculator>(pppp::RulesetId::TAIKO, out);
 }
 
 PpppErrorCode Pppp_TaikoPerformanceCalculator_Calculate(PpppTaikoPerformanceCalculator* calculator,
@@ -1597,25 +1487,20 @@ PpppErrorCode Pppp_TaikoPerformanceCalculator_Calculate(PpppTaikoPerformanceCalc
 
     if (!out) {
         set_error("an output is required");
-
         return Pppp_InvalidArgument;
     }
 
     pppp::PerformanceAttributes result;
-    const PpppErrorCode code = calculate_performance(calculator, score, difficulty, result);
-    if (code != Pppp_Success) {
-        return code;
-    }
+    const PpppErrorCode code = calculate_performance_into(calculator, score, difficulty, result);
+    if (code != Pppp_Success) return code;
 
-    const pppp::TaikoPerformanceAttributes* value = result.taiko();
-    if (!value) {
-        set_error("the calculator did not produce taiko performance");
-
+    const pppp::taiko::PerformanceAttributes* attributes = result.taiko();
+    if (!attributes) {
+        set_error("the result has no taiko performance attributes");
         return Pppp_Internal;
     }
 
-    fill_performance(out, *value);
-
+    fill_performance(out, *attributes);
     return Pppp_Success;
 }
 
@@ -1624,7 +1509,7 @@ void Pppp_TaikoPerformanceCalculator_Destroy(PpppTaikoPerformanceCalculator* cal
 }
 
 PpppErrorCode Pppp_CatchPerformanceCalculator_Create(PpppNativeCatchPerformanceCalculator* out) {
-    return create_performance_calculator<PpppCatchPerformanceCalculator>(2, out);
+    return create_performance_calculator<PpppCatchPerformanceCalculator>(pppp::RulesetId::FRUITS, out);
 }
 
 PpppErrorCode Pppp_CatchPerformanceCalculator_Calculate(PpppCatchPerformanceCalculator* calculator,
@@ -1635,25 +1520,20 @@ PpppErrorCode Pppp_CatchPerformanceCalculator_Calculate(PpppCatchPerformanceCalc
 
     if (!out) {
         set_error("an output is required");
-
         return Pppp_InvalidArgument;
     }
 
     pppp::PerformanceAttributes result;
-    const PpppErrorCode code = calculate_performance(calculator, score, difficulty, result);
-    if (code != Pppp_Success) {
-        return code;
-    }
+    const PpppErrorCode code = calculate_performance_into(calculator, score, difficulty, result);
+    if (code != Pppp_Success) return code;
 
-    const pppp::CatchPerformanceAttributes* value = result.fruits();
-    if (!value) {
-        set_error("the calculator did not produce osu!catch performance");
-
+    const pppp::fruits::PerformanceAttributes* attributes = result.fruits();
+    if (!attributes) {
+        set_error("the result has no catch performance attributes");
         return Pppp_Internal;
     }
 
-    fill_performance(out, *value);
-
+    fill_performance(out, *attributes);
     return Pppp_Success;
 }
 
@@ -1662,7 +1542,7 @@ void Pppp_CatchPerformanceCalculator_Destroy(PpppCatchPerformanceCalculator* cal
 }
 
 PpppErrorCode Pppp_ManiaPerformanceCalculator_Create(PpppNativeManiaPerformanceCalculator* out) {
-    return create_performance_calculator<PpppManiaPerformanceCalculator>(3, out);
+    return create_performance_calculator<PpppManiaPerformanceCalculator>(pppp::RulesetId::MANIA, out);
 }
 
 PpppErrorCode Pppp_ManiaPerformanceCalculator_Calculate(PpppManiaPerformanceCalculator* calculator,
@@ -1673,25 +1553,20 @@ PpppErrorCode Pppp_ManiaPerformanceCalculator_Calculate(PpppManiaPerformanceCalc
 
     if (!out) {
         set_error("an output is required");
-
         return Pppp_InvalidArgument;
     }
 
     pppp::PerformanceAttributes result;
-    const PpppErrorCode code = calculate_performance(calculator, score, difficulty, result);
-    if (code != Pppp_Success) {
-        return code;
-    }
+    const PpppErrorCode code = calculate_performance_into(calculator, score, difficulty, result);
+    if (code != Pppp_Success) return code;
 
-    const pppp::ManiaPerformanceAttributes* value = result.mania();
-    if (!value) {
-        set_error("the calculator did not produce osu!mania performance");
-
+    const pppp::mania::PerformanceAttributes* attributes = result.mania();
+    if (!attributes) {
+        set_error("the result has no mania performance attributes");
         return Pppp_Internal;
     }
 
-    fill_performance(out, *value);
-
+    fill_performance(out, *attributes);
     return Pppp_Success;
 }
 
@@ -1704,41 +1579,35 @@ PpppErrorCode Pppp_TimedResult_GetCount(PpppTimedResult* result, PpppInt32* out)
 
     if (!result || !out) {
         set_error("a result and an output are required");
-
         return Pppp_InvalidArgument;
     }
 
     *out = static_cast<PpppInt32>(result->entries.size());
-
     return Pppp_Success;
 }
 
 PpppErrorCode Pppp_TimedResult_GetOsu(PpppTimedResult* result, PpppTimedOsuDifficultyAttributes* buffer,
                                       PpppInt32* size) {
     clear_error();
-
-    return get_timed(result, 0, buffer, size);
+    return get_timed(result, pppp::RulesetId::OSU, buffer, size);
 }
 
 PpppErrorCode Pppp_TimedResult_GetTaiko(PpppTimedResult* result, PpppTimedTaikoDifficultyAttributes* buffer,
                                         PpppInt32* size) {
     clear_error();
-
-    return get_timed(result, 1, buffer, size);
+    return get_timed(result, pppp::RulesetId::TAIKO, buffer, size);
 }
 
 PpppErrorCode Pppp_TimedResult_GetCatch(PpppTimedResult* result, PpppTimedCatchDifficultyAttributes* buffer,
                                         PpppInt32* size) {
     clear_error();
-
-    return get_timed(result, 2, buffer, size);
+    return get_timed(result, pppp::RulesetId::FRUITS, buffer, size);
 }
 
 PpppErrorCode Pppp_TimedResult_GetMania(PpppTimedResult* result, PpppTimedManiaDifficultyAttributes* buffer,
                                         PpppInt32* size) {
     clear_error();
-
-    return get_timed(result, 3, buffer, size);
+    return get_timed(result, pppp::RulesetId::MANIA, buffer, size);
 }
 
 void Pppp_TimedResult_Destroy(PpppTimedResult* result) { delete result; }
@@ -1748,12 +1617,10 @@ PpppErrorCode Pppp_Strains_GetRuleset(PpppStrains* strains, PpppInt32* out) {
 
     if (!strains || !out) {
         set_error("strains and an output are required");
-
         return Pppp_InvalidArgument;
     }
 
     *out = strains->ruleset;
-
     return Pppp_Success;
 }
 
@@ -1762,12 +1629,10 @@ PpppErrorCode Pppp_Strains_GetStartTime(PpppStrains* strains, double* out) {
 
     if (!strains || !out) {
         set_error("strains and an output are required");
-
         return Pppp_InvalidArgument;
     }
 
     *out = strains->strains.start_time();
-
     return Pppp_Success;
 }
 
@@ -1776,110 +1641,276 @@ PpppErrorCode Pppp_Strains_GetSectionLength(PpppStrains* strains, double* out) {
 
     if (!strains || !out) {
         set_error("strains and an output are required");
-
         return Pppp_InvalidArgument;
     }
 
     *out = strains->strains.section_length();
-
     return Pppp_Success;
 }
 
 PpppErrorCode Pppp_Strains_GetOsuAim(PpppStrains* strains, double* buffer, PpppInt32* size) {
     clear_error();
 
-    const pppp::OsuStrains* osu = strains ? strains->strains.osu() : 0;
+    if (!strains) {
+        set_error("strains are required");
+        return Pppp_InvalidArgument;
+    }
 
-    return get_strain_series(strains, 0, osu ? &osu->aim : 0, buffer, size);
+    if (strains->ruleset != pppp::RulesetId::OSU) {
+        set_error("the result is for another ruleset");
+        return Pppp_UnexpectedRuleset;
+    }
+
+    const pppp::osu::Strains* series = strains->strains.osu();
+    if (!series) {
+        set_error("the result has no osu strains");
+        return Pppp_Internal;
+    }
+
+    return get_strain_series(strains, pppp::RulesetId::OSU, &series->aim, buffer, size);
 }
 
 PpppErrorCode Pppp_Strains_GetOsuAimNoSliders(PpppStrains* strains, double* buffer, PpppInt32* size) {
     clear_error();
 
-    const pppp::OsuStrains* osu = strains ? strains->strains.osu() : 0;
+    if (!strains) {
+        set_error("strains are required");
+        return Pppp_InvalidArgument;
+    }
 
-    return get_strain_series(strains, 0, osu ? &osu->aim_no_sliders : 0, buffer, size);
+    if (strains->ruleset != pppp::RulesetId::OSU) {
+        set_error("the result is for another ruleset");
+        return Pppp_UnexpectedRuleset;
+    }
+
+    const pppp::osu::Strains* series = strains->strains.osu();
+    if (!series) {
+        set_error("the result has no osu strains");
+        return Pppp_Internal;
+    }
+
+    return get_strain_series(strains, pppp::RulesetId::OSU, &series->aim_no_sliders, buffer, size);
 }
 
 PpppErrorCode Pppp_Strains_GetOsuSpeed(PpppStrains* strains, double* buffer, PpppInt32* size) {
     clear_error();
 
-    const pppp::OsuStrains* osu = strains ? strains->strains.osu() : 0;
+    if (!strains) {
+        set_error("strains are required");
+        return Pppp_InvalidArgument;
+    }
 
-    return get_strain_series(strains, 0, osu ? &osu->speed : 0, buffer, size);
+    if (strains->ruleset != pppp::RulesetId::OSU) {
+        set_error("the result is for another ruleset");
+        return Pppp_UnexpectedRuleset;
+    }
+
+    const pppp::osu::Strains* series = strains->strains.osu();
+    if (!series) {
+        set_error("the result has no osu strains");
+        return Pppp_Internal;
+    }
+
+    return get_strain_series(strains, pppp::RulesetId::OSU, &series->speed, buffer, size);
 }
 
 PpppErrorCode Pppp_Strains_GetOsuReading(PpppStrains* strains, double* buffer, PpppInt32* size) {
     clear_error();
 
-    const pppp::OsuStrains* osu = strains ? strains->strains.osu() : 0;
+    if (!strains) {
+        set_error("strains are required");
+        return Pppp_InvalidArgument;
+    }
 
-    return get_strain_series(strains, 0, osu ? &osu->reading : 0, buffer, size);
+    if (strains->ruleset != pppp::RulesetId::OSU) {
+        set_error("the result is for another ruleset");
+        return Pppp_UnexpectedRuleset;
+    }
+
+    const pppp::osu::Strains* series = strains->strains.osu();
+    if (!series) {
+        set_error("the result has no osu strains");
+        return Pppp_Internal;
+    }
+
+    return get_strain_series(strains, pppp::RulesetId::OSU, &series->reading, buffer, size);
 }
 
 PpppErrorCode Pppp_Strains_GetOsuFlashlight(PpppStrains* strains, double* buffer, PpppInt32* size) {
     clear_error();
 
-    const pppp::OsuStrains* osu = strains ? strains->strains.osu() : 0;
+    if (!strains) {
+        set_error("strains are required");
+        return Pppp_InvalidArgument;
+    }
 
-    return get_strain_series(strains, 0, osu ? &osu->flashlight : 0, buffer, size);
+    if (strains->ruleset != pppp::RulesetId::OSU) {
+        set_error("the result is for another ruleset");
+        return Pppp_UnexpectedRuleset;
+    }
+
+    const pppp::osu::Strains* series = strains->strains.osu();
+    if (!series) {
+        set_error("the result has no osu strains");
+        return Pppp_Internal;
+    }
+
+    return get_strain_series(strains, pppp::RulesetId::OSU, &series->flashlight, buffer, size);
 }
 
 PpppErrorCode Pppp_Strains_GetTaikoColour(PpppStrains* strains, double* buffer, PpppInt32* size) {
     clear_error();
 
-    const pppp::TaikoStrains* taiko = strains ? strains->strains.taiko() : 0;
+    if (!strains) {
+        set_error("strains are required");
+        return Pppp_InvalidArgument;
+    }
 
-    return get_strain_series(strains, 1, taiko ? &taiko->colour : 0, buffer, size);
+    if (strains->ruleset != pppp::RulesetId::TAIKO) {
+        set_error("the result is for another ruleset");
+        return Pppp_UnexpectedRuleset;
+    }
+
+    const pppp::taiko::Strains* series = strains->strains.taiko();
+    if (!series) {
+        set_error("the result has no taiko strains");
+        return Pppp_Internal;
+    }
+
+    return get_strain_series(strains, pppp::RulesetId::TAIKO, &series->colour, buffer, size);
 }
 
 PpppErrorCode Pppp_Strains_GetTaikoReading(PpppStrains* strains, double* buffer, PpppInt32* size) {
     clear_error();
 
-    const pppp::TaikoStrains* taiko = strains ? strains->strains.taiko() : 0;
+    if (!strains) {
+        set_error("strains are required");
+        return Pppp_InvalidArgument;
+    }
 
-    return get_strain_series(strains, 1, taiko ? &taiko->reading : 0, buffer, size);
+    if (strains->ruleset != pppp::RulesetId::TAIKO) {
+        set_error("the result is for another ruleset");
+        return Pppp_UnexpectedRuleset;
+    }
+
+    const pppp::taiko::Strains* series = strains->strains.taiko();
+    if (!series) {
+        set_error("the result has no taiko strains");
+        return Pppp_Internal;
+    }
+
+    return get_strain_series(strains, pppp::RulesetId::TAIKO, &series->reading, buffer, size);
 }
 
 PpppErrorCode Pppp_Strains_GetTaikoRhythm(PpppStrains* strains, double* buffer, PpppInt32* size) {
     clear_error();
 
-    const pppp::TaikoStrains* taiko = strains ? strains->strains.taiko() : 0;
+    if (!strains) {
+        set_error("strains are required");
+        return Pppp_InvalidArgument;
+    }
 
-    return get_strain_series(strains, 1, taiko ? &taiko->rhythm : 0, buffer, size);
+    if (strains->ruleset != pppp::RulesetId::TAIKO) {
+        set_error("the result is for another ruleset");
+        return Pppp_UnexpectedRuleset;
+    }
+
+    const pppp::taiko::Strains* series = strains->strains.taiko();
+    if (!series) {
+        set_error("the result has no taiko strains");
+        return Pppp_Internal;
+    }
+
+    return get_strain_series(strains, pppp::RulesetId::TAIKO, &series->rhythm, buffer, size);
 }
 
 PpppErrorCode Pppp_Strains_GetTaikoStamina(PpppStrains* strains, double* buffer, PpppInt32* size) {
     clear_error();
 
-    const pppp::TaikoStrains* taiko = strains ? strains->strains.taiko() : 0;
+    if (!strains) {
+        set_error("strains are required");
+        return Pppp_InvalidArgument;
+    }
 
-    return get_strain_series(strains, 1, taiko ? &taiko->stamina : 0, buffer, size);
+    if (strains->ruleset != pppp::RulesetId::TAIKO) {
+        set_error("the result is for another ruleset");
+        return Pppp_UnexpectedRuleset;
+    }
+
+    const pppp::taiko::Strains* series = strains->strains.taiko();
+    if (!series) {
+        set_error("the result has no taiko strains");
+        return Pppp_Internal;
+    }
+
+    return get_strain_series(strains, pppp::RulesetId::TAIKO, &series->stamina, buffer, size);
 }
 
 PpppErrorCode Pppp_Strains_GetTaikoSingleColourStamina(PpppStrains* strains, double* buffer,
                                                        PpppInt32* size) {
     clear_error();
 
-    const pppp::TaikoStrains* taiko = strains ? strains->strains.taiko() : 0;
+    if (!strains) {
+        set_error("strains are required");
+        return Pppp_InvalidArgument;
+    }
 
-    return get_strain_series(strains, 1, taiko ? &taiko->single_colour_stamina : 0, buffer, size);
+    if (strains->ruleset != pppp::RulesetId::TAIKO) {
+        set_error("the result is for another ruleset");
+        return Pppp_UnexpectedRuleset;
+    }
+
+    const pppp::taiko::Strains* series = strains->strains.taiko();
+    if (!series) {
+        set_error("the result has no taiko strains");
+        return Pppp_Internal;
+    }
+
+    return get_strain_series(strains, pppp::RulesetId::TAIKO, &series->single_colour_stamina, buffer, size);
 }
 
 PpppErrorCode Pppp_Strains_GetCatchMovement(PpppStrains* strains, double* buffer, PpppInt32* size) {
     clear_error();
 
-    const pppp::CatchStrains* catch_strains = strains ? strains->strains.fruits() : 0;
+    if (!strains) {
+        set_error("strains are required");
+        return Pppp_InvalidArgument;
+    }
 
-    return get_strain_series(strains, 2, catch_strains ? &catch_strains->movement : 0, buffer, size);
+    if (strains->ruleset != pppp::RulesetId::FRUITS) {
+        set_error("the result is for another ruleset");
+        return Pppp_UnexpectedRuleset;
+    }
+
+    const pppp::fruits::Strains* series = strains->strains.fruits();
+    if (!series) {
+        set_error("the result has no catch strains");
+        return Pppp_Internal;
+    }
+
+    return get_strain_series(strains, pppp::RulesetId::FRUITS, &series->movement, buffer, size);
 }
 
 PpppErrorCode Pppp_Strains_GetManiaStrain(PpppStrains* strains, double* buffer, PpppInt32* size) {
     clear_error();
 
-    const pppp::ManiaStrains* mania = strains ? strains->strains.mania() : 0;
+    if (!strains) {
+        set_error("strains are required");
+        return Pppp_InvalidArgument;
+    }
 
-    return get_strain_series(strains, 3, mania ? &mania->strain : 0, buffer, size);
+    if (strains->ruleset != pppp::RulesetId::MANIA) {
+        set_error("the result is for another ruleset");
+        return Pppp_UnexpectedRuleset;
+    }
+
+    const pppp::mania::Strains* series = strains->strains.mania();
+    if (!series) {
+        set_error("the result has no mania strains");
+        return Pppp_Internal;
+    }
+
+    return get_strain_series(strains, pppp::RulesetId::MANIA, &series->strain, buffer, size);
 }
 
 void Pppp_Strains_Destroy(PpppStrains* strains) { delete strains; }
@@ -1892,64 +1923,76 @@ PpppErrorCode Pppp_Beatmap_GetDefaultManiaKeyCount(PpppBeatmap* beatmap, PpppInt
         return Pppp_InvalidArgument;
     }
 
-    *out = pppp::mania::ManiaBeatmapConverter::default_column_count(beatmap->map);
+    *out = pppp::mania::internal::get_column_count(beatmap->map);
     return Pppp_Success;
 }
 
-PpppErrorCode Pppp_Beatmap_CalculateOsuVisibilityStars(PpppBeatmap* beatmap, PpppUint32 base_mods,
-                                                       double* stars) {
+PpppErrorCode
+Pppp_OsuDifficultyCalculator_CalculateVisibilityStarRatings(PpppOsuDifficultyCalculator* calculator,
+                                                            PpppUint32 base_mods, double* stars) {
     clear_error();
 
-    if (!beatmap || !stars) {
-        set_error("a beatmap and an output buffer are required");
-        return Pppp_InvalidArgument;
-    }
-
-    return status_error(pppp::osu::difficulty::calculate_visibility_stars(stars, beatmap->map, base_mods));
-}
-
-PpppErrorCode Pppp_Beatmap_CalculateManiaRateStars(PpppBeatmap* beatmap, PpppUint32 key_mod, double* stars) {
-    clear_error();
-
-    if (!beatmap || !stars) {
-        set_error("a beatmap and an output buffer are required");
-        return Pppp_InvalidArgument;
-    }
-
-    return status_error(pppp::mania::difficulty::calculate_rate_stars(stars, beatmap->map, key_mod));
-}
-
-PpppErrorCode Pppp_Beatmap_CalculateTaikoGroupStars(PpppBeatmap* beatmap, double* stars) {
-    clear_error();
-
-    if (!beatmap || !stars) {
-        set_error("a beatmap and an output buffer are required");
-        return Pppp_InvalidArgument;
-    }
-
-    return status_error(pppp::taiko::difficulty::calculate_difficulty_group_stars(stars, beatmap->map));
-}
-
-PpppErrorCode Pppp_Beatmap_CalculateCatchGroupStars(PpppBeatmap* beatmap, double* stars) {
-    clear_error();
-
-    if (!beatmap || !stars) {
-        set_error("a beatmap and an output buffer are required");
-        return Pppp_InvalidArgument;
-    }
-
-    return status_error(pppp::fruits::difficulty::calculate_difficulty_group_stars(stars, beatmap->map));
-}
-
-PpppErrorCode Pppp_Beatmap_CalculateOsuRateVisibilityStars(PpppBeatmap* beatmap, PpppUint32 difficulty_mod,
-                                                           double* stars) {
-    clear_error();
-
-    if (!beatmap || !stars) {
-        set_error("a beatmap and an output buffer are required");
+    if (!calculator || !calculator->beatmap || !stars) {
+        set_error("a calculator and an output buffer are required");
         return Pppp_InvalidArgument;
     }
 
     return status_error(
-        pppp::osu::difficulty::calculate_rate_visibility_stars(stars, beatmap->map, difficulty_mod));
+        pppp::osu::internal::calculate_visibility_star_ratings(stars, calculator->beatmap->map, base_mods));
+}
+
+PpppErrorCode
+Pppp_OsuDifficultyCalculator_CalculateRateVisibilityStarRatings(PpppOsuDifficultyCalculator* calculator,
+                                                                PpppUint32 difficulty_mod, double* stars) {
+    clear_error();
+
+    if (!calculator || !calculator->beatmap || !stars) {
+        set_error("a calculator and an output buffer are required");
+        return Pppp_InvalidArgument;
+    }
+
+    return status_error(pppp::osu::internal::calculate_rate_visibility_star_ratings(
+        stars, calculator->beatmap->map, difficulty_mod));
+}
+
+PpppErrorCode
+Pppp_ManiaDifficultyCalculator_CalculateRateStarRatings(PpppManiaDifficultyCalculator* calculator,
+                                                        PpppUint32 key_mod, double* stars) {
+    clear_error();
+
+    if (!calculator || !calculator->beatmap || !stars) {
+        set_error("a calculator and an output buffer are required");
+        return Pppp_InvalidArgument;
+    }
+
+    return status_error(
+        pppp::mania::internal::calculate_rate_star_ratings(stars, calculator->beatmap->map, key_mod));
+}
+
+PpppErrorCode
+Pppp_TaikoDifficultyCalculator_CalculateModGroupStarRatings(PpppTaikoDifficultyCalculator* calculator,
+                                                            double* stars) {
+    clear_error();
+
+    if (!calculator || !calculator->beatmap || !stars) {
+        set_error("a calculator and an output buffer are required");
+        return Pppp_InvalidArgument;
+    }
+
+    return status_error(
+        pppp::taiko::internal::calculate_mod_group_star_ratings(stars, calculator->beatmap->map));
+}
+
+PpppErrorCode
+Pppp_CatchDifficultyCalculator_CalculateModGroupStarRatings(PpppCatchDifficultyCalculator* calculator,
+                                                            double* stars) {
+    clear_error();
+
+    if (!calculator || !calculator->beatmap || !stars) {
+        set_error("a calculator and an output buffer are required");
+        return Pppp_InvalidArgument;
+    }
+
+    return status_error(
+        pppp::fruits::internal::calculate_mod_group_star_ratings(stars, calculator->beatmap->map));
 }

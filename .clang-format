@@ -2,9 +2,10 @@ BasedOnStyle: LLVM
 Standard: Cpp03
 IndentWidth: 4
 ColumnLimit: 110
+ReflowComments: false
 AccessModifierOffset: -4
 SortIncludes: true
-IncludeBlocks: Preserve
+IncludeBlocks: Regroup
 IncludeCategories:
   - Regex:           '^"pppp/'
     Priority:        1
@@ -15,6 +16,7 @@ DerivePointerAlignment: false
 AllowShortIfStatementsOnASingleLine: AllIfsAndElse
 AllowShortLoopsOnASingleLine: true
 AllowShortCaseLabelsOnASingleLine: true
+IndentCaseLabels: true
 AllowShortBlocksOnASingleLine: Empty
 AllowShortFunctionsOnASingleLine: All
 BreakConstructorInitializers: BeforeColon
@@ -27,7 +29,8 @@ KeepEmptyLinesAtTheStartOfBlocks: false
 MaxEmptyLinesToKeep: 1
 NamespaceIndentation: All
 CompactNamespaces: true
-InsertBraces: true
+InsertBraces: false
+RemoveBracesLLVM: true
 InsertNewlineAtEOF: true
 RemoveSemicolon: true
 BreakTemplateDeclarations: Yes

@@ -49,3 +49,11 @@ def read_doubles(getter: Callable[..., int], handle: Any) -> list[float]:
     status = getter(handle, buffer, ctypes.byref(size))
     check_status(status)
     return [float(buffer[index]) for index in range(size.value)]
+
+
+def read_star_ratings(
+    getter: Callable[..., int], handle: Any, size: int, *args: object
+) -> list[float]:
+    buffer = (ctypes.c_double * size)()
+    check_status(getter(handle, *args, buffer))
+    return [float(value) for value in buffer]

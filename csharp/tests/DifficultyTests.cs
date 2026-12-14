@@ -5,22 +5,26 @@ using Xunit;
 namespace Pppp.Tests {
     public sealed class DifficultyTests {
         [Theory]
-        [InlineData("osu/2785319.osu", 6.004027372552197, 909, Ruleset.Osu)]
-        [InlineData("taiko/1028484.osu", 2.9144215641617333, 289, Ruleset.Taiko)]
-        [InlineData("fruits/2118524.osu", 3.2340182503279706, 730, Ruleset.Catch)]
-        [InlineData("mania/1638954.osu", 3.358304846842773, 956, Ruleset.Mania)]
+        [InlineData("shared/2785319.osu", 6.004027372552197, 909, Ruleset.Osu)]
+        [InlineData("shared/1028484.osu", 2.9144215641617333, 289, Ruleset.Taiko)]
+        [InlineData("shared/2118524.osu", 3.2340182503279706, 730, Ruleset.Catch)]
+        [InlineData("shared/1638954.osu", 3.358304846842773, 956, Ruleset.Mania)]
         public void DifficultyValues(string map, double stars, int combo, Ruleset ruleset) {
             using (Beatmap beatmap = Beatmap.FromFile(TestResources.MapPath(map))) {
                 DifficultyAttributes attributes = new Difficulty().Calculate(beatmap);
                 Assert.Equal(ruleset, attributes.Ruleset);
                 Assert.Equal(stars, attributes.StarRating);
                 Assert.Equal(combo, attributes.MaxCombo);
+
+                DifficultySummary summary = new Difficulty().CalculateSummary(beatmap);
+                Assert.Equal(stars, summary.StarRating);
+                Assert.Equal(combo, summary.MaxCombo);
             }
         }
 
         [Fact]
         public void ModsChangeTheCalculation() {
-            using (Beatmap beatmap = Beatmap.FromFile(TestResources.MapPath("fruits/2118524.osu"))) {
+            using (Beatmap beatmap = Beatmap.FromFile(TestResources.MapPath("shared/2118524.osu"))) {
                 DifficultyAttributes named = new Difficulty { Mods = "HR" }.Calculate(beatmap);
                 DifficultyAttributes legacy = new Difficulty { Mods = (LegacyMods)16 }.Calculate(beatmap);
                 Assert.Equal(4.308291009137178, named.StarRating);
@@ -32,7 +36,7 @@ namespace Pppp.Tests {
 
         [Fact]
         public void StableModBitsMatchAcronyms() {
-            using (Beatmap beatmap = Beatmap.FromFile(TestResources.MapPath("fruits/2118524.osu"))) {
+            using (Beatmap beatmap = Beatmap.FromFile(TestResources.MapPath("shared/2118524.osu"))) {
                 DifficultyAttributes legacy = new Difficulty { Mods = (LegacyMods)16 }.Calculate(beatmap);
                 DifficultyAttributes named = new Difficulty { Mods = "HR" }.Calculate(beatmap);
                 Assert.Equal(named.StarRating, legacy.StarRating);
@@ -50,7 +54,7 @@ namespace Pppp.Tests {
 
         [Fact]
         public void ErrorsUseFrameworkTypes() {
-            using (Beatmap beatmap = Beatmap.FromFile(TestResources.MapPath("osu/2785319.osu"))) {
+            using (Beatmap beatmap = Beatmap.FromFile(TestResources.MapPath("shared/2785319.osu"))) {
                 ArgumentException error = Assert.Throws<ArgumentException>(
                     delegate { new Difficulty { Mods = "XX" }.Calculate(beatmap); });
                 Assert.Equal("Mods", error.ParamName);
@@ -60,7 +64,7 @@ namespace Pppp.Tests {
                     delegate { new Difficulty().Calculate(null); });
             }
 
-            Beatmap closed = Beatmap.FromFile(TestResources.MapPath("osu/2785319.osu"));
+            Beatmap closed = Beatmap.FromFile(TestResources.MapPath("shared/2785319.osu"));
             closed.Dispose();
             Assert.Throws<ObjectDisposedException>(
                 delegate { new Difficulty().Calculate(closed); });
@@ -68,7 +72,7 @@ namespace Pppp.Tests {
 
         [Fact]
         public void ForcedRulesetIsHonoured() {
-            using (Beatmap beatmap = Beatmap.FromFile(TestResources.MapPath("osu/2785319.osu"))) {
+            using (Beatmap beatmap = Beatmap.FromFile(TestResources.MapPath("shared/2785319.osu"))) {
                 DifficultyAttributes attributes = new Difficulty { Ruleset = Ruleset.Taiko }.Calculate(beatmap);
                 Assert.Equal(Ruleset.Taiko, attributes.Ruleset);
                 Assert.Equal(4.752572620626138, attributes.StarRating);
@@ -128,7 +132,7 @@ namespace Pppp.Tests {
             AssertStrainSeries<TaikoStrains>("taiko/diffcalc-test.osu", Ruleset.Taiko,
                                              s => s.SingleColourStamina);
             AssertStrainSeries<CatchStrains>("fruits/diffcalc-test.osu", Ruleset.Catch, s => s.Movement);
-            AssertStrainSeries<ManiaStrains>("mania/diffcalc-test.osu", Ruleset.Mania, s => s.Strain);
+            AssertStrainSeries<ManiaStrains>("shared/mania-diffcalc-test.osu", Ruleset.Mania, s => s.Strain);
         }
 
         [Fact]

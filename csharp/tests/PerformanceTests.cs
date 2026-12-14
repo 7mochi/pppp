@@ -6,7 +6,7 @@ namespace Pppp.Tests {
     public sealed class PerformanceTests {
         [Fact]
         public void DifficultyOverridesAreUsed() {
-            using (Beatmap beatmap = Beatmap.FromFile(TestResources.MapPath("osu/2785319.osu"))) {
+            using (Beatmap beatmap = Beatmap.FromFile(TestResources.MapPath("shared/2785319.osu"))) {
                 OsuDifficultyAttributes difficulty =
                     Assert.IsType<OsuDifficultyAttributes>(new Difficulty().Calculate(beatmap));
                 Performance score = CreateOsuScore(difficulty);
@@ -25,7 +25,7 @@ namespace Pppp.Tests {
 
         [Fact]
         public void OsuPerformance() {
-            using (Beatmap beatmap = Beatmap.FromFile(TestResources.MapPath("osu/2785319.osu"))) {
+            using (Beatmap beatmap = Beatmap.FromFile(TestResources.MapPath("shared/2785319.osu"))) {
                 OsuDifficultyAttributes difficulty =
                     Assert.IsType<OsuDifficultyAttributes>(new Difficulty().Calculate(beatmap));
                 OsuPerformanceAttributes play = Assert.IsType<OsuPerformanceAttributes>(
@@ -41,7 +41,7 @@ namespace Pppp.Tests {
 
         [Fact]
         public void TaikoPerformance() {
-            using (Beatmap beatmap = Beatmap.FromFile(TestResources.MapPath("taiko/1028484.osu"))) {
+            using (Beatmap beatmap = Beatmap.FromFile(TestResources.MapPath("shared/1028484.osu"))) {
                 TaikoPerformanceAttributes play = Assert.IsType<TaikoPerformanceAttributes>(
                     new Performance {
                         MaxCombo = 289,
@@ -58,7 +58,7 @@ namespace Pppp.Tests {
 
         [Fact]
         public void CatchPerformance() {
-            using (Beatmap beatmap = Beatmap.FromFile(TestResources.MapPath("fruits/2118524.osu"))) {
+            using (Beatmap beatmap = Beatmap.FromFile(TestResources.MapPath("shared/2118524.osu"))) {
                 CatchDifficultyAttributes difficulty =
                     Assert.IsType<CatchDifficultyAttributes>(new Difficulty().Calculate(beatmap));
                 CatchPerformanceAttributes play = Assert.IsType<CatchPerformanceAttributes>(
@@ -77,7 +77,7 @@ namespace Pppp.Tests {
 
         [Fact]
         public void ManiaPerformance() {
-            using (Beatmap beatmap = Beatmap.FromFile(TestResources.MapPath("mania/1638954.osu"))) {
+            using (Beatmap beatmap = Beatmap.FromFile(TestResources.MapPath("shared/1638954.osu"))) {
                 ManiaDifficultyAttributes difficulty =
                     Assert.IsType<ManiaDifficultyAttributes>(new Difficulty().Calculate(beatmap));
                 ManiaPerformanceAttributes play = Assert.IsType<ManiaPerformanceAttributes>(
@@ -93,7 +93,7 @@ namespace Pppp.Tests {
 
         [Fact]
         public void ClassicModsAndAttributesReuse() {
-            using (Beatmap beatmap = Beatmap.FromFile(TestResources.MapPath("osu/2785319.osu"))) {
+            using (Beatmap beatmap = Beatmap.FromFile(TestResources.MapPath("shared/2785319.osu"))) {
                 OsuDifficultyAttributes difficulty =
                     Assert.IsType<OsuDifficultyAttributes>(new Difficulty().Calculate(beatmap));
 
@@ -117,7 +117,7 @@ namespace Pppp.Tests {
 
         [Fact]
         public void LegacyTotalScoreIsUsed() {
-            using (Beatmap beatmap = Beatmap.FromFile(TestResources.MapPath("osu/2785319.osu"))) {
+            using (Beatmap beatmap = Beatmap.FromFile(TestResources.MapPath("shared/2785319.osu"))) {
                 OsuDifficultyAttributes difficulty =
                     Assert.IsType<OsuDifficultyAttributes>(new Difficulty().Calculate(beatmap));
                 OsuPerformanceAttributes play = Assert.IsType<OsuPerformanceAttributes>(
@@ -140,7 +140,7 @@ namespace Pppp.Tests {
 
         [Fact]
         public void MissesOverrideStatistics() {
-            using (Beatmap beatmap = Beatmap.FromFile(TestResources.MapPath("osu/2785319.osu"))) {
+            using (Beatmap beatmap = Beatmap.FromFile(TestResources.MapPath("shared/2785319.osu"))) {
                 Performance basePlay = new Performance { MaxCombo = 909, Accuracy = 1.0, Misses = 0 };
                 Performance overridePlay = new Performance {
                     MaxCombo = 909,
@@ -154,7 +154,7 @@ namespace Pppp.Tests {
 
         [Fact]
         public void PerformanceErrors() {
-            using (Beatmap beatmap = Beatmap.FromFile(TestResources.MapPath("osu/2785319.osu"))) {
+            using (Beatmap beatmap = Beatmap.FromFile(TestResources.MapPath("shared/2785319.osu"))) {
                 Assert.Throws<ArgumentOutOfRangeException>(
                     delegate {
                         new Performance { Statistics = { { (HitResult)99, 1 } } }.Calculate(beatmap);
@@ -163,7 +163,7 @@ namespace Pppp.Tests {
                     delegate { new Performance().Calculate(null); });
             }
 
-            Beatmap closed = Beatmap.FromFile(TestResources.MapPath("osu/2785319.osu"));
+            Beatmap closed = Beatmap.FromFile(TestResources.MapPath("shared/2785319.osu"));
             closed.Dispose();
             Assert.Throws<ObjectDisposedException>(
                 delegate { new Performance().Calculate(closed); });

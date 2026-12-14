@@ -1,8 +1,7 @@
 [
   {
     "label": "xmake: compile commands",
-    "command": "xmake",
-    "args": ["project", "-k", "compile_commands", "--lsp=clangd", "build"],
+    "command": "xmake project -k compile_commands --lsp=clangd build && xmake project -k compile_commands --lsp=clangd -P benchmarks/cpp",
     "reveal": "no_focus",
     "hide": "on_success"
   }

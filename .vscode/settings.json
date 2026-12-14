@@ -1,7 +1,7 @@
 {
   "xmake.executable": "xmake",
   "xmake.buildDirectory": "${workspaceFolder}/build",
-  "xmake.compileCommandsDirectory": "build",
+  "xmake.compileCommandsDirectory": ".",
   "xmake.compileCommandsBackend": "clangd",
   "xmake.autoGenerateCompileCommands": "onFileChange",
 

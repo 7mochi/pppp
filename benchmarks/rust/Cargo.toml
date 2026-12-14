@@ -1,0 +1,26 @@
+[package]
+name = "pppp-bench"
+version = "0.0.0"
+edition = "2024"
+
+[dependencies]
+rosu-pp = { git = "https://github.com/MaxOhn/rosu-pp", branch = "pp-update" }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+divan = "0.1.21"
+
+[build-dependencies]
+serde_json = "1"
+
+[[bin]]
+name = "bench"
+path = "src/bin/bench.rs"
+
+[[bin]]
+name = "values"
+path = "src/bin/values.rs"
+
+[profile.release]
+opt-level = 3
+lto = "fat"
+codegen-units = 1

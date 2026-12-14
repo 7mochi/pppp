@@ -47,7 +47,9 @@ def library_path() -> Path:
     root = here.parents[1]
     # Match the Python process architecture, not the host OS architecture.
     if sys.platform == "win32":
-        arch = {"win32": "x86", "win-amd64": "x64", "win-arm64": "arm64"}.get(sysconfig.get_platform())
+        arch = {"win32": "x86", "win-amd64": "x64", "win-arm64": "arm64"}.get(
+            sysconfig.get_platform()
+        )
         if arch:
             for mode in ("release", "debug"):
                 for name in _names():
@@ -56,7 +58,9 @@ def library_path() -> Path:
     else:
         for mode in ("debug", "release"):
             for name in _names():
-                candidates.extend(sorted(root.glob(f"build/**/{mode}/{name}"), reverse=True))
+                candidates.extend(
+                    sorted(root.glob(f"build/**/{mode}/{name}"), reverse=True)
+                )
 
     for candidate in candidates:
         found = _candidate(candidate)

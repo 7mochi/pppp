@@ -1,0 +1,1158 @@
+{
+  "cases": [
+    {
+      "id": "osu/2785319",
+      "map": "tests/resources/shared/2785319.osu",
+      "ruleset": 0,
+      "mode": "osu",
+      "mods": "NM",
+      "operations": [
+        "osu_visibility",
+        "osu_rate_visibility"
+      ],
+      "score": {
+        "count_great": 601,
+        "max_combo": 909,
+        "accuracy": 1.0
+      }
+    },
+    {
+      "id": "osu/801165",
+      "map": "tests/resources/osu/801165.osu",
+      "ruleset": 0,
+      "mode": "osu",
+      "mods": "NM",
+      "score": {
+        "count_great": 1615,
+        "accuracy": 1.0
+      },
+      "operations": [
+        "osu_visibility",
+        "osu_rate_visibility"
+      ]
+    },
+    {
+      "id": "taiko/1028484",
+      "map": "tests/resources/shared/1028484.osu",
+      "ruleset": 1,
+      "mode": "taiko",
+      "mods": "NM",
+      "operations": [
+        "taiko_mod_group"
+      ],
+      "score": {
+        "count_great": 289,
+        "accuracy": 1.0
+      }
+    },
+    {
+      "id": "taiko/v9",
+      "map": "tests/resources/shared/v9.osu",
+      "ruleset": 1,
+      "mode": "taiko",
+      "mods": "NM",
+      "score": {
+        "count_great": 705,
+        "count_ok": 10,
+        "count_miss": 1,
+        "max_combo": 400
+      },
+      "operations": [
+        "taiko_mod_group"
+      ]
+    },
+    {
+      "id": "catch/2118524",
+      "map": "tests/resources/shared/2118524.osu",
+      "ruleset": 2,
+      "mode": "catch",
+      "mods": "NM",
+      "operations": [
+        "catch_mod_group"
+      ],
+      "score": {
+        "count_great": 728,
+        "count_small_tick_hit": 263,
+        "count_large_tick_hit": 2,
+        "accuracy": 1.0
+      }
+    },
+    {
+      "id": "catch/v12",
+      "map": "tests/resources/fruits/v12.osu",
+      "ruleset": 2,
+      "mode": "catch",
+      "mods": "NM",
+      "score": {
+        "count_great": 281,
+        "count_large_tick_hit": 10,
+        "count_small_tick_hit": 20,
+        "count_small_tick_miss": 2,
+        "count_miss": 1,
+        "max_combo": 300
+      },
+      "operations": [
+        "catch_mod_group"
+      ]
+    },
+    {
+      "id": "mania/1638954",
+      "map": "tests/resources/shared/1638954.osu",
+      "ruleset": 3,
+      "mode": "mania",
+      "mods": "NM",
+      "operations": [
+        "mania_rate"
+      ],
+      "score": {
+        "count_perfect": 715,
+        "accuracy": 1.0
+      }
+    },
+    {
+      "id": "mania/keys-4-holds",
+      "map": "tests/resources/shared/keys_4_holds.osu",
+      "ruleset": 3,
+      "mode": "mania",
+      "mods": "NM",
+      "score": {
+        "count_perfect": 499,
+        "count_great": 10,
+        "count_good": 5,
+        "count_ok": 3,
+        "count_meh": 2,
+        "count_miss": 1,
+        "max_combo": 2000
+      },
+      "operations": [
+        "mania_rate"
+      ]
+    },
+    {
+      "id": "osu/5655466",
+      "map": "tests/resources/osu/5655466.osu",
+      "ruleset": 0,
+      "mode": "osu",
+      "mods": "NM",
+      "operations": [
+        "osu_visibility",
+        "osu_rate_visibility"
+      ],
+      "score": {
+        "count_great": 100,
+        "accuracy": 1.0
+      }
+    },
+    {
+      "id": "osu/5983424",
+      "map": "tests/resources/osu/5983424.osu",
+      "ruleset": 0,
+      "mode": "osu",
+      "mods": "NM",
+      "operations": [
+        "osu_visibility",
+        "osu_rate_visibility"
+      ],
+      "score": {
+        "count_great": 100,
+        "accuracy": 1.0
+      }
+    },
+    {
+      "id": "osu/5442901",
+      "map": "tests/resources/osu/5442901.osu",
+      "ruleset": 0,
+      "mode": "osu",
+      "mods": "NM",
+      "operations": [
+        "osu_visibility",
+        "osu_rate_visibility"
+      ],
+      "score": {
+        "count_great": 100,
+        "accuracy": 1.0
+      }
+    },
+    {
+      "id": "osu/75",
+      "map": "tests/resources/osu/75.osu",
+      "ruleset": 0,
+      "mode": "osu",
+      "mods": "NM",
+      "operations": [
+        "osu_visibility",
+        "osu_rate_visibility"
+      ],
+      "score": {
+        "count_great": 100,
+        "accuracy": 1.0
+      }
+    },
+    {
+      "id": "osu/53",
+      "map": "tests/resources/osu/53.osu",
+      "ruleset": 0,
+      "mode": "osu",
+      "mods": "NM",
+      "operations": [
+        "osu_visibility",
+        "osu_rate_visibility"
+      ],
+      "score": {
+        "count_great": 100,
+        "accuracy": 1.0
+      }
+    },
+    {
+      "id": "osu/54",
+      "map": "tests/resources/osu/54.osu",
+      "ruleset": 0,
+      "mode": "osu",
+      "mods": "NM",
+      "operations": [
+        "osu_visibility",
+        "osu_rate_visibility"
+      ],
+      "score": {
+        "count_great": 100,
+        "accuracy": 1.0
+      }
+    },
+    {
+      "id": "osu/55",
+      "map": "tests/resources/osu/55.osu",
+      "ruleset": 0,
+      "mode": "osu",
+      "mods": "NM",
+      "operations": [
+        "osu_visibility",
+        "osu_rate_visibility"
+      ],
+      "score": {
+        "count_great": 100,
+        "accuracy": 1.0
+      }
+    },
+    {
+      "id": "osu/91",
+      "map": "tests/resources/osu/91.osu",
+      "ruleset": 0,
+      "mode": "osu",
+      "mods": "NM",
+      "operations": [
+        "osu_visibility",
+        "osu_rate_visibility"
+      ],
+      "score": {
+        "count_great": 100,
+        "accuracy": 1.0
+      }
+    },
+    {
+      "id": "osu/119",
+      "map": "tests/resources/osu/119.osu",
+      "ruleset": 0,
+      "mode": "osu",
+      "mods": "NM",
+      "operations": [
+        "osu_visibility",
+        "osu_rate_visibility"
+      ],
+      "score": {
+        "count_great": 100,
+        "accuracy": 1.0
+      }
+    },
+    {
+      "id": "osu/87",
+      "map": "tests/resources/osu/87.osu",
+      "ruleset": 0,
+      "mode": "osu",
+      "mods": "NM",
+      "operations": [
+        "osu_visibility",
+        "osu_rate_visibility"
+      ],
+      "score": {
+        "count_great": 100,
+        "accuracy": 1.0
+      }
+    },
+    {
+      "id": "osu/88",
+      "map": "tests/resources/osu/88.osu",
+      "ruleset": 0,
+      "mode": "osu",
+      "mods": "NM",
+      "operations": [
+        "osu_visibility",
+        "osu_rate_visibility"
+      ],
+      "score": {
+        "count_great": 100,
+        "accuracy": 1.0
+      }
+    },
+    {
+      "id": "osu/122",
+      "map": "tests/resources/osu/122.osu",
+      "ruleset": 0,
+      "mode": "osu",
+      "mods": "NM",
+      "operations": [
+        "osu_visibility",
+        "osu_rate_visibility"
+      ],
+      "score": {
+        "count_great": 100,
+        "accuracy": 1.0
+      }
+    },
+    {
+      "id": "osu/277",
+      "map": "tests/resources/osu/277.osu",
+      "ruleset": 0,
+      "mode": "osu",
+      "mods": "NM",
+      "operations": [
+        "osu_visibility",
+        "osu_rate_visibility"
+      ],
+      "score": {
+        "count_great": 100,
+        "accuracy": 1.0
+      }
+    },
+    {
+      "id": "osu/283",
+      "map": "tests/resources/osu/283.osu",
+      "ruleset": 0,
+      "mode": "osu",
+      "mods": "NM",
+      "operations": [
+        "osu_visibility",
+        "osu_rate_visibility"
+      ],
+      "score": {
+        "count_great": 100,
+        "accuracy": 1.0
+      }
+    },
+    {
+      "id": "osu/554242",
+      "map": "tests/resources/osu/554242.osu",
+      "ruleset": 0,
+      "mode": "osu",
+      "mods": "NM",
+      "operations": [
+        "osu_visibility",
+        "osu_rate_visibility"
+      ],
+      "score": {
+        "count_great": 100,
+        "accuracy": 1.0
+      }
+    },
+    {
+      "id": "osu/330",
+      "map": "tests/resources/osu/330.osu",
+      "ruleset": 0,
+      "mode": "osu",
+      "mods": "NM",
+      "operations": [
+        "osu_visibility",
+        "osu_rate_visibility"
+      ],
+      "score": {
+        "count_great": 100,
+        "accuracy": 1.0
+      }
+    },
+    {
+      "id": "osu/333",
+      "map": "tests/resources/osu/333.osu",
+      "ruleset": 0,
+      "mode": "osu",
+      "mods": "NM",
+      "operations": [
+        "osu_visibility",
+        "osu_rate_visibility"
+      ],
+      "score": {
+        "count_great": 100,
+        "accuracy": 1.0
+      }
+    },
+    {
+      "id": "osu/352",
+      "map": "tests/resources/osu/352.osu",
+      "ruleset": 0,
+      "mode": "osu",
+      "mods": "NM",
+      "operations": [
+        "osu_visibility",
+        "osu_rate_visibility"
+      ],
+      "score": {
+        "count_great": 100,
+        "accuracy": 1.0
+      }
+    },
+    {
+      "id": "taiko/5991880",
+      "map": "tests/resources/taiko/5991880.osu",
+      "ruleset": 1,
+      "mode": "taiko",
+      "mods": "NM",
+      "operations": [
+        "taiko_mod_group"
+      ],
+      "score": {
+        "count_great": 100,
+        "accuracy": 1.0
+      }
+    },
+    {
+      "id": "taiko/6031341",
+      "map": "tests/resources/taiko/6031341.osu",
+      "ruleset": 1,
+      "mode": "taiko",
+      "mods": "NM",
+      "operations": [
+        "taiko_mod_group"
+      ],
+      "score": {
+        "count_great": 100,
+        "accuracy": 1.0
+      }
+    },
+    {
+      "id": "taiko/5921300",
+      "map": "tests/resources/taiko/5921300.osu",
+      "ruleset": 1,
+      "mode": "taiko",
+      "mods": "NM",
+      "operations": [
+        "taiko_mod_group"
+      ],
+      "score": {
+        "count_great": 100,
+        "accuracy": 1.0
+      }
+    },
+    {
+      "id": "taiko/69929",
+      "map": "tests/resources/taiko/69929.osu",
+      "ruleset": 1,
+      "mode": "taiko",
+      "mods": "NM",
+      "operations": [
+        "taiko_mod_group"
+      ],
+      "score": {
+        "count_great": 100,
+        "accuracy": 1.0
+      }
+    },
+    {
+      "id": "taiko/79301",
+      "map": "tests/resources/taiko/79301.osu",
+      "ruleset": 1,
+      "mode": "taiko",
+      "mods": "NM",
+      "operations": [
+        "taiko_mod_group"
+      ],
+      "score": {
+        "count_great": 100,
+        "accuracy": 1.0
+      }
+    },
+    {
+      "id": "taiko/105790",
+      "map": "tests/resources/taiko/105790.osu",
+      "ruleset": 1,
+      "mode": "taiko",
+      "mods": "NM",
+      "operations": [
+        "taiko_mod_group"
+      ],
+      "score": {
+        "count_great": 100,
+        "accuracy": 1.0
+      }
+    },
+    {
+      "id": "taiko/107099",
+      "map": "tests/resources/taiko/107099.osu",
+      "ruleset": 1,
+      "mode": "taiko",
+      "mods": "NM",
+      "operations": [
+        "taiko_mod_group"
+      ],
+      "score": {
+        "count_great": 100,
+        "accuracy": 1.0
+      }
+    },
+    {
+      "id": "taiko/128672",
+      "map": "tests/resources/taiko/128672.osu",
+      "ruleset": 1,
+      "mode": "taiko",
+      "mods": "NM",
+      "operations": [
+        "taiko_mod_group"
+      ],
+      "score": {
+        "count_great": 100,
+        "accuracy": 1.0
+      }
+    },
+    {
+      "id": "taiko/128791",
+      "map": "tests/resources/taiko/128791.osu",
+      "ruleset": 1,
+      "mode": "taiko",
+      "mods": "NM",
+      "operations": [
+        "taiko_mod_group"
+      ],
+      "score": {
+        "count_great": 100,
+        "accuracy": 1.0
+      }
+    },
+    {
+      "id": "taiko/174633",
+      "map": "tests/resources/taiko/174633.osu",
+      "ruleset": 1,
+      "mode": "taiko",
+      "mods": "NM",
+      "operations": [
+        "taiko_mod_group"
+      ],
+      "score": {
+        "count_great": 100,
+        "accuracy": 1.0
+      }
+    },
+    {
+      "id": "taiko/307654",
+      "map": "tests/resources/taiko/307654.osu",
+      "ruleset": 1,
+      "mode": "taiko",
+      "mods": "NM",
+      "operations": [
+        "taiko_mod_group"
+      ],
+      "score": {
+        "count_great": 100,
+        "accuracy": 1.0
+      }
+    },
+    {
+      "id": "taiko/315035",
+      "map": "tests/resources/taiko/315035.osu",
+      "ruleset": 1,
+      "mode": "taiko",
+      "mods": "NM",
+      "operations": [
+        "taiko_mod_group"
+      ],
+      "score": {
+        "count_great": 100,
+        "accuracy": 1.0
+      }
+    },
+    {
+      "id": "taiko/65693",
+      "map": "tests/resources/taiko/65693.osu",
+      "ruleset": 1,
+      "mode": "taiko",
+      "mods": "NM",
+      "operations": [
+        "taiko_mod_group"
+      ],
+      "score": {
+        "count_great": 100,
+        "accuracy": 1.0
+      }
+    },
+    {
+      "id": "taiko/379738",
+      "map": "tests/resources/taiko/379738.osu",
+      "ruleset": 1,
+      "mode": "taiko",
+      "mods": "NM",
+      "operations": [
+        "taiko_mod_group"
+      ],
+      "score": {
+        "count_great": 100,
+        "accuracy": 1.0
+      }
+    },
+    {
+      "id": "taiko/379739",
+      "map": "tests/resources/taiko/379739.osu",
+      "ruleset": 1,
+      "mode": "taiko",
+      "mods": "NM",
+      "operations": [
+        "taiko_mod_group"
+      ],
+      "score": {
+        "count_great": 100,
+        "accuracy": 1.0
+      }
+    },
+    {
+      "id": "taiko/380236",
+      "map": "tests/resources/taiko/380236.osu",
+      "ruleset": 1,
+      "mode": "taiko",
+      "mods": "NM",
+      "operations": [
+        "taiko_mod_group"
+      ],
+      "score": {
+        "count_great": 100,
+        "accuracy": 1.0
+      }
+    },
+    {
+      "id": "taiko/90934",
+      "map": "tests/resources/taiko/90934.osu",
+      "ruleset": 1,
+      "mode": "taiko",
+      "mods": "NM",
+      "operations": [
+        "taiko_mod_group"
+      ],
+      "score": {
+        "count_great": 100,
+        "accuracy": 1.0
+      }
+    },
+    {
+      "id": "taiko/276709",
+      "map": "tests/resources/taiko/276709.osu",
+      "ruleset": 1,
+      "mode": "taiko",
+      "mods": "NM",
+      "operations": [
+        "taiko_mod_group"
+      ],
+      "score": {
+        "count_great": 100,
+        "accuracy": 1.0
+      }
+    },
+    {
+      "id": "catch/6026483",
+      "map": "tests/resources/fruits/6026483.osu",
+      "ruleset": 2,
+      "mode": "catch",
+      "mods": "NM",
+      "operations": [
+        "catch_mod_group"
+      ],
+      "score": {
+        "count_great": 100,
+        "accuracy": 1.0
+      }
+    },
+    {
+      "id": "catch/5528452",
+      "map": "tests/resources/fruits/5528452.osu",
+      "ruleset": 2,
+      "mode": "catch",
+      "mods": "NM",
+      "operations": [
+        "catch_mod_group"
+      ],
+      "score": {
+        "count_great": 100,
+        "accuracy": 1.0
+      }
+    },
+    {
+      "id": "catch/6026485",
+      "map": "tests/resources/fruits/6026485.osu",
+      "ruleset": 2,
+      "mode": "catch",
+      "mods": "NM",
+      "operations": [
+        "catch_mod_group"
+      ],
+      "score": {
+        "count_great": 100,
+        "accuracy": 1.0
+      }
+    },
+    {
+      "id": "catch/292286",
+      "map": "tests/resources/fruits/292286.osu",
+      "ruleset": 2,
+      "mode": "catch",
+      "mods": "NM",
+      "operations": [
+        "catch_mod_group"
+      ],
+      "score": {
+        "count_great": 100,
+        "accuracy": 1.0
+      }
+    },
+    {
+      "id": "catch/292661",
+      "map": "tests/resources/fruits/292661.osu",
+      "ruleset": 2,
+      "mode": "catch",
+      "mods": "NM",
+      "operations": [
+        "catch_mod_group"
+      ],
+      "score": {
+        "count_great": 100,
+        "accuracy": 1.0
+      }
+    },
+    {
+      "id": "catch/292911",
+      "map": "tests/resources/fruits/292911.osu",
+      "ruleset": 2,
+      "mode": "catch",
+      "mods": "NM",
+      "operations": [
+        "catch_mod_group"
+      ],
+      "score": {
+        "count_great": 100,
+        "accuracy": 1.0
+      }
+    },
+    {
+      "id": "catch/328412",
+      "map": "tests/resources/fruits/328412.osu",
+      "ruleset": 2,
+      "mode": "catch",
+      "mods": "NM",
+      "operations": [
+        "catch_mod_group"
+      ],
+      "score": {
+        "count_great": 100,
+        "accuracy": 1.0
+      }
+    },
+    {
+      "id": "catch/181233",
+      "map": "tests/resources/fruits/181233.osu",
+      "ruleset": 2,
+      "mode": "catch",
+      "mods": "NM",
+      "operations": [
+        "catch_mod_group"
+      ],
+      "score": {
+        "count_great": 100,
+        "accuracy": 1.0
+      }
+    },
+    {
+      "id": "catch/256312",
+      "map": "tests/resources/fruits/256312.osu",
+      "ruleset": 2,
+      "mode": "catch",
+      "mods": "NM",
+      "operations": [
+        "catch_mod_group"
+      ],
+      "score": {
+        "count_great": 100,
+        "accuracy": 1.0
+      }
+    },
+    {
+      "id": "catch/337929",
+      "map": "tests/resources/fruits/337929.osu",
+      "ruleset": 2,
+      "mode": "catch",
+      "mods": "NM",
+      "operations": [
+        "catch_mod_group"
+      ],
+      "score": {
+        "count_great": 100,
+        "accuracy": 1.0
+      }
+    },
+    {
+      "id": "catch/337930",
+      "map": "tests/resources/fruits/337930.osu",
+      "ruleset": 2,
+      "mode": "catch",
+      "mods": "NM",
+      "operations": [
+        "catch_mod_group"
+      ],
+      "score": {
+        "count_great": 100,
+        "accuracy": 1.0
+      }
+    },
+    {
+      "id": "catch/337931",
+      "map": "tests/resources/fruits/337931.osu",
+      "ruleset": 2,
+      "mode": "catch",
+      "mods": "NM",
+      "operations": [
+        "catch_mod_group"
+      ],
+      "score": {
+        "count_great": 100,
+        "accuracy": 1.0
+      }
+    },
+    {
+      "id": "catch/337932",
+      "map": "tests/resources/fruits/337932.osu",
+      "ruleset": 2,
+      "mode": "catch",
+      "mods": "NM",
+      "operations": [
+        "catch_mod_group"
+      ],
+      "score": {
+        "count_great": 100,
+        "accuracy": 1.0
+      }
+    },
+    {
+      "id": "catch/398554",
+      "map": "tests/resources/fruits/398554.osu",
+      "ruleset": 2,
+      "mode": "catch",
+      "mods": "NM",
+      "operations": [
+        "catch_mod_group"
+      ],
+      "score": {
+        "count_great": 100,
+        "accuracy": 1.0
+      }
+    },
+    {
+      "id": "catch/257229",
+      "map": "tests/resources/fruits/257229.osu",
+      "ruleset": 2,
+      "mode": "catch",
+      "mods": "NM",
+      "operations": [
+        "catch_mod_group"
+      ],
+      "score": {
+        "count_great": 100,
+        "accuracy": 1.0
+      }
+    },
+    {
+      "id": "catch/257546",
+      "map": "tests/resources/fruits/257546.osu",
+      "ruleset": 2,
+      "mode": "catch",
+      "mods": "NM",
+      "operations": [
+        "catch_mod_group"
+      ],
+      "score": {
+        "count_great": 100,
+        "accuracy": 1.0
+      }
+    },
+    {
+      "id": "catch/259513",
+      "map": "tests/resources/fruits/259513.osu",
+      "ruleset": 2,
+      "mode": "catch",
+      "mods": "NM",
+      "operations": [
+        "catch_mod_group"
+      ],
+      "score": {
+        "count_great": 100,
+        "accuracy": 1.0
+      }
+    },
+    {
+      "id": "catch/245184",
+      "map": "tests/resources/fruits/245184.osu",
+      "ruleset": 2,
+      "mode": "catch",
+      "mods": "NM",
+      "operations": [
+        "catch_mod_group"
+      ],
+      "score": {
+        "count_great": 100,
+        "accuracy": 1.0
+      }
+    },
+    {
+      "id": "mania/5899021",
+      "map": "tests/resources/mania/5899021.osu",
+      "ruleset": 3,
+      "mode": "mania",
+      "mods": "NM",
+      "operations": [
+        "mania_rate"
+      ],
+      "score": {
+        "count_perfect": 100,
+        "accuracy": 1.0
+      }
+    },
+    {
+      "id": "mania/5984739",
+      "map": "tests/resources/mania/5984739.osu",
+      "ruleset": 3,
+      "mode": "mania",
+      "mods": "NM",
+      "operations": [
+        "mania_rate"
+      ],
+      "score": {
+        "count_perfect": 100,
+        "accuracy": 1.0
+      }
+    },
+    {
+      "id": "mania/6013990",
+      "map": "tests/resources/mania/6013990.osu",
+      "ruleset": 3,
+      "mode": "mania",
+      "mods": "NM",
+      "operations": [
+        "mania_rate"
+      ],
+      "score": {
+        "count_perfect": 100,
+        "accuracy": 1.0
+      }
+    },
+    {
+      "id": "mania/192492",
+      "map": "tests/resources/mania/192492.osu",
+      "ruleset": 3,
+      "mode": "mania",
+      "mods": "NM",
+      "operations": [
+        "mania_rate"
+      ],
+      "score": {
+        "count_perfect": 100,
+        "accuracy": 1.0
+      }
+    },
+    {
+      "id": "mania/222257",
+      "map": "tests/resources/mania/222257.osu",
+      "ruleset": 3,
+      "mode": "mania",
+      "mods": "NM",
+      "operations": [
+        "mania_rate"
+      ],
+      "score": {
+        "count_perfect": 100,
+        "accuracy": 1.0
+      }
+    },
+    {
+      "id": "mania/222258",
+      "map": "tests/resources/mania/222258.osu",
+      "ruleset": 3,
+      "mode": "mania",
+      "mods": "NM",
+      "operations": [
+        "mania_rate"
+      ],
+      "score": {
+        "count_perfect": 100,
+        "accuracy": 1.0
+      }
+    },
+    {
+      "id": "mania/222330",
+      "map": "tests/resources/mania/222330.osu",
+      "ruleset": 3,
+      "mode": "mania",
+      "mods": "NM",
+      "operations": [
+        "mania_rate"
+      ],
+      "score": {
+        "count_perfect": 100,
+        "accuracy": 1.0
+      }
+    },
+    {
+      "id": "mania/222331",
+      "map": "tests/resources/mania/222331.osu",
+      "ruleset": 3,
+      "mode": "mania",
+      "mods": "NM",
+      "operations": [
+        "mania_rate"
+      ],
+      "score": {
+        "count_perfect": 100,
+        "accuracy": 1.0
+      }
+    },
+    {
+      "id": "mania/225307",
+      "map": "tests/resources/mania/225307.osu",
+      "ruleset": 3,
+      "mode": "mania",
+      "mods": "NM",
+      "operations": [
+        "mania_rate"
+      ],
+      "score": {
+        "count_perfect": 100,
+        "accuracy": 1.0
+      }
+    },
+    {
+      "id": "mania/226023",
+      "map": "tests/resources/mania/226023.osu",
+      "ruleset": 3,
+      "mode": "mania",
+      "mods": "NM",
+      "operations": [
+        "mania_rate"
+      ],
+      "score": {
+        "count_perfect": 100,
+        "accuracy": 1.0
+      }
+    },
+    {
+      "id": "mania/204359",
+      "map": "tests/resources/mania/204359.osu",
+      "ruleset": 3,
+      "mode": "mania",
+      "mods": "NM",
+      "operations": [
+        "mania_rate"
+      ],
+      "score": {
+        "count_perfect": 100,
+        "accuracy": 1.0
+      }
+    },
+    {
+      "id": "mania/204360",
+      "map": "tests/resources/mania/204360.osu",
+      "ruleset": 3,
+      "mode": "mania",
+      "mods": "NM",
+      "operations": [
+        "mania_rate"
+      ],
+      "score": {
+        "count_perfect": 100,
+        "accuracy": 1.0
+      }
+    },
+    {
+      "id": "mania/204361",
+      "map": "tests/resources/mania/204361.osu",
+      "ruleset": 3,
+      "mode": "mania",
+      "mods": "NM",
+      "operations": [
+        "mania_rate"
+      ],
+      "score": {
+        "count_perfect": 100,
+        "accuracy": 1.0
+      }
+    },
+    {
+      "id": "mania/249346",
+      "map": "tests/resources/mania/249346.osu",
+      "ruleset": 3,
+      "mode": "mania",
+      "mods": "NM",
+      "operations": [
+        "mania_rate"
+      ],
+      "score": {
+        "count_perfect": 100,
+        "accuracy": 1.0
+      }
+    },
+    {
+      "id": "mania/249408",
+      "map": "tests/resources/mania/249408.osu",
+      "ruleset": 3,
+      "mode": "mania",
+      "mods": "NM",
+      "operations": [
+        "mania_rate"
+      ],
+      "score": {
+        "count_perfect": 100,
+        "accuracy": 1.0
+      }
+    },
+    {
+      "id": "mania/257173",
+      "map": "tests/resources/mania/257173.osu",
+      "ruleset": 3,
+      "mode": "mania",
+      "mods": "NM",
+      "operations": [
+        "mania_rate"
+      ],
+      "score": {
+        "count_perfect": 100,
+        "accuracy": 1.0
+      }
+    },
+    {
+      "id": "mania/259067",
+      "map": "tests/resources/mania/259067.osu",
+      "ruleset": 3,
+      "mode": "mania",
+      "mods": "NM",
+      "operations": [
+        "mania_rate"
+      ],
+      "score": {
+        "count_perfect": 100,
+        "accuracy": 1.0
+      }
+    },
+    {
+      "id": "mania/259497",
+      "map": "tests/resources/mania/259497.osu",
+      "ruleset": 3,
+      "mode": "mania",
+      "mods": "NM",
+      "operations": [
+        "mania_rate"
+      ],
+      "score": {
+        "count_perfect": 100,
+        "accuracy": 1.0
+      }
+    }
+  ]
+}

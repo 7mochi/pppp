@@ -19,13 +19,13 @@ from pppp.attributes import (
     TaikoPerformanceAttributes,
     TimedDifficultyAttributes,
 )
-from pppp.beatmap import Beatmap, BeatmapDifficulty
-from pppp.difficulty import Difficulty
+from pppp.beatmap import Beatmap, BeatmapDifficulty, Client
+from pppp.difficulty import Difficulty, DifficultySummary
 from pppp.hit_result import HitResult
 from pppp.performance import Performance
 from pppp.ruleset import Ruleset
 from pppp.strains import CatchStrains, ManiaStrains, OsuStrains, Strains, TaikoStrains
-from pppp.backend import __version__, backend
+from pppp.backend import __version__, math_backend, parser_backend
 from pppp.errors import Error, ModsError, ParseError
 
 __all__ = [
@@ -34,8 +34,10 @@ __all__ = [
     "CatchDifficultyAttributes",
     "CatchPerformanceAttributes",
     "CatchStrains",
+    "Client",
     "Difficulty",
     "DifficultyAttributes",
+    "DifficultySummary",
     "HitResult",
     "ManiaDifficultyAttributes",
     "ManiaPerformanceAttributes",
@@ -55,6 +57,7 @@ __all__ = [
     "ModsError",
     "ParseError",
     "__version__",
-    "backend",
+    "math_backend",
+    "parser_backend",
     "library",
 ]

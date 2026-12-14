@@ -6,21 +6,21 @@ tag_name = "core-v{new_version}"
 message = "chore: bump core version"
 
 [[tool.bumpversion.files]]
-filename = "xmake.lua"
-search = 'set_version("{current_version}")'
-replace = 'set_version("{new_version}")'
+filename = "../version.lua"
+search = 'pppp_version = "{current_version}"'
+replace = 'pppp_version = "{new_version}"'
 
 [[tool.bumpversion.files]]
-filename = "include/pppp/version.h"
+filename = "../include/pppp/version.h"
 search = "#define PPPP_VERSION_MAJOR {current_major}"
 replace = "#define PPPP_VERSION_MAJOR {new_major}"
 
 [[tool.bumpversion.files]]
-filename = "include/pppp/version.h"
+filename = "../include/pppp/version.h"
 search = "#define PPPP_VERSION_MINOR {current_minor}"
 replace = "#define PPPP_VERSION_MINOR {new_minor}"
 
 [[tool.bumpversion.files]]
-filename = "include/pppp/version.h"
+filename = "../include/pppp/version.h"
 search = "#define PPPP_VERSION_PATCH {current_patch}"
 replace = "#define PPPP_VERSION_PATCH {new_patch}"

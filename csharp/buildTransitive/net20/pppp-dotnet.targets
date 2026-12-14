@@ -8,12 +8,9 @@
     <PpppNativeArch Condition="'$(PpppNativeArch)' == ''">x64</PpppNativeArch>
 
     <PpppNativePath>$(MSBuildThisFileDirectory)..\..\runtimes\win-$(PpppNativeArch)\native\pppp_c.dll</PpppNativePath>
-
-    <PpppEngineDirectory>$(MSBuildThisFileDirectory)..\..\runtimes\win-$(PpppNativeArch)\native</PpppEngineDirectory>
   </PropertyGroup>
 
   <ItemGroup Condition="'$(PpppNativeArch)' != ''">
     <Content Include="$(PpppNativePath)" Link="pppp_c.dll" CopyToOutputDirectory="PreserveNewest" Pack="false" />
-    <Content Include="$(PpppEngineDirectory)\fosu_engine_*.dll" Link="%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" Pack="false" />
   </ItemGroup>
 </Project>

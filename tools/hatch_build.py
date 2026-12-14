@@ -13,11 +13,14 @@ import os
 import sysconfig
 from pathlib import Path
 
+from hatchling.builders.config import BuilderConfig
 from hatchling.builders.hooks.plugin.interface import BuildHookInterface
 
 
-class CustomBuildHook(BuildHookInterface):
-    def initialize(self, version: str, build_data: dict[str, object]) -> None:
+class CustomBuildHook(BuildHookInterface[BuilderConfig]):
+    def initialize(  # pyright: ignore[reportImplicitOverride]
+        self, version: str, build_data: dict[str, object]
+    ) -> None:
         # See https://hatch.pypa.io/latest/plugins/builder/wheel/#build-data
 
         # We only tag wheels with a platform, sdist stays pure-python.
@@ -26,11 +29,8 @@ class CustomBuildHook(BuildHookInterface):
 
         root = Path(self.root)
         library = _find(root, "pppp_c")
-        engine = _find(root, "fosu_engine")
-        if library is None or engine is None:
-            raise RuntimeError(
-                "pppp_c and the parser engine are required; run `make release` first"
-            )
+        if library is None:
+            raise RuntimeError("pppp_c is required; run `just build release` first")
 
         build_data["pure_python"] = False
 
@@ -51,13 +51,16 @@ class CustomBuildHook(BuildHookInterface):
             build_data["force_include"] = force_include
 
         force_include[str(library)] = f"pppp/{library.name}"
-        force_include[str(engine)] = f"pppp/{engine.name}"
 
 
 def _find(root: Path, needle: str) -> Path | None:
     # Release builds are what ships. Debug is only a local convenience.
     for mode in ("release", "debug"):
         for path in sorted(root.glob(f"build/**/{mode}/*")):
-            if path.is_file() and needle in path.name and path.suffix in (".so", ".dylib", ".dll"):
+            if (
+                path.is_file()
+                and needle in path.name
+                and path.suffix in (".so", ".dylib", ".dll")
+            ):
                 return path
     return None

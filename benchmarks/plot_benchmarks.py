@@ -11,6 +11,7 @@ matplotlib.use("Agg")
 
 import matplotlib.pyplot as plt
 from matplotlib.axes import Axes
+from matplotlib.colors import to_hex
 
 from benchmarks.models import BenchmarkResult
 from benchmarks.plot_utils import (
@@ -75,6 +76,15 @@ def _log_axis(axis: Axes) -> None:
     axis.tick_params(axis="x", which="both", labelbottom=False)
 
 
+def _series_colors(series: list[str]) -> list[str]:
+    # saturated colors first, then their lighter variants
+    order = list(range(0, 20, 2)) + list(range(1, 20, 2))
+    color_map = plt.get_cmap("tab20")
+    return [
+        to_hex(color_map(order[index % len(order)])) for index in range(len(series))
+    ]
+
+
 def _absolute_chart(
     results: list[BenchmarkResult], operation: str, output: Path
 ) -> None:
@@ -83,9 +93,7 @@ def _absolute_chart(
         return
 
     figure, axes = plt.subplots(2, 2, figsize=(14, 8), squeeze=False)
-    colors = plt.get_cmap("tab10")(
-        [index / max(len(series), 1) for index in range(len(series))]
-    )
+    colors = _series_colors(series)
 
     for axis, mode, column in zip(axes.flat, modes, range(len(modes))):
         order = sorted(
@@ -122,15 +130,6 @@ def _absolute_chart(
         axis.invert_yaxis()
         axis.grid(axis="x", alpha=0.25)
 
-    handles, labels = axes[0, 0].get_legend_handles_labels()
-    _ = figure.legend(
-        handles,
-        labels,
-        loc="upper center",
-        ncol=4,
-        fontsize=7,
-        bbox_to_anchor=(0.5, 0.92),
-    )
     _ = figure.suptitle(
         f"{operation}: absolute time\n{OPERATION_METHODS[operation]}",
         fontsize=9,
@@ -138,7 +137,7 @@ def _absolute_chart(
     _ = figure.text(
         0.5, 0.015, host_caption(results), ha="center", va="bottom", fontsize=7
     )
-    figure.tight_layout(rect=(0, 0.14, 1, 0.86))
+    figure.tight_layout(rect=(0, 0.14, 1, 0.92))
     figure.savefig(output, dpi=160)
     plt.close(figure)
 
@@ -157,6 +156,7 @@ def _star_absolute_chart(results: list[BenchmarkResult], output: Path) -> None:
         return
 
     series = [series_label(result) for result in results]
+    colors = _series_colors(series)
     times = [[math.nan for _ in operations] for _ in series]
     for column, operation in enumerate(operations):
         _, _, values = times_by_mode(results, operation)
@@ -171,6 +171,7 @@ def _star_absolute_chart(results: list[BenchmarkResult], output: Path) -> None:
             [value + offset for value in range(len(operations))],
             times[index],
             height,
+            color=colors[index],
             label=name,
         )
         _ = axis.bar_label(

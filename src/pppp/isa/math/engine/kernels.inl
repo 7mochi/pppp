@@ -41,6 +41,7 @@ namespace pppp { namespace isa { namespace math { namespace PPPP_ENGINE_NS {
         for (size_t i = summed_weights; i < values.size(); i++) weight_sum += weights[i];
         for (size_t i = 0; i < values.size(); i++) difficulty += values[i] * weights[i];
 #else
+        (void)summed_weights;
         // Preserve the original x87 accumulation, including its intermediate precision.
         weight_sum = 0.0;
         for (size_t i = 0; i < values.size(); i++) {

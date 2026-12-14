@@ -13,9 +13,8 @@ namespace Pppp
         Pppp_UnexpectedRuleset = 3,
         Pppp_Parse = 4,
         Pppp_Allocation = 5,
-        Pppp_NoSliderPathBackend = 6,
-        Pppp_SliderPath = 7,
-        Pppp_Internal = 8,
+        Pppp_SliderPath = 6,
+        Pppp_Internal = 7,
         Pppp_Failure = 127,
     }
 

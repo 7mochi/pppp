@@ -92,7 +92,6 @@ namespace {
             case pppp::StatusCode::INVALID_ARGUMENT: return Pppp_InvalidArgument;
             case pppp::StatusCode::ALLOCATION: return Pppp_Allocation;
             case pppp::StatusCode::PARSE: return Pppp_Parse;
-            case pppp::StatusCode::NO_SLIDER_PATH_BACKEND: return Pppp_NoSliderPathBackend;
             case pppp::StatusCode::SLIDER_PATH: return Pppp_SliderPath;
             case pppp::StatusCode::INTERNAL: return Pppp_Internal;
             case pppp::StatusCode::UNLOADABLE: return Pppp_Parse;

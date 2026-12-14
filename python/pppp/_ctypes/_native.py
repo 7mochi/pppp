@@ -35,119 +35,117 @@ PpppUint32 = c_uint# include/pppp/capi.h: 36
 
 PpppBool = PpppInt32# include/pppp/capi.h: 37
 
-enum_PpppErrorCode = c_int# include/pppp/capi.h: 52
+enum_PpppErrorCode = c_int# include/pppp/capi.h: 51
 
-Pppp_BufferSizeQuery = (-1)# include/pppp/capi.h: 52
+Pppp_BufferSizeQuery = (-1)# include/pppp/capi.h: 51
 
-Pppp_Success = 0# include/pppp/capi.h: 52
+Pppp_Success = 0# include/pppp/capi.h: 51
 
-Pppp_InvalidArgument = 1# include/pppp/capi.h: 52
+Pppp_InvalidArgument = 1# include/pppp/capi.h: 51
 
-Pppp_RulesetUnavailable = 2# include/pppp/capi.h: 52
+Pppp_RulesetUnavailable = 2# include/pppp/capi.h: 51
 
-Pppp_UnexpectedRuleset = 3# include/pppp/capi.h: 52
+Pppp_UnexpectedRuleset = 3# include/pppp/capi.h: 51
 
-Pppp_Parse = 4# include/pppp/capi.h: 52
+Pppp_Parse = 4# include/pppp/capi.h: 51
 
-Pppp_Allocation = 5# include/pppp/capi.h: 52
+Pppp_Allocation = 5# include/pppp/capi.h: 51
 
-Pppp_NoSliderPathBackend = 6# include/pppp/capi.h: 52
+Pppp_SliderPath = 6# include/pppp/capi.h: 51
 
-Pppp_SliderPath = 7# include/pppp/capi.h: 52
+Pppp_Internal = 7# include/pppp/capi.h: 51
 
-Pppp_Internal = 8# include/pppp/capi.h: 52
+Pppp_Failure = 127# include/pppp/capi.h: 51
 
-Pppp_Failure = 127# include/pppp/capi.h: 52
+PpppErrorCode = enum_PpppErrorCode# include/pppp/capi.h: 51
 
-PpppErrorCode = enum_PpppErrorCode# include/pppp/capi.h: 52
+enum_PpppClient = c_int# include/pppp/capi.h: 53
 
-enum_PpppClient = c_int# include/pppp/capi.h: 54
+Pppp_Stable = 0# include/pppp/capi.h: 53
 
-Pppp_Stable = 0# include/pppp/capi.h: 54
+Pppp_Lazer = 1# include/pppp/capi.h: 53
 
-Pppp_Lazer = 1# include/pppp/capi.h: 54
+PpppClient = enum_PpppClient# include/pppp/capi.h: 53
 
-PpppClient = enum_PpppClient# include/pppp/capi.h: 54
-
-# include/pppp/capi.h: 58
+# include/pppp/capi.h: 57
 class struct_PpppBeatmap(Structure):
     pass
 
-PpppBeatmap = struct_PpppBeatmap# include/pppp/capi.h: 58
+PpppBeatmap = struct_PpppBeatmap# include/pppp/capi.h: 57
 
-# include/pppp/capi.h: 59
+# include/pppp/capi.h: 58
 class struct_PpppRuleset(Structure):
     pass
 
-PpppRuleset = struct_PpppRuleset# include/pppp/capi.h: 59
+PpppRuleset = struct_PpppRuleset# include/pppp/capi.h: 58
 
-# include/pppp/capi.h: 60
+# include/pppp/capi.h: 59
 class struct_PpppMods(Structure):
     pass
 
-PpppMods = struct_PpppMods# include/pppp/capi.h: 60
+PpppMods = struct_PpppMods# include/pppp/capi.h: 59
 
-# include/pppp/capi.h: 61
+# include/pppp/capi.h: 60
 class struct_PpppOsuDifficultyCalculator(Structure):
     pass
 
-PpppOsuDifficultyCalculator = struct_PpppOsuDifficultyCalculator# include/pppp/capi.h: 61
+PpppOsuDifficultyCalculator = struct_PpppOsuDifficultyCalculator# include/pppp/capi.h: 60
 
-# include/pppp/capi.h: 62
+# include/pppp/capi.h: 61
 class struct_PpppTaikoDifficultyCalculator(Structure):
     pass
 
-PpppTaikoDifficultyCalculator = struct_PpppTaikoDifficultyCalculator# include/pppp/capi.h: 62
+PpppTaikoDifficultyCalculator = struct_PpppTaikoDifficultyCalculator# include/pppp/capi.h: 61
 
-# include/pppp/capi.h: 63
+# include/pppp/capi.h: 62
 class struct_PpppCatchDifficultyCalculator(Structure):
     pass
 
-PpppCatchDifficultyCalculator = struct_PpppCatchDifficultyCalculator# include/pppp/capi.h: 63
+PpppCatchDifficultyCalculator = struct_PpppCatchDifficultyCalculator# include/pppp/capi.h: 62
 
-# include/pppp/capi.h: 64
+# include/pppp/capi.h: 63
 class struct_PpppManiaDifficultyCalculator(Structure):
     pass
 
-PpppManiaDifficultyCalculator = struct_PpppManiaDifficultyCalculator# include/pppp/capi.h: 64
+PpppManiaDifficultyCalculator = struct_PpppManiaDifficultyCalculator# include/pppp/capi.h: 63
 
-# include/pppp/capi.h: 65
+# include/pppp/capi.h: 64
 class struct_PpppTimedResult(Structure):
     pass
 
-PpppTimedResult = struct_PpppTimedResult# include/pppp/capi.h: 65
+PpppTimedResult = struct_PpppTimedResult# include/pppp/capi.h: 64
 
-# include/pppp/capi.h: 66
+# include/pppp/capi.h: 65
 class struct_PpppStrains(Structure):
     pass
 
-PpppStrains = struct_PpppStrains# include/pppp/capi.h: 66
+PpppStrains = struct_PpppStrains# include/pppp/capi.h: 65
 
-# include/pppp/capi.h: 67
+# include/pppp/capi.h: 66
 class struct_PpppOsuPerformanceCalculator(Structure):
     pass
 
-PpppOsuPerformanceCalculator = struct_PpppOsuPerformanceCalculator# include/pppp/capi.h: 67
+PpppOsuPerformanceCalculator = struct_PpppOsuPerformanceCalculator# include/pppp/capi.h: 66
 
-# include/pppp/capi.h: 68
+# include/pppp/capi.h: 67
 class struct_PpppTaikoPerformanceCalculator(Structure):
     pass
 
-PpppTaikoPerformanceCalculator = struct_PpppTaikoPerformanceCalculator# include/pppp/capi.h: 68
+PpppTaikoPerformanceCalculator = struct_PpppTaikoPerformanceCalculator# include/pppp/capi.h: 67
 
-# include/pppp/capi.h: 69
+# include/pppp/capi.h: 68
 class struct_PpppCatchPerformanceCalculator(Structure):
     pass
 
-PpppCatchPerformanceCalculator = struct_PpppCatchPerformanceCalculator# include/pppp/capi.h: 69
+PpppCatchPerformanceCalculator = struct_PpppCatchPerformanceCalculator# include/pppp/capi.h: 68
 
-# include/pppp/capi.h: 70
+# include/pppp/capi.h: 69
 class struct_PpppManiaPerformanceCalculator(Structure):
     pass
 
-PpppManiaPerformanceCalculator = struct_PpppManiaPerformanceCalculator# include/pppp/capi.h: 70
+PpppManiaPerformanceCalculator = struct_PpppManiaPerformanceCalculator# include/pppp/capi.h: 69
 
-# include/pppp/capi.h: 84
+# include/pppp/capi.h: 83
 class struct_PpppNativeBeatmap(Structure):
     pass
 
@@ -178,9 +176,9 @@ struct_PpppNativeBeatmap._fields_ = [
     ('stack_leniency', c_float),
 ]
 
-PpppNativeBeatmap = struct_PpppNativeBeatmap# include/pppp/capi.h: 84
+PpppNativeBeatmap = struct_PpppNativeBeatmap# include/pppp/capi.h: 83
 
-# include/pppp/capi.h: 89
+# include/pppp/capi.h: 88
 class struct_PpppNativeRuleset(Structure):
     pass
 
@@ -193,9 +191,9 @@ struct_PpppNativeRuleset._fields_ = [
     ('ruleset_id', PpppInt32),
 ]
 
-PpppNativeRuleset = struct_PpppNativeRuleset# include/pppp/capi.h: 89
+PpppNativeRuleset = struct_PpppNativeRuleset# include/pppp/capi.h: 88
 
-# include/pppp/capi.h: 93
+# include/pppp/capi.h: 92
 class struct_PpppNativeMods(Structure):
     pass
 
@@ -206,9 +204,9 @@ struct_PpppNativeMods._fields_ = [
     ('handle', POINTER(PpppMods)),
 ]
 
-PpppNativeMods = struct_PpppNativeMods# include/pppp/capi.h: 93
+PpppNativeMods = struct_PpppNativeMods# include/pppp/capi.h: 92
 
-# include/pppp/capi.h: 100
+# include/pppp/capi.h: 99
 class struct_PpppOptionalInt64(Structure):
     pass
 
@@ -221,9 +219,9 @@ struct_PpppOptionalInt64._fields_ = [
     ('value', PpppInt64),
 ]
 
-PpppOptionalInt64 = struct_PpppOptionalInt64# include/pppp/capi.h: 100
+PpppOptionalInt64 = struct_PpppOptionalInt64# include/pppp/capi.h: 99
 
-# include/pppp/capi.h: 105
+# include/pppp/capi.h: 104
 class struct_PpppOptionalDouble(Structure):
     pass
 
@@ -236,9 +234,9 @@ struct_PpppOptionalDouble._fields_ = [
     ('value', c_double),
 ]
 
-PpppOptionalDouble = struct_PpppOptionalDouble# include/pppp/capi.h: 105
+PpppOptionalDouble = struct_PpppOptionalDouble# include/pppp/capi.h: 104
 
-# include/pppp/capi.h: 125
+# include/pppp/capi.h: 124
 class struct_PpppNativeScoreInfo(Structure):
     pass
 
@@ -281,9 +279,9 @@ struct_PpppNativeScoreInfo._fields_ = [
     ('count_slider_tail_hit', PpppInt32),
 ]
 
-PpppNativeScoreInfo = struct_PpppNativeScoreInfo# include/pppp/capi.h: 125
+PpppNativeScoreInfo = struct_PpppNativeScoreInfo# include/pppp/capi.h: 124
 
-# include/pppp/capi.h: 149
+# include/pppp/capi.h: 148
 class struct_PpppOsuDifficultyAttributes(Structure):
     pass
 
@@ -334,9 +332,9 @@ struct_PpppOsuDifficultyAttributes._fields_ = [
     ('maximum_legacy_combo_score', c_double),
 ]
 
-PpppOsuDifficultyAttributes = struct_PpppOsuDifficultyAttributes# include/pppp/capi.h: 149
+PpppOsuDifficultyAttributes = struct_PpppOsuDifficultyAttributes# include/pppp/capi.h: 148
 
-# include/pppp/capi.h: 162
+# include/pppp/capi.h: 161
 class struct_PpppTaikoDifficultyAttributes(Structure):
     pass
 
@@ -365,9 +363,9 @@ struct_PpppTaikoDifficultyAttributes._fields_ = [
     ('stamina_top_strains', c_double),
 ]
 
-PpppTaikoDifficultyAttributes = struct_PpppTaikoDifficultyAttributes# include/pppp/capi.h: 162
+PpppTaikoDifficultyAttributes = struct_PpppTaikoDifficultyAttributes# include/pppp/capi.h: 161
 
-# include/pppp/capi.h: 167
+# include/pppp/capi.h: 166
 class struct_PpppCatchDifficultyAttributes(Structure):
     pass
 
@@ -380,9 +378,9 @@ struct_PpppCatchDifficultyAttributes._fields_ = [
     ('max_combo', PpppInt32),
 ]
 
-PpppCatchDifficultyAttributes = struct_PpppCatchDifficultyAttributes# include/pppp/capi.h: 167
+PpppCatchDifficultyAttributes = struct_PpppCatchDifficultyAttributes# include/pppp/capi.h: 166
 
-# include/pppp/capi.h: 172
+# include/pppp/capi.h: 171
 class struct_PpppManiaDifficultyAttributes(Structure):
     pass
 
@@ -395,9 +393,9 @@ struct_PpppManiaDifficultyAttributes._fields_ = [
     ('max_combo', PpppInt32),
 ]
 
-PpppManiaDifficultyAttributes = struct_PpppManiaDifficultyAttributes# include/pppp/capi.h: 172
+PpppManiaDifficultyAttributes = struct_PpppManiaDifficultyAttributes# include/pppp/capi.h: 171
 
-# include/pppp/capi.h: 187
+# include/pppp/capi.h: 186
 class struct_PpppOsuPerformanceAttributes(Structure):
     pass
 
@@ -430,9 +428,9 @@ struct_PpppOsuPerformanceAttributes._fields_ = [
     ('speed_deviation', PpppOptionalDouble),
 ]
 
-PpppOsuPerformanceAttributes = struct_PpppOsuPerformanceAttributes# include/pppp/capi.h: 187
+PpppOsuPerformanceAttributes = struct_PpppOsuPerformanceAttributes# include/pppp/capi.h: 186
 
-# include/pppp/capi.h: 194
+# include/pppp/capi.h: 193
 class struct_PpppTaikoPerformanceAttributes(Structure):
     pass
 
@@ -449,9 +447,9 @@ struct_PpppTaikoPerformanceAttributes._fields_ = [
     ('estimated_unstable_rate', PpppOptionalDouble),
 ]
 
-PpppTaikoPerformanceAttributes = struct_PpppTaikoPerformanceAttributes# include/pppp/capi.h: 194
+PpppTaikoPerformanceAttributes = struct_PpppTaikoPerformanceAttributes# include/pppp/capi.h: 193
 
-# include/pppp/capi.h: 198
+# include/pppp/capi.h: 197
 class struct_PpppCatchPerformanceAttributes(Structure):
     pass
 
@@ -462,9 +460,9 @@ struct_PpppCatchPerformanceAttributes._fields_ = [
     ('total', c_double),
 ]
 
-PpppCatchPerformanceAttributes = struct_PpppCatchPerformanceAttributes# include/pppp/capi.h: 198
+PpppCatchPerformanceAttributes = struct_PpppCatchPerformanceAttributes# include/pppp/capi.h: 197
 
-# include/pppp/capi.h: 203
+# include/pppp/capi.h: 202
 class struct_PpppManiaPerformanceAttributes(Structure):
     pass
 
@@ -477,9 +475,9 @@ struct_PpppManiaPerformanceAttributes._fields_ = [
     ('difficulty', c_double),
 ]
 
-PpppManiaPerformanceAttributes = struct_PpppManiaPerformanceAttributes# include/pppp/capi.h: 203
+PpppManiaPerformanceAttributes = struct_PpppManiaPerformanceAttributes# include/pppp/capi.h: 202
 
-# include/pppp/capi.h: 208
+# include/pppp/capi.h: 207
 class struct_PpppTimedOsuDifficultyAttributes(Structure):
     pass
 
@@ -492,9 +490,9 @@ struct_PpppTimedOsuDifficultyAttributes._fields_ = [
     ('attributes', PpppOsuDifficultyAttributes),
 ]
 
-PpppTimedOsuDifficultyAttributes = struct_PpppTimedOsuDifficultyAttributes# include/pppp/capi.h: 208
+PpppTimedOsuDifficultyAttributes = struct_PpppTimedOsuDifficultyAttributes# include/pppp/capi.h: 207
 
-# include/pppp/capi.h: 213
+# include/pppp/capi.h: 212
 class struct_PpppTimedTaikoDifficultyAttributes(Structure):
     pass
 
@@ -507,9 +505,9 @@ struct_PpppTimedTaikoDifficultyAttributes._fields_ = [
     ('attributes', PpppTaikoDifficultyAttributes),
 ]
 
-PpppTimedTaikoDifficultyAttributes = struct_PpppTimedTaikoDifficultyAttributes# include/pppp/capi.h: 213
+PpppTimedTaikoDifficultyAttributes = struct_PpppTimedTaikoDifficultyAttributes# include/pppp/capi.h: 212
 
-# include/pppp/capi.h: 218
+# include/pppp/capi.h: 217
 class struct_PpppTimedCatchDifficultyAttributes(Structure):
     pass
 
@@ -522,9 +520,9 @@ struct_PpppTimedCatchDifficultyAttributes._fields_ = [
     ('attributes', PpppCatchDifficultyAttributes),
 ]
 
-PpppTimedCatchDifficultyAttributes = struct_PpppTimedCatchDifficultyAttributes# include/pppp/capi.h: 218
+PpppTimedCatchDifficultyAttributes = struct_PpppTimedCatchDifficultyAttributes# include/pppp/capi.h: 217
 
-# include/pppp/capi.h: 223
+# include/pppp/capi.h: 222
 class struct_PpppTimedManiaDifficultyAttributes(Structure):
     pass
 
@@ -537,9 +535,9 @@ struct_PpppTimedManiaDifficultyAttributes._fields_ = [
     ('attributes', PpppManiaDifficultyAttributes),
 ]
 
-PpppTimedManiaDifficultyAttributes = struct_PpppTimedManiaDifficultyAttributes# include/pppp/capi.h: 223
+PpppTimedManiaDifficultyAttributes = struct_PpppTimedManiaDifficultyAttributes# include/pppp/capi.h: 222
 
-# include/pppp/capi.h: 227
+# include/pppp/capi.h: 226
 class struct_PpppNativeOsuDifficultyCalculator(Structure):
     pass
 
@@ -550,9 +548,9 @@ struct_PpppNativeOsuDifficultyCalculator._fields_ = [
     ('handle', POINTER(PpppOsuDifficultyCalculator)),
 ]
 
-PpppNativeOsuDifficultyCalculator = struct_PpppNativeOsuDifficultyCalculator# include/pppp/capi.h: 227
+PpppNativeOsuDifficultyCalculator = struct_PpppNativeOsuDifficultyCalculator# include/pppp/capi.h: 226
 
-# include/pppp/capi.h: 231
+# include/pppp/capi.h: 230
 class struct_PpppNativeTaikoDifficultyCalculator(Structure):
     pass
 
@@ -563,9 +561,9 @@ struct_PpppNativeTaikoDifficultyCalculator._fields_ = [
     ('handle', POINTER(PpppTaikoDifficultyCalculator)),
 ]
 
-PpppNativeTaikoDifficultyCalculator = struct_PpppNativeTaikoDifficultyCalculator# include/pppp/capi.h: 231
+PpppNativeTaikoDifficultyCalculator = struct_PpppNativeTaikoDifficultyCalculator# include/pppp/capi.h: 230
 
-# include/pppp/capi.h: 235
+# include/pppp/capi.h: 234
 class struct_PpppNativeCatchDifficultyCalculator(Structure):
     pass
 
@@ -576,9 +574,9 @@ struct_PpppNativeCatchDifficultyCalculator._fields_ = [
     ('handle', POINTER(PpppCatchDifficultyCalculator)),
 ]
 
-PpppNativeCatchDifficultyCalculator = struct_PpppNativeCatchDifficultyCalculator# include/pppp/capi.h: 235
+PpppNativeCatchDifficultyCalculator = struct_PpppNativeCatchDifficultyCalculator# include/pppp/capi.h: 234
 
-# include/pppp/capi.h: 239
+# include/pppp/capi.h: 238
 class struct_PpppNativeManiaDifficultyCalculator(Structure):
     pass
 
@@ -589,9 +587,9 @@ struct_PpppNativeManiaDifficultyCalculator._fields_ = [
     ('handle', POINTER(PpppManiaDifficultyCalculator)),
 ]
 
-PpppNativeManiaDifficultyCalculator = struct_PpppNativeManiaDifficultyCalculator# include/pppp/capi.h: 239
+PpppNativeManiaDifficultyCalculator = struct_PpppNativeManiaDifficultyCalculator# include/pppp/capi.h: 238
 
-# include/pppp/capi.h: 243
+# include/pppp/capi.h: 242
 class struct_PpppNativeOsuPerformanceCalculator(Structure):
     pass
 
@@ -602,9 +600,9 @@ struct_PpppNativeOsuPerformanceCalculator._fields_ = [
     ('handle', POINTER(PpppOsuPerformanceCalculator)),
 ]
 
-PpppNativeOsuPerformanceCalculator = struct_PpppNativeOsuPerformanceCalculator# include/pppp/capi.h: 243
+PpppNativeOsuPerformanceCalculator = struct_PpppNativeOsuPerformanceCalculator# include/pppp/capi.h: 242
 
-# include/pppp/capi.h: 247
+# include/pppp/capi.h: 246
 class struct_PpppNativeTaikoPerformanceCalculator(Structure):
     pass
 
@@ -615,9 +613,9 @@ struct_PpppNativeTaikoPerformanceCalculator._fields_ = [
     ('handle', POINTER(PpppTaikoPerformanceCalculator)),
 ]
 
-PpppNativeTaikoPerformanceCalculator = struct_PpppNativeTaikoPerformanceCalculator# include/pppp/capi.h: 247
+PpppNativeTaikoPerformanceCalculator = struct_PpppNativeTaikoPerformanceCalculator# include/pppp/capi.h: 246
 
-# include/pppp/capi.h: 251
+# include/pppp/capi.h: 250
 class struct_PpppNativeCatchPerformanceCalculator(Structure):
     pass
 
@@ -628,9 +626,9 @@ struct_PpppNativeCatchPerformanceCalculator._fields_ = [
     ('handle', POINTER(PpppCatchPerformanceCalculator)),
 ]
 
-PpppNativeCatchPerformanceCalculator = struct_PpppNativeCatchPerformanceCalculator# include/pppp/capi.h: 251
+PpppNativeCatchPerformanceCalculator = struct_PpppNativeCatchPerformanceCalculator# include/pppp/capi.h: 250
 
-# include/pppp/capi.h: 255
+# include/pppp/capi.h: 254
 class struct_PpppNativeManiaPerformanceCalculator(Structure):
     pass
 
@@ -641,9 +639,9 @@ struct_PpppNativeManiaPerformanceCalculator._fields_ = [
     ('handle', POINTER(PpppManiaPerformanceCalculator)),
 ]
 
-PpppNativeManiaPerformanceCalculator = struct_PpppNativeManiaPerformanceCalculator# include/pppp/capi.h: 255
+PpppNativeManiaPerformanceCalculator = struct_PpppNativeManiaPerformanceCalculator# include/pppp/capi.h: 254
 
-# include/pppp/capi.h: 261
+# include/pppp/capi.h: 260
 for _lib in _libs.values():
     if not _lib.has("Pppp_Version", "cdecl"):
         continue
@@ -652,7 +650,7 @@ for _lib in _libs.values():
     Pppp_Version.restype = c_char_p
     break
 
-# include/pppp/capi.h: 262
+# include/pppp/capi.h: 261
 for _lib in _libs.values():
     if not _lib.has("Pppp_VersionNumber", "cdecl"):
         continue
@@ -661,7 +659,7 @@ for _lib in _libs.values():
     Pppp_VersionNumber.restype = PpppUint32
     break
 
-# include/pppp/capi.h: 263
+# include/pppp/capi.h: 262
 for _lib in _libs.values():
     if not _lib.has("Pppp_ParserBackend", "cdecl"):
         continue
@@ -670,7 +668,7 @@ for _lib in _libs.values():
     Pppp_ParserBackend.restype = c_char_p
     break
 
-# include/pppp/capi.h: 264
+# include/pppp/capi.h: 263
 for _lib in _libs.values():
     if not _lib.has("Pppp_MathBackend", "cdecl"):
         continue
@@ -679,7 +677,7 @@ for _lib in _libs.values():
     Pppp_MathBackend.restype = c_char_p
     break
 
-# include/pppp/capi.h: 266
+# include/pppp/capi.h: 265
 for _lib in _libs.values():
     if not _lib.has("Pppp_ErrorHandler_GetLastMessage", "cdecl"):
         continue
@@ -688,7 +686,7 @@ for _lib in _libs.values():
     Pppp_ErrorHandler_GetLastMessage.restype = c_char_p
     break
 
-# include/pppp/capi.h: 268
+# include/pppp/capi.h: 267
 for _lib in _libs.values():
     if not _lib.has("Pppp_Beatmap_CreateFromFile", "cdecl"):
         continue
@@ -697,7 +695,7 @@ for _lib in _libs.values():
     Pppp_Beatmap_CreateFromFile.restype = PpppErrorCode
     break
 
-# include/pppp/capi.h: 270
+# include/pppp/capi.h: 269
 for _lib in _libs.values():
     if not _lib.has("Pppp_Beatmap_CreateFromText", "cdecl"):
         continue
@@ -706,7 +704,7 @@ for _lib in _libs.values():
     Pppp_Beatmap_CreateFromText.restype = PpppErrorCode
     break
 
-# include/pppp/capi.h: 272
+# include/pppp/capi.h: 271
 for _lib in _libs.values():
     if not _lib.has("Pppp_Beatmap_CreateFromBytes", "cdecl"):
         continue
@@ -715,7 +713,7 @@ for _lib in _libs.values():
     Pppp_Beatmap_CreateFromBytes.restype = PpppErrorCode
     break
 
-# include/pppp/capi.h: 278
+# include/pppp/capi.h: 277
 for _lib in _libs.values():
     if not _lib.has("Pppp_Beatmap_GetTitle", "cdecl"):
         continue
@@ -724,7 +722,7 @@ for _lib in _libs.values():
     Pppp_Beatmap_GetTitle.restype = PpppErrorCode
     break
 
-# include/pppp/capi.h: 279
+# include/pppp/capi.h: 278
 for _lib in _libs.values():
     if not _lib.has("Pppp_Beatmap_GetArtist", "cdecl"):
         continue
@@ -733,7 +731,7 @@ for _lib in _libs.values():
     Pppp_Beatmap_GetArtist.restype = PpppErrorCode
     break
 
-# include/pppp/capi.h: 280
+# include/pppp/capi.h: 279
 for _lib in _libs.values():
     if not _lib.has("Pppp_Beatmap_GetVersion", "cdecl"):
         continue
@@ -742,7 +740,7 @@ for _lib in _libs.values():
     Pppp_Beatmap_GetVersion.restype = PpppErrorCode
     break
 
-# include/pppp/capi.h: 283
+# include/pppp/capi.h: 282
 for _lib in _libs.values():
     if not _lib.has("Pppp_Beatmap_Destroy", "cdecl"):
         continue
@@ -751,7 +749,7 @@ for _lib in _libs.values():
     Pppp_Beatmap_Destroy.restype = None
     break
 
-# include/pppp/capi.h: 286
+# include/pppp/capi.h: 285
 for _lib in _libs.values():
     if not _lib.has("Pppp_Beatmap_GetDefaultManiaKeyCount", "cdecl"):
         continue
@@ -760,7 +758,7 @@ for _lib in _libs.values():
     Pppp_Beatmap_GetDefaultManiaKeyCount.restype = PpppErrorCode
     break
 
-# include/pppp/capi.h: 288
+# include/pppp/capi.h: 287
 for _lib in _libs.values():
     if not _lib.has("Pppp_Ruleset_CreateFromId", "cdecl"):
         continue
@@ -769,7 +767,7 @@ for _lib in _libs.values():
     Pppp_Ruleset_CreateFromId.restype = PpppErrorCode
     break
 
-# include/pppp/capi.h: 291
+# include/pppp/capi.h: 290
 for _lib in _libs.values():
     if not _lib.has("Pppp_Ruleset_CreateFromShortName", "cdecl"):
         continue
@@ -778,7 +776,7 @@ for _lib in _libs.values():
     Pppp_Ruleset_CreateFromShortName.restype = PpppErrorCode
     break
 
-# include/pppp/capi.h: 292
+# include/pppp/capi.h: 291
 for _lib in _libs.values():
     if not _lib.has("Pppp_Ruleset_GetShortName", "cdecl"):
         continue
@@ -787,7 +785,7 @@ for _lib in _libs.values():
     Pppp_Ruleset_GetShortName.restype = PpppErrorCode
     break
 
-# include/pppp/capi.h: 293
+# include/pppp/capi.h: 292
 for _lib in _libs.values():
     if not _lib.has("Pppp_Ruleset_Destroy", "cdecl"):
         continue
@@ -796,7 +794,7 @@ for _lib in _libs.values():
     Pppp_Ruleset_Destroy.restype = None
     break
 
-# include/pppp/capi.h: 295
+# include/pppp/capi.h: 294
 for _lib in _libs.values():
     if not _lib.has("Pppp_Mods_Create", "cdecl"):
         continue
@@ -805,7 +803,7 @@ for _lib in _libs.values():
     Pppp_Mods_Create.restype = PpppErrorCode
     break
 
-# include/pppp/capi.h: 296
+# include/pppp/capi.h: 295
 for _lib in _libs.values():
     if not _lib.has("Pppp_Mods_Parse", "cdecl"):
         continue
@@ -814,7 +812,7 @@ for _lib in _libs.values():
     Pppp_Mods_Parse.restype = PpppErrorCode
     break
 
-# include/pppp/capi.h: 299
+# include/pppp/capi.h: 298
 for _lib in _libs.values():
     if not _lib.has("Pppp_Mods_FromLegacy", "cdecl"):
         continue
@@ -823,7 +821,7 @@ for _lib in _libs.values():
     Pppp_Mods_FromLegacy.restype = PpppErrorCode
     break
 
-# include/pppp/capi.h: 300
+# include/pppp/capi.h: 299
 for _lib in _libs.values():
     if not _lib.has("Pppp_Mods_AddClassic", "cdecl"):
         continue
@@ -832,7 +830,7 @@ for _lib in _libs.values():
     Pppp_Mods_AddClassic.restype = PpppErrorCode
     break
 
-# include/pppp/capi.h: 301
+# include/pppp/capi.h: 300
 for _lib in _libs.values():
     if not _lib.has("Pppp_Mods_Contains", "cdecl"):
         continue
@@ -841,7 +839,7 @@ for _lib in _libs.values():
     Pppp_Mods_Contains.restype = PpppErrorCode
     break
 
-# include/pppp/capi.h: 302
+# include/pppp/capi.h: 301
 for _lib in _libs.values():
     if not _lib.has("Pppp_Mods_GetCount", "cdecl"):
         continue
@@ -850,7 +848,7 @@ for _lib in _libs.values():
     Pppp_Mods_GetCount.restype = PpppErrorCode
     break
 
-# include/pppp/capi.h: 303
+# include/pppp/capi.h: 302
 for _lib in _libs.values():
     if not _lib.has("Pppp_Mods_GetAcronym", "cdecl"):
         continue
@@ -859,7 +857,7 @@ for _lib in _libs.values():
     Pppp_Mods_GetAcronym.restype = PpppErrorCode
     break
 
-# include/pppp/capi.h: 304
+# include/pppp/capi.h: 303
 for _lib in _libs.values():
     if not _lib.has("Pppp_Mods_GetClockRate", "cdecl"):
         continue
@@ -868,7 +866,7 @@ for _lib in _libs.values():
     Pppp_Mods_GetClockRate.restype = PpppErrorCode
     break
 
-# include/pppp/capi.h: 307
+# include/pppp/capi.h: 306
 for _lib in _libs.values():
     if not _lib.has("Pppp_Mods_GetLegacyBits", "cdecl"):
         continue
@@ -877,7 +875,7 @@ for _lib in _libs.values():
     Pppp_Mods_GetLegacyBits.restype = PpppErrorCode
     break
 
-# include/pppp/capi.h: 308
+# include/pppp/capi.h: 307
 for _lib in _libs.values():
     if not _lib.has("Pppp_Mods_Destroy", "cdecl"):
         continue
@@ -886,7 +884,7 @@ for _lib in _libs.values():
     Pppp_Mods_Destroy.restype = None
     break
 
-# include/pppp/capi.h: 312
+# include/pppp/capi.h: 311
 for _lib in _libs.values():
     if not _lib.has("Pppp_OsuDifficultyCalculator_Create", "cdecl"):
         continue
@@ -895,7 +893,7 @@ for _lib in _libs.values():
     Pppp_OsuDifficultyCalculator_Create.restype = PpppErrorCode
     break
 
-# include/pppp/capi.h: 314
+# include/pppp/capi.h: 313
 for _lib in _libs.values():
     if not _lib.has("Pppp_OsuDifficultyCalculator_Calculate", "cdecl"):
         continue
@@ -904,7 +902,7 @@ for _lib in _libs.values():
     Pppp_OsuDifficultyCalculator_Calculate.restype = PpppErrorCode
     break
 
-# include/pppp/capi.h: 318
+# include/pppp/capi.h: 317
 for _lib in _libs.values():
     if not _lib.has("Pppp_OsuDifficultyCalculator_CalculateSummary", "cdecl"):
         continue
@@ -913,7 +911,7 @@ for _lib in _libs.values():
     Pppp_OsuDifficultyCalculator_CalculateSummary.restype = PpppErrorCode
     break
 
-# include/pppp/capi.h: 320
+# include/pppp/capi.h: 319
 for _lib in _libs.values():
     if not _lib.has("Pppp_OsuDifficultyCalculator_CalculateTimed", "cdecl"):
         continue
@@ -922,7 +920,7 @@ for _lib in _libs.values():
     Pppp_OsuDifficultyCalculator_CalculateTimed.restype = PpppErrorCode
     break
 
-# include/pppp/capi.h: 322
+# include/pppp/capi.h: 321
 for _lib in _libs.values():
     if not _lib.has("Pppp_OsuDifficultyCalculator_CalculateStrains", "cdecl"):
         continue
@@ -931,7 +929,7 @@ for _lib in _libs.values():
     Pppp_OsuDifficultyCalculator_CalculateStrains.restype = PpppErrorCode
     break
 
-# include/pppp/capi.h: 325
+# include/pppp/capi.h: 324
 for _lib in _libs.values():
     if not _lib.has("Pppp_OsuDifficultyCalculator_CalculateVisibilityStarRatings", "cdecl"):
         continue
@@ -940,7 +938,7 @@ for _lib in _libs.values():
     Pppp_OsuDifficultyCalculator_CalculateVisibilityStarRatings.restype = PpppErrorCode
     break
 
-# include/pppp/capi.h: 328
+# include/pppp/capi.h: 327
 for _lib in _libs.values():
     if not _lib.has("Pppp_OsuDifficultyCalculator_CalculateRateVisibilityStarRatings", "cdecl"):
         continue
@@ -949,7 +947,7 @@ for _lib in _libs.values():
     Pppp_OsuDifficultyCalculator_CalculateRateVisibilityStarRatings.restype = PpppErrorCode
     break
 
-# include/pppp/capi.h: 330
+# include/pppp/capi.h: 329
 for _lib in _libs.values():
     if not _lib.has("Pppp_OsuDifficultyCalculator_SetClockRate", "cdecl"):
         continue
@@ -958,7 +956,7 @@ for _lib in _libs.values():
     Pppp_OsuDifficultyCalculator_SetClockRate.restype = PpppErrorCode
     break
 
-# include/pppp/capi.h: 332
+# include/pppp/capi.h: 331
 for _lib in _libs.values():
     if not _lib.has("Pppp_OsuDifficultyCalculator_ClearClockRate", "cdecl"):
         continue
@@ -967,7 +965,7 @@ for _lib in _libs.values():
     Pppp_OsuDifficultyCalculator_ClearClockRate.restype = PpppErrorCode
     break
 
-# include/pppp/capi.h: 333
+# include/pppp/capi.h: 332
 for _lib in _libs.values():
     if not _lib.has("Pppp_OsuDifficultyCalculator_Destroy", "cdecl"):
         continue
@@ -976,7 +974,7 @@ for _lib in _libs.values():
     Pppp_OsuDifficultyCalculator_Destroy.restype = None
     break
 
-# include/pppp/capi.h: 335
+# include/pppp/capi.h: 334
 for _lib in _libs.values():
     if not _lib.has("Pppp_TaikoDifficultyCalculator_Create", "cdecl"):
         continue
@@ -985,7 +983,7 @@ for _lib in _libs.values():
     Pppp_TaikoDifficultyCalculator_Create.restype = PpppErrorCode
     break
 
-# include/pppp/capi.h: 337
+# include/pppp/capi.h: 336
 for _lib in _libs.values():
     if not _lib.has("Pppp_TaikoDifficultyCalculator_Calculate", "cdecl"):
         continue
@@ -994,7 +992,7 @@ for _lib in _libs.values():
     Pppp_TaikoDifficultyCalculator_Calculate.restype = PpppErrorCode
     break
 
-# include/pppp/capi.h: 341
+# include/pppp/capi.h: 340
 for _lib in _libs.values():
     if not _lib.has("Pppp_TaikoDifficultyCalculator_CalculateSummary", "cdecl"):
         continue
@@ -1003,7 +1001,7 @@ for _lib in _libs.values():
     Pppp_TaikoDifficultyCalculator_CalculateSummary.restype = PpppErrorCode
     break
 
-# include/pppp/capi.h: 343
+# include/pppp/capi.h: 342
 for _lib in _libs.values():
     if not _lib.has("Pppp_TaikoDifficultyCalculator_CalculateTimed", "cdecl"):
         continue
@@ -1012,7 +1010,7 @@ for _lib in _libs.values():
     Pppp_TaikoDifficultyCalculator_CalculateTimed.restype = PpppErrorCode
     break
 
-# include/pppp/capi.h: 345
+# include/pppp/capi.h: 344
 for _lib in _libs.values():
     if not _lib.has("Pppp_TaikoDifficultyCalculator_CalculateStrains", "cdecl"):
         continue
@@ -1021,7 +1019,7 @@ for _lib in _libs.values():
     Pppp_TaikoDifficultyCalculator_CalculateStrains.restype = PpppErrorCode
     break
 
-# include/pppp/capi.h: 348
+# include/pppp/capi.h: 347
 for _lib in _libs.values():
     if not _lib.has("Pppp_TaikoDifficultyCalculator_CalculateModGroupStarRatings", "cdecl"):
         continue
@@ -1030,7 +1028,7 @@ for _lib in _libs.values():
     Pppp_TaikoDifficultyCalculator_CalculateModGroupStarRatings.restype = PpppErrorCode
     break
 
-# include/pppp/capi.h: 351
+# include/pppp/capi.h: 350
 for _lib in _libs.values():
     if not _lib.has("Pppp_TaikoDifficultyCalculator_SetClockRate", "cdecl"):
         continue
@@ -1039,7 +1037,7 @@ for _lib in _libs.values():
     Pppp_TaikoDifficultyCalculator_SetClockRate.restype = PpppErrorCode
     break
 
-# include/pppp/capi.h: 353
+# include/pppp/capi.h: 352
 for _lib in _libs.values():
     if not _lib.has("Pppp_TaikoDifficultyCalculator_ClearClockRate", "cdecl"):
         continue
@@ -1048,7 +1046,7 @@ for _lib in _libs.values():
     Pppp_TaikoDifficultyCalculator_ClearClockRate.restype = PpppErrorCode
     break
 
-# include/pppp/capi.h: 354
+# include/pppp/capi.h: 353
 for _lib in _libs.values():
     if not _lib.has("Pppp_TaikoDifficultyCalculator_Destroy", "cdecl"):
         continue
@@ -1057,7 +1055,7 @@ for _lib in _libs.values():
     Pppp_TaikoDifficultyCalculator_Destroy.restype = None
     break
 
-# include/pppp/capi.h: 356
+# include/pppp/capi.h: 355
 for _lib in _libs.values():
     if not _lib.has("Pppp_CatchDifficultyCalculator_Create", "cdecl"):
         continue
@@ -1066,7 +1064,7 @@ for _lib in _libs.values():
     Pppp_CatchDifficultyCalculator_Create.restype = PpppErrorCode
     break
 
-# include/pppp/capi.h: 358
+# include/pppp/capi.h: 357
 for _lib in _libs.values():
     if not _lib.has("Pppp_CatchDifficultyCalculator_Calculate", "cdecl"):
         continue
@@ -1075,7 +1073,7 @@ for _lib in _libs.values():
     Pppp_CatchDifficultyCalculator_Calculate.restype = PpppErrorCode
     break
 
-# include/pppp/capi.h: 362
+# include/pppp/capi.h: 361
 for _lib in _libs.values():
     if not _lib.has("Pppp_CatchDifficultyCalculator_CalculateSummary", "cdecl"):
         continue
@@ -1084,7 +1082,7 @@ for _lib in _libs.values():
     Pppp_CatchDifficultyCalculator_CalculateSummary.restype = PpppErrorCode
     break
 
-# include/pppp/capi.h: 364
+# include/pppp/capi.h: 363
 for _lib in _libs.values():
     if not _lib.has("Pppp_CatchDifficultyCalculator_CalculateTimed", "cdecl"):
         continue
@@ -1093,7 +1091,7 @@ for _lib in _libs.values():
     Pppp_CatchDifficultyCalculator_CalculateTimed.restype = PpppErrorCode
     break
 
-# include/pppp/capi.h: 366
+# include/pppp/capi.h: 365
 for _lib in _libs.values():
     if not _lib.has("Pppp_CatchDifficultyCalculator_CalculateStrains", "cdecl"):
         continue
@@ -1102,7 +1100,7 @@ for _lib in _libs.values():
     Pppp_CatchDifficultyCalculator_CalculateStrains.restype = PpppErrorCode
     break
 
-# include/pppp/capi.h: 369
+# include/pppp/capi.h: 368
 for _lib in _libs.values():
     if not _lib.has("Pppp_CatchDifficultyCalculator_CalculateModGroupStarRatings", "cdecl"):
         continue
@@ -1111,7 +1109,7 @@ for _lib in _libs.values():
     Pppp_CatchDifficultyCalculator_CalculateModGroupStarRatings.restype = PpppErrorCode
     break
 
-# include/pppp/capi.h: 372
+# include/pppp/capi.h: 371
 for _lib in _libs.values():
     if not _lib.has("Pppp_CatchDifficultyCalculator_SetClockRate", "cdecl"):
         continue
@@ -1120,7 +1118,7 @@ for _lib in _libs.values():
     Pppp_CatchDifficultyCalculator_SetClockRate.restype = PpppErrorCode
     break
 
-# include/pppp/capi.h: 374
+# include/pppp/capi.h: 373
 for _lib in _libs.values():
     if not _lib.has("Pppp_CatchDifficultyCalculator_ClearClockRate", "cdecl"):
         continue
@@ -1129,7 +1127,7 @@ for _lib in _libs.values():
     Pppp_CatchDifficultyCalculator_ClearClockRate.restype = PpppErrorCode
     break
 
-# include/pppp/capi.h: 375
+# include/pppp/capi.h: 374
 for _lib in _libs.values():
     if not _lib.has("Pppp_CatchDifficultyCalculator_Destroy", "cdecl"):
         continue
@@ -1138,7 +1136,7 @@ for _lib in _libs.values():
     Pppp_CatchDifficultyCalculator_Destroy.restype = None
     break
 
-# include/pppp/capi.h: 377
+# include/pppp/capi.h: 376
 for _lib in _libs.values():
     if not _lib.has("Pppp_ManiaDifficultyCalculator_Create", "cdecl"):
         continue
@@ -1147,7 +1145,7 @@ for _lib in _libs.values():
     Pppp_ManiaDifficultyCalculator_Create.restype = PpppErrorCode
     break
 
-# include/pppp/capi.h: 379
+# include/pppp/capi.h: 378
 for _lib in _libs.values():
     if not _lib.has("Pppp_ManiaDifficultyCalculator_Calculate", "cdecl"):
         continue
@@ -1156,7 +1154,7 @@ for _lib in _libs.values():
     Pppp_ManiaDifficultyCalculator_Calculate.restype = PpppErrorCode
     break
 
-# include/pppp/capi.h: 383
+# include/pppp/capi.h: 382
 for _lib in _libs.values():
     if not _lib.has("Pppp_ManiaDifficultyCalculator_CalculateSummary", "cdecl"):
         continue
@@ -1165,7 +1163,7 @@ for _lib in _libs.values():
     Pppp_ManiaDifficultyCalculator_CalculateSummary.restype = PpppErrorCode
     break
 
-# include/pppp/capi.h: 385
+# include/pppp/capi.h: 384
 for _lib in _libs.values():
     if not _lib.has("Pppp_ManiaDifficultyCalculator_CalculateTimed", "cdecl"):
         continue
@@ -1174,7 +1172,7 @@ for _lib in _libs.values():
     Pppp_ManiaDifficultyCalculator_CalculateTimed.restype = PpppErrorCode
     break
 
-# include/pppp/capi.h: 387
+# include/pppp/capi.h: 386
 for _lib in _libs.values():
     if not _lib.has("Pppp_ManiaDifficultyCalculator_CalculateStrains", "cdecl"):
         continue
@@ -1183,7 +1181,7 @@ for _lib in _libs.values():
     Pppp_ManiaDifficultyCalculator_CalculateStrains.restype = PpppErrorCode
     break
 
-# include/pppp/capi.h: 390
+# include/pppp/capi.h: 389
 for _lib in _libs.values():
     if not _lib.has("Pppp_ManiaDifficultyCalculator_CalculateRateStarRatings", "cdecl"):
         continue
@@ -1192,7 +1190,7 @@ for _lib in _libs.values():
     Pppp_ManiaDifficultyCalculator_CalculateRateStarRatings.restype = PpppErrorCode
     break
 
-# include/pppp/capi.h: 393
+# include/pppp/capi.h: 392
 for _lib in _libs.values():
     if not _lib.has("Pppp_ManiaDifficultyCalculator_SetClockRate", "cdecl"):
         continue
@@ -1201,7 +1199,7 @@ for _lib in _libs.values():
     Pppp_ManiaDifficultyCalculator_SetClockRate.restype = PpppErrorCode
     break
 
-# include/pppp/capi.h: 395
+# include/pppp/capi.h: 394
 for _lib in _libs.values():
     if not _lib.has("Pppp_ManiaDifficultyCalculator_ClearClockRate", "cdecl"):
         continue
@@ -1210,7 +1208,7 @@ for _lib in _libs.values():
     Pppp_ManiaDifficultyCalculator_ClearClockRate.restype = PpppErrorCode
     break
 
-# include/pppp/capi.h: 396
+# include/pppp/capi.h: 395
 for _lib in _libs.values():
     if not _lib.has("Pppp_ManiaDifficultyCalculator_Destroy", "cdecl"):
         continue
@@ -1219,7 +1217,7 @@ for _lib in _libs.values():
     Pppp_ManiaDifficultyCalculator_Destroy.restype = None
     break
 
-# include/pppp/capi.h: 398
+# include/pppp/capi.h: 397
 for _lib in _libs.values():
     if not _lib.has("Pppp_OsuPerformanceCalculator_Create", "cdecl"):
         continue
@@ -1228,7 +1226,7 @@ for _lib in _libs.values():
     Pppp_OsuPerformanceCalculator_Create.restype = PpppErrorCode
     break
 
-# include/pppp/capi.h: 399
+# include/pppp/capi.h: 398
 for _lib in _libs.values():
     if not _lib.has("Pppp_OsuPerformanceCalculator_Calculate", "cdecl"):
         continue
@@ -1237,7 +1235,7 @@ for _lib in _libs.values():
     Pppp_OsuPerformanceCalculator_Calculate.restype = PpppErrorCode
     break
 
-# include/pppp/capi.h: 402
+# include/pppp/capi.h: 401
 for _lib in _libs.values():
     if not _lib.has("Pppp_OsuPerformanceCalculator_Destroy", "cdecl"):
         continue
@@ -1246,7 +1244,7 @@ for _lib in _libs.values():
     Pppp_OsuPerformanceCalculator_Destroy.restype = None
     break
 
-# include/pppp/capi.h: 404
+# include/pppp/capi.h: 403
 for _lib in _libs.values():
     if not _lib.has("Pppp_TaikoPerformanceCalculator_Create", "cdecl"):
         continue
@@ -1255,7 +1253,7 @@ for _lib in _libs.values():
     Pppp_TaikoPerformanceCalculator_Create.restype = PpppErrorCode
     break
 
-# include/pppp/capi.h: 405
+# include/pppp/capi.h: 404
 for _lib in _libs.values():
     if not _lib.has("Pppp_TaikoPerformanceCalculator_Calculate", "cdecl"):
         continue
@@ -1264,7 +1262,7 @@ for _lib in _libs.values():
     Pppp_TaikoPerformanceCalculator_Calculate.restype = PpppErrorCode
     break
 
-# include/pppp/capi.h: 408
+# include/pppp/capi.h: 407
 for _lib in _libs.values():
     if not _lib.has("Pppp_TaikoPerformanceCalculator_Destroy", "cdecl"):
         continue
@@ -1273,7 +1271,7 @@ for _lib in _libs.values():
     Pppp_TaikoPerformanceCalculator_Destroy.restype = None
     break
 
-# include/pppp/capi.h: 410
+# include/pppp/capi.h: 409
 for _lib in _libs.values():
     if not _lib.has("Pppp_CatchPerformanceCalculator_Create", "cdecl"):
         continue
@@ -1282,7 +1280,7 @@ for _lib in _libs.values():
     Pppp_CatchPerformanceCalculator_Create.restype = PpppErrorCode
     break
 
-# include/pppp/capi.h: 411
+# include/pppp/capi.h: 410
 for _lib in _libs.values():
     if not _lib.has("Pppp_CatchPerformanceCalculator_Calculate", "cdecl"):
         continue
@@ -1291,7 +1289,7 @@ for _lib in _libs.values():
     Pppp_CatchPerformanceCalculator_Calculate.restype = PpppErrorCode
     break
 
-# include/pppp/capi.h: 414
+# include/pppp/capi.h: 413
 for _lib in _libs.values():
     if not _lib.has("Pppp_CatchPerformanceCalculator_Destroy", "cdecl"):
         continue
@@ -1300,7 +1298,7 @@ for _lib in _libs.values():
     Pppp_CatchPerformanceCalculator_Destroy.restype = None
     break
 
-# include/pppp/capi.h: 416
+# include/pppp/capi.h: 415
 for _lib in _libs.values():
     if not _lib.has("Pppp_ManiaPerformanceCalculator_Create", "cdecl"):
         continue
@@ -1309,7 +1307,7 @@ for _lib in _libs.values():
     Pppp_ManiaPerformanceCalculator_Create.restype = PpppErrorCode
     break
 
-# include/pppp/capi.h: 417
+# include/pppp/capi.h: 416
 for _lib in _libs.values():
     if not _lib.has("Pppp_ManiaPerformanceCalculator_Calculate", "cdecl"):
         continue
@@ -1318,7 +1316,7 @@ for _lib in _libs.values():
     Pppp_ManiaPerformanceCalculator_Calculate.restype = PpppErrorCode
     break
 
-# include/pppp/capi.h: 420
+# include/pppp/capi.h: 419
 for _lib in _libs.values():
     if not _lib.has("Pppp_ManiaPerformanceCalculator_Destroy", "cdecl"):
         continue
@@ -1327,7 +1325,7 @@ for _lib in _libs.values():
     Pppp_ManiaPerformanceCalculator_Destroy.restype = None
     break
 
-# include/pppp/capi.h: 422
+# include/pppp/capi.h: 421
 for _lib in _libs.values():
     if not _lib.has("Pppp_TimedResult_GetCount", "cdecl"):
         continue
@@ -1336,7 +1334,7 @@ for _lib in _libs.values():
     Pppp_TimedResult_GetCount.restype = PpppErrorCode
     break
 
-# include/pppp/capi.h: 423
+# include/pppp/capi.h: 422
 for _lib in _libs.values():
     if not _lib.has("Pppp_TimedResult_GetOsu", "cdecl"):
         continue
@@ -1345,7 +1343,7 @@ for _lib in _libs.values():
     Pppp_TimedResult_GetOsu.restype = PpppErrorCode
     break
 
-# include/pppp/capi.h: 425
+# include/pppp/capi.h: 424
 for _lib in _libs.values():
     if not _lib.has("Pppp_TimedResult_GetTaiko", "cdecl"):
         continue
@@ -1354,7 +1352,7 @@ for _lib in _libs.values():
     Pppp_TimedResult_GetTaiko.restype = PpppErrorCode
     break
 
-# include/pppp/capi.h: 428
+# include/pppp/capi.h: 427
 for _lib in _libs.values():
     if not _lib.has("Pppp_TimedResult_GetCatch", "cdecl"):
         continue
@@ -1363,7 +1361,7 @@ for _lib in _libs.values():
     Pppp_TimedResult_GetCatch.restype = PpppErrorCode
     break
 
-# include/pppp/capi.h: 431
+# include/pppp/capi.h: 430
 for _lib in _libs.values():
     if not _lib.has("Pppp_TimedResult_GetMania", "cdecl"):
         continue
@@ -1372,7 +1370,7 @@ for _lib in _libs.values():
     Pppp_TimedResult_GetMania.restype = PpppErrorCode
     break
 
-# include/pppp/capi.h: 434
+# include/pppp/capi.h: 433
 for _lib in _libs.values():
     if not _lib.has("Pppp_TimedResult_Destroy", "cdecl"):
         continue
@@ -1381,7 +1379,7 @@ for _lib in _libs.values():
     Pppp_TimedResult_Destroy.restype = None
     break
 
-# include/pppp/capi.h: 436
+# include/pppp/capi.h: 435
 for _lib in _libs.values():
     if not _lib.has("Pppp_Strains_GetRuleset", "cdecl"):
         continue
@@ -1390,7 +1388,7 @@ for _lib in _libs.values():
     Pppp_Strains_GetRuleset.restype = PpppErrorCode
     break
 
-# include/pppp/capi.h: 437
+# include/pppp/capi.h: 436
 for _lib in _libs.values():
     if not _lib.has("Pppp_Strains_GetStartTime", "cdecl"):
         continue
@@ -1399,7 +1397,7 @@ for _lib in _libs.values():
     Pppp_Strains_GetStartTime.restype = PpppErrorCode
     break
 
-# include/pppp/capi.h: 438
+# include/pppp/capi.h: 437
 for _lib in _libs.values():
     if not _lib.has("Pppp_Strains_GetSectionLength", "cdecl"):
         continue
@@ -1408,7 +1406,7 @@ for _lib in _libs.values():
     Pppp_Strains_GetSectionLength.restype = PpppErrorCode
     break
 
-# include/pppp/capi.h: 440
+# include/pppp/capi.h: 439
 for _lib in _libs.values():
     if not _lib.has("Pppp_Strains_GetOsuAim", "cdecl"):
         continue
@@ -1417,7 +1415,7 @@ for _lib in _libs.values():
     Pppp_Strains_GetOsuAim.restype = PpppErrorCode
     break
 
-# include/pppp/capi.h: 441
+# include/pppp/capi.h: 440
 for _lib in _libs.values():
     if not _lib.has("Pppp_Strains_GetOsuAimNoSliders", "cdecl"):
         continue
@@ -1426,7 +1424,7 @@ for _lib in _libs.values():
     Pppp_Strains_GetOsuAimNoSliders.restype = PpppErrorCode
     break
 
-# include/pppp/capi.h: 443
+# include/pppp/capi.h: 442
 for _lib in _libs.values():
     if not _lib.has("Pppp_Strains_GetOsuSpeed", "cdecl"):
         continue
@@ -1435,7 +1433,7 @@ for _lib in _libs.values():
     Pppp_Strains_GetOsuSpeed.restype = PpppErrorCode
     break
 
-# include/pppp/capi.h: 444
+# include/pppp/capi.h: 443
 for _lib in _libs.values():
     if not _lib.has("Pppp_Strains_GetOsuReading", "cdecl"):
         continue
@@ -1444,7 +1442,7 @@ for _lib in _libs.values():
     Pppp_Strains_GetOsuReading.restype = PpppErrorCode
     break
 
-# include/pppp/capi.h: 445
+# include/pppp/capi.h: 444
 for _lib in _libs.values():
     if not _lib.has("Pppp_Strains_GetOsuFlashlight", "cdecl"):
         continue
@@ -1453,7 +1451,7 @@ for _lib in _libs.values():
     Pppp_Strains_GetOsuFlashlight.restype = PpppErrorCode
     break
 
-# include/pppp/capi.h: 447
+# include/pppp/capi.h: 446
 for _lib in _libs.values():
     if not _lib.has("Pppp_Strains_GetTaikoColour", "cdecl"):
         continue
@@ -1462,7 +1460,7 @@ for _lib in _libs.values():
     Pppp_Strains_GetTaikoColour.restype = PpppErrorCode
     break
 
-# include/pppp/capi.h: 448
+# include/pppp/capi.h: 447
 for _lib in _libs.values():
     if not _lib.has("Pppp_Strains_GetTaikoReading", "cdecl"):
         continue
@@ -1471,7 +1469,7 @@ for _lib in _libs.values():
     Pppp_Strains_GetTaikoReading.restype = PpppErrorCode
     break
 
-# include/pppp/capi.h: 449
+# include/pppp/capi.h: 448
 for _lib in _libs.values():
     if not _lib.has("Pppp_Strains_GetTaikoRhythm", "cdecl"):
         continue
@@ -1480,7 +1478,7 @@ for _lib in _libs.values():
     Pppp_Strains_GetTaikoRhythm.restype = PpppErrorCode
     break
 
-# include/pppp/capi.h: 450
+# include/pppp/capi.h: 449
 for _lib in _libs.values():
     if not _lib.has("Pppp_Strains_GetTaikoStamina", "cdecl"):
         continue
@@ -1489,7 +1487,7 @@ for _lib in _libs.values():
     Pppp_Strains_GetTaikoStamina.restype = PpppErrorCode
     break
 
-# include/pppp/capi.h: 451
+# include/pppp/capi.h: 450
 for _lib in _libs.values():
     if not _lib.has("Pppp_Strains_GetTaikoSingleColourStamina", "cdecl"):
         continue
@@ -1498,7 +1496,7 @@ for _lib in _libs.values():
     Pppp_Strains_GetTaikoSingleColourStamina.restype = PpppErrorCode
     break
 
-# include/pppp/capi.h: 454
+# include/pppp/capi.h: 453
 for _lib in _libs.values():
     if not _lib.has("Pppp_Strains_GetCatchMovement", "cdecl"):
         continue
@@ -1507,7 +1505,7 @@ for _lib in _libs.values():
     Pppp_Strains_GetCatchMovement.restype = PpppErrorCode
     break
 
-# include/pppp/capi.h: 455
+# include/pppp/capi.h: 454
 for _lib in _libs.values():
     if not _lib.has("Pppp_Strains_GetManiaStrain", "cdecl"):
         continue
@@ -1516,7 +1514,7 @@ for _lib in _libs.values():
     Pppp_Strains_GetManiaStrain.restype = PpppErrorCode
     break
 
-# include/pppp/capi.h: 457
+# include/pppp/capi.h: 456
 for _lib in _libs.values():
     if not _lib.has("Pppp_Strains_Destroy", "cdecl"):
         continue
@@ -1525,83 +1523,83 @@ for _lib in _libs.values():
     Pppp_Strains_Destroy.restype = None
     break
 
-PpppBeatmap = struct_PpppBeatmap# include/pppp/capi.h: 58
+PpppBeatmap = struct_PpppBeatmap# include/pppp/capi.h: 57
 
-PpppRuleset = struct_PpppRuleset# include/pppp/capi.h: 59
+PpppRuleset = struct_PpppRuleset# include/pppp/capi.h: 58
 
-PpppMods = struct_PpppMods# include/pppp/capi.h: 60
+PpppMods = struct_PpppMods# include/pppp/capi.h: 59
 
-PpppOsuDifficultyCalculator = struct_PpppOsuDifficultyCalculator# include/pppp/capi.h: 61
+PpppOsuDifficultyCalculator = struct_PpppOsuDifficultyCalculator# include/pppp/capi.h: 60
 
-PpppTaikoDifficultyCalculator = struct_PpppTaikoDifficultyCalculator# include/pppp/capi.h: 62
+PpppTaikoDifficultyCalculator = struct_PpppTaikoDifficultyCalculator# include/pppp/capi.h: 61
 
-PpppCatchDifficultyCalculator = struct_PpppCatchDifficultyCalculator# include/pppp/capi.h: 63
+PpppCatchDifficultyCalculator = struct_PpppCatchDifficultyCalculator# include/pppp/capi.h: 62
 
-PpppManiaDifficultyCalculator = struct_PpppManiaDifficultyCalculator# include/pppp/capi.h: 64
+PpppManiaDifficultyCalculator = struct_PpppManiaDifficultyCalculator# include/pppp/capi.h: 63
 
-PpppTimedResult = struct_PpppTimedResult# include/pppp/capi.h: 65
+PpppTimedResult = struct_PpppTimedResult# include/pppp/capi.h: 64
 
-PpppStrains = struct_PpppStrains# include/pppp/capi.h: 66
+PpppStrains = struct_PpppStrains# include/pppp/capi.h: 65
 
-PpppOsuPerformanceCalculator = struct_PpppOsuPerformanceCalculator# include/pppp/capi.h: 67
+PpppOsuPerformanceCalculator = struct_PpppOsuPerformanceCalculator# include/pppp/capi.h: 66
 
-PpppTaikoPerformanceCalculator = struct_PpppTaikoPerformanceCalculator# include/pppp/capi.h: 68
+PpppTaikoPerformanceCalculator = struct_PpppTaikoPerformanceCalculator# include/pppp/capi.h: 67
 
-PpppCatchPerformanceCalculator = struct_PpppCatchPerformanceCalculator# include/pppp/capi.h: 69
+PpppCatchPerformanceCalculator = struct_PpppCatchPerformanceCalculator# include/pppp/capi.h: 68
 
-PpppManiaPerformanceCalculator = struct_PpppManiaPerformanceCalculator# include/pppp/capi.h: 70
+PpppManiaPerformanceCalculator = struct_PpppManiaPerformanceCalculator# include/pppp/capi.h: 69
 
-PpppNativeBeatmap = struct_PpppNativeBeatmap# include/pppp/capi.h: 84
+PpppNativeBeatmap = struct_PpppNativeBeatmap# include/pppp/capi.h: 83
 
-PpppNativeRuleset = struct_PpppNativeRuleset# include/pppp/capi.h: 89
+PpppNativeRuleset = struct_PpppNativeRuleset# include/pppp/capi.h: 88
 
-PpppNativeMods = struct_PpppNativeMods# include/pppp/capi.h: 93
+PpppNativeMods = struct_PpppNativeMods# include/pppp/capi.h: 92
 
-PpppOptionalInt64 = struct_PpppOptionalInt64# include/pppp/capi.h: 100
+PpppOptionalInt64 = struct_PpppOptionalInt64# include/pppp/capi.h: 99
 
-PpppOptionalDouble = struct_PpppOptionalDouble# include/pppp/capi.h: 105
+PpppOptionalDouble = struct_PpppOptionalDouble# include/pppp/capi.h: 104
 
-PpppNativeScoreInfo = struct_PpppNativeScoreInfo# include/pppp/capi.h: 125
+PpppNativeScoreInfo = struct_PpppNativeScoreInfo# include/pppp/capi.h: 124
 
-PpppOsuDifficultyAttributes = struct_PpppOsuDifficultyAttributes# include/pppp/capi.h: 149
+PpppOsuDifficultyAttributes = struct_PpppOsuDifficultyAttributes# include/pppp/capi.h: 148
 
-PpppTaikoDifficultyAttributes = struct_PpppTaikoDifficultyAttributes# include/pppp/capi.h: 162
+PpppTaikoDifficultyAttributes = struct_PpppTaikoDifficultyAttributes# include/pppp/capi.h: 161
 
-PpppCatchDifficultyAttributes = struct_PpppCatchDifficultyAttributes# include/pppp/capi.h: 167
+PpppCatchDifficultyAttributes = struct_PpppCatchDifficultyAttributes# include/pppp/capi.h: 166
 
-PpppManiaDifficultyAttributes = struct_PpppManiaDifficultyAttributes# include/pppp/capi.h: 172
+PpppManiaDifficultyAttributes = struct_PpppManiaDifficultyAttributes# include/pppp/capi.h: 171
 
-PpppOsuPerformanceAttributes = struct_PpppOsuPerformanceAttributes# include/pppp/capi.h: 187
+PpppOsuPerformanceAttributes = struct_PpppOsuPerformanceAttributes# include/pppp/capi.h: 186
 
-PpppTaikoPerformanceAttributes = struct_PpppTaikoPerformanceAttributes# include/pppp/capi.h: 194
+PpppTaikoPerformanceAttributes = struct_PpppTaikoPerformanceAttributes# include/pppp/capi.h: 193
 
-PpppCatchPerformanceAttributes = struct_PpppCatchPerformanceAttributes# include/pppp/capi.h: 198
+PpppCatchPerformanceAttributes = struct_PpppCatchPerformanceAttributes# include/pppp/capi.h: 197
 
-PpppManiaPerformanceAttributes = struct_PpppManiaPerformanceAttributes# include/pppp/capi.h: 203
+PpppManiaPerformanceAttributes = struct_PpppManiaPerformanceAttributes# include/pppp/capi.h: 202
 
-PpppTimedOsuDifficultyAttributes = struct_PpppTimedOsuDifficultyAttributes# include/pppp/capi.h: 208
+PpppTimedOsuDifficultyAttributes = struct_PpppTimedOsuDifficultyAttributes# include/pppp/capi.h: 207
 
-PpppTimedTaikoDifficultyAttributes = struct_PpppTimedTaikoDifficultyAttributes# include/pppp/capi.h: 213
+PpppTimedTaikoDifficultyAttributes = struct_PpppTimedTaikoDifficultyAttributes# include/pppp/capi.h: 212
 
-PpppTimedCatchDifficultyAttributes = struct_PpppTimedCatchDifficultyAttributes# include/pppp/capi.h: 218
+PpppTimedCatchDifficultyAttributes = struct_PpppTimedCatchDifficultyAttributes# include/pppp/capi.h: 217
 
-PpppTimedManiaDifficultyAttributes = struct_PpppTimedManiaDifficultyAttributes# include/pppp/capi.h: 223
+PpppTimedManiaDifficultyAttributes = struct_PpppTimedManiaDifficultyAttributes# include/pppp/capi.h: 222
 
-PpppNativeOsuDifficultyCalculator = struct_PpppNativeOsuDifficultyCalculator# include/pppp/capi.h: 227
+PpppNativeOsuDifficultyCalculator = struct_PpppNativeOsuDifficultyCalculator# include/pppp/capi.h: 226
 
-PpppNativeTaikoDifficultyCalculator = struct_PpppNativeTaikoDifficultyCalculator# include/pppp/capi.h: 231
+PpppNativeTaikoDifficultyCalculator = struct_PpppNativeTaikoDifficultyCalculator# include/pppp/capi.h: 230
 
-PpppNativeCatchDifficultyCalculator = struct_PpppNativeCatchDifficultyCalculator# include/pppp/capi.h: 235
+PpppNativeCatchDifficultyCalculator = struct_PpppNativeCatchDifficultyCalculator# include/pppp/capi.h: 234
 
-PpppNativeManiaDifficultyCalculator = struct_PpppNativeManiaDifficultyCalculator# include/pppp/capi.h: 239
+PpppNativeManiaDifficultyCalculator = struct_PpppNativeManiaDifficultyCalculator# include/pppp/capi.h: 238
 
-PpppNativeOsuPerformanceCalculator = struct_PpppNativeOsuPerformanceCalculator# include/pppp/capi.h: 243
+PpppNativeOsuPerformanceCalculator = struct_PpppNativeOsuPerformanceCalculator# include/pppp/capi.h: 242
 
-PpppNativeTaikoPerformanceCalculator = struct_PpppNativeTaikoPerformanceCalculator# include/pppp/capi.h: 247
+PpppNativeTaikoPerformanceCalculator = struct_PpppNativeTaikoPerformanceCalculator# include/pppp/capi.h: 246
 
-PpppNativeCatchPerformanceCalculator = struct_PpppNativeCatchPerformanceCalculator# include/pppp/capi.h: 251
+PpppNativeCatchPerformanceCalculator = struct_PpppNativeCatchPerformanceCalculator# include/pppp/capi.h: 250
 
-PpppNativeManiaPerformanceCalculator = struct_PpppNativeManiaPerformanceCalculator# include/pppp/capi.h: 255
+PpppNativeManiaPerformanceCalculator = struct_PpppNativeManiaPerformanceCalculator# include/pppp/capi.h: 254
 
 # No inserted files
 

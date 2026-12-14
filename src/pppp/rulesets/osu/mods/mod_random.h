@@ -85,7 +85,6 @@ namespace pppp { namespace osu { namespace internal {
     };
     inline Status apply_random(OsuBeatmap& pb, const pppp::Mod& mod) {
         if (pb.objects.empty()) return StatusCode::OK;
-        if (!pb.sliders.empty() && !can_recompute_sliders(pb)) return StatusCode::NO_SLIDER_PATH_BACKEND;
 
         int seed = pppp::mod_random(mod).seed.value();
         RandomState st(seed, pppp::mod_random(mod).angle_sharpness);

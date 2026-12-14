@@ -2,16 +2,7 @@
 
 namespace pppp {
     struct StatusCode {
-        enum Value {
-            OK = 0,
-            INVALID_ARGUMENT,
-            ALLOCATION,
-            PARSE,
-            NO_SLIDER_PATH_BACKEND,
-            SLIDER_PATH,
-            INTERNAL,
-            UNLOADABLE
-        };
+        enum Value { OK = 0, INVALID_ARGUMENT, ALLOCATION, PARSE, SLIDER_PATH, INTERNAL, UNLOADABLE };
     };
 
     class Status {
@@ -32,7 +23,6 @@ namespace pppp {
                 case StatusCode::INVALID_ARGUMENT: return "invalid argument";
                 case StatusCode::ALLOCATION: return "out of memory";
                 case StatusCode::PARSE: return "cannot parse the beatmap";
-                case StatusCode::NO_SLIDER_PATH_BACKEND: return "no slider path backend";
                 case StatusCode::SLIDER_PATH: return "a slider path could not be computed";
                 case StatusCode::INTERNAL: return "internal error";
                 case StatusCode::UNLOADABLE: return "the target client cannot load the beatmap";

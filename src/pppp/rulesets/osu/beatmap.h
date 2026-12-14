@@ -103,8 +103,6 @@ namespace pppp { namespace osu { namespace internal {
         return combo;
     }
 
-    inline bool can_recompute_sliders(const OsuBeatmap& pb) { return true; }
-
     // Rebuilds the path from the slider's own `control_points` (head at index 0) and
     // `segments` through the selected engine, then refreshes the event positions,
     // as the reference `slider_recompute` does.
@@ -253,8 +251,6 @@ namespace pppp { namespace osu { namespace internal {
         if (axes == pppp::MOD_REFLECTION_NONE) return Status(StatusCode::OK);
         bool h = (axes & pppp::MOD_REFLECTION_HORIZONTAL) != 0;
         bool v = (axes & pppp::MOD_REFLECTION_VERTICAL) != 0;
-        if (!pb.sliders.empty() && !can_recompute_sliders(pb))
-            return Status(StatusCode::NO_SLIDER_PATH_BACKEND);
         for (size_t i = 0; i < pb.objects.size(); i++) {
             OsuHitObject& o = pb.objects[i];
             if (h) o.position.x = PLAYFIELD_WIDTH - o.position.x;

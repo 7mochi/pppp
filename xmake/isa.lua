@@ -87,7 +87,7 @@ function add_isa_engines()
         files[engine.file] = true
         if level_enabled(engine.level) then
             add_defines("PPPP_" .. engine.component .. "_" .. string.upper(engine.level))
-            add_files(path.join(os.projectdir(), engine.file), {force = {cxflags = level_flags(engine.level)}})
+            add_files(path.join(os.projectdir(), engine.file), {cxflags = level_flags(engine.level)})
         end
     end
 end

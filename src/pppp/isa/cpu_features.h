@@ -72,7 +72,29 @@ namespace pppp { namespace isa {
         return supports_avx(f) && (f.leaf7 & (1u << 5)) != 0;
     }
     inline bool supports_avx512f(const CpuFeatures& f) {
-        return supports_avx(f) && (f.leaf7 & (1u << 16)) != 0 && (f.xcr0 & 0xe6) == 0xe6;
+        if (!supports_avx(f) || (f.leaf7 & (1u << 16)) == 0) return false;
+
+        bool os_support = (f.xcr0 & 0xe6) == 0xe6;
+#if defined(__APPLE__) && defined(__x86_64__)
+        // On darwin, machines with AVX512 support, by default, threads are created with
+        // AVX512 masked off in XCR0 and an AVX-sized savearea is used.
+        // However, AVX512 capabilities are advertised in the commpage and via sysctl.
+        // for more information, check:
+        //  - https://github.com/apple/darwin-xnu/blob/0a798f6738bc1db01281fc08ae024145e84df927/osfmk/i386/fpu.c#L175-L201
+        //  - https://github.com/golang/go/issues/43089
+        //  - https://github.com/numpy/numpy/issues/19319
+        if (!os_support) {
+            const pppp_uint64 commpage = static_cast<pppp_uint64>(0x00007fffffe00000ULL);
+            const unsigned short version =
+                *reinterpret_cast<const unsigned short*>(commpage + static_cast<pppp_uint64>(0x01E));
+            if (version > 12) {
+                const pppp_uint64 capabilities =
+                    *reinterpret_cast<const pppp_uint64*>(commpage + static_cast<pppp_uint64>(0x010));
+                os_support = (capabilities & static_cast<pppp_uint64>(0x0000004000000000ULL)) != 0;
+            }
+        }
+#endif
+        return os_support;
     }
 
     // The AVX2 engine requires all of x86-64-v3, not just AVX2.

@@ -43,6 +43,10 @@ jobs:
             nix develop -c just test debug ${{ matrix.isa }}
           fi
 
+      - name: Test Go
+        if: matrix.isa == 'auto'
+        run: nix develop -c just test-go
+
       - name: Test Python
         if: matrix.isa == 'auto'
         run: |

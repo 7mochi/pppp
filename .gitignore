@@ -59,3 +59,6 @@ csharp/native/
 *.nupkg
 artifacts/
 dist/
+
+# Go
+go/native/

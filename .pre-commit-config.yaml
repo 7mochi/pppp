@@ -59,3 +59,11 @@ repos:
         entry: .pre-commit/run.sh nixfmt
         language: system
         types: [nix]
+      - id: gofmt
+        name: gofmt
+        entry: .pre-commit/run.sh gofmt -l -w
+        language: system
+        files: |
+          (?x)^(
+            (pppp/)?go/.*\.go$
+          )

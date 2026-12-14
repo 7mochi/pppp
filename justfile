@@ -127,6 +127,10 @@ build-csharp:
 test-csharp mode="debug": (build mode)
     dotnet test csharp/tests/Pppp.Tests.csproj -p:PpppBuildMode={{mode}}
 
+# Test the Go bindings
+test-go:
+    go -C go test ./...
+
 # Package the C# bindings
 pack-csharp mode="release": (build mode)
     dotnet pack csharp/Pppp.csproj -c Release -p:PpppBuildMode={{mode}}
@@ -168,6 +172,10 @@ format:
 format-python:
     ruff format python tools benchmarks
 
+# Format the Go sources
+format-go:
+    gofmt -l -w go
+
 # Check the C++ formatting
 check-format:
     find include src tests benchmarks/cpp -type f \( -name '*.h' -o -name '*.cpp' \) -print0 | xargs -0 clang-format --dry-run --Werror
@@ -176,6 +184,10 @@ check-format:
 # Check the Python formatting
 check-python-format:
     ruff format --check python tools benchmarks
+
+# Check the Go formatting
+check-go-format:
+    test -z "$(gofmt -l go)"
 
 # Compile every public header on its own
 check-headers:
@@ -190,7 +202,7 @@ check-python:
     uv run --no-sync python -m mypy
 
 # Run all checks
-check: check-format check-python-format check-headers check-tidy check-python
+check: check-format check-python-format check-headers check-tidy check-python check-go-format
 
 # Rebuild mods.json from the C# reference
 fetch-mods:

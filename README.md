@@ -3,7 +3,7 @@
 Calculate osu! difficulty and performance for all four gamemodes in standard C++98.
 
 - All four gamemodes and all supported mods, matched against osu!lazer `2026.730.0`.
-- Includes a C API, C# bindings and Python bindings.
+- Includes a C API, C#, Go and Python bindings.
 
 ## Build and test
 
@@ -15,6 +15,7 @@ just test  [mode]       # build and run the C++98 and C API test suites
 just venv               # create the Python tooling environment
 just test-python        # test the Python bindings
 just test-csharp        # test the C# bindings
+just test-go            # test the Go bindings
 just bump <core|python|csharp> [patch|minor|major]
 just clean
 ```

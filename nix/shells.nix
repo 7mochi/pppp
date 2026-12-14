@@ -19,6 +19,7 @@
               cargo
               uv
               rustc
+              go
               nixfmt-rfc-style
               pre-commit
               bump-my-version

@@ -19,18 +19,35 @@ Each mode has 20 cases: 2 originals, 3 current ranked maps and 15 older ranked/l
 
 The charts average every case in a mode. `cases.json` keeps each map separately.
 
+## Notes
+
+- `rosu-pp` gives different values from osu for some cases.
+- `rosu-pp` returns 0 pp for 18 mania cases in the performance benchmark.
+- Catch does more work in pp++, which is why pp++ is slower than `rosu-pp`.
+
+## Charts
+
+`plot_benchmarks.py` reads `results/normalized` and writes PNGs to `output/`.
+
+- `parse.png`, `difficulty.png`, `performance.png`, `summary.png`: osu, taiko, catch and mania are separate. Each chart averages all cases for the mode. Bars show the time compared with osu.
+- `star_ratings.png`: compares pp++ with rosu-pp and osu. pp++ calculates all ratings in one call. rosu-pp and osu calculate each mod combination separately.
+
+Figures show CPU, RAM, OS and kernel for every host. Labels use the host label or CPU name. NEON needs an arm64 or macOS machine.
+
 ## Run
 
 ```sh
 nix develop
 just venv
-uv run --no-sync python benchmarks/run_benchmarks.py
-uv run --no-sync python benchmarks/charts/plot_benchmarks.py
+uv run --no-sync python -m benchmarks.run_benchmarks
+uv run --no-sync python -m benchmarks.plot_benchmarks
 ```
 
 Use `--skip-cpp`, `--skip-rust`, `--skip-csharp` or `--isas` to run less.
 
 Each run writes to `benchmarks/results/normalized`. Filenames include the hostname, so results from several machines can share the directory. Copy them there and rerun the chart script.
+
+Set `PPPP_BENCH_HOST` to name a machine on the chart. If it is unset, the chart uses the CPU name.
 
 ## Build
 

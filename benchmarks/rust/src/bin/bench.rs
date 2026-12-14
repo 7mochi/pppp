@@ -1,5 +1,5 @@
-use divan::{black_box, Bencher};
-use pppp_bench::{load_cases, load_map, mods_bits, performance, read_map, Case, Cases};
+use divan::{Bencher, black_box};
+use pppp_bench::{Case, Cases, load_cases, load_map, mods_bits, performance, read_map};
 use rosu_pp::{Beatmap, Difficulty};
 use std::sync::OnceLock;
 

@@ -5,7 +5,7 @@ use std::fs;
 use std::path::PathBuf;
 
 #[derive(Serialize)]
-struct Document {
+struct ValuesResult {
     schema_version: u32,
     library: &'static str,
     language: &'static str,
@@ -43,7 +43,7 @@ fn main() {
         })
         .collect();
 
-    let document = Document {
+    let values = ValuesResult {
         schema_version: 1,
         library: "rosu-pp",
         language: "rust",
@@ -51,7 +51,7 @@ fn main() {
         cases,
     };
 
-    fs::write(&output, serde_json::to_vec_pretty(&document).unwrap()).unwrap_or_else(|error| {
+    fs::write(&output, serde_json::to_vec_pretty(&values).unwrap()).unwrap_or_else(|error| {
         eprintln!("{}: {error}", output.display());
         std::process::exit(1);
     });

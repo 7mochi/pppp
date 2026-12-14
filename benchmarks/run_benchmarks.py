@@ -3,326 +3,184 @@ from __future__ import annotations
 
 import argparse
 import json
-import os
 import platform
 import re
 import shutil
-import socket
-import subprocess
-import sys
-from importlib import import_module
-from pathlib import Path
-from typing import Any, cast
+from collections.abc import Sequence
+from typing import Any
 
-ROOT_DIR = Path(__file__).resolve().parents[1]
-BENCH_DIR = ROOT_DIR / "benchmarks"
-RESULTS_DIR = BENCH_DIR / "results"
+from benchmarks.models import BenchmarkRow
+from benchmarks.runner_utils import (
+    BENCH_DIR,
+    NORMALIZED_DIR,
+    RAW_DIR,
+    ROOT_DIR,
+    duration_to_ns,
+    host_info,
+    run,
+    run_and_capture,
+    write_benchmark_result,
+)
 
-BASE_OPERATIONS: tuple[str, ...] = ("parse", "difficulty", "performance", "summary")
+_BENCHMARK_WARMUP_SECONDS = 0.005
+_BENCHMARK_MEASUREMENT_SECONDS = 0.02
 
-BENCHMARK_WARMUP_SECONDS = 0.005
-BENCHMARK_MEASUREMENT_SECONDS = 0.02
-
-RUST_SAMPLE_COUNT = 3
-
-CSHARP_WARMUP_COUNT = 1
-CSHARP_ITERATION_COUNT = 1
-CSHARP_ITERATION_TIME_MS = int(BENCHMARK_MEASUREMENT_SECONDS * 1000)
-
-raw_dir = RESULTS_DIR / "raw"
-normalized_dir = RESULTS_DIR / "normalized"
+_TIME_PATTERN = re.compile(r"([\d.]+)\s*(ns|µs|us|ms|s)")
+_BENCH_LINE_PATTERN = re.compile(r"^\s*[├└╰]─\s*(\S+)\s+(.*)")
+_COLUMN_SPLIT_PATTERN = re.compile(r"\s*│\s*")
 
 
-def run(
-    command: list[str], cwd: Path = ROOT_DIR, env: dict[str, str] | None = None
-) -> str:
-    merged = os.environ.copy()
-    if env:
-        merged.update(env)
-    print("$", " ".join(command), flush=True)
-    completed = subprocess.run(
-        command, check=False, cwd=cwd, env=merged, text=True, capture_output=True
-    )
-    if completed.returncode != 0:
-        _ = sys.stderr.write(completed.stdout)
-        _ = sys.stderr.write(completed.stderr)
-        raise SystemExit(
-            f"command failed ({completed.returncode}): {' '.join(command)}"
-        )
-
-    return completed.stdout
-
-
-def os_name() -> str:
-    try:
-        release = platform.freedesktop_os_release()
-        if release.get("PRETTY_NAME"):
-            return release["PRETTY_NAME"]
-        if release.get("NAME"):
-            return (release["NAME"] + " " + release.get("VERSION", "")).strip()
-    except (OSError, AttributeError):
-        pass
-
-    if platform.system() == "Darwin":
-        return "macOS " + platform.mac_ver()[0]
-
-    return platform.platform()
-
-
-def host_info() -> dict[str, Any]:
-    cpu = platform.processor() or platform.machine()
-    try:
-        cpuinfo = cast(Any, import_module("cpuinfo"))
-        cpu = cpuinfo.get_cpu_info().get("brand_raw", cpu)
-    except ImportError:
-        pass
-
-    physical = os.cpu_count()
-    logical = os.cpu_count()
-    memory = 0
-    try:
-        psutil = cast(Any, import_module("psutil"))
-        physical = psutil.cpu_count(logical=False)
-        logical = psutil.cpu_count(logical=True)
-        memory = psutil.virtual_memory().total
-    except ImportError:
-        pass
-
-    return {
-        "cpu": cpu,
-        "architecture": platform.machine(),
-        "logical_cores": logical,
-        "physical_cores": physical,
-        "os": os_name(),
-        "hostname": socket.gethostname() or "unknown",
-        "kernel": platform.release(),
-        "memory_bytes": memory,
-    }
-
-
-def host_slug(host: dict[str, Any]) -> str:
-    return re.sub(r"[^A-Za-z0-9_.-]+", "-", str(host.get("hostname", "host")))
-
-
-def load_cases() -> dict[str, Any]:
-    return json.loads((BENCH_DIR / "cases.json").read_text())
-
-
-def read_values(path: Path) -> dict[str, Any]:
-    document = json.loads(path.read_text())
-    return {
-        row["id"]: {key: row[key] for key in ("stars", "max_combo", "pp")}
-        for row in document["cases"]
-    }
-
-
-def operation_for(case: dict[str, Any]) -> list[str]:
-    return list(BASE_OPERATIONS) + list(case.get("operations", []))
-
-
-def duration_to_ns(value: float, unit: str) -> float:
-    factors = {
-        "ns": 1.0,
-        "us": 1_000.0,
-        "µs": 1_000.0,
-        "ms": 1_000_000.0,
-        "s": 1_000_000_000.0,
-    }
-    return value * factors[unit]
-
-
-def write_document(
-    path: Path,
-    library: str,
-    language: str,
-    version: str,
-    variant: str,
-    isa: str,
-    parser_backend: str,
-    math_backend: str,
-    values: dict[str, Any],
-    results: list[dict[str, Any]],
-    host: dict[str, Any],
-    config: dict[str, Any],
-) -> None:
-    document = {
-        "schema_version": 1,
-        "library": library,
-        "language": language,
-        "version": version,
-        "variant": variant,
-        "isa": isa,
-        "parser_backend": parser_backend,
-        "math_backend": math_backend,
-        "host": host,
-        "config": config,
-        "values": values,
-        "results": sorted(results, key=lambda row: (row["case"], row["operation"])),
-    }
-    _ = path.parent.mkdir(parents=True, exist_ok=True)
-    _ = path.write_text(json.dumps(document, indent=2) + "\n")
-
-
-def cpp_isas() -> list[str]:
+def _cpp_isas() -> tuple[str, ...]:
     machine = platform.machine().lower()
     if machine in {"x86_64", "amd64"}:
-        return ["scalar", "sse2", "ssse3", "avx", "avx2", "avx512"]
+        return ("scalar", "sse2", "ssse3", "avx", "avx2", "avx512")
     if machine in {"aarch64", "arm64"}:
-        return ["scalar", "neon"]
-    return ["scalar"]
+        return ("scalar", "neon")
+
+    return ("scalar",)
 
 
-def parse_google_benchmark(path: Path) -> list[dict[str, Any]]:
-    document = json.loads(path.read_text())
-    rows: list[dict[str, Any]] = []
+def _parse_cpp_benchmark(text: str) -> list[BenchmarkRow]:
+    document = json.loads(text)
+    rows: list[BenchmarkRow] = []
     for benchmark in document["benchmarks"]:
+        if benchmark.get("skipped", False) or benchmark.get("error_occurred", False):
+            continue
+        if not all(key in benchmark for key in ("real_time", "time_unit")):
+            continue
+
         name = benchmark["name"].split("/min_time:", 1)[0]
         parts = name.split("/")
         if len(parts) < 2:
             continue
-        operation = parts[0]
-        case = "/".join(parts[1:])
+
         rows.append(
             {
-                "case": case,
-                "operation": operation,
+                "case": "/".join(parts[1:]),
+                "operation": parts[0],
                 "ns": duration_to_ns(
                     float(benchmark["real_time"]), benchmark["time_unit"]
                 ),
                 "iterations": int(benchmark.get("iterations", 0)),
             }
         )
+
     return rows
 
 
-def cpp(isas: list[str]) -> None:
-    _ = run(["xmake", "f", "-y", "-m", "release"])
-    _ = run(["xmake", "-y", "pppp", "pppp_c"])
+def _parse_rust_benchmark(text: str) -> list[BenchmarkRow]:
+    rows: list[BenchmarkRow] = []
+    for line in text.splitlines():
+        match = _BENCH_LINE_PATTERN.match(line)
+        if not match:
+            continue
 
-    lib_dir = next((ROOT_DIR / "build").rglob("release/libpppp_c.*")).parent
-    bench_dir = BENCH_DIR / "cpp"
-    base_env = {"PPPP_LIB_DIR": str(lib_dir), "PPPP_BENCH_ROOT": str(ROOT_DIR)}
-    _ = run(["xmake", "-P", str(bench_dir), "-y"], env=base_env)
+        columns = _COLUMN_SPLIT_PATTERN.split(match.group(2))
+        if len(columns) < 6:
+            continue
+
+        median = _parse_time(columns[2])
+        iterations = int(columns[5])
+        if median is None:
+            continue
+
+        operation, case_id = match.group(1).split("/", 1)
+        rows.append(
+            {
+                "case": case_id,
+                "operation": operation,
+                "ns": median,
+                "iterations": iterations,
+            }
+        )
+
+    return rows
+
+
+def _parse_csharp_benchmark(text: str) -> list[BenchmarkRow]:
+    document = json.loads(text)
+    rows: list[BenchmarkRow] = []
+    for benchmark in document["Benchmarks"]:
+        parameters = benchmark["Parameters"]
+        statistics = benchmark["Statistics"]
+        case_id = parameters.split("=", 1)[1]
+        rows.append(
+            {
+                "case": case_id,
+                "operation": benchmark["MethodTitle"].lower(),
+                "ns": float(statistics["Mean"]),
+                "iterations": int(statistics["N"]),
+            }
+        )
+
+    return rows
+
+
+def _cpp(isas: Sequence[str]) -> None:
+    run(["just", "build-cpp-benchmark", "release"])
+
     bench = next((ROOT_DIR / "build").rglob("release/pppp_bench"))
+    base_env = {"PPPP_BENCH_ROOT": str(ROOT_DIR)}
     host = host_info()
-    host_name = host_slug(host)
+    hostname = host["hostname"]
 
     for isa in isas:
         env = {**base_env, "PPPP_ISA": isa}
-        values_path = raw_dir / f"pppp-{isa}-{host_name}-values.json"
-        _ = run([str(bench), "--values", str(values_path)], env=env)
+        values_path = RAW_DIR / f"pppp-{isa}-{hostname}-values.json"
+        run([str(bench), "--values", str(values_path)], env=env)
 
-        raw_path = raw_dir / f"pppp-{isa}-{host_name}.json"
-        _ = run(
+        raw_path = RAW_DIR / f"pppp-{isa}-{hostname}.json"
+        run(
             [
                 str(bench),
                 f"--benchmark_out={raw_path}",
                 "--benchmark_out_format=json",
                 "--benchmark_format=json",
                 "--benchmark_repetitions=1",
-                f"--benchmark_min_time={BENCHMARK_MEASUREMENT_SECONDS}s",
-                f"--benchmark_min_warmup_time={BENCHMARK_WARMUP_SECONDS}s",
+                f"--benchmark_min_time={_BENCHMARK_MEASUREMENT_SECONDS}s",
+                f"--benchmark_min_warmup_time={_BENCHMARK_WARMUP_SECONDS}s",
             ],
             env=env,
         )
 
         values_document = json.loads(values_path.read_text())
-        values = read_values(values_path)
-        results = parse_google_benchmark(raw_path)
-        actual = values_document.get("parser_backend", isa)
-        write_document(
-            normalized_dir / f"pppp-{isa}-{host_name}.json",
-            "pppp",
-            "cpp",
-            values_document.get("version", "0.0.0"),
-            f"pppp/{actual}",
-            isa,
-            values_document.get("parser_backend", actual),
-            values_document.get("math_backend", actual),
-            values,
-            results,
-            host,
-            {
+        parser = values_document["parser_backend"]
+
+        write_benchmark_result(
+            path=NORMALIZED_DIR / f"pppp-{isa}-{hostname}.json",
+            library="pppp",
+            language="cpp",
+            version=values_document["version"],
+            variant=f"pppp/{parser}",
+            isa=isa,
+            parser_backend=parser,
+            math_backend=values_document["math_backend"],
+            values=_read_case_values(values_document),
+            results=_parse_cpp_benchmark(raw_path.read_text()),
+            host=host,
+            config={
                 "build": "release",
-                "warmup_seconds": BENCHMARK_WARMUP_SECONDS,
-                "measurement_seconds": BENCHMARK_MEASUREMENT_SECONDS,
+                "warmup_seconds": _BENCHMARK_WARMUP_SECONDS,
+                "measurement_seconds": _BENCHMARK_MEASUREMENT_SECONDS,
                 "sample_size": 10,
                 "framework": "Google Benchmark",
             },
         )
 
 
-def rust_bench_name(operation: str, case_id: str) -> str:
-    mode, map_id = case_id.split("/", 1)
-    return f"{operation}_{mode}_{map_id.replace('-', '_')}"
-
-
-def divan_names(cases: dict[str, Any]) -> list[tuple[str, str, str]]:
-    rows: list[tuple[str, str, str]] = []
-    for case in cases["cases"]:
-        for operation in operation_for(case):
-            if operation in {
-                "osu_visibility",
-                "osu_rate_visibility",
-                "mania_rate",
-                "taiko_mod_group",
-                "catch_mod_group",
-            }:
-                rows.append(
-                    (
-                        operation,
-                        f"{operation}_{case['mode']}_{case['id'].split('/', 1)[1].replace('-', '_')}",
-                        case["id"],
-                    )
-                )
-            else:
-                rows.append(
-                    (operation, rust_bench_name(operation, case["id"]), case["id"])
-                )
-    return rows
-
-
-def divan_parse(text: str) -> tuple[float, int, int] | None:
-    for line in reversed(text.splitlines()):
-        if "│" not in line:
-            continue
-        parts = [part.strip() for part in line.split("│")]
-        if len(parts) < 6:
-            continue
-        match = re.search(r"([0-9]+(?:\.[0-9]+)?)\s*(ns|µs|us|ms|s)\s*$", parts[0])
-        if not match:
-            continue
-        median_match = re.search(r"([0-9]+(?:\.[0-9]+)?)\s*(ns|µs|us|ms|s)", parts[2])
-        if not median_match:
-            continue
-
-        median = duration_to_ns(float(median_match.group(1)), median_match.group(2))
-        sample_match = re.search(r"\d+", parts[4])
-        iteration_match = re.search(r"\d+", parts[5])
-        samples = int(sample_match.group(0)) if sample_match else 0
-        iterations = int(iteration_match.group(0)) if iteration_match else 0
-        return median, samples, iterations
-
-    return None
-
-
-def rust(cases: dict[str, Any]) -> None:
+def _rust() -> None:
+    sample_count = 3
     rust_dir = BENCH_DIR / "rust"
-    _ = run(["cargo", "bench", "--no-run"], cwd=rust_dir)
-    bin_dir = rust_dir / "target/release/deps"
-    candidates = [
-        path
-        for path in bin_dir.glob("bench-*")
-        if path.is_file() and os.access(path, os.X_OK)
-    ]
-    if not candidates:
-        raise SystemExit("cannot find the Divan benchmark binary")
-    binary = max(candidates, key=lambda path: path.stat().st_mtime)
-    host = host_info()
-    host_name = host_slug(host)
+    run(["cargo", "build", "--release", "--bins"], cwd=rust_dir)
 
-    values_path = raw_dir / f"rosu-values-{host_name}.json"
-    _ = run(
+    binary = rust_dir / "target/release/bench"
+    if not binary.is_file():
+        raise SystemExit("cannot find the Divan benchmark binary")
+    host = host_info()
+    hostname = host["hostname"]
+
+    values_path = RAW_DIR / f"rosu-values-{hostname}.json"
+    run(
         [
             "cargo",
             "run",
@@ -335,168 +193,119 @@ def rust(cases: dict[str, Any]) -> None:
         ],
         cwd=rust_dir,
     )
+
     values_document = json.loads(values_path.read_text())
-    values = read_values(values_path)
+    output = run_and_capture(
+        [
+            str(binary),
+            "--bench",
+            "bench",
+            "--color",
+            "never",
+            "--sample-count",
+            str(sample_count),
+            "--min-time",
+            str(_BENCHMARK_MEASUREMENT_SECONDS),
+        ]
+    )
 
-    results: list[dict[str, Any]] = []
-    for operation, name, case_id in divan_names(cases):
-        output = run(
-            [
-                str(binary),
-                "--bench",
-                f"bench::{name}",
-                "--exact",
-                "--color",
-                "never",
-                "--sample-count",
-                str(RUST_SAMPLE_COUNT),
-                "--min-time",
-                str(BENCHMARK_MEASUREMENT_SECONDS),
-            ]
-        )
-        parsed = divan_parse(output)
-        if parsed is None:
-            raise SystemExit(f"cannot parse Divan output for {name}")
-        median, _samples, iterations = parsed
-        results.append(
-            {
-                "case": case_id,
-                "operation": operation,
-                "ns": median,
-                "iterations": iterations,
-            }
-        )
-
-    write_document(
-        normalized_dir / f"rosu-pp-{host_name}.json",
-        "rosu-pp",
-        "rust",
-        values_document.get("version", "4.0.1"),
-        "rosu-pp/pp-update",
-        "native",
-        "native",
-        "native",
-        values,
-        results,
-        host_info(),
-        {
+    write_benchmark_result(
+        path=NORMALIZED_DIR / f"rosu-pp-{hostname}.json",
+        library="rosu-pp",
+        language="rust",
+        version=values_document["version"],
+        variant="rosu-pp/pp-update",
+        isa="native",
+        parser_backend="native",
+        math_backend="native",
+        values=_read_case_values(values_document),
+        results=_parse_rust_benchmark(output),
+        host=host,
+        config={
             "build": "release",
             "warmup_seconds": None,
-            "measurement_seconds": BENCHMARK_MEASUREMENT_SECONDS,
-            "sample_size": RUST_SAMPLE_COUNT,
+            "measurement_seconds": _BENCHMARK_MEASUREMENT_SECONDS,
+            "sample_size": sample_count,
             "framework": "Divan",
         },
     )
 
 
-def csharp_result_row(benchmark: dict[str, Any]) -> dict[str, Any] | None:
-    title = benchmark.get("MethodTitle", "")
-    parameters = benchmark.get("Parameters") or ""
-    case_id = parameters.split("=", 1)[1] if "=" in parameters else None
+def _csharp() -> None:
+    warmup_count = 1
+    iteration_count = 1
+    iteration_time_ms = int(_BENCHMARK_MEASUREMENT_SECONDS * 1000)
 
-    if title in {"Parse", "Difficulty", "Performance"}:
-        if case_id is None:
-            return None
-        operation = title.lower()
-    elif title == "Summary":
-        if case_id is None:
-            return None
-        operation = "summary"
-    elif title == "Visibility":
-        if case_id is None:
-            return None
-        operation = "osu_visibility"
-    elif title == "RateVisibility":
-        if case_id is None:
-            return None
-        operation = "osu_rate_visibility"
-    elif title == "Rates":
-        if case_id is None:
-            return None
-        operation = "mania_rate"
-    elif title == "ModGroups" and "Taiko" in benchmark.get("Type", ""):
-        if case_id is None:
-            return None
-        operation = "taiko_mod_group"
-    elif title == "ModGroups" and "Catch" in benchmark.get("Type", ""):
-        if case_id is None:
-            return None
-        operation = "catch_mod_group"
-    else:
-        return None
-
-    statistics = benchmark.get("Statistics") or {}
-    value = statistics.get("Median", statistics.get("Mean"))
-    if value is None:
-        return None
-
-    return {
-        "case": case_id,
-        "operation": operation,
-        "ns": float(value),
-        "iterations": int(statistics.get("N", 0)),
-    }
-
-
-def csharp() -> None:
     project = BENCH_DIR / "csharp"
-    _ = run(["dotnet", "build", "-c", "Release"], cwd=project)
+    run(["dotnet", "build", "-c", "Release"], cwd=project)
+
     assembly = project / "bin/Release/net10.0/Benchmarks.dll"
     host = host_info()
-    host_name = host_slug(host)
+    hostname = host["hostname"]
 
-    values_path = raw_dir / f"osu-values-{host_name}.json"
-    _ = run(
+    values_path = RAW_DIR / f"osu-values-{hostname}.json"
+    run(
         ["dotnet", "exec", str(assembly), "--values", str(values_path)],
         cwd=ROOT_DIR,
         env={"PPPP_BENCH_ROOT": str(ROOT_DIR)},
     )
     values_document = json.loads(values_path.read_text())
-    values = read_values(values_path)
 
     artifacts = project / "BenchmarkDotNet.Artifacts"
     if artifacts.exists():
-        _ = shutil.rmtree(artifacts)
-    _ = run(
+        shutil.rmtree(artifacts)
+
+    run(
         ["dotnet", "exec", str(assembly), "--filter", "*"],
         cwd=project,
         env={
             "PPPP_BENCH_ROOT": str(ROOT_DIR),
-            "PPPP_BENCH_WARMUP_COUNT": str(CSHARP_WARMUP_COUNT),
-            "PPPP_BENCH_ITERATION_COUNT": str(CSHARP_ITERATION_COUNT),
-            "PPPP_BENCH_ITERATION_TIME_MS": str(CSHARP_ITERATION_TIME_MS),
+            "PPPP_BENCH_WARMUP_COUNT": str(warmup_count),
+            "PPPP_BENCH_ITERATION_COUNT": str(iteration_count),
+            "PPPP_BENCH_ITERATION_TIME_MS": str(iteration_time_ms),
         },
     )
 
-    results: list[dict[str, Any]] = []
+    results = []
     for path in sorted(artifacts.glob("results/*-full.json")):
-        document = json.loads(path.read_text())
-        for benchmark in document.get("Benchmarks", []):
-            row = csharp_result_row(benchmark)
-            if row is not None:
-                results.append(row)
+        results.extend(_parse_csharp_benchmark(path.read_text()))
 
-    write_document(
-        normalized_dir / f"osu-{host_name}.json",
-        "osu",
-        "csharp",
-        values_document.get("version", "2026.730.0"),
-        "osu",
-        "native",
-        "native",
-        "native",
-        values,
-        results,
-        host_info(),
-        {
+    write_benchmark_result(
+        path=NORMALIZED_DIR / f"osu-{hostname}.json",
+        library="osu",
+        language="csharp",
+        version=values_document["version"],
+        variant="osu",
+        isa="native",
+        parser_backend="native",
+        math_backend="native",
+        values=_read_case_values(values_document),
+        results=results,
+        host=host,
+        config={
             "build": "release",
             "warmup_seconds": None,
-            "warmup_count": CSHARP_WARMUP_COUNT,
-            "measurement_seconds": BENCHMARK_MEASUREMENT_SECONDS,
+            "warmup_count": warmup_count,
+            "measurement_seconds": _BENCHMARK_MEASUREMENT_SECONDS,
             "sample_size": 10,
             "framework": "BenchmarkDotNet",
         },
     )
+
+
+def _parse_time(value: str) -> float | None:
+    match = _TIME_PATTERN.match(value.strip())
+    if not match:
+        return None
+
+    return duration_to_ns(float(match.group(1)), match.group(2))
+
+
+def _read_case_values(document: dict[str, Any]) -> dict[str, Any]:
+    return {
+        row["id"]: {key: row[key] for key in ("stars", "max_combo", "pp")}
+        for row in document["cases"]
+    }
 
 
 def main() -> None:
@@ -507,18 +316,17 @@ def main() -> None:
     _ = parser.add_argument("--skip-csharp", action="store_true")
     args = parser.parse_args()
 
-    _ = raw_dir.mkdir(parents=True, exist_ok=True)
-    _ = normalized_dir.mkdir(parents=True, exist_ok=True)
+    RAW_DIR.mkdir(parents=True, exist_ok=True)
+    NORMALIZED_DIR.mkdir(parents=True, exist_ok=True)
 
-    cases = load_cases()
     if not args.skip_cpp:
-        cpp(args.isas or cpp_isas())
+        _cpp(args.isas or _cpp_isas())
     if not args.skip_rust:
-        rust(cases)
+        _rust()
     if not args.skip_csharp:
-        csharp()
+        _csharp()
 
-    print(f"wrote {normalized_dir.relative_to(ROOT_DIR)}")
+    print(f"wrote {NORMALIZED_DIR.relative_to(ROOT_DIR)}")
 
 
 if __name__ == "__main__":

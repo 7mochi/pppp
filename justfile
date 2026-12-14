@@ -82,6 +82,11 @@ build-macos mode="debug": (configure-macos mode)
 build-aarch64 mode="debug": (configure-aarch64 mode)
     xmake -y pppp_tests
 
+# Build the C++ benchmark binary
+[group('benchmarks')]
+build-cpp-benchmark mode="release": (build mode)
+    @PPPP_LIB_DIR="$(dirname "$(find "$PWD/build" -type f -path '*{{mode}}/libpppp_c.*' ! -name '*.d' | head -1)")" xmake -P benchmarks/cpp -y
+
 # Test on the host
 test mode="debug" isa="auto": (build mode isa)
     xmake run pppp_tests
@@ -141,7 +146,7 @@ format:
 
 # Format the Python sources
 format-python:
-    ruff format python tools
+    ruff format python tools benchmarks
 
 # Check the C++ formatting
 check-format:
@@ -150,7 +155,7 @@ check-format:
 
 # Check the Python formatting
 check-python-format:
-    ruff format --check python tools
+    ruff format --check python tools benchmarks
 
 # Compile every public header on its own
 check-headers:
@@ -195,9 +200,11 @@ generate-csharp:
         --resource-directory "$resource" || test -s csharp/Generated/Native.g.cs
 
 # Run native benchmarks and normalize the JSON
+[group('benchmarks')]
 benchmarks:
-    uv run --no-sync python benchmarks/run_benchmarks.py
+    uv run --no-sync python -m benchmarks.run_benchmarks
 
 # Plot normalized benchmark JSON
+[group('benchmarks')]
 charts:
-    uv run --no-sync python benchmarks/charts/plot_benchmarks.py
+    uv run --no-sync python -m benchmarks.plot_benchmarks

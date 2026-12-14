@@ -14,6 +14,7 @@ fn main() {
     let root = PathBuf::from(env::var("CARGO_MANIFEST_DIR").unwrap());
     let path = root.join("../cases.json");
     println!("cargo:rerun-if-changed={}", path.display());
+
     let document: Value = serde_json::from_str(&fs::read_to_string(&path).unwrap()).unwrap();
 
     let mut output = String::new();
@@ -23,7 +24,7 @@ fn main() {
         for operation in ["parse", "difficulty", "performance", "summary"] {
             writeln!(
                 output,
-                "#[divan::bench]\nfn {operation}_{stem}(bencher: Bencher) {{ {operation}_bench(bencher, \"{id}\"); }}"
+                "#[divan::bench(name = \"{operation}/{id}\")]\nfn {operation}_{stem}(bencher: Bencher) {{ {operation}_bench(bencher, \"{id}\"); }}"
             )
             .unwrap();
         }
@@ -32,7 +33,7 @@ fn main() {
                 let operation = operation.as_str().unwrap();
                 writeln!(
                     output,
-                    "#[divan::bench]\nfn {operation}_{stem}(bencher: Bencher) {{ {operation}_bench(bencher, \"{id}\"); }}"
+                    "#[divan::bench(name = \"{operation}/{id}\")]\nfn {operation}_{stem}(bencher: Bencher) {{ {operation}_bench(bencher, \"{id}\"); }}"
                 )
                 .unwrap();
             }

@@ -5,7 +5,9 @@ local isa_flags_table = {
     avx = {gcc = {"-mavx", "-mno-avx2", "-mno-fma", "-fno-lto"}, msvc = {"/arch:AVX", "/GL-"}},
     avx2 = {gcc = {"-mavx2", "-mno-fma", "-mbmi", "-mbmi2", "-mlzcnt", "-mpopcnt", "-fno-lto"},
             msvc = {"/arch:AVX2", "/GL-"}},
-    avx512 = {gcc = {"-mavx512f", "-mno-fma", "-fno-lto"}, msvc = {"/arch:AVX512", "/GL-"}},
+    avx512 = {gcc = {"-mavx512f", "-mavx512cd", "-mavx512vl", "-mavx512bw", "-mavx512dq",
+                     "-mavx2", "-mfma", "-mbmi", "-mbmi2", "-mlzcnt", "-mf16c", "-mmovbe", "-fno-lto"},
+              msvc = {"/arch:AVX512", "/GL-"}},
     neon = {gcc = {}, msvc = {}},
 }
 

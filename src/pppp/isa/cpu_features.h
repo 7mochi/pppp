@@ -145,7 +145,9 @@ namespace pppp { namespace isa {
         f.leaf1_edx = d;
         if ((f.leaf1 & avx_leaf1) == avx_leaf1) {
             unsigned lo, hi;
-            __asm__ volatile("xgetbv" : "=a"(lo), "=d"(hi) : "c"(0));
+            // named form of xgetbv not supported on OSX, so must use byte form, see:
+            // https://github.com/asmjit/asmjit/issues/78
+            __asm__(".byte 0x0F, 0x01, 0xd0" : "=a"(lo), "=d"(hi) : "c"(0));
             f.xcr0 = (static_cast<pppp_uint64>(hi) << 32) | lo;
         }
         if (max_basic >= 7) {

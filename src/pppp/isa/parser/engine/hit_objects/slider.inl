@@ -1,3 +1,38 @@
+// fast path for slider lengths. at most 8 integer and 17 total digits, below
+// 2^53, the digits form an exact integer and 10^fraction is exact so one
+// division rounds
+inline const char* parse_short_decimal(const char* p, const char* end, double& out) {
+    static const pppp_uint64 POW10_U64[10] = {
+        static_cast<pppp_uint64>(1u),         static_cast<pppp_uint64>(10u),
+        static_cast<pppp_uint64>(100u),       static_cast<pppp_uint64>(1000u),
+        static_cast<pppp_uint64>(10000u),     static_cast<pppp_uint64>(100000u),
+        static_cast<pppp_uint64>(1000000u),   static_cast<pppp_uint64>(10000000u),
+        static_cast<pppp_uint64>(100000000u), static_cast<pppp_uint64>(1000000000u)};
+    static const double POW10_D[18] = {1e0, 1e1,  1e2,  1e3,  1e4,  1e5,  1e6,  1e7,  1e8,
+                                       1e9, 1e10, 1e11, 1e12, 1e13, 1e14, 1e15, 1e16, 1e17};
+    const bool negative = p < end && *p == '-';
+    if (negative) ++p;
+    const unsigned integer_digits = digit_run8(p, end);
+    if (!integer_digits || integer_digits > 8) return 0;
+    pppp_uint64 mantissa = swar_parse_u64(p, integer_digits, end);
+    p += integer_digits;
+    unsigned fraction_digits = 0;
+    if (p < end && *p == '.') {
+        ++p;
+        const unsigned first = digit_run8(p, end);
+        const unsigned second = first == 8 ? digit_run8(p + 8, end) : 0;
+        fraction_digits = first + second;
+        if (!first || integer_digits + fraction_digits > 17) return 0;
+        mantissa = mantissa * POW10_U64[first] + swar_parse_u64(p, first, end);
+        if (second) mantissa = mantissa * POW10_U64[second] + swar_parse_u64(p + 8, second, end);
+        p += fraction_digits;
+    }
+    if ((p < end && utils::is_digit(*p)) || mantissa > (static_cast<pppp_uint64>(1) << 53)) return 0;
+    const double magnitude = static_cast<double>(mantissa) / POW10_D[fraction_digits];
+    out = negative ? -magnitude : magnitude;
+    return p;
+}
+
 struct ParsedSliderPoint {
     utils::Vector2 point;
     const char* end;
@@ -107,7 +142,7 @@ inline bool parse_slider_point(const char* p, const char* end, bool lazer_format
         x = static_cast<float>(swar_parse_u32(coordinate, digits, end));
         coordinate += digits;
     } else {
-        const char* next = parse_osu_float(coordinate, end, x, limit);
+        const char* next = utils::parse_osu_float(coordinate, end, x, limit);
         if (next == coordinate || next >= end || *next != ':') return false;
         if (!lazer_format) x = static_cast<float>(static_cast<int>(x));
         coordinate = next;
@@ -121,7 +156,7 @@ inline bool parse_slider_point(const char* p, const char* end, bool lazer_format
         y = static_cast<float>(swar_parse_u32(coordinate, digits, end));
         coordinate += digits;
     } else {
-        const char* next = parse_osu_float(coordinate, end, y, limit);
+        const char* next = utils::parse_osu_float(coordinate, end, y, limit);
         if (next == coordinate) return false;
         if (!lazer_format) y = static_cast<float>(static_cast<int>(y));
         coordinate = next;
@@ -295,12 +330,12 @@ inline bool parse_slider_as(pppp::Beatmap& beatmap, pppp::HitObject& object, con
     const pppp::SliderPathType first_curve_type = known ? known_curve_type : pppp::SLIDER_PATH_CATMULL;
 
     int first_curve_degree = 0;
-    if (first_curve_type == pppp::SLIDER_PATH_BEZIER && p < end && is_digit(*p)) {
+    if (first_curve_type == pppp::SLIDER_PATH_BEZIER && p < end && utils::is_digit(*p)) {
         // b-spline degrees need the v128 format
         if (!lazer_format) return false;
 
         pppp_int64 degree;
-        const char* next = parse_osu_int(p, end, degree);
+        const char* next = utils::parse_osu_int(p, end, degree);
         if (next == p || degree <= 0) return false; // parse_osu_int already bounds it
 
         first_curve_degree = static_cast<int>(degree);
@@ -344,9 +379,10 @@ inline bool parse_slider_as(pppp::Beatmap& beatmap, pppp::HitObject& object, con
             ++p;
             next_curve_degree = 0;
             // b-spline degrees need v128
-            if (lazer_format && next_curve_type == pppp::SLIDER_PATH_BEZIER && p < end && is_digit(*p)) {
+            if (lazer_format && next_curve_type == pppp::SLIDER_PATH_BEZIER && p < end &&
+                utils::is_digit(*p)) {
                 pppp_int64 degree;
-                const char* next = parse_osu_int(p, end, degree);
+                const char* next = utils::parse_osu_int(p, end, degree);
                 if (next == p || degree <= 0) return false;
 
                 next_curve_degree = static_cast<int>(degree);
@@ -378,17 +414,17 @@ inline bool parse_slider_as(pppp::Beatmap& beatmap, pppp::HitObject& object, con
     ++p;
 
     int slides;
-    if (p + 1 < end && is_digit(p[0]) && p[1] == ',') {
+    if (p + 1 < end && utils::is_digit(p[0]) && p[1] == ',') {
         slides = static_cast<int>(p[0] - '0');
         ++p;
     } else {
         const unsigned digits = digit_run8(p, end);
         if (digits >= 1 && digits <= 7) {
             slides = static_cast<int>(swar_parse_u64(p, digits, end));
-            p = skip_numeric_space(p + digits, end);
+            p = utils::skip_numeric_space(p + digits, end);
         } else {
             pppp_int64 parsed_slides;
-            const char* next = parse_osu_int(p, end, parsed_slides);
+            const char* next = utils::parse_osu_int(p, end, parsed_slides);
             if (next == p) return false;
 
             slides = static_cast<int>(parsed_slides);
@@ -403,15 +439,15 @@ inline bool parse_slider_as(pppp::Beatmap& beatmap, pppp::HitObject& object, con
         const double limit = slider_length_limit(client);
         const char* next = parse_short_decimal(length_begin, end, length);
         if (!next || (next < end && (*next == 'e' || *next == 'E')) || !(std::fabs(length) <= limit))
-            next = parse_osu_double(length_begin, end, length, limit);
+            next = utils::parse_osu_double(length_begin, end, length, limit);
         if (next == length_begin || (next < end && *next != ',')) return false;
         p = next;
     }
 
     nonstd::string_view sound_fields[3];
-    const bool editor_tail = end - p == 21 && p[0] == ',' && is_digit(p[1]) && p[2] == '|' &&
-                             is_digit(p[3]) && p[4] == ',' && short_edge_sets(p + 5, end) && p[12] == ',' &&
-                             short_sample(p + 13);
+    const bool editor_tail = end - p == 21 && p[0] == ',' && utils::is_digit(p[1]) && p[2] == '|' &&
+                             utils::is_digit(p[3]) && p[4] == ',' && short_edge_sets(p + 5, end) &&
+                             p[12] == ',' && short_sample(p + 13);
     if (editor_tail) {
         sound_fields[0] = nonstd::string_view(p + 1, 3);
         sound_fields[1] = nonstd::string_view(p + 5, 7);

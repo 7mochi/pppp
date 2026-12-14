@@ -163,7 +163,7 @@ def _star_absolute_chart(results: list[BenchmarkResult], output: Path) -> None:
         for row, value in enumerate(values):
             times[row][column] = value[0]
 
-    figure, axis = plt.subplots(figsize=(12, 7))
+    figure, axis = plt.subplots(figsize=(12, 2.2 * len(operations) + 1.5))
     height = 0.8 / max(len(series), 1)
     for index, name in enumerate(series):
         offset = (index - (len(series) - 1) / 2) * height
@@ -205,7 +205,7 @@ def _star_absolute_chart(results: list[BenchmarkResult], output: Path) -> None:
     _ = figure.text(
         0.5, 0.015, host_caption(results), ha="center", va="bottom", fontsize=7
     )
-    figure.tight_layout(rect=(0, 0.12, 1, 1))
+    figure.tight_layout(rect=(0, 0.07, 1, 1))
     figure.savefig(output, dpi=160)
     plt.close(figure)
 

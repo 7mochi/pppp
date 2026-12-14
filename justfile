@@ -12,7 +12,7 @@ _check-mode mode:
 
 [private]
 _check-isa isa:
-    @case "{{isa}}" in auto|scalar|sse2|ssse3|avx2|neon) ;; *) echo "invalid isa: {{isa}} (expected auto, scalar, sse2, ssse3, avx2 or neon)"; exit 1 ;; esac
+    @case "{{isa}}" in auto|scalar|sse2|ssse3|avx|avx2|avx512|neon) ;; *) echo "invalid isa: {{isa}} (expected auto, scalar, sse2, ssse3, avx, avx2, avx512 or neon)"; exit 1 ;; esac
 
 [private]
 _check-artifact artifact:

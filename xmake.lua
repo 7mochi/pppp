@@ -1,10 +1,24 @@
+-- xmake build for pp++ | osu! difficulty and performance calculation for all four gamemodes in C++98.
+--
+-- Quick start:
+--   just build                 # build (debug, auto ISA)
+--   just test                  # build and run the C++98 and C API tests
+--   just build release avx512  # release build limited to AVX-512 and below
+--
+-- ISA ceilings: auto, scalar, sse2, ssse3, avx, avx2, avx512, neon.
+-- Modes: debug, releasedbg, minsizerel, release.
+-- Bindings: just test-python, just test-csharp.
+
+includes("version.lua")
+
+set_project("pp++")
+set_version(pppp_version)
+add_defines("PPPP_VERSION=\"" .. pppp_version .. "\"")
+
 -- Set language standard
 set_languages("c++98")
 
-add_rules("mode.release")
-add_rules("mode.releasedbg")
-add_rules("mode.minsizerel")
-add_rules("mode.debug")
+add_rules("mode.release", "mode.releasedbg", "mode.minsizerel", "mode.debug")
 
 set_policy("build.sanitizer.address", false)
 set_policy("build.sanitizer.memory", false)
@@ -22,66 +36,38 @@ add_requires("optional-lite v3.6.0", "variant-lite 2022.12.03", "span-lite 0.11.
              "string-view-lite v1.8.0")
 
 -- Project options
-option("pppp_warnings_as_errors")
-    set_default(false)
-    set_showmenu(true)
-    set_description("Treat compiler warnings as errors")
-option_end()
-option("pppp_legacy_windows")
-    set_default(false)
-    set_showmenu(true)
-    set_description("Use a legacy-compatible MSVCRT MinGW toolchain (experimental)")
-option_end()
-option("pppp_x86_baseline")
-    set_default("sse2")
-    set_values("sse2", "x87")
-    set_showmenu(true)
-    set_description("32-bit x86 floating-point baseline (x87 is experimental)")
-option_end()
-option("pppp_isa")
-    set_default("auto")
-    set_values("auto", "scalar", "sse2", "ssse3", "avx2", "neon")
-    set_showmenu(true)
-    set_description("Set the ISA engine ceiling for the parser and math kernels: auto, scalar, sse2, ssse3, avx2 or neon (scalar builds only the scalar engines)")
-option_end()
-option("pppp_x86_avx2")
-    set_default(false)
-    set_showmenu(true)
-    set_description("Build the AVX2 engine for 32-bit x86")
-option_end()
+for _, o in ipairs({
+    {"pppp_warnings_as_errors", false,  "Treat compiler warnings as errors"},
+    {"pppp_legacy_windows",     false,  "Use a legacy-compatible MSVCRT MinGW toolchain (experimental)"},
+    {"pppp_x86_baseline",       "sse2", "32-bit x86 floating-point baseline (x87 is experimental)", {"sse2", "x87"}},
+    {"pppp_isa",                "auto", "Set the ISA engine ceiling: auto, scalar, sse2, ssse3, avx, avx2, avx512 or neon", {"auto", "scalar", "sse2", "ssse3", "avx", "avx2", "avx512", "neon"}},
+    {"pppp_x86_avx2",           false,  "Build the AVX2 engine for 32-bit x86" },
+}) do
+    option(o[1])
+        set_default(o[2])
+        set_showmenu(true)
+        set_description(o[3])
+        if o[4] then
+            set_values(table.unpack(o[4]))
+        end
+    option_end()
+end
 
--- Define version
-includes("version.lua")
-add_defines("PPPP_VERSION=\"" .. pppp_version .. "\"")
+-- Flags
+includes("xmake/global_flags.lua")
+includes("xmake/compile_flags.lua")
+
+global_flags()
 
 -- Platform configs
-if is_plat("macosx") then
-    -- Use the system Xcode toolchain. xmake's default detection can pick a
-    -- nix GCC that cannot link against the macOS SDK.
+if is_plat("macosx") and os.getenv("IN_NIX_SHELL") then
+    -- The Nix devShell's default compiler cannot link against the macOS SDK.
+    -- Release builds outside Nix use xmake's default Apple clang, which applies
+    -- the per-file ISA flags.
     set_toolchains("xcode")
 end
 
-if is_mode("release") and is_plat("linux") then
-    -- Linux consumers that link with pkg-config don't use -flto. The static libraries include
-    -- both regular and LTO objects.
-    add_cxflags("-ffat-lto-objects")
-end
-
-if is_mode("debug") then
-    -- The Nix cross stdenv defines _FORTIFY_SOURCE, which warns without -O.
-    add_cxflags("-Wno-error=cpp")
-end
-
-if legacy_windows() then
-    if x86_32() then
-        add_defines("WINVER=0x0400", "_WIN32_WINNT=0x0400")
-    else
-        add_defines("WINVER=0x0502", "_WIN32_WINNT=0x0502")
-    end
-end
-
 -- Submodules
-includes("xmake/flags.lua")
 includes("xmake/isa.lua")
 includes("xmake/targets.lua")
 includes("xmake/tests.lua")

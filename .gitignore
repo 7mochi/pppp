@@ -58,3 +58,4 @@ csharp/**/obj/
 csharp/native/
 *.nupkg
 artifacts/
+dist/

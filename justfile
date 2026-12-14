@@ -127,6 +127,26 @@ build-csharp:
 test-csharp mode="debug": (build mode)
     dotnet test csharp/tests/Pppp.Tests.csproj -p:PpppBuildMode={{mode}}
 
+# Package the C# bindings
+pack-csharp mode="release": (build mode)
+    dotnet pack csharp/Pppp.csproj -c Release -p:PpppBuildMode={{mode}}
+
+# Package the Python wheel
+[private]
+pack-python-wheel mode="release": (build mode)
+    uv build --wheel
+
+# Package the Python source distribution
+[private]
+pack-python-sdist:
+    uv build --sdist
+
+# Package both Python distributions
+pack-python mode="release": (pack-python-wheel mode) pack-python-sdist
+
+# Build for release and package both bindings
+pack mode="release": (pack-csharp mode) (pack-python mode)
+
 # Bump and tag a release
 bump artifact part="patch": (_check-artifact artifact) (_check-part part) _check-main _check-clean
     bump-my-version bump --config-file .bumpversion/{{artifact}}.toml {{part}}

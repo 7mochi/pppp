@@ -181,8 +181,8 @@ inline unsigned marks(pppp_uint64 mask, unsigned offset) {
 inline const char* parse_short_slider_points(utils::Vector2* points, size_t& count, const char* p,
                                              const HitObjectParseConstants& constants) {
     const uint8x16_t text = vld1q_u8(reinterpret_cast<const unsigned char*>(p + 1));
-    const pppp_uint64 colons = nibble_mask16(vceqq_u8(text, broadcast_byte(':')));
-    const pppp_uint64 pipes = nibble_mask16(vceqq_u8(text, broadcast_byte('|')));
+    const pppp_uint64 colons = nibble_mask16(vceqq_u8(text, broadcast_byte<':'>()));
+    const pppp_uint64 pipes = nibble_mask16(vceqq_u8(text, broadcast_byte<'|'>()));
     const pppp_uint64 commas = nibble_mask16(vceqq_u8(text, constants.comma));
     const pppp_uint64 ends = pipes | commas;
     pppp_uint64 boundaries =
@@ -252,8 +252,8 @@ inline const char* parse_ordinary_slider_points(utils::Vector2* points, size_t& 
         return p + 8;
     }
 #endif
-    const pppp_uint64 colons = equal_mask32(bytes, broadcast_byte(':'));
-    const pppp_uint64 pipes = equal_mask32(bytes, broadcast_byte('|'));
+    const pppp_uint64 colons = equal_mask32(bytes, broadcast_byte<':'>());
+    const pppp_uint64 pipes = equal_mask32(bytes, broadcast_byte<'|'>());
     const pppp_uint64 commas = equal_mask32(bytes, constants.comma);
     const pppp_uint64 ends = pipes | commas;
     unsigned boundaries = non_digits & ~1u;

@@ -6,7 +6,7 @@ inline nonstd::string_view strip_quotes(nonstd::string_view v) {
 inline nonstd::optional<nonstd::string_view> parse_event_filename(const char* rest, const char* end) {
 #if defined(PPPP_ENGINE_AVX2) || defined(PPPP_ENGINE_NEON)
     if (rest < end && static_cast<size_t>(end - rest) >= 32) {
-        const unsigned commas = equal_mask32(load32(rest), broadcast_byte(','));
+        const unsigned commas = equal_mask32(load32(rest), broadcast_byte<','>());
         const unsigned first = trailing_zeros(commas);
         if (first < 32 && first < static_cast<size_t>(end - rest)) {
             const char* filename = rest + first + 1;

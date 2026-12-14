@@ -10,8 +10,8 @@ struct HitObjectParseConstants {
     __m256i comma, zero;
     __m128i pair_weights, word_weights;
     HitObjectParseConstants()
-        : comma(broadcast_byte(',')),
-          zero(broadcast_byte('0')),
+        : comma(broadcast_byte<','>()),
+          zero(broadcast_byte<'0'>()),
           pair_weights(_mm_setr_epi8(10, 1, 10, 1, 10, 1, 10, 1, 0, 0, 0, 0, 0, 0, 0, 0)),
           word_weights(_mm_setr_epi16(100, 1, 100, 1, 0, 0, 0, 0)) {}
 };
@@ -22,8 +22,8 @@ struct HitObjectParseConstants {
     __m128i pair_weights, word_weights;
 #endif
     HitObjectParseConstants()
-        : comma(broadcast_byte(',')),
-          zero(broadcast_byte('0'))
+        : comma(broadcast_byte<','>()),
+          zero(broadcast_byte<'0'>())
 #if defined(PPPP_ENGINE_SSSE3)
           ,
           pair_weights(_mm_setr_epi8(10, 1, 10, 1, 10, 1, 10, 1, 0, 0, 0, 0, 0, 0, 0, 0)),

@@ -278,8 +278,8 @@ namespace pppp { namespace isa { namespace parser { namespace PPPP_ENGINE_NS {
 
     // compiled once per engine ISA, the client selects the parse
     Status parse_document(const char* data, size_t size, pppp::Client::Value client, pppp::Beatmap& out) {
-#if defined(PPPP_ENGINE_AVX2) || defined(PPPP_ENGINE_NEON)
-        // the SIMD paths read up to 128 bytes past the input, so AVX2 and NEON
+#if defined(PPPP_ENGINE_AVX2) || defined(PPPP_ENGINE_SSSE3) || defined(PPPP_ENGINE_NEON)
+        // the SIMD paths read up to 128 bytes past the input, so AVX2, SSSE3 and NEON
         // copy the document into a zero-padded buffer, scalar and SSE2 parse
         // the caller's buffer directly
         std::vector<char> padded;

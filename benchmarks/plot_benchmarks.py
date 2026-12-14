@@ -25,6 +25,29 @@ from benchmarks.plot_utils import (
     unique_results,
 )
 
+THEME_BACKGROUND = "#1e1e1e"
+THEME_FOREGROUND = "#e6e6e6"
+THEME_BORDER = "#8a8a8a"
+THEME_GRID = "#4d4d4d"
+
+plt.style.use(
+    [
+        "dark_background",
+        {
+            "figure.facecolor": THEME_BACKGROUND,
+            "axes.facecolor": THEME_BACKGROUND,
+            "savefig.facecolor": THEME_BACKGROUND,
+            "savefig.edgecolor": THEME_BACKGROUND,
+            "text.color": THEME_FOREGROUND,
+            "axes.labelcolor": THEME_FOREGROUND,
+            "xtick.color": THEME_FOREGROUND,
+            "ytick.color": THEME_FOREGROUND,
+            "axes.edgecolor": THEME_BORDER,
+            "grid.color": THEME_GRID,
+        },
+    ]
+)
+
 ROOT = Path(__file__).resolve().parents[1]
 RESULTS = ROOT / "benchmarks" / "results"
 

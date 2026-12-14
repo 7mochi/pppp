@@ -112,13 +112,13 @@ The development shell provides `clang-format` and `nixfmt`. Outside it, the hook
 
 ## Benchmarks
 
-These charts compare pp++ with rosu-pp and osu. Results were measured on an Intel i5-11400 running NixOS 27.05. See [benchmarks/README.md](benchmarks/README.md) for the setup and commands.
+These charts compare pp++ with rosu-pp and osu. Results were measured on an Intel i5-11400 running NixOS 27.05 and an Apple M3 running macOS 27.3. See [benchmarks/README.md](benchmarks/README.md) for the setup and commands.
 
-![beatmap parsing](benchmarks/charts/output/20261212-193021-workstation/parse.png)
-![difficulty calculation](benchmarks/charts/output/20261212-193021-workstation/difficulty.png)
-![performance calculation](benchmarks/charts/output/20261212-193021-workstation/performance.png)
-![difficulty summary](benchmarks/charts/output/20261212-193021-workstation/summary.png)
-![star ratings](benchmarks/charts/output/20261212-193021-workstation/star_ratings.png)
+![beatmap parsing](benchmarks/output/parse.png)
+![difficulty calculation](benchmarks/output/difficulty.png)
+![performance calculation](benchmarks/output/performance.png)
+![difficulty summary](benchmarks/output/summary.png)
+![star ratings](benchmarks/output/star_ratings.png)
 
 ## AI Disclaimer
 

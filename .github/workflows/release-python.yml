@@ -54,6 +54,9 @@ jobs:
             platform: macos-x86_64
           - runner: windows-2025
             platform: windows-x86_64
+    defaults:
+      run:
+        shell: bash
     steps:
       - uses: actions/checkout@v7.0.1
         with:
@@ -62,6 +65,10 @@ jobs:
       - uses: actions/setup-python@v7.1.0
         with:
           python-version: "3.14"
+
+      - uses: astral-sh/setup-uv@v10.4.2
+
+      - uses: extractions/setup-just@v4
 
       - uses: xmake-io/github-action-setup-xmake@v1.2.5
         with:
@@ -73,9 +80,7 @@ jobs:
           xmake -y pppp_c
 
       - name: Build wheel
-        run: |
-          python -m pip install build
-          python -m build --wheel
+        run: just --no-deps pack-python-wheel
 
       - uses: actions/upload-artifact@v7.0.2
         with:
@@ -104,6 +109,10 @@ jobs:
         with:
           python-version: "3.14"
 
+      - uses: astral-sh/setup-uv@v10.4.2
+
+      - uses: extractions/setup-just@v4
+
       - uses: actions/download-artifact@v8.0.2
         with:
           pattern: pppp-wheel-*
@@ -111,9 +120,7 @@ jobs:
           merge-multiple: true
 
       - name: Build source
-        run: |
-          python -m pip install build
-          python -m build --sdist
+        run: just pack-python-sdist
 
       - uses: pypa/gh-action-pypi-publish@v1.14.3
         with:

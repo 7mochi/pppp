@@ -16,7 +16,7 @@ HEADER_PATH = PROJECT / "src" / "pppp" / "mods" / "generated_mods.h"
 SOURCE_PATH = PROJECT / "src" / "pppp" / "mods" / "generated_mods.cpp"
 
 MOD_HEADER = PROJECT / "include" / "pppp" / "mods.h"
-REFERENCE_CSPROJ = PROJECT.parent / "references" / "pppp_old" / "reference" / "reference.csproj"
+REFERENCE_CSPROJ = PROJECT / "reference" / "reference.csproj"
 
 TEMPLATES = HERE / "templates"
 

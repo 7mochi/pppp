@@ -23,8 +23,8 @@ _check-part part:
     @case "{{part}}" in patch|minor|major) ;; *) echo "invalid part: {{part}} (expected patch, minor or major)"; exit 1 ;; esac
 
 [private]
-_check-main:
-    @test "$(git branch --show-current)" = main || { echo "error: bump must run on main"; exit 1; }
+_check-master:
+    @test "$(git branch --show-current)" = master || { echo "error: bump must run on master"; exit 1; }
 
 [private]
 _check-clean:
@@ -148,7 +148,7 @@ pack-python mode="release": (pack-python-wheel mode) pack-python-sdist
 pack mode="release": (pack-csharp mode) (pack-python mode)
 
 # Bump and tag a release
-bump artifact part="patch": (_check-artifact artifact) (_check-part part) _check-main _check-clean
+bump artifact part="patch": (_check-artifact artifact) (_check-part part) _check-master _check-clean
     bump-my-version bump --config-file .bumpversion/{{artifact}}.toml {{part}}
     @tag=$(git tag --points-at HEAD | grep -E '^(core|py|cs)-v' | head -1); \
       test -n "$tag" || { echo "error: bumpversion didn't create a release tag"; exit 1; }; \

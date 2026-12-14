@@ -290,9 +290,10 @@ namespace pppp { namespace utils {
 
         const T& element_at(int index) const {
             static const T empty = T();
-            return index >= 0 && static_cast<size_t>(index) < stop - start
-                       ? data[start + static_cast<size_t>(index)]
-                       : empty;
+            if (index >= 0 && static_cast<size_t>(index) < stop - start)
+                return data[start + static_cast<size_t>(index)];
+
+            return empty;
         }
 
         T element_at_or_default(int index) const {
@@ -303,7 +304,9 @@ namespace pppp { namespace utils {
 
         const T& first() const {
             static const T empty = T();
-            return stop > start ? data[start] : empty;
+            if (stop > start) return data[start];
+
+            return empty;
         }
 
         template <typename Pred>
@@ -316,7 +319,9 @@ namespace pppp { namespace utils {
 
         const T& last() const {
             static const T empty = T();
-            return stop > start ? data[stop - 1] : empty;
+            if (stop > start) return data[stop - 1];
+
+            return empty;
         }
 
         T first_or_default() const { return stop > start ? data[start] : T(); }

@@ -6,6 +6,7 @@
 #include "pppp/score.h"
 
 #include <doctest.h>
+#include <ostream> // IWYU pragma: keep
 #include <vector>
 
 namespace pppp { namespace test {

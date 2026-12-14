@@ -7,6 +7,7 @@
 #include <cstdlib>
 #include <cstring>
 #include <doctest.h>
+#include <ostream> // IWYU pragma: keep
 
 namespace pppp { namespace test {
     template <typename Impl>

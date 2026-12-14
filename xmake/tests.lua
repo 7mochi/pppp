@@ -14,8 +14,9 @@ add_cxflags("-ffp-contract=off", "-fno-math-errno")
 add_defines("DOCTEST_CONFIG_NO_POSIX_SIGNALS")
 add_isa_defines()
 
-add_defines("PPPP_TEST_RESOURCES=\"" .. path.join(os.projectdir(), "tests/resources") .. "\"")
-add_defines("PPPP_TEST_PARITY=\"" .. path.join(os.projectdir(), "tests/parity/parity.json") .. "\"")
+local project_dir = os.projectdir():gsub("\\", "/")
+add_defines("PPPP_TEST_RESOURCES=\"" .. project_dir .. "/tests/resources\"")
+add_defines("PPPP_TEST_PARITY=\"" .. project_dir .. "/tests/parity/parity.json\"")
 
 -- C ABI test, compiled as C89.
 target("pppp_capi_c_tests")

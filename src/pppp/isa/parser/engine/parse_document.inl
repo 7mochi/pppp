@@ -29,7 +29,11 @@
 #include <cstdlib>
 #endif
 #if defined(PPPP_ENGINE_NEON)
+#if defined(_MSC_VER)
+#include <arm64_neon.h>
+#else
 #include <arm_neon.h>
+#endif
 #include <cstdlib>
 #endif
 

@@ -9,7 +9,11 @@
 #elif defined(PPPP_ENGINE_AVX) || defined(PPPP_ENGINE_AVX512)
 #include <immintrin.h>
 #elif defined(PPPP_ENGINE_NEON)
+#if defined(_MSC_VER)
+#include <arm64_neon.h>
+#else
 #include <arm_neon.h>
+#endif
 #elif defined(PPPP_ENGINE_SCALAR)
 #include "pppp/utils/csharp/linq.h"
 #include "pppp/utils/math/difficulty_calculation_utils.h"

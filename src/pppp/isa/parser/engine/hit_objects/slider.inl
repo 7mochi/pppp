@@ -106,10 +106,13 @@ inline utils::Vector2 decode_slider_point(__m128i input, unsigned x_digits, unsi
     const __m128i coordinates =
         _mm_madd_epi16(_mm_maddubs_epi16(placed, constants.pair_weights), constants.word_weights);
     const __m128 positions = _mm_cvtepi32_ps(coordinates);
-    const pppp_uint64 bits = static_cast<pppp_uint64>(_mm_cvtsi128_si64(_mm_castps_si128(positions)));
-
     utils::Vector2 point;
+#if defined(_M_X64) || defined(__x86_64__)
+    const pppp_uint64 bits = static_cast<pppp_uint64>(_mm_cvtsi128_si64(_mm_castps_si128(positions)));
     std::memcpy(&point, &bits, sizeof(point));
+#else
+    _mm_storel_epi64(reinterpret_cast<__m128i*>(&point), _mm_castps_si128(positions));
+#endif
     return point;
 }
 #else

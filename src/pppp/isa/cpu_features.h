@@ -28,6 +28,8 @@ namespace pppp { namespace isa {
     inline bool supports_neon() {
 #if defined(__aarch64__) && defined(__APPLE__)
         return true; // Required by the Apple arm64 platform.
+#elif defined(_M_ARM64)
+        return true; // Required by the Windows arm64 platform.
 #elif defined(__aarch64__) && defined(__linux__)
         return (getauxval(AT_HWCAP) & HWCAP_ASIMD) != 0;
 #else

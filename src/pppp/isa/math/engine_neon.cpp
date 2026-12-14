@@ -1,4 +1,4 @@
-#if defined(__aarch64__)
+#if defined(__aarch64__) || defined(_M_ARM64)
 
 #include "pppp/isa/instruction_set.h"
 #include "pppp/isa/math/engine.h"

@@ -94,6 +94,9 @@ jobs:
         with:
           primary-key: nix-${{ runner.os }}-${{ hashFiles('**/flake.lock') }}
 
+      - name: Create the Python environment
+        run: nix develop -c just venv
+
       - name: Check generated files
         run: |
           nix develop -c just fetch-mods

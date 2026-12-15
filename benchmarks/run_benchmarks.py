@@ -10,7 +10,7 @@ from collections.abc import Sequence
 from typing import Any
 
 from benchmarks.models import BenchmarkRow
-from benchmarks.runner_utils import (
+from benchmarks.run_utils import (
     BENCH_DIR,
     NORMALIZED_DIR,
     RAW_DIR,

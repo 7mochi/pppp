@@ -72,18 +72,25 @@ namespace pppp {
 
         Performance(const Beatmap& map, const DifficultyAttributes& attributes);
 
+        /// Use the given difficulty attributes.
         Performance& attributes(const DifficultyAttributes& attributes);
 
+        /// Specify mods.
         Performance& mods(const Mods& mods);
 
+        /// Specify the maximum combo achieved by the score.
         Performance& combo(int combo);
 
+        /// Specify the score's accuracy.
         Performance& accuracy(double accuracy);
 
+        /// Specify the number of misses.
         Performance& misses(int misses);
 
+        /// Specify the score.
         Performance& score(const ScoreInfo& score);
 
+        /// Calculate a score's performance.
         Status calculate(PerformanceAttributes& out) const;
 
     private:

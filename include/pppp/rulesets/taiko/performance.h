@@ -8,8 +8,11 @@
 
 namespace pppp { namespace taiko {
     struct PerformanceAttributes : pppp::shared::PerformanceAttributesBase {
+        /// The performance value of difficulty.
         double difficulty;
+        /// The performance value of accuracy.
         double accuracy;
+        /// The estimated unstable rate.
         nonstd::optional<double> estimated_unstable_rate;
 
         PerformanceAttributes()

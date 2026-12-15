@@ -12,25 +12,33 @@ import (
 
 // Difficulty is the settings for a difficulty calculation.
 type Difficulty struct {
-	Mods      *Mods
-	Ruleset   *RulesetID
+	// Mods specifies mods.
+	Mods *Mods
+	// Ruleset calculates for this ruleset instead of the beatmap's own mode.
+	Ruleset *RulesetID
+	// ClockRate adjusts the clock rate used in the calculation.
 	ClockRate *float64
-	Classic   bool
+	// Classic adds the classic mod.
+	Classic bool
 }
 
 // DifficultySummary is a star rating and maximum combo.
 type DifficultySummary struct {
+	// StarRating is the calculated star rating.
 	StarRating float64
-	MaxCombo   int32
+	// MaxCombo is the maximum achievable combo.
+	MaxCombo int32
 }
 
 // TimedDifficultyAttributes is difficulty attributes at a time.
 type TimedDifficultyAttributes struct {
-	Time       float64
+	// Time is the time of this result.
+	Time float64
+	// Attributes are the difficulty attributes at Time.
 	Attributes DifficultyAttributes
 }
 
-// Calculate calculates a beatmap's difficulty.
+// Calculate performs the difficulty calculation.
 func (d Difficulty) Calculate(beatmap *Beatmap) (DifficultyAttributes, error) {
 	if err := checkInputs(beatmap, d.Mods); err != nil {
 		return nil, err
@@ -147,7 +155,7 @@ func (d Difficulty) Calculate(beatmap *Beatmap) (DifficultyAttributes, error) {
 	}
 }
 
-// CalculateSummary calculates a beatmap's star rating and maximum combo.
+// CalculateSummary calculates only stars and maximum combo.
 func (d Difficulty) CalculateSummary(beatmap *Beatmap) (DifficultySummary, error) {
 	if err := checkInputs(beatmap, d.Mods); err != nil {
 		return DifficultySummary{}, err
@@ -248,7 +256,7 @@ func (d Difficulty) CalculateSummary(beatmap *Beatmap) (DifficultySummary, error
 	return DifficultySummary{StarRating: float64(stars), MaxCombo: int32(maxCombo)}, nil
 }
 
-// CalculateTimed calculates a beatmap's difficulty over time.
+// CalculateTimed calculates difficulty attributes after each object.
 func (d Difficulty) CalculateTimed(beatmap *Beatmap) ([]TimedDifficultyAttributes, error) {
 	if err := checkInputs(beatmap, d.Mods); err != nil {
 		return nil, err
@@ -408,7 +416,7 @@ func readTimedUnchecked(result *C.PpppTimedResult, id RulesetID) ([]TimedDifficu
 	return entries, nil
 }
 
-// CalculateStrains calculates a beatmap's strain series.
+// CalculateStrains calculates the strain series.
 func (d Difficulty) CalculateStrains(beatmap *Beatmap) (Strains, error) {
 	if err := checkInputs(beatmap, d.Mods); err != nil {
 		return nil, err
@@ -581,7 +589,7 @@ func readStrainsUnchecked(result *C.PpppStrains) (Strains, error) {
 	}
 }
 
-// CalculateOsuVisibilityStarRatings calculates NM, HD, FL and HDFL star ratings.
+// CalculateOsuVisibilityStarRatings calculates osu! visibility star ratings (NM, HD, FL and HDFL).
 func (d Difficulty) CalculateOsuVisibilityStarRatings(beatmap *Beatmap, baseMods uint32) ([]float64, error) {
 	if err := beatmap.checkOpen(); err != nil {
 		return nil, err
@@ -605,8 +613,7 @@ func (d Difficulty) CalculateOsuVisibilityStarRatings(beatmap *Beatmap, baseMods
 	}), nil
 }
 
-// CalculateOsuRateVisibilityStarRatings calculates NM/HD/FL/HDFL star ratings
-// for NM, DT and HT.
+// CalculateOsuRateVisibilityStarRatings calculates osu! rate and visibility star ratings (NM, HD, FL and HDFL for NM, DT and HT).
 func (d Difficulty) CalculateOsuRateVisibilityStarRatings(beatmap *Beatmap, difficultyMod uint32) ([]float64, error) {
 	if err := beatmap.checkOpen(); err != nil {
 		return nil, err
@@ -630,8 +637,7 @@ func (d Difficulty) CalculateOsuRateVisibilityStarRatings(beatmap *Beatmap, diff
 	}), nil
 }
 
-// CalculateManiaRateStarRatings calculates NM, DT and HT star ratings for a
-// mania key mod.
+// CalculateManiaRateStarRatings calculates mania rate star ratings (NM, DT and HT).
 func (d Difficulty) CalculateManiaRateStarRatings(beatmap *Beatmap, keyMod uint32) ([]float64, error) {
 	if err := beatmap.checkOpen(); err != nil {
 		return nil, err
@@ -655,8 +661,7 @@ func (d Difficulty) CalculateManiaRateStarRatings(beatmap *Beatmap, keyMod uint3
 	}), nil
 }
 
-// CalculateTaikoModGroupStarRatings calculates the 3x3 NM/EZ/HR and NM/DT/HT
-// star ratings.
+// CalculateTaikoModGroupStarRatings calculates taiko mod group star ratings (NM/EZ/HR and NM/DT/HT groups).
 func (d Difficulty) CalculateTaikoModGroupStarRatings(beatmap *Beatmap) ([]float64, error) {
 	if err := beatmap.checkOpen(); err != nil {
 		return nil, err
@@ -680,8 +685,7 @@ func (d Difficulty) CalculateTaikoModGroupStarRatings(beatmap *Beatmap) ([]float
 	}), nil
 }
 
-// CalculateCatchModGroupStarRatings calculates the 3x3 NM/EZ/HR and NM/DT/HT
-// star ratings.
+// CalculateCatchModGroupStarRatings calculates catch mod group star ratings (NM/EZ/HR and NM/DT/HT groups).
 func (d Difficulty) CalculateCatchModGroupStarRatings(beatmap *Beatmap) ([]float64, error) {
 	if err := beatmap.checkOpen(); err != nil {
 		return nil, err

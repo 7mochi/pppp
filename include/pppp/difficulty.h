@@ -28,7 +28,9 @@ namespace pppp {
 
     /// Star rating and maximum combo.
     struct DifficultySummary {
+        /// The calculated star rating.
         double star_rating;
+        /// The maximum achievable combo.
         int max_combo;
 
         DifficultySummary()
@@ -100,7 +102,9 @@ namespace pppp {
 
     /// A difficulty result with its timestamp.
     struct TimedDifficultyAttributes {
+        /// The time of this result.
         double time;
+        /// The difficulty attributes at this time.
         DifficultyAttributes attributes;
 
         TimedDifficultyAttributes()
@@ -184,21 +188,21 @@ namespace pppp {
         /// Calculate the strain series.
         Status calculate_strains(const Beatmap& map, Strains& out) const;
 
-        /// Calculate osu! visibility star ratings.
+        /// Calculate osu! visibility star ratings (NM, HD, FL and HDFL).
         Status calculate_osu_visibility_star_ratings(const Beatmap& map, unsigned base_mods,
                                                      double* stars) const;
 
-        /// Calculate osu! rate and visibility star ratings.
+        /// Calculate osu! rate and visibility star ratings (NM, HD, FL and HDFL for NM, DT and HT).
         Status calculate_osu_rate_visibility_star_ratings(const Beatmap& map, unsigned difficulty_mod,
                                                           double* stars) const;
 
-        /// Calculate mania rate star ratings.
+        /// Calculate mania rate star ratings (NM, DT and HT).
         Status calculate_mania_rate_star_ratings(const Beatmap& map, unsigned key_mod, double* stars) const;
 
-        /// Calculate taiko mod group star ratings.
+        /// Calculate taiko mod group star ratings (NM/EZ/HR and NM/DT/HT groups).
         Status calculate_taiko_mod_group_star_ratings(const Beatmap& map, double* stars) const;
 
-        /// Calculate catch mod group star ratings.
+        /// Calculate catch mod group star ratings (NM/EZ/HR and NM/DT/HT groups).
         Status calculate_catch_mod_group_star_ratings(const Beatmap& map, double* stars) const;
 
     private:

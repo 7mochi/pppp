@@ -7,7 +7,16 @@
 namespace pppp {
     /// Which ruleset a calculation targets. The values are the beatmap's `Mode`.
     struct RulesetId {
-        enum Value { OSU = 0, TAIKO, FRUITS, MANIA };
+        enum Value {
+            /// osu!standard.
+            OSU = 0,
+            /// osu!taiko.
+            TAIKO,
+            /// osu!catch.
+            FRUITS,
+            /// osu!mania.
+            MANIA
+        };
     };
 
     class Beatmap;

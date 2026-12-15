@@ -2,27 +2,37 @@ using System;
 using System.Collections.Generic;
 
 namespace Pppp {
+    /// <summary>Performance calculator on maps of any mode.</summary>
     public sealed unsafe class Performance {
+        /// <summary>Creates a performance calculation.</summary>
         public Performance() {
             Statistics = new Dictionary<HitResult, int>();
         }
 
+        /// <summary>Specify mods.</summary>
         public Mods Mods { get; set; }
 
+        /// <summary>The maximum combo achieved by the score.</summary>
         public int? MaxCombo { get; set; }
 
+        /// <summary>The score's accuracy.</summary>
         public double? Accuracy { get; set; }
 
+        /// <summary>The number of misses. Overrides the miss count in <see cref="Statistics"/>.</summary>
         public int? Misses { get; set; }
 
+        /// <summary>The hit result counts.</summary>
         public Dictionary<HitResult, int> Statistics { get; set; }
 
+        /// <summary>Used to preserve the total score for legacy scores. Not populated when the score is not a legacy score.</summary>
         public long? LegacyTotalScore { get; set; }
 
+        /// <summary>Calculate a score's performance. Difficulty is calculated internally.</summary>
         public PerformanceAttributes Calculate(Beatmap beatmap) {
             return Calculate(beatmap, null);
         }
 
+        /// <summary>Calculate a score's performance using the given difficulty attributes.</summary>
         public PerformanceAttributes Calculate(Beatmap beatmap, DifficultyAttributes attributes) {
             if (beatmap == null) {
                 throw new ArgumentNullException("beatmap");

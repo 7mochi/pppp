@@ -16,6 +16,7 @@ namespace Pppp {
         }
     }
 
+    /// <summary>A parsed beatmap.</summary>
     public sealed unsafe class Beatmap : IDisposable {
         private readonly BeatmapHandle handle;
         private readonly PpppNativeBeatmap native;
@@ -38,6 +39,7 @@ namespace Pppp {
             }
         }
 
+        /// <summary>Parse a beatmap from a .osu file.</summary>
         public static Beatmap FromFile(string path, Client client = Client.Lazer) {
             if (path == null) {
                 throw new ArgumentNullException("path");
@@ -46,6 +48,7 @@ namespace Pppp {
             return FromBytes(File.ReadAllBytes(path), client);
         }
 
+        /// <summary>Parse a beatmap from the bytes of a .osu file.</summary>
         public static Beatmap FromBytes(byte[] data, Client client = Client.Lazer) {
             if (data == null) {
                 throw new ArgumentNullException("data");
@@ -69,6 +72,7 @@ namespace Pppp {
             return new Beatmap(native);
         }
 
+        /// <summary>Parse a beatmap from the text of a .osu file.</summary>
         public static Beatmap FromText(string text, Client client = Client.Lazer) {
             if (text == null) {
                 throw new ArgumentNullException("text");
@@ -87,6 +91,7 @@ namespace Pppp {
             return new Beatmap(native);
         }
 
+        /// <summary>The beatmap title.</summary>
         public string Title {
             get {
                 string value = Native.ReadString(Native.Pppp_Beatmap_GetTitle, Map);
@@ -96,6 +101,7 @@ namespace Pppp {
             }
         }
 
+        /// <summary>The beatmap artist.</summary>
         public string Artist {
             get {
                 string value = Native.ReadString(Native.Pppp_Beatmap_GetArtist, Map);
@@ -105,6 +111,7 @@ namespace Pppp {
             }
         }
 
+        /// <summary>The beatmap difficulty name.</summary>
         public string Version {
             get {
                 string value = Native.ReadString(Native.Pppp_Beatmap_GetVersion, Map);
@@ -114,6 +121,7 @@ namespace Pppp {
             }
         }
 
+        /// <summary>The beatmap's online ID.</summary>
         public long BeatmapId {
             get {
                 CheckOpen();
@@ -122,6 +130,7 @@ namespace Pppp {
             }
         }
 
+        /// <summary>The .osu file format version.</summary>
         public int FormatVersion {
             get {
                 CheckOpen();
@@ -130,6 +139,7 @@ namespace Pppp {
             }
         }
 
+        /// <summary>The beatmap's ruleset ID.</summary>
         public int Mode {
             get {
                 CheckOpen();
@@ -138,6 +148,7 @@ namespace Pppp {
             }
         }
 
+        /// <summary>The beatmap's stack leniency.</summary>
         public double StackLeniency {
             get {
                 CheckOpen();
@@ -146,6 +157,7 @@ namespace Pppp {
             }
         }
 
+        /// <summary>The beatmap's difficulty settings.</summary>
         public BeatmapDifficulty Difficulty {
             get {
                 CheckOpen();
@@ -167,6 +179,7 @@ namespace Pppp {
             }
         }
 
+        /// <summary>Releases the beatmap.</summary>
         public void Dispose() {
             handle.Dispose();
         }

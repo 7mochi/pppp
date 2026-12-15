@@ -28,20 +28,30 @@ class DifficultySummary:
     """Star rating and maximum combo."""
 
     star_rating: float
+    """The calculated star rating."""
+
     max_combo: int
+    """The maximum achievable combo."""
 
 
 @dataclass(frozen=True, kw_only=True)
 class Difficulty:
-    """Settings for difficulty calculation."""
+    """Difficulty calculator on maps of any mode."""
 
     mods: str | int = ""
+    """Specify mods."""
+
     ruleset: Ruleset | int | None = None
+    """Calculate for this ruleset instead of the beatmap's own mode."""
+
     clock_rate: float | None = None
+    """Adjust the clock rate used in the calculation."""
+
     classic: bool = False
+    """Add the classic mod."""
 
     def calculate(self, beatmap: Beatmap) -> DifficultyAttributes:
-        """Calculate a beatmap's difficulty."""
+        """Perform the difficulty calculation."""
         beatmap = require(beatmap)
         ruleset = int(self.ruleset) if self.ruleset is not None else beatmap.mode
         native_ruleset = _native.PpppNativeRuleset()
@@ -87,7 +97,7 @@ class Difficulty:
             _native.Pppp_Ruleset_Destroy(native_ruleset.handle)
 
     def calculate_summary(self, beatmap: Beatmap) -> DifficultySummary:
-        """Calculate a beatmap's star rating and maximum combo."""
+        """Calculate only stars and maximum combo."""
         beatmap = require(beatmap)
         ruleset = int(self.ruleset) if self.ruleset is not None else beatmap.mode
         native_ruleset = _native.PpppNativeRuleset()
@@ -143,7 +153,7 @@ class Difficulty:
     def calculate_osu_visibility_star_ratings(
         self, beatmap: Beatmap, base_mods: int = 0
     ) -> list[float]:
-        """Calculate NM, HD, FL and HDFL star ratings."""
+        """Calculate osu! visibility star ratings (NM, HD, FL and HDFL)."""
         return self._calculate_star_ratings(
             beatmap,
             int(Ruleset.OSU),
@@ -155,7 +165,7 @@ class Difficulty:
     def calculate_osu_rate_visibility_star_ratings(
         self, beatmap: Beatmap, difficulty_mod: int = 0
     ) -> list[float]:
-        """Calculate NM/HD/FL/HDFL star ratings for NM, DT and HT."""
+        """Calculate osu! rate and visibility star ratings (NM, HD, FL and HDFL for NM, DT and HT)."""
         return self._calculate_star_ratings(
             beatmap,
             int(Ruleset.OSU),
@@ -167,7 +177,7 @@ class Difficulty:
     def calculate_mania_rate_star_ratings(
         self, beatmap: Beatmap, key_mod: int = 0
     ) -> list[float]:
-        """Calculate NM, DT and HT star ratings for a mania key mod."""
+        """Calculate mania rate star ratings (NM, DT and HT)."""
         return self._calculate_star_ratings(
             beatmap,
             int(Ruleset.MANIA),
@@ -177,7 +187,7 @@ class Difficulty:
         )
 
     def calculate_taiko_mod_group_star_ratings(self, beatmap: Beatmap) -> list[float]:
-        """Calculate the 3x3 NM/EZ/HR and NM/DT/HT star ratings."""
+        """Calculate taiko mod group star ratings (NM/EZ/HR and NM/DT/HT groups)."""
         return self._calculate_star_ratings(
             beatmap,
             int(Ruleset.TAIKO),
@@ -186,7 +196,7 @@ class Difficulty:
         )
 
     def calculate_catch_mod_group_star_ratings(self, beatmap: Beatmap) -> list[float]:
-        """Calculate the 3x3 NM/EZ/HR and NM/DT/HT star ratings."""
+        """Calculate catch mod group star ratings (NM/EZ/HR and NM/DT/HT groups)."""
         return self._calculate_star_ratings(
             beatmap,
             int(Ruleset.CATCH),
@@ -226,7 +236,7 @@ class Difficulty:
             _native.Pppp_Ruleset_Destroy(native_ruleset.handle)
 
     def calculate_timed(self, beatmap: Beatmap) -> list[TimedDifficultyAttributes]:
-        """Calculate difficulty over time."""
+        """Calculate difficulty attributes after each object."""
         beatmap = require(beatmap)
         ruleset = int(self.ruleset) if self.ruleset is not None else beatmap.mode
         native_ruleset = _native.PpppNativeRuleset()
@@ -286,7 +296,7 @@ class Difficulty:
             _native.Pppp_Ruleset_Destroy(native_ruleset.handle)
 
     def calculate_strains(self, beatmap: Beatmap) -> Strains:
-        """Calculate a beatmap's strain series."""
+        """Calculate the strain series."""
         beatmap = require(beatmap)
         ruleset = int(self.ruleset) if self.ruleset is not None else beatmap.mode
         native_ruleset = _native.PpppNativeRuleset()

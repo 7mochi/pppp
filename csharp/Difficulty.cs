@@ -1,6 +1,7 @@
 using System;
 
 namespace Pppp {
+    /// <summary>Star rating and maximum combo.</summary>
     public sealed class DifficultySummary {
         private readonly double starRating;
         private readonly int maxCombo;
@@ -10,22 +11,29 @@ namespace Pppp {
             this.maxCombo = maxCombo;
         }
 
+        /// <summary>The calculated star rating.</summary>
         public double StarRating {
             get { return starRating; }
         }
 
+        /// <summary>The maximum achievable combo.</summary>
         public int MaxCombo {
             get { return maxCombo; }
         }
     }
 
+    /// <summary>Difficulty calculator on maps of any mode.</summary>
     public sealed unsafe class Difficulty {
+        /// <summary>Specify mods.</summary>
         public Mods Mods { get; set; }
 
+        /// <summary>Calculate for this ruleset instead of the beatmap's own mode.</summary>
         public Ruleset? Ruleset { get; set; }
 
+        /// <summary>Adjust the clock rate used in the calculation.</summary>
         public double? ClockRate { get; set; }
 
+        /// <summary>Calculate only stars and maximum combo.</summary>
         public DifficultySummary CalculateSummary(Beatmap beatmap) {
             if (beatmap == null) {
                 throw new ArgumentNullException("beatmap");
@@ -130,7 +138,7 @@ namespace Pppp {
             }
         }
 
-        /// <summary>Calculates NM, HD, FL and HDFL star ratings.</summary>
+        /// <summary>Calculate osu! visibility star ratings (NM, HD, FL and HDFL).</summary>
         public void CalculateOsuVisibilityStarRatings(Beatmap beatmap, uint baseMods, double[] stars,
                                                        int offset) {
             CheckStarBuffer(beatmap, stars, offset, 4);
@@ -151,7 +159,7 @@ namespace Pppp {
             }
         }
 
-        /// <summary>Calculates NM/HD/FL/HDFL star ratings for NM, DT and HT.</summary>
+        /// <summary>Calculate osu! rate and visibility star ratings (NM, HD, FL and HDFL for NM, DT and HT).</summary>
         public void CalculateOsuRateVisibilityStarRatings(Beatmap beatmap, uint difficultyMod,
                                                            double[] stars, int offset) {
             CheckStarBuffer(beatmap, stars, offset, 12);
@@ -172,7 +180,7 @@ namespace Pppp {
             }
         }
 
-        /// <summary>Calculates NM, DT and HT star ratings.</summary>
+        /// <summary>Calculate mania rate star ratings (NM, DT and HT).</summary>
         public void CalculateManiaRateStarRatings(Beatmap beatmap, uint keyMod, double[] stars,
                                                    int offset) {
             CheckStarBuffer(beatmap, stars, offset, 3);
@@ -192,7 +200,7 @@ namespace Pppp {
             }
         }
 
-        /// <summary>Calculates the 3x3 NM/EZ/HR and NM/DT/HT star ratings.</summary>
+        /// <summary>Calculate taiko mod group star ratings (NM/EZ/HR and NM/DT/HT groups).</summary>
         public void CalculateTaikoModGroupStarRatings(Beatmap beatmap, double[] stars, int offset) {
             CheckStarBuffer(beatmap, stars, offset, 9);
             using (RulesetHandle ruleset = Native.CreateRuleset(Pppp.Ruleset.Taiko)) {
@@ -211,7 +219,7 @@ namespace Pppp {
             }
         }
 
-        /// <summary>Calculates the 3x3 NM/EZ/HR and NM/DT/HT star ratings.</summary>
+        /// <summary>Calculate catch mod group star ratings (NM/EZ/HR and NM/DT/HT groups).</summary>
         public void CalculateCatchModGroupStarRatings(Beatmap beatmap, double[] stars, int offset) {
             CheckStarBuffer(beatmap, stars, offset, 9);
             using (RulesetHandle ruleset = Native.CreateRuleset(Pppp.Ruleset.Catch)) {
@@ -242,6 +250,7 @@ namespace Pppp {
             }
         }
 
+        /// <summary>Perform the difficulty calculation.</summary>
         public DifficultyAttributes Calculate(Beatmap beatmap) {
             if (beatmap == null) {
                 throw new ArgumentNullException("beatmap");
@@ -341,6 +350,8 @@ namespace Pppp {
                 }
             }
         }
+
+        /// <summary>Calculate difficulty attributes after each object.</summary>
         public TimedDifficultyAttributes[] CalculateTimed(Beatmap beatmap) {
             if (beatmap == null) {
                 throw new ArgumentNullException("beatmap");
@@ -488,6 +499,7 @@ namespace Pppp {
             }
         }
 
+        /// <summary>Calculate the strain series.</summary>
         public Strains CalculateStrains(Beatmap beatmap) {
             if (beatmap == null) {
                 throw new ArgumentNullException("beatmap");

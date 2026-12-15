@@ -7,6 +7,7 @@
 
 namespace pppp { namespace mania {
     struct PerformanceAttributes : pppp::shared::PerformanceAttributesBase {
+        /// The performance value of difficulty.
         double difficulty;
 
         PerformanceAttributes()

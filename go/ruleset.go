@@ -15,9 +15,13 @@ import (
 type RulesetID int32
 
 const (
+	// RulesetOsu is osu!standard.
 	RulesetOsu RulesetID = iota
+	// RulesetTaiko is osu!taiko.
 	RulesetTaiko
+	// RulesetCatch is osu!catch.
 	RulesetCatch
+	// RulesetMania is osu!mania.
 	RulesetMania
 )
 

@@ -369,17 +369,26 @@ namespace pppp {
             for (size_t i = 0; i < list.size(); i++) mod_apply_setting_rules(&list[i]);
         }
 
+        /// Creates a mod list from osu!stable's bitmask.
         static Mods from_legacy(unsigned bits, RulesetId::Value ruleset);
 
+        /// Parses a mod specification.
         Status parse(const char* specification);
 
+        /// Adds a mod.
         void push_back(const Mod& mod);
+        /// Adds a mod by ID.
         void push_back(ModId id);
+        /// Adds the classic mod.
         void add_classic();
+        /// Removes all mods.
         void clear();
 
+        /// Reports whether the list contains a mod.
         bool contains(ModId id) const;
+        /// Returns the mod set's clock rate.
         double clock_rate() const;
+        /// Returns the mod list as osu!stable's bitmask.
         unsigned to_legacy(RulesetId::Value ruleset) const;
 
         bool empty() const;

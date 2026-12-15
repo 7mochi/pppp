@@ -1,6 +1,7 @@
 using System;
 
 namespace Pppp {
+    /// <summary>osu!stable's legacy mod bitmask.</summary>
     [Flags]
     public enum LegacyMods : uint {
         None = 0,
@@ -37,6 +38,7 @@ namespace Pppp {
         Mirror = 1 << 30,
     }
 
+    /// <summary>A list of mods with their per-mod settings.</summary>
     public struct Mods {
         private readonly string specification;
         private readonly LegacyMods legacy;
@@ -50,14 +52,17 @@ namespace Pppp {
             this.classic = classic;
         }
 
+        /// <summary>Creates a mod set from a mod specification.</summary>
         public static implicit operator Mods(string specification) {
             return new Mods(specification == null ? "" : specification, LegacyMods.None, false, false);
         }
 
+        /// <summary>Creates a mod set from osu!stable's bitmask.</summary>
         public static implicit operator Mods(LegacyMods legacy) {
             return new Mods(null, legacy, true, false);
         }
 
+        /// <summary>Returns a copy with the classic mod added.</summary>
         public Mods WithClassic() {
             return new Mods(specification, legacy, isLegacyBitmask, true);
         }
@@ -82,6 +87,7 @@ namespace Pppp {
             get { return !isLegacyBitmask && !classic && string.IsNullOrEmpty(Specification); }
         }
 
+        /// <summary>Returns the mod specification or legacy flags.</summary>
         public override string ToString() {
             return isLegacyBitmask ? legacy.ToString() : Specification;
         }

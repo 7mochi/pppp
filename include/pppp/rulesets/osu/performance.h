@@ -8,16 +8,27 @@
 
 namespace pppp { namespace osu {
     struct PerformanceAttributes : pppp::shared::PerformanceAttributesBase {
+        /// The performance value of the aim skill.
         double aim;
+        /// The performance value of the speed skill.
         double speed;
+        /// The performance value of accuracy.
         double accuracy;
+        /// The performance value of the flashlight skill.
         double flashlight;
+        /// The performance value of the reading skill.
         double reading;
+        /// The effective miss count.
         double effective_miss_count;
+        /// The estimated miss count based on combo.
         double combo_based_estimated_miss_count;
+        /// The estimated miss count based on score.
         nonstd::optional<double> score_based_estimated_miss_count;
+        /// The estimated slider breaks from the aim skill.
         double aim_estimated_slider_breaks;
+        /// The estimated slider breaks from the speed skill.
         double speed_estimated_slider_breaks;
+        /// The estimated speed deviation.
         nonstd::optional<double> speed_deviation;
 
         PerformanceAttributes()

@@ -11,7 +11,7 @@ import (
 	"unsafe"
 )
 
-// Mods is a parsed mod set.
+// Mods is a list of mods with their per-mod settings.
 //
 // Classic is set on Difficulty or Performance.
 type Mods struct {

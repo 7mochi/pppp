@@ -12,13 +12,21 @@ import (
 
 // Performance is the settings for a performance calculation.
 type Performance struct {
-	Mods             *Mods
-	MaxCombo         int32
-	Accuracy         float64
-	Misses           *int32
-	Statistics       map[HitResult]int32
+	// Mods specifies mods.
+	Mods *Mods
+	// MaxCombo is the maximum combo achieved by the score.
+	MaxCombo int32
+	// Accuracy is the score's accuracy.
+	Accuracy float64
+	// Misses is the number of misses. Overrides the miss count in Statistics.
+	Misses *int32
+	// Statistics contains the hit result counts.
+	Statistics map[HitResult]int32
+	// LegacyTotalScore is used to preserve the total score for legacy scores.
+	// Not populated when the score is not a legacy score.
 	LegacyTotalScore *int64
-	Classic          bool
+	// Classic adds the classic mod.
+	Classic bool
 }
 
 // Calculate calculates a score's performance. A nil attributes value calculates

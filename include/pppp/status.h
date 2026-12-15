@@ -1,10 +1,12 @@
 #pragma once
 
 namespace pppp {
+    /// A pp++ status code.
     struct StatusCode {
         enum Value { OK = 0, INVALID_ARGUMENT, ALLOCATION, PARSE, SLIDER_PATH, INTERNAL, UNLOADABLE };
     };
 
+    /// A pp++ operation result.
     class Status {
     public:
         Status(StatusCode::Value code = StatusCode::OK)
@@ -14,9 +16,13 @@ namespace pppp {
             : value(code),
               line_number(line) {}
 
+        /// Whether the operation succeeded.
         bool ok() const { return value == StatusCode::OK; }
+        /// The status code.
         StatusCode::Value code() const { return value; }
+        /// The line number for parse errors.
         int line() const { return line_number; }
+        /// A human-readable status message.
         const char* message() const {
             switch (value) {
                 case StatusCode::OK: return "no error";

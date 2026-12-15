@@ -12,21 +12,33 @@ import (
 )
 
 // Client selects the beatmap parser rules.
+// Parsing rules can differ between osu!stable and osu!lazer for the same map.
+// This does not depend on the map's format version: a v128 map parsed as
+// ClientStable uses stable's v14 rules.
 type Client int32
 
 const (
+	// ClientStable uses osu!stable's parsing rules.
 	ClientStable Client = iota
+	// ClientLazer uses osu!lazer's parsing rules.
 	ClientLazer
 )
 
 // BeatmapDifficulty is a parsed beatmap's difficulty settings.
 type BeatmapDifficulty struct {
-	DrainRate         float64
-	CircleSize        float64
+	// DrainRate is the drain rate of the associated beatmap.
+	DrainRate float64
+	// CircleSize is the circle size of the associated beatmap.
+	CircleSize float64
+	// OverallDifficulty is the overall difficulty of the associated beatmap.
 	OverallDifficulty float64
-	ApproachRate      float64
-	SliderMultiplier  float64
-	SliderTickRate    float64
+	// ApproachRate is the approach rate of the associated beatmap.
+	ApproachRate float64
+	// SliderMultiplier is the base slider velocity of the associated beatmap.
+	// This was known as "SliderMultiplier" in the .osu format and stable editor.
+	SliderMultiplier float64
+	// SliderTickRate is the slider tick rate of the associated beatmap.
+	SliderTickRate float64
 }
 
 // Beatmap is a parsed beatmap.

@@ -14,6 +14,7 @@ namespace pppp { namespace fruits {
     ///
     /// Suitable to plot the difficulty of a map over time.
     struct Strains {
+        /// The start time of the strain series.
         double start_time;
         /// Time between two strains in ms.
         double section_length;

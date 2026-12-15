@@ -15,12 +15,12 @@ func VersionNumber() uint32 {
 	return uint32(C.Pppp_VersionNumber())
 }
 
-// ParserBackend returns the parser backend.
+// ParserBackend returns the instruction-set implementation used by the parser.
 func ParserBackend() string {
 	return C.GoString(C.Pppp_ParserBackend())
 }
 
-// MathBackend returns the math backend.
+// MathBackend returns the instruction-set implementation used by difficulty math.
 func MathBackend() string {
 	return C.GoString(C.Pppp_MathBackend())
 }

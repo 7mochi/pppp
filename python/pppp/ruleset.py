@@ -6,7 +6,7 @@ from enum import IntEnum
 
 
 class Ruleset(IntEnum):
-    """A ruleset id, matching the beatmap's Mode."""
+    """Which ruleset a calculation targets. The values are the beatmap's `Mode`."""
 
     OSU = 0
     TAIKO = 1

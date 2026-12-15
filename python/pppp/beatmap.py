@@ -14,7 +14,7 @@ from pppp.native import check_status, read_string
 
 
 class Client(IntEnum):
-    """Which client's beatmap parsing rules to use."""
+    """Which client's parsing rules to use when osu!stable and osu!lazer read a map differently. This does not depend on the map's format version: a v128 map parsed as STABLE uses stable's v14 rules."""
 
     STABLE = 0
     LAZER = 1
@@ -22,14 +22,25 @@ class Client(IntEnum):
 
 @dataclass(frozen=True)
 class BeatmapDifficulty:
-    """The difficulty settings of a parsed beatmap."""
+    """A representation of all top-level difficulty settings for a beatmap."""
 
     drain_rate: float
+    """The drain rate of the associated beatmap."""
+
     circle_size: float
+    """The circle size of the associated beatmap."""
+
     overall_difficulty: float
+    """The overall difficulty of the associated beatmap."""
+
     approach_rate: float
+    """The approach rate of the associated beatmap."""
+
     slider_multiplier: float
+    """The base slider velocity of the associated beatmap. This was known as "SliderMultiplier" in the .osu format and stable editor."""
+
     slider_tick_rate: float
+    """The slider tick rate of the associated beatmap."""
 
 
 class Beatmap:
@@ -92,6 +103,7 @@ class Beatmap:
         return cls(native)
 
     def ensure_open(self) -> PpppNativeBeatmap:
+        """Check that the beatmap is open, then return its native handle."""
         native = self._native
         if native is None or not bool(native.handle):
             raise ValueError("beatmap is not loaded")
@@ -100,40 +112,48 @@ class Beatmap:
 
     @property
     def title(self) -> str:
+        """The beatmap title."""
         native = self.ensure_open()
 
         return read_string(_native.Pppp_Beatmap_GetTitle, native.handle)
 
     @property
     def artist(self) -> str:
+        """The beatmap artist."""
         native = self.ensure_open()
 
         return read_string(_native.Pppp_Beatmap_GetArtist, native.handle)
 
     @property
     def version(self) -> str:
+        """The beatmap difficulty name."""
         native = self.ensure_open()
 
         return read_string(_native.Pppp_Beatmap_GetVersion, native.handle)
 
     @property
     def beatmap_id(self) -> int:
+        """The beatmap's online ID."""
         return int(self.ensure_open().beatmap_id)
 
     @property
     def format_version(self) -> int:
+        """The .osu file format version."""
         return int(self.ensure_open().format_version)
 
     @property
     def mode(self) -> int:
+        """The beatmap's ruleset ID."""
         return int(self.ensure_open().ruleset_id)
 
     @property
     def stack_leniency(self) -> float:
+        """The beatmap's stack leniency."""
         return float(self.ensure_open().stack_leniency)
 
     @property
     def difficulty(self) -> BeatmapDifficulty:
+        """The beatmap's difficulty settings."""
         native = self.ensure_open()
         return BeatmapDifficulty(
             drain_rate=float(native.drain_rate),
@@ -157,6 +177,7 @@ class Beatmap:
         return int(columns.value)
 
     def close(self) -> None:
+        """Release the beatmap."""
         native = self._native
         if native is None:
             return

@@ -48,20 +48,33 @@ _COUNT_FIELDS = {
 
 @dataclass(frozen=True, kw_only=True)
 class Performance:
-    """Settings for performance calculation."""
+    """Performance calculator on maps of any mode."""
 
     mods: str | int = ""
+    """Specify mods."""
+
     max_combo: int | None = None
+    """The maximum combo achieved by the score."""
+
     accuracy: float | None = None
+    """The score's accuracy."""
+
     misses: int | None = None
+    """The number of misses. Overrides the miss count in statistics."""
+
     statistics: Mapping[HitResult, int] | None = None
+    """The hit result counts."""
+
     legacy_total_score: int | None = None
+    """Used to preserve the total score for legacy scores. Not populated when the score is not a legacy score."""
+
     classic: bool = False
+    """Add the classic mod."""
 
     def calculate(
         self, beatmap: Beatmap, attributes: DifficultyAttributes | None = None
     ) -> PerformanceAttributes:
-        """Calculate a score's performance."""
+        """Calculate a score's performance. Without difficulty attributes, difficulty is calculated internally."""
         beatmap = require(beatmap)
         if attributes is not None and not isinstance(
             attributes,

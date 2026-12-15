@@ -9,15 +9,19 @@
 
 namespace pppp {
     struct ScoreInfo {
+        /// The hit result counts.
         int statistics[HIT_RESULT_COUNT];
         int maximum_statistics[HIT_RESULT_COUNT];
+        /// The maximum combo achieved by the score.
         int max_combo;
+        /// The score's accuracy.
         double accuracy;
 
         /// Used to preserve the total score for legacy scores.
         /// @remarks Not populated when the score is not a legacy score.
         nonstd::optional<pppp_int64> legacy_total_score;
 
+        /// Specify mods.
         Mods mods;
 
         ScoreInfo()

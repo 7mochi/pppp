@@ -97,6 +97,7 @@ namespace pppp { namespace osu {
     ///
     /// Suitable to plot the difficulty of a map over time.
     struct Strains {
+        /// The start time of the strain series.
         double start_time;
         /// Time between two strains in ms.
         double section_length;
@@ -106,6 +107,7 @@ namespace pppp { namespace osu {
         std::vector<double> aim_no_sliders;
         /// Strain peaks of the speed skill.
         std::vector<double> speed;
+        /// Strain peaks of the reading skill.
         std::vector<double> reading;
         /// Strain peaks of the flashlight skill.
         std::vector<double> flashlight;

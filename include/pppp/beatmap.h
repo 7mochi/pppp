@@ -69,7 +69,7 @@ namespace pppp {
         std::vector<pppp::utils::Vector2> control_points;
 
         /// The whole-path curve type, set as the reference sets `Slider::curve_type`
-        /// (`segments ? first_curve_type : current_curve_type`): the path's first letter for
+        /// (segments ? first_curve_type : current_curve_type): the path's first letter for
         /// a v128+ file, the decoded last one-character token type below that. `calculate_slider_path`
         /// evaluates the implicit pieces with it when `segments` is empty.
         SliderPathType curve_type;
@@ -125,17 +125,25 @@ namespace pppp {
         unsigned effects;
     };
 
+    /// A parsed beatmap.
     class Beatmap {
     public:
+        /// The .osu file format version.
         int format_version;
         int countdown;
+        /// The beatmap's ruleset ID.
         int mode;
+        /// The beatmap's stack leniency.
         float stack_leniency;
         SampleSet::Value sample_set;
 
+        /// The beatmap's online ID.
         pppp_int64 beatmap_id;
+        /// The beatmap title.
         std::vector<char> title;
+        /// The beatmap artist.
         std::vector<char> artist;
+        /// The beatmap difficulty name.
         std::vector<char> version;
         std::vector<char> bookmarks;
         std::vector<char> background;
@@ -147,6 +155,7 @@ namespace pppp {
         double timeline_zoom;
         std::vector<double> velocity_presets;
 
+        /// The beatmap's difficulty settings.
         BeatmapDifficulty difficulty;
         std::vector<HitObject> hit_objects;
         std::vector<Slider> sliders;

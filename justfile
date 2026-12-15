@@ -3,6 +3,7 @@ default:
     @just --list
 
 # Create the project Python environment
+[group('python')]
 venv:
     uv sync --project python --no-install-project --extra benchmarks --extra dev --extra tools
 
@@ -116,22 +117,27 @@ test-aarch64 mode="debug": (build-aarch64 mode)
     qemu-aarch64 -L "$sysroot" "$bin"
 
 # Test the Python bindings
+[group('python')]
 test-python mode="debug": (build mode)
     uv run --project python --no-sync python -m pytest python/tests -q
 
 # Build the C# bindings
+[group('csharp')]
 build-csharp:
     dotnet build csharp/Pppp.csproj
 
 # Test the C# bindings
+[group('csharp')]
 test-csharp mode="debug": (build mode)
     dotnet test csharp/tests/Pppp.Tests.csproj -p:PpppBuildMode={{mode}}
 
 # Test the Go bindings
+[group('go')]
 test-go:
     go -C go test ./...
 
 # Package the C# bindings
+[group('csharp')]
 pack-csharp mode="release": (build mode)
     dotnet pack csharp/Pppp.csproj -c Release -p:PpppBuildMode={{mode}}
 
@@ -146,6 +152,7 @@ pack-python-sdist:
     uv build --project python --sdist --out-dir dist
 
 # Package both Python distributions
+[group('python')]
 pack-python mode="release": (pack-python-wheel mode) pack-python-sdist
 
 # Build for release and package both bindings
@@ -169,10 +176,12 @@ format:
     find include src tests benchmarks/cpp -type f -name '*.inl' -print0 | xargs -0 clang-format -i --sort-includes=false
 
 # Format the Python sources
+[group('python')]
 format-python:
     ruff format python benchmarks
 
 # Format the Go sources
+[group('go')]
 format-go:
     gofmt -l -w go
 
@@ -182,10 +191,12 @@ check-format:
     find include src tests benchmarks/cpp -type f -name '*.inl' -print0 | xargs -0 clang-format --dry-run --Werror --sort-includes=false
 
 # Check the Python formatting
+[group('python')]
 check-python-format:
     ruff format --check python benchmarks
 
 # Check the Go formatting
+[group('go')]
 check-go-format:
     test -z "$(gofmt -l go)"
 
@@ -198,6 +209,7 @@ check-tidy: configure
     xmake check clang.tidy
 
 # Check Python types
+[group('python')]
 check-python:
     uv run --project python --no-sync python -m mypy --config-file python/pyproject.toml python/pppp benchmarks
 
@@ -205,43 +217,53 @@ check-python:
 check: check-format check-python-format check-headers check-tidy check-python check-go-format
 
 # Generate C++ documentation
+[group('docs')]
 docs-cpp:
     mkdir -p build/docs
     doxygen Doxyfile
 
 # Generate Python documentation
+[group('docs')]
 docs-python: (build "debug")
     uv run --project python --no-sync pdoc python/pppp/*.py -o build/docs/python
 
 # Generate C# documentation
+[group('docs')]
 docs-csharp:
     docfx csharp/docfx.json
 
 # Generate Go documentation
+[group('docs')]
 docs-go:
     doc2go -C go -home github.com/7mochi/pppp/go -out ../build/docs/go ./...
 
 # Generate documentation for all languages
+[group('docs')]
 docs: docs-cpp docs-python docs-csharp docs-go
 
 # Rebuild mods.json from the C# reference
+[group('codegen')]
 fetch-mods:
     uv run --project python --no-sync python codegen/mods/fetch_mods.py
 
 # Regenerate the mods tables
+[group('codegen')]
 generate-mods:
     uv run --project python --no-sync python codegen/mods/gen_mods.py
     clang-format -i src/pppp/mods/generated_mods.h src/pppp/mods/generated_mods.cpp
 
 # Regenerate parity.json from the C# reference
+[group('codegen')]
 generate-parity-tests:
     uv run --project python --no-sync python tests/parity/gen_parity.py
 
 # Regenerate the Python ctypes bindings
+[group('codegen')]
 generate-python:
     uv run --project python --no-sync ctypesgen --no-embed-preamble -l pppp_c --strip-build-path "$PWD" --header-template /dev/null -I include -o python/pppp/_ctypes/_native.py include/pppp/capi.h
 
 # Regenerate the C# P/Invoke bindings
+[group('codegen')]
 generate-csharp:
     # ClangSharp exits with the number of warnings
     # The visibility warnings from capi.h are expected

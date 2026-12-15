@@ -315,8 +315,10 @@ inline bool parse_slider_as(pppp::Beatmap& beatmap, pppp::HitObject& object, con
     if (p >= end) return false;
 
     std::vector<utils::Vector2> control_points;
+    control_points.reserve(4);
     control_points.push_back(object.position); // the head is point 0
     std::vector<pppp::SliderSegment> segments;
+    segments.reserve(1);
 
     const bool multi_segment = client == pppp::Client::LAZER;
     const float limit = coordinate_limit(client);
@@ -487,6 +489,7 @@ inline bool parse_slider_as(pppp::Beatmap& beatmap, pppp::HitObject& object, con
     }
 
     std::vector<unsigned> node_sounds;
+    node_sounds.reserve(static_cast<size_t>(std::max(1, slides) + 1));
     {
         const char* sounds = edge_sounds.data();
         const char* sounds_end = sounds + edge_sounds.size();

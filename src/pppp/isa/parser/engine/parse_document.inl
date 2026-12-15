@@ -276,6 +276,11 @@ namespace pppp { namespace isa { namespace parser { namespace PPPP_ENGINE_NS {
             out.clear();
             if (client == pppp::Client::STABLE) apply_stable_defaults(out);
             else apply_lazer_defaults(out);
+            if (size) {
+                out.hit_objects.reserve(size / 20 + 1);
+                out.sliders.reserve(size / 96 + 1);
+                out.timing_points.reserve(size / 96 + 1);
+            }
 
             const Preamble preamble = parse_preamble(out, data, end, client);
             if (!preamble.ok) return Status(StatusCode::PARSE);

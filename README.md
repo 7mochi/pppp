@@ -5,19 +5,12 @@ Calculate osu! difficulty and performance for all four gamemodes in standard C++
 - All four gamemodes and all supported mods, matched against osu!lazer `2026.730.0`.
 - Includes a C API, C#, Go and Python bindings.
 
-## Build and test
+## Install
 
-The project uses [xmake](https://xmake.io). The `just` recipes wrap the common commands:
+pp++ is a C++98 library built from source with [xmake](https://xmake.io). Include `include/` and link the `pppp` or `pppp_c` library from `build/`:
 
 ```sh
-just build [mode]       # build the library (default: debug)
-just test  [mode]       # build and run the C++98 and C API test suites
-just venv               # create the Python tooling environment
-just test-python        # test the Python bindings
-just test-csharp        # test the C# bindings
-just test-go            # test the Go bindings
-just bump <core|python|csharp> [patch|minor|major]
-just clean
+just build [mode]       # Build for the host
 ```
 
 Modes: `debug`, `releasedbg`, `minsizerel`, `release`.
@@ -34,8 +27,8 @@ pppp::Status status = beatmap.load_file("map.osu");    // or beatmap.load_buffer
 if (!status.ok()) { puts(status.message()); return 1; }
 
 pppp::Mods mods;
-if (!mods.parse("HDDT").ok()) return 1;                 // "DT:speed_change=1.4" for settings
-// pppp::Mods::from_legacy(bits, pppp::RulesetId::OSU) for osu!stable's bitmask
+if (!mods.parse("HDDT").ok()) return 1;                 // "DT:speed_change=1.4" sets options
+// pppp::Mods::from_legacy(bits, pppp::RulesetId::OSU) is stable's bitmask
 // mods.push_back(pppp::MOD_HD) for a single mod
 
 pppp::Difficulty difficulty;
@@ -60,7 +53,34 @@ if (!performance.calculate(pp_attrs).ok()) return 1;
 
 printf("%.2f* %.2fpp\n", diff_attrs.star_rating(), pp_attrs.total());
 
-// pppp::parser_backend() and pppp::math_backend() report the selected engines.
+// pppp::parser_backend() and pppp::math_backend() report the selected engines
+```
+
+## Build and test
+
+Use the Nix development shell:
+
+```sh
+nix develop                        # compilers, xmake, Python, .NET and pre-commit
+just test [mode]                   # Test on the host
+just check                         # Run all checks
+just clean                         # Remove build outputs
+just bump core [patch|minor|major] # Bump and tag a release
+```
+
+Formatting and file checks run through [pre-commit](https://pre-commit.com):
+
+```sh
+pre-commit run --all-files
+```
+
+The development shell provides `clang-format` and `nixfmt`. Outside it, the hooks use `nix develop`.
+
+For aarch64 NEON under qemu:
+
+```sh
+nix develop .#aarch64Cross
+just test-aarch64 releasedbg    # Test on aarch64 under qemu-aarch64
 ```
 
 ## Options
@@ -84,32 +104,13 @@ Parser order: AVX2, NEON, SSSE3, SSE2, scalar. Math uses the fastest available k
 
 The x87 and legacy Windows build options are experimental.
 
-For aarch64 NEON under qemu:
+## Bindings
 
-```sh
-nix develop .#aarch64Cross
-just test-aarch64 releasedbg
-```
+For installation, usage and tests, see each binding's README:
 
-## Working on the project
-
-Use the Nix development shell:
-
-```sh
-nix develop        # compilers, xmake, Python, .NET and pre-commit
-just test          # build and run the C++98 and C API test suites
-just test-python   # test the Python bindings
-just test-csharp   # test the C# bindings
-just check         # formatting, headers, and code checks
-```
-
-Formatting and file checks run through [pre-commit](https://pre-commit.com):
-
-```sh
-pre-commit run --all-files
-```
-
-The development shell provides `clang-format` and `nixfmt`. Outside it, the hooks use `nix develop`.
+- [C#](csharp/README.md)
+- [Go](go/README.md)
+- [Python](python/README.md)
 
 ## Benchmarks
 

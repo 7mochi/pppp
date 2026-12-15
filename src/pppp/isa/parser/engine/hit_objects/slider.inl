@@ -55,6 +55,39 @@ struct SliderPointShuffleTable {
 static const SliderPointShuffleTable SLIDER_POINT_SHUFFLE_TABLE;
 static const SliderPointShuffle (&SLIDER_POINT_SHUFFLES)[16] = SLIDER_POINT_SHUFFLE_TABLE.entries;
 
+// one entry per (x0, y0, x1, y1) digit counts of two adjacent points, 1..3 each
+struct PPPP_ALIGNED(16) SliderPairShuffle {
+    signed char bytes[16];
+};
+
+inline void make_slider_pair_shuffles(SliderPairShuffle* out) {
+    for (int x0 = 1; x0 <= 3; ++x0) {
+        for (int y0 = 1; y0 <= 3; ++y0) {
+            for (int x1 = 1; x1 <= 3; ++x1) {
+                for (int y1 = 1; y1 <= 3; ++y1) {
+                    SliderPairShuffle& s = out[(((x0 - 1) * 3 + (y0 - 1)) * 3 + (x1 - 1)) * 3 + (y1 - 1)];
+                    for (int i = 0; i < 16; ++i) s.bytes[i] = static_cast<signed char>(0x80);
+                    for (int i = 0; i < x0; ++i) s.bytes[4 - x0 + i] = static_cast<signed char>(1 + i);
+                    for (int i = 0; i < y0; ++i) s.bytes[8 - y0 + i] = static_cast<signed char>(x0 + 2 + i);
+                    const int first_end = x0 + y0 + 2;
+                    for (int i = 0; i < x1; ++i)
+                        s.bytes[12 - x1 + i] = static_cast<signed char>(first_end + 1 + i);
+                    const int second_colon = first_end + 1 + x1;
+                    for (int i = 0; i < y1; ++i)
+                        s.bytes[16 - y1 + i] = static_cast<signed char>(second_colon + 1 + i);
+                }
+            }
+        }
+    }
+}
+
+struct SliderPairShuffleTable {
+    SliderPairShuffle entries[81];
+    SliderPairShuffleTable() { make_slider_pair_shuffles(entries); }
+};
+static const SliderPairShuffleTable SLIDER_PAIR_SHUFFLE_TABLE;
+static const SliderPairShuffle (&SLIDER_PAIR_SHUFFLES)[81] = SLIDER_PAIR_SHUFFLE_TABLE.entries;
+
 #if defined(PPPP_ENGINE_AVX2) || defined(PPPP_ENGINE_SSSE3)
 inline __m128i load16(const char* p) { return _mm_loadu_si128(reinterpret_cast<const __m128i*>(p)); }
 
@@ -244,6 +277,36 @@ inline const char* parse_ordinary_slider_points(utils::Vector2* points, size_t& 
     const bool second =
         (((second_x_digits - 1) | (second_y_digits - 1)) <= 3) &
         static_cast<bool>((pipes >> first_end) & (colons >> second_colon) & (ends >> second_end) & 1);
+    if (second && first_x_digits <= 3 && first_y_digits <= 3 && second_x_digits <= 3 &&
+        second_y_digits <= 3 && second_end <= 16) {
+        const SliderPairShuffle& shuffle = SLIDER_PAIR_SHUFFLES
+            [(((first_x_digits - 1) * 3 + (first_y_digits - 1)) * 3 + (second_x_digits - 1)) * 3 +
+             (second_y_digits - 1)];
+#if defined(PPPP_ENGINE_AVX2) || defined(PPPP_ENGINE_SSSE3)
+#if defined(PPPP_ENGINE_AVX2)
+        const __m128i zero = _mm256_castsi256_si128(constants.zero);
+#else
+        const __m128i zero = constants.zero;
+#endif
+        const __m128i placed = _mm_shuffle_epi8(
+            _mm_sub_epi8(load16(p), zero), _mm_load_si128(reinterpret_cast<const __m128i*>(shuffle.bytes)));
+        const __m128i coordinates = _mm_madd_epi16(
+            _mm_maddubs_epi16(placed, _mm_setr_epi8(10, 1, 10, 1, 10, 1, 10, 1, 10, 1, 10, 1, 10, 1, 10, 1)),
+            _mm_setr_epi16(100, 1, 100, 1, 100, 1, 100, 1));
+        const __m128 positions = _mm_cvtepi32_ps(coordinates);
+        _mm_storeu_si128(reinterpret_cast<__m128i*>(points + count), _mm_castps_si128(positions));
+#else
+        const uint8x16_t placed = vqtbl1q_u8(vsubq_u8(load16(p), constants.zero),
+                                             vld1q_u8(reinterpret_cast<const unsigned char*>(shuffle.bytes)));
+        const uint32x4_t coordinates = decimal_groups(placed);
+        const float32x4_t positions = vcvtq_f32_u32(coordinates);
+        vst1q_f32(reinterpret_cast<float*>(points + count), positions);
+#endif
+        count += 2;
+        const unsigned list_end = trailing_zeros(commas);
+
+        return second_end == list_end ? p + list_end : p + second_end;
+    }
 #if defined(PPPP_ENGINE_SSSE3)
     const SliderPointShuffle& first_shuffle =
         SLIDER_POINT_SHUFFLES[(first_x_digits - 1) * 4 + first_y_digits - 1];

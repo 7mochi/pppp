@@ -40,14 +40,30 @@ namespace pppp { namespace internal {
     inline bool operator==(CurvePoint a, CurvePoint b) { return a.x == b.x && a.y == b.y; }
     inline bool operator!=(CurvePoint a, CurvePoint b) { return !(a == b); }
 
+    struct CurveBuffers {
+        std::vector<CurvePoint> relative;
+        std::vector<CurvePoint> curve_points;
+        std::vector<double> lengths;
+        std::vector<CurvePoint> bezier_buffers;
+        std::vector<CurvePoint> bspline_work;
+        std::vector<CurvePoint> bspline_bezier;
+    };
+
     struct CurveVertices {
-        std::vector<CurvePoint> points;
+        std::vector<CurvePoint>& points;
+        std::vector<CurvePoint>& bezier_buffers;
+        std::vector<CurvePoint>& bspline_work;
+        std::vector<CurvePoint>& bspline_bezier;
         double optimised_length;
         CurvePoint last_point;
         bool first_in_segment;
 
-        CurveVertices()
-            : optimised_length(0),
+        explicit CurveVertices(CurveBuffers& buffers)
+            : points(buffers.curve_points),
+              bezier_buffers(buffers.bezier_buffers),
+              bspline_work(buffers.bspline_work),
+              bspline_bezier(buffers.bspline_bezier),
+              optimised_length(0),
               last_point(CurvePoint::zero()),
               first_in_segment(true) {}
 
@@ -102,7 +118,8 @@ namespace pppp { namespace internal {
     /// Depth-first subdivision, with reusable buffers for pending right halves.
     /// f32 coordinates converge long before 64 subdivisions.
     inline bool bezier_distance(const CurvePoint* points, size_t count, CurveVertices& curve) {
-        std::vector<CurvePoint> buffers(count * 4 + count * 64);
+        std::vector<CurvePoint>& buffers = curve.bezier_buffers;
+        buffers.resize(count * 4 + count * 64);
         CurvePoint* work = &buffers[0];
         CurvePoint* left = work + count;
         CurvePoint* right = left + count;
@@ -159,8 +176,10 @@ namespace pppp { namespace internal {
         if (!degree) return false;
         if (degree == point_count) return bezier_distance(points, count, curve);
 
-        std::vector<CurvePoint> work_storage(count);
-        std::vector<CurvePoint> bezier_storage(degree + 1);
+        std::vector<CurvePoint>& work_storage = curve.bspline_work;
+        std::vector<CurvePoint>& bezier_storage = curve.bspline_bezier;
+        work_storage.resize(count);
+        bezier_storage.resize(degree + 1);
         CurvePoint* work = &work_storage[0];
         CurvePoint* bezier = &bezier_storage[0];
         std::copy(points, points + count, work);
@@ -440,11 +459,12 @@ namespace pppp { namespace internal {
                                                     pppp::SliderPathType curve_type, double expected_length,
                                                     bool lazer_format, std::vector<utils::Vector2>& path,
                                                     std::vector<double>& cumulative_lengths,
-                                                    bool optimise_catmull = true) {
+                                                    bool optimise_catmull, CurveBuffers& buffers) {
         if (points.empty()) return;
         const CurvePoint* data = &points[0];
         const size_t count = points.size();
-        CurveVertices curve;
+        buffers.curve_points.clear();
+        CurveVertices curve(buffers);
 
         // The first typed control point is itself a one-vertex segment in osu!.
         // Circular approximation can produce a slightly different first vertex.
@@ -461,7 +481,8 @@ namespace pppp { namespace internal {
         if (!calculated || curve.points.empty()) return;
 
         const size_t vertex_count = curve.points.size();
-        std::vector<double> lengths(vertex_count);
+        std::vector<double>& lengths = buffers.lengths;
+        lengths.resize(vertex_count);
         lengths[0] = 0;
         // osu! starts the running length at what Catmull simplification left out,
         // so every length after the first includes it.
@@ -500,6 +521,8 @@ namespace pppp { namespace internal {
                 curve.points[end - 1] + (edge * scale) * static_cast<float>(expected - lengths[end - 1]);
             lengths[end] = expected;
         }
+        path.reserve(path.size() + end + 1);
+        cumulative_lengths.reserve(cumulative_lengths.size() + end + 1);
         for (size_t i = 0; i <= end; ++i) {
             utils::Vector2 point;
             point.x = curve.points[i].x;
@@ -518,13 +541,14 @@ namespace pppp { namespace internal {
         return false;
     }
 
-    inline void calculate_slider_path(const std::vector<utils::Vector2>& points,
-                                      const std::vector<pppp::SliderSegment>& segments,
-                                      pppp::SliderPathType curve_type, double expected_length,
-                                      int format_version, std::vector<utils::Vector2>& path,
-                                      std::vector<double>& cumulative_lengths,
-                                      std::vector<utils::Vector2>& undecimated_path,
-                                      std::vector<double>& undecimated_cumulative_lengths) {
+    inline void calculate_slider_path_with_buffers(const std::vector<utils::Vector2>& points,
+                                                   const std::vector<pppp::SliderSegment>& segments,
+                                                   pppp::SliderPathType curve_type, double expected_length,
+                                                   int format_version, std::vector<utils::Vector2>& path,
+                                                   std::vector<double>& cumulative_lengths,
+                                                   std::vector<utils::Vector2>& undecimated_path,
+                                                   std::vector<double>& undecimated_cumulative_lengths,
+                                                   CurveBuffers& buffers) {
         path.clear();
         cumulative_lengths.clear();
         undecimated_path.clear();
@@ -533,29 +557,45 @@ namespace pppp { namespace internal {
         if (points.empty()) return;
 
         const utils::Vector2 head = points[0];
-        std::vector<CurvePoint> relative;
-        relative.reserve(points.size());
+        buffers.relative.clear();
+        buffers.relative.reserve(points.size());
 
         for (size_t i = 0; i < points.size(); ++i)
-            relative.push_back(CurvePoint::make(points[i].x - head.x, points[i].y - head.y));
+            buffers.relative.push_back(CurvePoint::make(points[i].x - head.x, points[i].y - head.y));
 
         const bool lazer_format = format_version >= 128;
-        calculate_slider_path_from_relative(relative, segments, curve_type, expected_length, lazer_format,
-                                            path, cumulative_lengths, true);
+        calculate_slider_path_from_relative(buffers.relative, segments, curve_type, expected_length,
+                                            lazer_format, path, cumulative_lengths, true, buffers);
 
         if (!path.empty() && has_catmull_segment(segments, curve_type)) {
-            calculate_slider_path_from_relative(relative, segments, curve_type, expected_length, lazer_format,
-                                                undecimated_path, undecimated_cumulative_lengths, false);
+            calculate_slider_path_from_relative(buffers.relative, segments, curve_type, expected_length,
+                                                lazer_format, undecimated_path,
+                                                undecimated_cumulative_lengths, false, buffers);
         }
     }
 
+    inline void calculate_slider_path(const std::vector<utils::Vector2>& points,
+                                      const std::vector<pppp::SliderSegment>& segments,
+                                      pppp::SliderPathType curve_type, double expected_length,
+                                      int format_version, std::vector<utils::Vector2>& path,
+                                      std::vector<double>& cumulative_lengths,
+                                      std::vector<utils::Vector2>& undecimated_path,
+                                      std::vector<double>& undecimated_cumulative_lengths) {
+        CurveBuffers buffers;
+        calculate_slider_path_with_buffers(points, segments, curve_type, expected_length, format_version,
+                                           path, cumulative_lengths, undecimated_path,
+                                           undecimated_cumulative_lengths, buffers);
+    }
+
     inline void set_slider_paths(pppp::Beatmap& beatmap) {
+        if (beatmap.sliders.empty()) return;
+        CurveBuffers buffers;
         for (size_t i = 0; i < beatmap.sliders.size(); ++i) {
             pppp::Slider& slider = beatmap.sliders[i];
-            calculate_slider_path(slider.control_points, slider.segments, slider.curve_type,
-                                  slider.expected_length, beatmap.format_version, slider.path,
-                                  slider.cumulative_lengths, slider.undecimated_path,
-                                  slider.undecimated_cumulative_lengths);
+            calculate_slider_path_with_buffers(slider.control_points, slider.segments, slider.curve_type,
+                                               slider.expected_length, beatmap.format_version, slider.path,
+                                               slider.cumulative_lengths, slider.undecimated_path,
+                                               slider.undecimated_cumulative_lengths, buffers);
         }
     }
 }} // namespace pppp::internal

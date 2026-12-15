@@ -2,7 +2,7 @@
   "version": "2.0.0",
   "tasks": [
     {
-      "label": "xmake: compile commands",
+      "label": "xmake: compile commands (root)",
       "type": "shell",
       "command": "${config:xmake.executable}",
       "args": ["project", "-k", "compile_commands", "--lsp=clangd", "build"],
@@ -10,13 +10,37 @@
         "cwd": "${workspaceFolder}"
       },
       "problemMatcher": [],
-      "runOptions": {
-        "runOn": "folderOpen"
-      },
       "presentation": {
         "reveal": "silent",
         "panel": "dedicated",
         "clear": true
+      }
+    },
+    {
+      "label": "xmake: compile commands (benchmarks/cpp)",
+      "type": "shell",
+      "command": "${config:xmake.executable}",
+      "args": ["project", "-k", "compile_commands", "--lsp=clangd", "-P", "benchmarks/cpp"],
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "problemMatcher": [],
+      "presentation": {
+        "reveal": "silent",
+        "panel": "dedicated",
+        "clear": true
+      }
+    },
+    {
+      "label": "xmake: compile commands",
+      "dependsOn": [
+        "xmake: compile commands (root)",
+        "xmake: compile commands (benchmarks/cpp)"
+      ],
+      "dependsOrder": "sequence",
+      "problemMatcher": [],
+      "runOptions": {
+        "runOn": "folderOpen"
       }
     }
   ]

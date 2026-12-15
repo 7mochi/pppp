@@ -94,14 +94,14 @@ inline const char* parse_events_section_simd(pppp::Beatmap& beatmap, const char*
 
         const char* line = p;
         const char* line_end;
-        if (static_cast<size_t>(end - p) >= 64) {
-            const Bytes32 a = load32(p);
-            const Bytes32 b = load32(p + 32);
-            const pppp_uint64 endings = static_cast<pppp_uint64>(line_end_mask32(a)) |
-                                        (static_cast<pppp_uint64>(line_end_mask32(b)) << 32);
-            line_end = endings ? p + trailing_zeros(endings) : find_line_end(p + 64, end);
+        const unsigned first_endings = line_end_mask32(load32(p));
+        if (first_endings) {
+            line_end = p + trailing_zeros(first_endings);
+        } else if (static_cast<size_t>(end - p) > 64) {
+            const unsigned second_endings = line_end_mask32(load32(p + 32));
+            line_end = second_endings ? p + 32 + trailing_zeros(second_endings) : find_line_end(p + 64, end);
         } else {
-            line_end = find_line_end(p, end);
+            line_end = find_line_end(p + 32, end);
         }
 
         const char* next_line = after_line_ending(line_end, end);

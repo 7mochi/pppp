@@ -299,11 +299,18 @@ namespace pppp { namespace isa { namespace parser { namespace PPPP_ENGINE_NS {
         // the SIMD paths read up to 128 bytes past the input, so AVX2, SSSE3 and NEON
         // copy the document into a zero-padded buffer, scalar and SSE2 parse
         // the caller's buffer directly
+        const size_t padded_size = size + BUFFER_PADDING;
+        if (size && padded_size <= 64 * 1024) {
+            char local[64 * 1024];
+            std::memcpy(local, data, size);
+            std::memset(local + size, 0, BUFFER_PADDING);
+            return parse_document_as(local, size, client, out);
+        }
         std::vector<char> padded;
         if (size) {
             // assign + resize, not resize + memcpy, avoids a bogus -Wrestrict report
             padded.assign(data, data + size);
-            padded.resize(size + BUFFER_PADDING); // trailing zeros
+            padded.resize(padded_size); // trailing zeros
             data = &padded[0];
         }
 #endif

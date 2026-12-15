@@ -245,9 +245,11 @@ inline void accept_hitobject(pppp::Beatmap& beatmap, bool& preceding_was_spinner
 
 // the time field width of a line's first eight comma-keyed bytes, 0 when the
 // first three commas are missing or the time is wider than the fixed passes
-inline unsigned hitobject_time_digits(const char* p, const HitObjectParseConstants& constants) {
-    const Bytes32 ascii = load32(p);
-    unsigned commas = equal_mask32(ascii, constants.comma);
+inline unsigned hitobject_time_digits(const char* p, const HitObjectParseConstants& constants,
+                                      Bytes32& ascii_out, unsigned& commas_out) {
+    ascii_out = load32(p);
+    commas_out = equal_mask32(ascii_out, constants.comma);
+    unsigned commas = commas_out;
     const unsigned x_end = trailing_zeros(commas);
     if (x_end >= 32) return 0;
 
@@ -267,16 +269,24 @@ inline unsigned hitobject_time_digits(const char* p, const HitObjectParseConstan
 // digit type and 1-2 digit hitSound, times only grow so one width covers a
 // long run, returns at the first other line, the time combine is SSE2 only
 template <unsigned TimeDigits>
-inline const char*
-parse_hitobjects_fixed_time(pppp::Beatmap& beatmap, const HitObjectParseConstants& constants,
-                            bool& preceding_was_spinner_ref, const char* p, const char* file_end,
-                            bool lazer_format, int time_offset, pppp::Client::Value client,
-                            const char** unloadable, DeferredSliders* deferred) {
+inline const char* parse_hitobjects_fixed_time(
+    pppp::Beatmap& beatmap, const HitObjectParseConstants& constants, bool& preceding_was_spinner_ref,
+    const char* p, const char* file_end, bool lazer_format, int time_offset, pppp::Client::Value client,
+    const char** unloadable, DeferredSliders* deferred, const Bytes32& first_ascii, unsigned first_commas) {
     bool preceding_was_spinner = preceding_was_spinner_ref;
+    bool use_first = true;
     while (p < file_end) {
         const char* line_start = p;
-        const Bytes32 ascii = load32(p);
-        const unsigned commas = equal_mask32(ascii, constants.comma);
+        Bytes32 ascii;
+        unsigned commas;
+        if (use_first) {
+            ascii = first_ascii;
+            commas = first_commas;
+            use_first = false;
+        } else {
+            ascii = load32(p);
+            commas = equal_mask32(ascii, constants.comma);
+        }
         const unsigned nondigits = nondigit_mask32(ascii);
 
         const PrefixLayout& layout = PREFIX_LAYOUTS<TimeDigits>()[commas & 0xff];
@@ -321,9 +331,9 @@ parse_hitobjects_fixed_time(pppp::Beatmap& beatmap, const HitObjectParseConstant
         const __m128i time_groups = _mm256_extracti128_si256(values, 1);
         _mm_storeu_si128(reinterpret_cast<__m128i*>(fields),
                          _mm_add_epi32(_mm256_castsi256_si128(values), _mm_slli_si128(time_groups, 12)));
-        unsigned groups[4];
-        _mm_storeu_si128(reinterpret_cast<__m128i*>(groups), time_groups);
-        time = static_cast<double>(groups[2] * 10000u + groups[3]);
+        const unsigned time_high = static_cast<unsigned>(_mm_cvtsi128_si32(_mm_srli_si128(time_groups, 8)));
+        const unsigned time_low = static_cast<unsigned>(_mm_cvtsi128_si32(_mm_srli_si128(time_groups, 12)));
+        time = static_cast<double>(time_high * 10000u + time_low);
 #elif defined(PPPP_ENGINE_SSSE3)
         Bytes32 digits;
         digits.low = _mm_sub_epi8(ascii.low, constants.zero);
@@ -334,12 +344,11 @@ parse_hitobjects_fixed_time(pppp::Beatmap& beatmap, const HitObjectParseConstant
         const __m128i high =
             _mm_shuffle_epi8(digits.high, _mm_load_si128(reinterpret_cast<const __m128i*>(masks.high)));
         _mm_storeu_si128(reinterpret_cast<__m128i*>(fields), decimal_groups(_mm_or_si128(low, high)));
-        unsigned time_groups[4];
-        _mm_storeu_si128(
-            reinterpret_cast<__m128i*>(time_groups),
-            decimal_groups(_mm_shuffle_epi8(
-                digits.low, _mm_load_si128(reinterpret_cast<const __m128i*>(masks.bytes + 16)))));
-        time = static_cast<double>(time_groups[2] * 10000u + time_groups[3]);
+        const __m128i time_groups = decimal_groups(
+            _mm_shuffle_epi8(digits.low, _mm_load_si128(reinterpret_cast<const __m128i*>(masks.bytes + 16))));
+        const unsigned time_high = static_cast<unsigned>(_mm_cvtsi128_si32(_mm_srli_si128(time_groups, 8)));
+        const unsigned time_low = static_cast<unsigned>(_mm_cvtsi128_si32(_mm_srli_si128(time_groups, 12)));
+        time = static_cast<double>(time_high * 10000u + time_low);
 #elif defined(PPPP_ENGINE_NEON)
         // vqtbl2q_u8 indexes both halves, one shuffle for x/y/type/hitSound and one
         // for time, the time combine adds the 10000 and 1 groups as u64
@@ -428,6 +437,10 @@ inline bool parse_deferred_sliders(pppp::Beatmap& beatmap, DeferredSliders& defe
                                    pppp::Client::Value client, const char** unloadable, bool* retry) {
     while (deferred.cursor < deferred.entries.size()) {
         const DeferredSlider& entry = deferred.entries[deferred.cursor];
+#if defined(PPPP_ENGINE_AVX2) || defined(PPPP_ENGINE_SSSE3)
+        if (deferred.cursor + 1 < deferred.entries.size())
+            _mm_prefetch(deferred.entries[deferred.cursor + 1].p, _MM_HINT_T0);
+#endif
         if (client == pppp::Client::STABLE && unloadable && *unloadable && entry.line_start >= *unloadable)
             return false;
 
@@ -465,7 +478,9 @@ inline const char* parse_hitobjects_section(pppp::Beatmap& beatmap, const char* 
         while (p < end) {
             while (p < end) {
                 const char* start = p;
-                const unsigned digits = hitobject_time_digits(p, constants);
+                Bytes32 ascii;
+                unsigned commas;
+                const unsigned digits = hitobject_time_digits(p, constants, ascii, commas);
                 if (!digits) break;
 
                 DeferredSliders* queue = defer_sliders ? &deferred : 0;
@@ -473,37 +488,37 @@ inline const char* parse_hitobjects_section(pppp::Beatmap& beatmap, const char* 
                     case 1:
                         p = parse_hitobjects_fixed_time<1>(beatmap, constants, preceding_was_spinner, p, end,
                                                            lazer_format, time_offset, client, unloadable,
-                                                           queue);
+                                                           queue, ascii, commas);
                         break;
                     case 2:
                         p = parse_hitobjects_fixed_time<2>(beatmap, constants, preceding_was_spinner, p, end,
                                                            lazer_format, time_offset, client, unloadable,
-                                                           queue);
+                                                           queue, ascii, commas);
                         break;
                     case 3:
                         p = parse_hitobjects_fixed_time<3>(beatmap, constants, preceding_was_spinner, p, end,
                                                            lazer_format, time_offset, client, unloadable,
-                                                           queue);
+                                                           queue, ascii, commas);
                         break;
                     case 4:
                         p = parse_hitobjects_fixed_time<4>(beatmap, constants, preceding_was_spinner, p, end,
                                                            lazer_format, time_offset, client, unloadable,
-                                                           queue);
+                                                           queue, ascii, commas);
                         break;
                     case 5:
                         p = parse_hitobjects_fixed_time<5>(beatmap, constants, preceding_was_spinner, p, end,
                                                            lazer_format, time_offset, client, unloadable,
-                                                           queue);
+                                                           queue, ascii, commas);
                         break;
                     case 6:
                         p = parse_hitobjects_fixed_time<6>(beatmap, constants, preceding_was_spinner, p, end,
                                                            lazer_format, time_offset, client, unloadable,
-                                                           queue);
+                                                           queue, ascii, commas);
                         break;
                     default:
                         p = parse_hitobjects_fixed_time<7>(beatmap, constants, preceding_was_spinner, p, end,
                                                            lazer_format, time_offset, client, unloadable,
-                                                           queue);
+                                                           queue, ascii, commas);
                         break;
                 }
                 if (p == start) break;

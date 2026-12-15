@@ -88,7 +88,7 @@ internal static class Parity
              directory is not null;
              directory = directory.Parent)
         {
-            if (File.Exists(Path.Combine(directory.FullName, "reference", "reference.csproj")))
+            if (File.Exists(Path.Combine(directory.FullName, "reference", "Reference.csproj")))
                 return directory.FullName;
         }
 

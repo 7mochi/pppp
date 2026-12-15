@@ -10,8 +10,8 @@ import xml.etree.ElementTree as ElementTree
 HERE = os.path.dirname(os.path.abspath(__file__))
 PROJECT = os.path.dirname(os.path.dirname(HERE))
 REFERENCE = os.path.join(PROJECT, "reference")
-REFERENCE_DLL = os.path.join(REFERENCE, "bin", "Release", "net8.0", "reference.dll")
-REFERENCE_CSPROJ = os.path.join(REFERENCE, "reference.csproj")
+REFERENCE_DLL = os.path.join(REFERENCE, "bin", "Release", "net8.0", "Reference.dll")
+REFERENCE_CSPROJ = os.path.join(REFERENCE, "Reference.csproj")
 
 PARITY_JSON = os.path.join(HERE, "parity.json")
 
@@ -40,7 +40,7 @@ def reference_version():
     pins = {package.get("Include"): package.get("Version")
             for package in root.iter("PackageReference")}
     if len(set(pins.values())) != 1:
-        raise SystemExit("reference.csproj doesn't pin one version: %r" % pins)
+        raise SystemExit("Reference.csproj doesn't pin one version: %r" % pins)
     return next(iter(pins.values()))
 
 

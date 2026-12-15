@@ -3,7 +3,7 @@
 #include "common.h"
 #include "maps.h"
 #include "pppp/difficulty.h"
-#include "pppp/slider_geometry.h"
+#include "pppp/beatmap/slider/geometry.h"
 
 #include <cstddef>
 #include <doctest.h>

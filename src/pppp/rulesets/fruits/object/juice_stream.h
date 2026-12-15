@@ -5,7 +5,7 @@
 
 #include "pppp/beatmap.h"
 #include "pppp/rulesets/fruits/object/hit_object.h"
-#include "pppp/slider_path.h"
+#include "pppp/beatmap/slider/path.h"
 
 namespace pppp { namespace fruits { namespace internal {
     inline void create_juice_stream(CatchHitObject& stream, const pppp::Slider& slider, double head_x,

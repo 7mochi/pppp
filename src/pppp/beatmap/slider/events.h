@@ -4,8 +4,8 @@
 #pragma once
 
 #include "pppp/beatmap.h"
-#include "pppp/slider_path.h"
-#include "pppp/slider_timing.h"
+#include "pppp/beatmap/slider/path.h"
+#include "pppp/beatmap/slider/timing.h"
 #include "pppp/utils/csharp/math.h"
 
 #include <algorithm>

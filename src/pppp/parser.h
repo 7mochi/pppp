@@ -4,9 +4,9 @@
 #pragma once
 
 #include "pppp/beatmap.h"
+#include "pppp/beatmap/slider/events.h"
+#include "pppp/beatmap/slider/geometry.h"
 #include "pppp/isa/parser/engine.h"
-#include "pppp/slider_events.h"
-#include "pppp/slider_geometry.h"
 #include "pppp/status.h"
 #include "pppp/utils/math/precision.h"
 

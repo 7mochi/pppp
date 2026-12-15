@@ -1,6 +1,6 @@
 #include "pppp/beatmap.h"
+#include "pppp/beatmap/slider/geometry.h"
 #include "pppp/config.h"
-#include "pppp/slider_geometry.h"
 #include "pppp/status.h"
 #include "pppp/utils/csharp/math.h"
 #include "pppp/utils/csharp/parse.h"

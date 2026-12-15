@@ -26,13 +26,13 @@ jobs:
           set -eu
           version="${GITHUB_REF_NAME#py-v}"
           declared="$(
-            sed -n 's/^version = "\(.*\)"/\1/p' pyproject.toml \
+            sed -n 's/^version = "\(.*\)"/\1/p' python/pyproject.toml \
               | head -1
           )"
           echo "tag=${GITHUB_REF_NAME} version=${version} declared=${declared}"
 
           if [ "$version" != "$declared" ]; then
-            echo "error: tag $version doesn't match pyproject.toml ($declared)"
+            echo "error: tag $version doesn't match python/pyproject.toml ($declared)"
             exit 1
           fi
 

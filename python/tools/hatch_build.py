@@ -28,7 +28,7 @@ class CustomBuildHook(BuildHookInterface[BuilderConfig]):
             return
 
         root = Path(self.root)
-        library = _find(root, "pppp_c")
+        library = _find(root.parent, "pppp_c")
         if library is None:
             raise RuntimeError("pppp_c is required; run `just build release` first")
 

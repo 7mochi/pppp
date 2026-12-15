@@ -51,7 +51,7 @@ jobs:
         if: matrix.isa == 'auto'
         run: |
           nix develop -c just venv
-          nix develop -c uv run --no-sync python -m pytest python/tests -q
+          nix develop -c uv run --project python --no-sync python -m pytest python/tests -q
           nix develop -c just check-python
 
       - name: Test C#

@@ -4,7 +4,7 @@ default:
 
 # Create the project Python environment
 venv:
-    uv sync --no-install-project --extra benchmarks --extra dev --extra tools
+    uv sync --project python --no-install-project --extra benchmarks --extra dev --extra tools
 
 [private]
 _check-mode mode:
@@ -117,7 +117,7 @@ test-aarch64 mode="debug": (build-aarch64 mode)
 
 # Test the Python bindings
 test-python mode="debug": (build mode)
-    uv run --no-sync python -m pytest python/tests -q
+    uv run --project python --no-sync python -m pytest python/tests -q
 
 # Build the C# bindings
 build-csharp:
@@ -138,12 +138,12 @@ pack-csharp mode="release": (build mode)
 # Package the Python wheel
 [private]
 pack-python-wheel mode="release": (build mode)
-    uv build --wheel
+    uv build --project python --wheel --out-dir dist
 
 # Package the Python source distribution
 [private]
 pack-python-sdist:
-    uv build --sdist
+    uv build --project python --sdist --out-dir dist
 
 # Package both Python distributions
 pack-python mode="release": (pack-python-wheel mode) pack-python-sdist
@@ -170,7 +170,7 @@ format:
 
 # Format the Python sources
 format-python:
-    ruff format python tools benchmarks
+    ruff format python benchmarks
 
 # Format the Go sources
 format-go:
@@ -183,7 +183,7 @@ check-format:
 
 # Check the Python formatting
 check-python-format:
-    ruff format --check python tools benchmarks
+    ruff format --check python benchmarks
 
 # Check the Go formatting
 check-go-format:
@@ -199,27 +199,27 @@ check-tidy: configure
 
 # Check Python types
 check-python:
-    uv run --no-sync python -m mypy
+    uv run --project python --no-sync python -m mypy --config-file python/pyproject.toml python/pppp benchmarks
 
 # Run all checks
 check: check-format check-python-format check-headers check-tidy check-python check-go-format
 
 # Rebuild mods.json from the C# reference
 fetch-mods:
-    uv run --no-sync python codegen/mods/fetch_mods.py
+    uv run --project python --no-sync python codegen/mods/fetch_mods.py
 
 # Regenerate the mods tables
 generate-mods:
-    uv run --no-sync python codegen/mods/gen_mods.py
+    uv run --project python --no-sync python codegen/mods/gen_mods.py
     clang-format -i src/pppp/mods/generated_mods.h src/pppp/mods/generated_mods.cpp
 
 # Regenerate parity.json from the C# reference
 generate-parity-tests:
-    uv run --no-sync python tests/parity/gen_parity.py
+    uv run --project python --no-sync python tests/parity/gen_parity.py
 
 # Regenerate the Python ctypes bindings
 generate-python:
-    uv run --no-sync ctypesgen --no-embed-preamble -l pppp_c --strip-build-path "$PWD" --header-template /dev/null -I include -o python/pppp/_ctypes/_native.py include/pppp/capi.h
+    uv run --project python --no-sync ctypesgen --no-embed-preamble -l pppp_c --strip-build-path "$PWD" --header-template /dev/null -I include -o python/pppp/_ctypes/_native.py include/pppp/capi.h
 
 # Regenerate the C# P/Invoke bindings
 generate-csharp:
@@ -234,9 +234,9 @@ generate-csharp:
 # Run native benchmarks and normalize the JSON
 [group('benchmarks')]
 benchmarks:
-    uv run --no-sync python -m benchmarks.run_benchmarks
+    uv run --project python --no-sync python -m benchmarks.run_benchmarks
 
 # Plot normalized benchmark JSON
 [group('benchmarks')]
 charts:
-    uv run --no-sync python -m benchmarks.plot_benchmarks
+    uv run --project python --no-sync python -m benchmarks.plot_benchmarks

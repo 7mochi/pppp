@@ -5,25 +5,25 @@ build-backend = "hatchling.build"
 [project]
 name = "pppp-py"
 version = "0.0.0"
-description = "osu! difficulty and performance calculation for all four gamemodes"
+description = "Fast osu! difficulty and performance calculation for all four gamemodes"
 readme = "README.md"
 license = "MIT"
 requires-python = ">=3.10"
 
 [tool.hatch.build.targets.wheel]
-packages = ["python/pppp"]
+packages = ["pppp"]
 
 [tool.hatch.build.targets.wheel.hooks.custom]
 path = "tools/hatch_build.py"
 
 [tool.ruff]
 target-version = "py310"
-exclude = ["python/pppp/_ctypes"]
+exclude = ["pppp/_ctypes"]
 
 [tool.mypy]
 python_version = "3.10"
-files = ["python/pppp", "benchmarks"]
-mypy_path = "python"
+files = ["pppp", "../benchmarks"]
+mypy_path = "."
 strict = true
 warn_unreachable = true
 
@@ -32,11 +32,11 @@ module = ["pppp._ctypes._native", "pppp._ctypes.ctypes_preamble", "pppp._ctypes.
 ignore_errors = true
 
 [tool.pyright]
-include = ["python", "benchmarks"]
+include = ["pppp", "../benchmarks"]
 venvPath = "."
 venv = ".venv"
-exclude = ["python/pppp/_ctypes", "python/tests"]
-extraPaths = ["python", "."]
+exclude = ["pppp/_ctypes", "tests"]
+extraPaths = [".", ".."]
 pythonVersion = "3.10"
 
 # ctypesgen emits runtime ctypes wrappers without type annotations. The generated
@@ -49,7 +49,7 @@ reportUnknownParameterType = false
 reportUnknownVariableType = false
 
 [tool.pytest.ini_options]
-pythonpath = ["python"]
+pythonpath = ["."]
 
 [project.optional-dependencies]
 benchmarks = ["matplotlib", "psutil", "py-cpuinfo"]

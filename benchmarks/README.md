@@ -39,8 +39,8 @@ Figures show CPU, RAM, OS and kernel for every host. Labels use the host label o
 ```sh
 nix develop
 just venv
-uv run --no-sync python -m benchmarks.run_benchmarks
-uv run --no-sync python -m benchmarks.plot_benchmarks
+uv run --project python --no-sync python -m benchmarks.run_benchmarks
+uv run --project python --no-sync python -m benchmarks.plot_benchmarks
 ```
 
 Use `--skip-cpp`, `--skip-rust`, `--skip-csharp` or `--isas` to run less.

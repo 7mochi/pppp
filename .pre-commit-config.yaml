@@ -52,7 +52,7 @@ repos:
           )
         files: |
           (?x)^(
-            (pppp/)?(python|tools)/.*\.py$
+            (pppp/)?python/.*\.py$
           )
       - id: nixfmt
         name: nixfmt

@@ -3,7 +3,7 @@
     "basedpyright": {
       "settings": {
         "python": {
-          "pythonPath": ".venv/bin/python"
+          "pythonPath": "python/.venv/bin/python"
         }
       }
     }

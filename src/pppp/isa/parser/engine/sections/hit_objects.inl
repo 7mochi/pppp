@@ -183,13 +183,46 @@ inline pppp::HitObject normalize_hitobject(pppp::HitObject object, HitObjectKind
 }
 
 #if defined(PPPP_ENGINE_AVX2) || defined(PPPP_ENGINE_NEON) || defined(PPPP_ENGINE_SSSE3)
+struct DeferredSlider {
+    const char* line_start;
+    const char* p;
+    const char* line_end;
+    size_t object_index;
+};
+
+struct DeferredSliders {
+    std::vector<DeferredSlider> entries;
+    size_t cursor;
+    DeferredSliders()
+        : entries(),
+          cursor(0) {}
+};
+
 // publish a prefix-decoded record through classify/normalize/reject, the
 // hit sample is discarded as everywhere in pppp
 inline void accept_hitobject(pppp::Beatmap& beatmap, bool& preceding_was_spinner, pppp::HitObject object,
-                             const char* rest, const char* line_end, bool lazer_format, int time_offset,
-                             pppp::Client::Value client) {
+                             const char* line_start, const char* rest, const char* line_end,
+                             bool lazer_format, int time_offset, pppp::Client::Value client,
+                             const char** unloadable, DeferredSliders* deferred) {
     const HitObjectKind::Value kind = classify_hitobject_kind(object.type);
     const size_t rest_length = static_cast<size_t>(line_end - rest);
+    if (kind == HitObjectKind::INVALID) {
+        reject_hitobject(preceding_was_spinner, object.type, rest, line_end);
+        return;
+    }
+    if (kind == HitObjectKind::SLIDER && deferred && rest_length && *rest == ',') {
+        const size_t index = beatmap.hit_objects.size();
+        beatmap.hit_objects.push_back(
+            normalize_hitobject(object, kind, index, preceding_was_spinner, time_offset));
+        DeferredSlider entry;
+        entry.line_start = line_start;
+        entry.p = rest + 1;
+        entry.line_end = line_end;
+        entry.object_index = index;
+        deferred->entries.push_back(entry);
+        preceding_was_spinner = false;
+        return;
+    }
     // most objects are circles with no sample or the editor's "0:0:0:0:"
     if (kind == HitObjectKind::CIRCLE && (rest_length == 0 || (rest_length == 9 && short_sample(rest + 1)))) {
         // no sample field in the model
@@ -197,13 +230,37 @@ inline void accept_hitobject(pppp::Beatmap& beatmap, bool& preceding_was_spinner
                      ? (rest_length &&
                         parse_slider_as(beatmap, object, rest + 1, line_end, lazer_format, client))
                      : parse_hitobject_details(beatmap, object, rest, line_end, lazer_format, client))) {
-        reject_hitobject(preceding_was_spinner, object.type, rest, line_end);
+        if (client == pppp::Client::STABLE) {
+            if (unloadable && !*unloadable) *unloadable = line_start;
+        } else {
+            reject_hitobject(preceding_was_spinner, object.type, rest, line_end);
+        }
         return;
     }
     const size_t preceding_count = beatmap.hit_objects.size();
     beatmap.hit_objects.push_back(
         normalize_hitobject(object, kind, preceding_count, preceding_was_spinner, time_offset));
     preceding_was_spinner = kind == HitObjectKind::SPINNER;
+}
+
+// the time field width of a line's first eight comma-keyed bytes, 0 when the
+// first three commas are missing or the time is wider than the fixed passes
+inline unsigned hitobject_time_digits(const char* p, const HitObjectParseConstants& constants) {
+    const Bytes32 ascii = load32(p);
+    unsigned commas = equal_mask32(ascii, constants.comma);
+    const unsigned x_end = trailing_zeros(commas);
+    if (x_end >= 32) return 0;
+
+    commas &= commas - 1;
+    const unsigned y_end = trailing_zeros(commas);
+    if (y_end >= 32) return 0;
+
+    commas &= commas - 1;
+    const unsigned time_end = trailing_zeros(commas);
+    if (time_end >= 32) return 0;
+
+    const unsigned digits = time_end - y_end - 1;
+    return digits >= 1 && digits <= 7 ? digits : 0;
 }
 
 // parse lines whose time has TimeDigits digits, with 1-3 digit x/y, 1-3
@@ -213,9 +270,11 @@ template <unsigned TimeDigits>
 inline const char*
 parse_hitobjects_fixed_time(pppp::Beatmap& beatmap, const HitObjectParseConstants& constants,
                             bool& preceding_was_spinner_ref, const char* p, const char* file_end,
-                            bool lazer_format, int time_offset, pppp::Client::Value client) {
+                            bool lazer_format, int time_offset, pppp::Client::Value client,
+                            const char** unloadable, DeferredSliders* deferred) {
     bool preceding_was_spinner = preceding_was_spinner_ref;
     while (p < file_end) {
+        const char* line_start = p;
         const Bytes32 ascii = load32(p);
         const unsigned commas = equal_mask32(ascii, constants.comma);
         const unsigned nondigits = nondigit_mask32(ascii);
@@ -315,8 +374,13 @@ parse_hitobjects_fixed_time(pppp::Beatmap& beatmap, const HitObjectParseConstant
         object.new_combo = false;
         object.combo_offset = 0;
         // integral x/y, pre-v128 truncation is a no-op
-        accept_hitobject(beatmap, preceding_was_spinner, object, p + prefix_end, line_end, lazer_format,
-                         time_offset, client);
+        accept_hitobject(beatmap, preceding_was_spinner, object, line_start, p + prefix_end, line_end,
+                         lazer_format, time_offset, client, unloadable, deferred);
+        if (client == pppp::Client::STABLE && unloadable && *unloadable) {
+            preceding_was_spinner_ref = preceding_was_spinner;
+            return file_end;
+        }
+
         p = after_line_ending(line_end, file_end);
     }
     preceding_was_spinner_ref = preceding_was_spinner;
@@ -357,32 +421,95 @@ struct HitObjectsSectionLine {
     }
 };
 
+#if defined(PPPP_ENGINE_AVX2) || defined(PPPP_ENGINE_NEON) || defined(PPPP_ENGINE_SSSE3)
+// parse deferred slider bodies in source order, stopping at the first stable
+// unloadable line or signalling a retry without deferral when lazer rejects one
+inline bool parse_deferred_sliders(pppp::Beatmap& beatmap, DeferredSliders& deferred, bool lazer_format,
+                                   pppp::Client::Value client, const char** unloadable, bool* retry) {
+    while (deferred.cursor < deferred.entries.size()) {
+        const DeferredSlider& entry = deferred.entries[deferred.cursor];
+        if (client == pppp::Client::STABLE && unloadable && *unloadable && entry.line_start >= *unloadable)
+            return false;
+
+        pppp::HitObject& object = beatmap.hit_objects[entry.object_index];
+        if (!parse_slider_as(beatmap, object, entry.p, entry.line_end, lazer_format, client)) {
+            if (client == pppp::Client::STABLE) {
+                if (unloadable && (!*unloadable || entry.line_start < *unloadable))
+                    *unloadable = entry.line_start;
+            } else if (retry) {
+                *retry = true;
+            }
+
+            return false;
+        }
+        ++deferred.cursor;
+    }
+
+    return true;
+}
+#endif
+
 // parse one [HitObjects] section and publish accepted objects, the
 // preceding-was-spinner flag persists across repeated sections
 inline const char* parse_hitobjects_section(pppp::Beatmap& beatmap, const char* p, const char* end,
                                             int time_offset, bool lazer_format, bool& preceding_was_spinner,
-                                            pppp::Client::Value client, const char** unloadable) {
+                                            pppp::Client::Value client, const char** unloadable,
+                                            bool defer_sliders, bool& retry) {
 #if defined(PPPP_ENGINE_AVX2) || defined(PPPP_ENGINE_NEON) || defined(PPPP_ENGINE_SSSE3)
-    if (client == pppp::Client::LAZER) {
-        // every outer iteration drains runs of lines through the seven fixed-time
-        // passes, then processes one line with the scalar body, same as
-        // for_each_section_line
+    {
+        // each line's comma layout picks the one fixed-time pass for its width,
+        // a run of that width drains in the pass, any other line falls through
+        // to the scalar body, same as for_each_section_line
         const HitObjectParseConstants constants;
+        DeferredSliders deferred;
         while (p < end) {
-            p = parse_hitobjects_fixed_time<1>(beatmap, constants, preceding_was_spinner, p, end,
-                                               lazer_format, time_offset, client);
-            p = parse_hitobjects_fixed_time<2>(beatmap, constants, preceding_was_spinner, p, end,
-                                               lazer_format, time_offset, client);
-            p = parse_hitobjects_fixed_time<3>(beatmap, constants, preceding_was_spinner, p, end,
-                                               lazer_format, time_offset, client);
-            p = parse_hitobjects_fixed_time<4>(beatmap, constants, preceding_was_spinner, p, end,
-                                               lazer_format, time_offset, client);
-            p = parse_hitobjects_fixed_time<5>(beatmap, constants, preceding_was_spinner, p, end,
-                                               lazer_format, time_offset, client);
-            p = parse_hitobjects_fixed_time<6>(beatmap, constants, preceding_was_spinner, p, end,
-                                               lazer_format, time_offset, client);
-            p = parse_hitobjects_fixed_time<7>(beatmap, constants, preceding_was_spinner, p, end,
-                                               lazer_format, time_offset, client);
+            while (p < end) {
+                const char* start = p;
+                const unsigned digits = hitobject_time_digits(p, constants);
+                if (!digits) break;
+
+                DeferredSliders* queue = defer_sliders ? &deferred : 0;
+                switch (digits) {
+                    case 1:
+                        p = parse_hitobjects_fixed_time<1>(beatmap, constants, preceding_was_spinner, p, end,
+                                                           lazer_format, time_offset, client, unloadable,
+                                                           queue);
+                        break;
+                    case 2:
+                        p = parse_hitobjects_fixed_time<2>(beatmap, constants, preceding_was_spinner, p, end,
+                                                           lazer_format, time_offset, client, unloadable,
+                                                           queue);
+                        break;
+                    case 3:
+                        p = parse_hitobjects_fixed_time<3>(beatmap, constants, preceding_was_spinner, p, end,
+                                                           lazer_format, time_offset, client, unloadable,
+                                                           queue);
+                        break;
+                    case 4:
+                        p = parse_hitobjects_fixed_time<4>(beatmap, constants, preceding_was_spinner, p, end,
+                                                           lazer_format, time_offset, client, unloadable,
+                                                           queue);
+                        break;
+                    case 5:
+                        p = parse_hitobjects_fixed_time<5>(beatmap, constants, preceding_was_spinner, p, end,
+                                                           lazer_format, time_offset, client, unloadable,
+                                                           queue);
+                        break;
+                    case 6:
+                        p = parse_hitobjects_fixed_time<6>(beatmap, constants, preceding_was_spinner, p, end,
+                                                           lazer_format, time_offset, client, unloadable,
+                                                           queue);
+                        break;
+                    default:
+                        p = parse_hitobjects_fixed_time<7>(beatmap, constants, preceding_was_spinner, p, end,
+                                                           lazer_format, time_offset, client, unloadable,
+                                                           queue);
+                        break;
+                }
+                if (p == start) break;
+                if (client == pppp::Client::STABLE && unloadable && *unloadable) break;
+            }
+            if (client == pppp::Client::STABLE && unloadable && *unloadable) break;
             if (p >= end) break;
             const char c = *p;
             if (c == '\r' || c == '\n') {
@@ -397,24 +524,39 @@ inline const char* parse_hitobjects_section(pppp::Beatmap& beatmap, const char* 
                 continue;
             }
             if (!ignored_line(p, line_end)) {
+                if (defer_sliders && deferred.cursor < deferred.entries.size() &&
+                    !parse_deferred_sliders(beatmap, deferred, lazer_format, client, unloadable, &retry))
+                    return end;
+
                 pppp::HitObject object;
-                if (parse_hitobject_line_scalar(beatmap, p, line_end, lazer_format, client, object) ==
-                    HitObjectParseResult::OK) {
+                const HitObjectParseResult::Value result =
+                    parse_hitobject_line_scalar(beatmap, p, line_end, lazer_format, client, object);
+                if (result == HitObjectParseResult::OK) {
                     const HitObjectKind::Value kind = classify_hitobject_kind(object.type);
                     const size_t preceding_count = beatmap.hit_objects.size();
                     beatmap.hit_objects.push_back(normalize_hitobject(object, kind, preceding_count,
                                                                       preceding_was_spinner, time_offset));
                     preceding_was_spinner = kind == HitObjectKind::SPINNER;
+                } else if (client == pppp::Client::STABLE && result == HitObjectParseResult::MALFORMED) {
+                    if (unloadable && !*unloadable) *unloadable = p;
+                    break;
                 } else {
                     reject_hitobject_line(preceding_was_spinner, p, line_end, lazer_format, client);
                 }
             }
             p = after_line_ending(line_end, end);
         }
+        if (defer_sliders &&
+            !parse_deferred_sliders(beatmap, deferred, lazer_format, client, unloadable, &retry))
+            return end;
+
+        if (client == pppp::Client::STABLE && unloadable && *unloadable) return end;
 
         return p;
     }
 #endif
+    (void)defer_sliders;
+    (void)retry;
     HitObjectsSectionLine parse_line;
     parse_line.beatmap = &beatmap;
     parse_line.time_offset = time_offset;

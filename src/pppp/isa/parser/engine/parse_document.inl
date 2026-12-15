@@ -200,7 +200,7 @@ namespace pppp { namespace isa { namespace parser { namespace PPPP_ENGINE_NS {
     // returns the next header or EOF, framing and scalar fallbacks stay inside
     // the section
     Status parse_sections(const char* data, const Preamble& preamble, const char* end, pppp::Beatmap& out,
-                          pppp::Client::Value client) {
+                          pppp::Client::Value client, bool defer_sliders, bool& retry) {
         // below v5 timestamps are 24 ms later
         const int time_offset = out.format_version < 5 ? 24 : 0;
         // v128+ lazer keeps unrounded coordinates, every other case truncates
@@ -235,10 +235,12 @@ namespace pppp { namespace isa { namespace parser { namespace PPPP_ENGINE_NS {
                 case Section::COLOURS: p = parse_colours_section(out, colour_slots, p, end, client); break;
                 case Section::HIT_OBJECTS:
                     p = parse_hitobjects_section(out, p, end, time_offset, lazer_format,
-                                                 preceding_was_spinner, client, &unloadable_line);
+                                                 preceding_was_spinner, client, &unloadable_line,
+                                                 defer_sliders, retry);
                     break;
                 default: p = skip_section(p, end, client); break;
             }
+            if (retry) return Status(StatusCode::OK);
             if (p >= end) break;
 
             const Line header = read_line(p, end);
@@ -269,15 +271,21 @@ namespace pppp { namespace isa { namespace parser { namespace PPPP_ENGINE_NS {
     }
 
     Status parse_document_as(const char* data, size_t size, pppp::Client::Value client, pppp::Beatmap& out) {
-        out.clear();
-        if (client == pppp::Client::STABLE) apply_stable_defaults(out);
-        else apply_lazer_defaults(out);
-
         const char* const end = data + size;
-        const Preamble preamble = parse_preamble(out, data, end, client);
-        if (!preamble.ok) return Status(StatusCode::PARSE);
+        for (int attempt = 0; attempt < 2; ++attempt) {
+            out.clear();
+            if (client == pppp::Client::STABLE) apply_stable_defaults(out);
+            else apply_lazer_defaults(out);
 
-        return parse_sections(data, preamble, end, out, client);
+            const Preamble preamble = parse_preamble(out, data, end, client);
+            if (!preamble.ok) return Status(StatusCode::PARSE);
+
+            bool retry = false;
+            const Status status = parse_sections(data, preamble, end, out, client, attempt == 0, retry);
+            if (!retry) return status;
+        }
+
+        return Status(StatusCode::INTERNAL);
     }
 
     // compiled once per engine ISA, the client selects the parse

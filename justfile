@@ -204,6 +204,26 @@ check-python:
 # Run all checks
 check: check-format check-python-format check-headers check-tidy check-python check-go-format
 
+# Generate C++ documentation
+docs-cpp:
+    mkdir -p build/docs
+    doxygen Doxyfile
+
+# Generate Python documentation
+docs-python: (build "debug")
+    uv run --project python --no-sync pdoc python/pppp/*.py -o build/docs/python
+
+# Generate C# documentation
+docs-csharp:
+    docfx csharp/docfx.json
+
+# Generate Go documentation
+docs-go:
+    doc2go -C go -home github.com/7mochi/pppp/go -out ../build/docs/go ./...
+
+# Generate documentation for all languages
+docs: docs-cpp docs-python docs-csharp docs-go
+
 # Rebuild mods.json from the C# reference
 fetch-mods:
     uv run --project python --no-sync python codegen/mods/fetch_mods.py

@@ -14,7 +14,14 @@ pip install dist/pppp_py-*.whl
 ## Usage
 
 ```python
-from pppp import Beatmap, Difficulty, HitResult, Performance, math_backend, parser_backend
+from pppp import (
+    Beatmap,
+    Difficulty,
+    HitResult,
+    Performance,
+    math_backend,
+    parser_backend,
+)
 
 with Beatmap.from_file("map.osu") as beatmap:  # or Beatmap.from_bytes(data)
     # "HDDT" is a mod specification, "DT:speed_change=1.4" sets options
@@ -42,4 +49,5 @@ just check-python-format               # Check the Python formatting
 just check-python                      # Check Python types
 just pack-python release               # Package both Python distributions
 just bump python [patch|minor|major]   # Bump and tag a release
+just docs-python                       # Generate Python documentation
 ```

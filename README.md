@@ -66,7 +66,11 @@ just test [mode]                   # Test on the host
 just check                         # Run all checks
 just clean                         # Remove build outputs
 just bump core [patch|minor|major] # Bump and tag a release
+just docs-cpp                      # Generate C++ documentation
+just docs                          # Generate documentation for all languages
 ```
+
+Documentation is generated under `build/docs`.
 
 Formatting and file checks run through [pre-commit](https://pre-commit.com):
 

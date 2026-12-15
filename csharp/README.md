@@ -43,4 +43,5 @@ just build-csharp                      # Build the C# bindings
 just test-csharp                       # Test the C# bindings
 just pack-csharp release               # Package the C# bindings
 just bump csharp [patch|minor|major]   # Bump and tag a release
+just docs-csharp                       # Generate C# documentation
 ```

@@ -3,7 +3,8 @@
     <TargetFrameworks>net20;netstandard2.0</TargetFrameworks>
     <Version>2.0.0</Version>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
-    <NoWarn>$(NoWarn);NU5131</NoWarn>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <NoWarn>$(NoWarn);NU5131;1591</NoWarn>
 
     <PackageId>pppp-dotnet</PackageId>
     <Authors>7mochi</Authors>

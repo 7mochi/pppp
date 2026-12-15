@@ -68,4 +68,5 @@ func main() {
 just test-go           # Test the Go bindings
 just format-go         # Format the Go sources
 just check-go-format   # Check the Go formatting
+just docs-go           # Generate Go documentation
 ```

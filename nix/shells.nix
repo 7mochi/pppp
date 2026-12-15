@@ -14,12 +14,15 @@
               gcc
               gnumake
               clang-tools
+              doxygen
               ruff
               dotnet-sdk_10
+              docfx
               cargo
               uv
               rustc
               go
+              doc2go
               nixfmt-rfc-style
               pre-commit
               bump-my-version

@@ -7,12 +7,12 @@
 #include "pppp/beatmap/beatmap_converter.h"
 #include "pppp/beatmap/control_points/control_point_info.h"
 #include "pppp/beatmap/legacy_hit_object_type.h"
-#include "pppp/mods.h"
-#include "pppp/rulesets/osu/object/hit_object.h"
-#include "pppp/rulesets/osu/object/playfield.h"
 #include "pppp/beatmap/slider/events.h"
 #include "pppp/beatmap/slider/geometry.h"
 #include "pppp/beatmap/slider/path.h"
+#include "pppp/mods.h"
+#include "pppp/rulesets/osu/object/hit_object.h"
+#include "pppp/rulesets/osu/object/playfield.h"
 #include "pppp/status.h"
 #include "pppp/utils/csharp/linq.h"
 #include "pppp/utils/vector2.h"
@@ -232,7 +232,7 @@ namespace pppp { namespace osu { namespace internal {
     inline Status convert(
         OsuBeatmap& pb, const pppp::Beatmap& beatmap,
         const pppp::ObjectConverted<OsuHitObject>& object_converted = pppp::ObjectConverted<OsuHitObject>()) {
-            return convert(pb, beatmap, object_converted, false);
+        return convert(pb, beatmap, object_converted, false);
     }
 
     inline void apply_defaults(OsuBeatmap& pb) {

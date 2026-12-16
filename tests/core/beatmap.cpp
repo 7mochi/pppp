@@ -2,11 +2,11 @@
 
 #include "common.h"
 #include "maps.h"
-#include "pppp/difficulty.h"
 #include "pppp/beatmap/slider/cache.h"
 #include "pppp/beatmap/slider/events.h"
 #include "pppp/beatmap/slider/geometry.h"
 #include "pppp/beatmap/slider/timing.h"
+#include "pppp/difficulty.h"
 #include "pppp/rulesets/fruits/object/juice_stream.h"
 
 #include <cstddef>

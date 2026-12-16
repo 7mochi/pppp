@@ -10,6 +10,7 @@
 #include "pppp/mods.h"
 #include "pppp/rulesets/osu/object/hit_object.h"
 #include "pppp/rulesets/osu/object/playfield.h"
+#include "pppp/beatmap/slider/events.h"
 #include "pppp/beatmap/slider/geometry.h"
 #include "pppp/beatmap/slider/path.h"
 #include "pppp/status.h"
@@ -111,11 +112,6 @@ namespace pppp { namespace osu { namespace internal {
 
         PlayableSlider& sl = pb.sliders[slider_index];
 
-        // A wholesale-borrowed slider has no owned control points or segments to rebuild
-        // from; its borrowed path is the decoded one. Geometry-changing mods convert to an
-        // owned copy first, so leave the borrow (and its shared events) untouched.
-        if (sl.borrows_geometry()) return Status(StatusCode::OK);
-
         // The undecimated path only matters while decoding; the calculations sample the
         // decimated one, so the undecimated outputs are dropped here.
         std::vector<utils::Vector2> undecimated_path;
@@ -135,9 +131,9 @@ namespace pppp { namespace osu { namespace internal {
 #include "pppp/rulesets/osu/mods/mod_target_practice.h"
 
 namespace pppp { namespace osu { namespace internal {
-    inline Status convert(OsuBeatmap& pb, const pppp::Beatmap& beatmap,
-                          const pppp::ObjectConverted<OsuHitObject>& object_converted,
-                          bool borrow_slider_geometry) {
+    inline Status convert(
+        OsuBeatmap& pb, const pppp::Beatmap& beatmap,
+        const pppp::ObjectConverted<OsuHitObject>& object_converted = pppp::ObjectConverted<OsuHitObject>()) {
         pb = OsuBeatmap();
         pb.source = &beatmap;
         pb.format_version = beatmap.format_version;
@@ -179,6 +175,15 @@ namespace pppp { namespace osu { namespace internal {
         }
 
         pb.sliders.resize(beatmap.sliders.size());
+
+        pppp::internal::CurveBuffers curve_buffers;
+        pppp::internal::SliderTimingState timing_state;
+        timing_state.reset(beatmap);
+
+        size_t remaining = 1u << 20;
+
+        std::vector<utils::Vector2> undecimated_path;
+        std::vector<double> undecimated_cumulative_lengths;
         for (size_t i = 0; i < beatmap.hit_objects.size(); i++) {
             const pppp::HitObject& ho = beatmap.hit_objects[i];
             if (!(ho.type & 2) || ho.slider < 0 || static_cast<size_t>(ho.slider) >= beatmap.sliders.size()) {
@@ -187,15 +192,9 @@ namespace pppp { namespace osu { namespace internal {
             const pppp::Slider& src = beatmap.sliders[ho.slider];
             PlayableSlider& sl = pb.sliders[ho.slider];
             sl.owner_object = static_cast<unsigned>(i);
-            sl.slides = src.slides;
             sl.length = src.expected_length;
 
-            if (borrow_slider_geometry) {
-                sl.borrowed_geometry = &src;
-                continue;
-            }
-
-            utils::Vector2 head = pb.objects[i].position;
+            const utils::Vector2 head = pb.objects[i].position;
             sl.control_points.resize(src.control_points.size());
             for (size_t k = 0; k < src.control_points.size(); k++) {
                 const utils::Vector2& p = src.control_points[k];
@@ -204,18 +203,23 @@ namespace pppp { namespace osu { namespace internal {
             }
             sl.segments = src.segments;
             sl.curve_type = src.curve_type;
-            sl.owns_geometry = true;
-            sl.path = src.path;
-            sl.cumulative_lengths = src.cumulative_lengths;
-            sl.events.resize(src.events.size());
-            for (size_t k = 0; k < src.events.size(); k++) {
-                const pppp::SliderEventDescriptor& e = src.events[k];
-                sl.events[k].type = e.type;
-                sl.events[k].time = e.time;
-                sl.events[k].span_index = e.span_index;
-                sl.events[k].span_start_time = e.span_start_time;
-                sl.events[k].path_progress = e.path_progress;
-                sl.events[k].position = e.position;
+
+            if (!pppp::internal::prepare_slider_path(src, pb.format_version, sl.path, sl.cumulative_lengths,
+                                                     undecimated_path, undecimated_cumulative_lengths,
+                                                     curve_buffers)) {
+                return Status(StatusCode::SLIDER_PATH);
+            }
+
+            const double distance = sl.cumulative_lengths.empty() ? 0.0 : sl.cumulative_lengths.back();
+            const pppp::internal::PreparedSliderTiming timing = timing_state.prepare(ho, src, distance);
+            sl.slides = timing.slides;
+            pb.objects[i].end_time = timing.end_time;
+            pb.objects[i].duration = timing.duration;
+
+            if (!pppp::internal::build_slider_events(ho, timing.timing, timing.timing.span_duration, sl.path,
+                                                     sl.cumulative_lengths, timing.timing.tick_distance,
+                                                     remaining, sl.events)) {
+                return Status(StatusCode::ALLOCATION);
             }
         }
 
@@ -229,12 +233,6 @@ namespace pppp { namespace osu { namespace internal {
             pb.breaks[i].end_time = std::max(beatmap.breaks[i].start_time, beatmap.breaks[i].end_time);
         }
         return Status(StatusCode::OK);
-    }
-
-    inline Status convert(
-        OsuBeatmap& pb, const pppp::Beatmap& beatmap,
-        const pppp::ObjectConverted<OsuHitObject>& object_converted = pppp::ObjectConverted<OsuHitObject>()) {
-        return convert(pb, beatmap, object_converted, false);
     }
 
     inline void apply_defaults(OsuBeatmap& pb) {
@@ -517,9 +515,8 @@ namespace pppp { namespace osu { namespace internal {
 
     inline static Status build_internal(OsuBeatmap& pb, const pppp::Beatmap& beatmap, const pppp::Mod* mods,
                                         size_t mod_count,
-                                        const pppp::ObjectConverted<OsuHitObject>& object_converted,
-                                        bool borrow_slider_geometry) {
-        Status rc = convert(pb, beatmap, object_converted, borrow_slider_geometry);
+                                        const pppp::ObjectConverted<OsuHitObject>& object_converted) {
+        Status rc = convert(pb, beatmap, object_converted);
         if (!rc.ok()) return rc;
 
         pppp::DifficultySettings ds;
@@ -553,26 +550,11 @@ namespace pppp { namespace osu { namespace internal {
     inline Status build(
         OsuBeatmap& pb, const pppp::Beatmap& beatmap, const pppp::Mod* mods, size_t mod_count,
         const pppp::ObjectConverted<OsuHitObject>& object_converted = pppp::ObjectConverted<OsuHitObject>()) {
-        return build_internal(pb, beatmap, mods, mod_count, object_converted, false);
+        return build_internal(pb, beatmap, mods, mod_count, object_converted);
     }
 
-    // The source beatmap remains alive and immutable throughout a difficulty calculation.
     inline Status build_for_difficulty(OsuBeatmap& pb, const pppp::Beatmap& beatmap, const pppp::Mod* mods,
                                        size_t mod_count) {
-        bool borrow_slider_geometry = true;
-        // Keep the original owned geometry path for all mods which may transform sliders.
-        for (size_t i = 0; i < mod_count; i++) {
-            switch (mods[i].id) {
-                case pppp::MOD_HR:
-                case pppp::MOD_MR:
-                case pppp::MOD_RD:
-                case pppp::MOD_TP: borrow_slider_geometry = false; break;
-                default: break;
-            }
-            if (!borrow_slider_geometry) break;
-        }
-
-        return build_internal(pb, beatmap, mods, mod_count, pppp::ObjectConverted<OsuHitObject>(),
-                              borrow_slider_geometry);
+        return build_internal(pb, beatmap, mods, mod_count, pppp::ObjectConverted<OsuHitObject>());
     }
 }}} // namespace pppp::osu::internal

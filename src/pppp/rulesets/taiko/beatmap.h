@@ -58,8 +58,8 @@ namespace pppp { namespace taiko { namespace internal {
         double slider_multiplier;
     };
 
-    void convert(TaikoBeatmap& pb, const pppp::Beatmap& beatmap,
-                 const pppp::ObjectConverted<TaikoHitObject>& object_converted);
+    Status convert(TaikoBeatmap& pb, const pppp::Beatmap& beatmap,
+                   const pppp::ObjectConverted<TaikoHitObject>& object_converted);
 
     Status build(TaikoBeatmap& pb, const pppp::Beatmap& beatmap, const pppp::Mod* mods, size_t mod_count,
                  const pppp::ObjectConverted<TaikoHitObject>& object_converted =
@@ -279,7 +279,8 @@ namespace pppp { namespace taiko { namespace internal {
 namespace pppp { namespace taiko { namespace internal {
     inline Status build(TaikoBeatmap& pb, const pppp::Beatmap& beatmap, const pppp::Mod* mods,
                         size_t mod_count, const pppp::ObjectConverted<TaikoHitObject>& object_converted) {
-        convert(pb, beatmap, object_converted);
+        const Status converted = convert(pb, beatmap, object_converted);
+        if (!converted.ok()) return converted;
 
         ModdedDifficulty modded = modded_difficulty(beatmap, mods, mod_count);
         pb.overall_difficulty = modded.overall_difficulty;

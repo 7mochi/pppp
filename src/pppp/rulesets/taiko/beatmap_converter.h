@@ -7,6 +7,8 @@
 #include "pppp/beatmap/beatmap_converter.h"
 #include "pppp/beatmap/control_points/control_point_info.h"
 #include "pppp/beatmap/legacy_hit_object_type.h"
+#include "pppp/beatmap/slider/geometry.h"
+#include "pppp/beatmap/slider/timing.h"
 #include "pppp/rulesets/taiko/beatmap.h"
 #include "pppp/utils/csharp/linq.h"
 #include "pppp/utils/math/precision.h"
@@ -56,7 +58,7 @@ namespace pppp { namespace taiko { namespace internal {
     inline bool should_convert_slider_to_hits(
         const pppp::Beatmap& beatmap, const control_points::ControlPointInfo& info,
         const std::vector<control_points::DifficultyControlPoint>& difficulty_points,
-        bool is_for_current_ruleset, const pppp::HitObject& ho, const pppp::Slider& slider,
+        bool is_for_current_ruleset, const pppp::HitObject& ho, const pppp::Slider& slider, int slides_in,
         int* taiko_duration, double* tick_spacing) {
         // DO NOT CHANGE OR REFACTOR ANYTHING IN HERE WITHOUT TESTING AGAINST _ALL_ BEATMAPS.
         // Some of these calculations look redundant, but they are not - extremely small floating point
@@ -65,7 +67,7 @@ namespace pppp { namespace taiko { namespace internal {
         // between 1e-2 and 1e-6.
 
         // The true distance, accounting for any repeats. This ends up being the drum roll distance later
-        int spans = slider.slides > 0 ? slider.slides : 1;
+        int spans = slides_in > 0 ? slides_in : 1;
         double distance = slider.expected_length;
 
         // Do not combine the following two lines!
@@ -105,8 +107,8 @@ namespace pppp { namespace taiko { namespace internal {
         return *tick_spacing > 0 && distance / osu_velocity * 1000.0 < 2.0 * beat_length;
     }
 
-    inline void convert(TaikoBeatmap& pb, const pppp::Beatmap& beatmap,
-                        const pppp::ObjectConverted<TaikoHitObject>& object_converted) {
+    inline Status convert(TaikoBeatmap& pb, const pppp::Beatmap& beatmap,
+                          const pppp::ObjectConverted<TaikoHitObject>& object_converted) {
         pb = TaikoBeatmap();
         pb.overall_difficulty = beatmap.difficulty.overall_difficulty;
         pb.drain_rate = beatmap.difficulty.drain_rate;
@@ -118,6 +120,13 @@ namespace pppp { namespace taiko { namespace internal {
         original.build(beatmap);
         pb.info = original.deep_clone();
 
+        pppp::internal::CurveBuffers curve_buffers;
+        std::vector<pppp::utils::Vector2> path;
+        std::vector<double> cumulative_lengths;
+        std::vector<pppp::utils::Vector2> undecimated_path;
+        std::vector<double> undecimated_cumulative_lengths;
+        std::vector<unsigned> normalized_node_sounds;
+
         for (size_t i = 0; i < beatmap.hit_objects.size(); i++) {
             const pppp::HitObject& ho = beatmap.hit_objects[i];
             const size_t first = pb.objects.size();
@@ -125,20 +134,30 @@ namespace pppp { namespace taiko { namespace internal {
             // Old osu! used hit sounding to determine various hit type information
             if (ho.slider >= 0 && static_cast<size_t>(ho.slider) < beatmap.sliders.size()) {
                 const pppp::Slider& slider = beatmap.sliders[ho.slider];
+                if (!pppp::internal::prepare_slider_path(slider, beatmap.format_version, path,
+                                                         cumulative_lengths, undecimated_path,
+                                                         undecimated_cumulative_lengths, curve_buffers)) {
+                    return Status(StatusCode::SLIDER_PATH);
+                }
+
+                const double distance = cumulative_lengths.empty() ? 0.0 : cumulative_lengths.back();
+                int slides = slider.slides;
+                const std::vector<unsigned>* node_sounds = 0;
+                pppp::internal::prepared_slider_nodes(ho, slider, distance, slides, node_sounds,
+                                                      normalized_node_sounds);
                 int taiko_duration = 0;
                 double tick_spacing = 0.0;
 
                 if (should_convert_slider_to_hits(beatmap, pb.info, pb.info.difficulty_points,
-                                                  is_for_current_ruleset, ho, slider, &taiko_duration,
+                                                  is_for_current_ruleset, ho, slider, slides, &taiko_duration,
                                                   &tick_spacing)) {
-                    size_t node_count = static_cast<size_t>(slider.slides > 0 ? slider.slides : 1) + 1;
+                    size_t node_count = static_cast<size_t>(slides > 0 ? slides : 1) + 1;
                     size_t node = 0;
 
                     for (double j = ho.start_time; j <= ho.start_time + taiko_duration + tick_spacing / 8.0;
                          // NOLINTNEXTLINE(cert-flp30-c)
                          j += tick_spacing) {
-                        unsigned sound =
-                            node < slider.node_sounds.size() ? slider.node_sounds[node] : ho.hitsound;
+                        unsigned sound = node < node_sounds->size() ? (*node_sounds)[node] : ho.hitsound;
 
                         TaikoHitObject out;
                         out.kind = OBJECT_HIT;
@@ -238,5 +257,6 @@ namespace pppp { namespace taiko { namespace internal {
         // if (i < hitobjects.Count - 1 && hitobjects[i + 1].HittableStartTime - (EndTime + (int)TickSpacing)
         // <= (int)TickSpacing)
         //     lastTickHittable = false;
+        return StatusCode::OK;
     }
 }}} // namespace pppp::taiko::internal

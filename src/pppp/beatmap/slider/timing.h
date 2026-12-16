@@ -5,6 +5,7 @@
 
 #include "pppp/beatmap.h"
 #include "pppp/utils/csharp/math.h"
+#include "pppp/utils/math/precision.h"
 
 #include <algorithm>
 #include <cstddef>
@@ -41,7 +42,7 @@ namespace pppp { namespace internal {
 
     struct SliderTimingChange {
         double time;
-        double beat_length; // NaN means this group does not change the beat length.
+        double beat_length;
         double velocity;
         size_t input_order;
         bool generate_ticks;
@@ -62,78 +63,107 @@ namespace pppp { namespace internal {
         }
     };
 
-    inline void set_slider_end_times(pppp::Beatmap& map, std::vector<SliderTiming>& timings) {
-        if (map.sliders.empty()) return;
-        std::vector<SliderTimingChange> changes;
-        changes.reserve(map.timing_points.size());
-        for (size_t i = 0; i < map.timing_points.size();) {
-            const double time = map.timing_points[i].time;
-            const pppp::TimingPoint* red = 0;
-            const pppp::TimingPoint* green = 0;
-            do {
-                const pppp::TimingPoint& point = map.timing_points[i++];
-                if (point.uninherited) {
-                    if (!red) red = &point;
-                } else {
-                    green = &point;
-                }
-            } while (i < map.timing_points.size() && map.timing_points[i].time == time);
-            const pppp::TimingPoint& speed = green ? *green : *red;
-            SliderTimingChange change;
-            change.time = time;
-            change.beat_length =
-                red ? utils::clamp(red->beat_length, 6.0, 60000.0) : std::numeric_limits<double>::quiet_NaN();
-            change.velocity = speed.beat_length < 0 ? utils::clamp(100.0 / -speed.beat_length, 0.1, 10.0) : 1;
-            change.input_order = i;
-            change.generate_ticks = !utils::is_nan(speed.beat_length);
-            changes.push_back(change);
-        }
-        const size_t count = changes.size();
-        SliderTimingChange* data = count ? &changes[0] : 0;
-        bool ordered = true;
-        for (size_t i = 1; i < count; ++i) {
-            if (data[i].time < data[i - 1].time) {
-                ordered = false;
-                break;
-            }
-        }
-        // osu! discards redundant velocity changes as it reads them. Sorting first
-        // would revive a discarded point if a later line changes an earlier time.
-        // Keep this input-order resolution off the usual ordered-map path.
-        if (!ordered) {
-            for (size_t i = 0; i < count; ++i) {
-                double latest = -std::numeric_limits<double>::infinity();
-                double velocity = 1;
-                bool ticks = true;
-                for (size_t j = 0; j < i; ++j) {
-                    if (!utils::is_nan(data[j].velocity) && data[j].time <= data[i].time &&
-                        data[j].time >= latest) {
-                        latest = data[j].time;
-                        velocity = data[j].velocity;
-                        ticks = data[j].generate_ticks;
+    struct PreparedSliderTiming {
+        SliderTiming timing;
+        double end_time;
+        double duration;
+        int slides;
+
+        PreparedSliderTiming()
+            : timing(),
+              end_time(0.0),
+              duration(0.0),
+              slides(1) {}
+    };
+
+    class SliderTimingState {
+    public:
+        SliderTimingState()
+            : map(0),
+              next(0),
+              beat_length(1000),
+              velocity(1),
+              generate_ticks(true) {}
+
+        void reset(const pppp::Beatmap& map_in) {
+            map = &map_in;
+            changes.clear();
+            beat_length = 1000;
+            velocity = 1;
+            generate_ticks = true;
+            next = 0;
+            if (map_in.sliders.empty()) return;
+
+            changes.reserve(map_in.timing_points.size());
+            for (size_t i = 0; i < map_in.timing_points.size();) {
+                const double time = map_in.timing_points[i].time;
+                const pppp::TimingPoint* red = 0;
+                const pppp::TimingPoint* green = 0;
+                do {
+                    const pppp::TimingPoint& point = map_in.timing_points[i++];
+                    if (point.uninherited) {
+                        if (!red) red = &point;
+                    } else {
+                        green = &point;
                     }
+                } while (i < map_in.timing_points.size() && map_in.timing_points[i].time == time);
+
+                const pppp::TimingPoint& speed = green ? *green : *red;
+                SliderTimingChange change;
+                change.time = time;
+                change.beat_length = red ? utils::clamp(red->beat_length, 6.0, 60000.0)
+                                         : std::numeric_limits<double>::quiet_NaN();
+                change.velocity =
+                    speed.beat_length < 0 ? utils::clamp(100.0 / -speed.beat_length, 0.1, 10.0) : 1;
+                change.input_order = i;
+                change.generate_ticks = !utils::is_nan(speed.beat_length);
+                changes.push_back(change);
+            }
+
+            const size_t count = changes.size();
+            SliderTimingChange* data = count ? &changes[0] : 0;
+            bool ordered = true;
+            for (size_t i = 1; i < count; ++i) {
+                if (data[i].time < data[i - 1].time) {
+                    ordered = false;
+                    break;
                 }
-                if (data[i].velocity == velocity && data[i].generate_ticks == ticks)
-                    data[i].velocity = std::numeric_limits<double>::quiet_NaN();
             }
-            std::sort(data, data + count, TimingChangeOrder());
-        }
-        // The first red point supplies BPM even to objects preceding it. Green
-        // points, unlike red points, never apply before their timestamp.
-        double beat_length = 1000, velocity = 1;
-        bool generate_ticks = true;
-        for (size_t i = 0; i < count; ++i) {
-            if (!utils::is_nan(data[i].beat_length)) {
-                beat_length = data[i].beat_length;
-                for (size_t j = i + 1; j < count && data[j].time == data[i].time; ++j)
-                    if (!utils::is_nan(data[j].beat_length)) beat_length = data[j].beat_length;
-                break;
+
+            if (!ordered) {
+                for (size_t i = 0; i < count; ++i) {
+                    double latest = -std::numeric_limits<double>::infinity();
+                    double latest_velocity = 1;
+                    bool latest_ticks = true;
+                    for (size_t j = 0; j < i; ++j) {
+                        if (!utils::is_nan(data[j].velocity) && data[j].time <= data[i].time &&
+                            data[j].time >= latest) {
+                            latest = data[j].time;
+                            latest_velocity = data[j].velocity;
+                            latest_ticks = data[j].generate_ticks;
+                        }
+                    }
+                    if (data[i].velocity == latest_velocity && data[i].generate_ticks == latest_ticks)
+                        data[i].velocity = std::numeric_limits<double>::quiet_NaN();
+                }
+
+                std::sort(data, data + count, TimingChangeOrder());
+            }
+
+            for (size_t i = 0; i < count; ++i) {
+                if (!utils::is_nan(data[i].beat_length)) {
+                    beat_length = data[i].beat_length;
+                    for (size_t j = i + 1; j < count && data[j].time == data[i].time; ++j)
+                        if (!utils::is_nan(data[j].beat_length)) beat_length = data[j].beat_length;
+                    break;
+                }
             }
         }
-        size_t next = 0;
-        for (size_t index = 0; index < map.hit_objects.size(); ++index) {
-            pppp::HitObject& object = map.hit_objects[index];
-            if (object.slider < 0) continue;
+
+        PreparedSliderTiming prepare(const pppp::HitObject& object, const pppp::Slider& slider,
+                                     double distance) {
+            const size_t count = changes.size();
+            const SliderTimingChange* data = count ? &changes[0] : 0;
             while (next < count && data[next].time <= object.start_time) {
                 if (!utils::is_nan(data[next].beat_length)) beat_length = data[next].beat_length;
                 if (!utils::is_nan(data[next].velocity)) {
@@ -142,33 +172,60 @@ namespace pppp { namespace internal {
                 }
                 ++next;
             }
-            const pppp::Slider& slider = map.sliders[object.slider];
-            const double distance =
-                slider.cumulative_lengths.empty() ? 0.0 : slider.cumulative_lengths.back();
+
             const double bpm_multiplier =
                 utils::clamp(static_cast<float>(100 / velocity), 10.0f, 1000.0f) / 100.0;
             const double pixels_per_millisecond =
-                100 * map.difficulty.slider_multiplier / (beat_length * bpm_multiplier);
-            // osu! suppresses repeats on effectively zero-length paths. Keep the
-            // encoded span count on Slider, but use the effective count for duration.
-            const int spans = distance <= 1e-7 ? 1 : slider.slides;
+                100 * map->difficulty.slider_multiplier / (beat_length * bpm_multiplier);
+            const bool collapsed = utils::almost_equals(distance, 0.0);
+            const int spans = collapsed ? 1 : slider.slides;
             const double duration = spans * distance / pixels_per_millisecond;
-            object.end_time = object.start_time + duration;
-            if (!timings.empty()) {
-                const double catch_tick_distance = pixels_per_millisecond * beat_length /
-                                                   map.difficulty.slider_tick_rate *
-                                                   (map.format_version < 8 ? 1 / velocity : 1);
-                const double tick =
-                    generate_ticks ? catch_tick_distance : std::numeric_limits<double>::infinity();
-                SliderTiming& timing = timings[object.slider];
-                timing.velocity = pixels_per_millisecond;
-                timing.tick_distance = tick;
-                timing.catch_tick_distance = catch_tick_distance;
-                timing.span_duration = (object.end_time - object.start_time) / spans;
-                timing.catch_span_duration = duration / spans;
-                timing.spans = spans;
-            }
+
+            PreparedSliderTiming out;
+            out.end_time = object.start_time + duration;
+            out.duration = out.end_time - object.start_time;
+            out.slides = spans;
+            const double catch_tick = pixels_per_millisecond * beat_length /
+                                      map->difficulty.slider_tick_rate *
+                                      (map->format_version < 8 ? 1 / velocity : 1);
+            out.timing.velocity = pixels_per_millisecond;
+            out.timing.tick_distance = generate_ticks ? catch_tick : std::numeric_limits<double>::infinity();
+            out.timing.catch_tick_distance = catch_tick;
+            out.timing.span_duration = (out.end_time - object.start_time) / spans;
+            out.timing.catch_span_duration = duration / spans;
+            out.timing.spans = spans;
+
+            return out;
         }
+
+    private:
+        const pppp::Beatmap* map;
+        std::vector<SliderTimingChange> changes;
+        size_t next;
+        double beat_length;
+        double velocity;
+        bool generate_ticks;
+    };
+
+    inline void prepared_slider_nodes(const pppp::HitObject& object, const pppp::Slider& slider,
+                                      double distance, int& slides, const std::vector<unsigned>*& node_sounds,
+                                      std::vector<unsigned>& storage) {
+        if (utils::almost_equals(distance, 0.0)) {
+            const int nodes = slider.slides + 1;
+            const unsigned first = slider.node_sounds.empty() ? object.hitsound : slider.node_sounds[0];
+            const unsigned last = static_cast<size_t>(nodes - 1) < slider.node_sounds.size()
+                                      ? slider.node_sounds[static_cast<size_t>(nodes - 1)]
+                                      : object.hitsound;
+            slides = 1;
+            storage.clear();
+            storage.push_back(first);
+            storage.push_back(last);
+            node_sounds = &storage;
+            return;
+        }
+
+        slides = slider.slides;
+        node_sounds = &slider.node_sounds;
     }
 
 }} // namespace pppp::internal

@@ -79,13 +79,6 @@ namespace pppp {
         /// (no mid-list curve letter): the geometry applies the reference's
         /// repeated-control-point split to it. A pre-v128 slider always has one segment.
         std::vector<SliderSegment> segments;
-
-        std::vector<pppp::utils::Vector2> path;
-        std::vector<double> cumulative_lengths;
-        std::vector<pppp::utils::Vector2> undecimated_path;
-        std::vector<double> undecimated_cumulative_lengths;
-        std::vector<SliderEventDescriptor> events;
-        std::vector<SliderEventDescriptor> catch_events;
     };
 
     /// A HitObject describes an object in a Beatmap.

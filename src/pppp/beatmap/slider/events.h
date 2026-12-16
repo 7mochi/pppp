@@ -105,41 +105,8 @@ namespace pppp { namespace internal {
         return true;
     }
 
-    inline bool set_slider_events(pppp::Beatmap& map) {
-        if (map.sliders.empty()) return true;
-        std::vector<SliderTiming> timings(map.sliders.size());
-        set_slider_end_times(map, timings);
-
-        size_t remaining = 1u << 20; // Bound pathological repeat/tick expansion.
-        bool success = true;
-
-        for (size_t index = 0; index < map.hit_objects.size(); ++index) {
-            const pppp::HitObject& object = map.hit_objects[index];
-            if (object.slider < 0) continue;
-
-            pppp::Slider& slider = map.sliders[object.slider];
-            const SliderTiming& timing = timings[object.slider];
-
-            slider.events.clear();
-            slider.catch_events.clear();
-
-            if (!build_slider_events(object, timing, timing.span_duration, slider.path,
-                                     slider.cumulative_lengths, timing.tick_distance, remaining,
-                                     slider.events)) {
-                success = false;
-                continue;
-            }
-
-            if ((timing.catch_tick_distance != timing.tick_distance ||
-                 timing.catch_span_duration != timing.span_duration) &&
-                !build_slider_events(object, timing, timing.catch_span_duration, slider.path,
-                                     slider.cumulative_lengths, timing.catch_tick_distance, remaining,
-                                     slider.catch_events)) {
-                slider.catch_events.clear();
-                success = false;
-            }
-        }
-
-        return success;
+    inline bool uses_catch_slider_events(const SliderTiming& timing) {
+        return timing.catch_tick_distance != timing.tick_distance ||
+               timing.catch_span_duration != timing.span_duration;
     }
 }} // namespace pppp::internal

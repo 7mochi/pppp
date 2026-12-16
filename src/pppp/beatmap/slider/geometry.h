@@ -587,15 +587,15 @@ namespace pppp { namespace internal {
                                            undecimated_cumulative_lengths, buffers);
     }
 
-    inline void set_slider_paths(pppp::Beatmap& beatmap) {
-        if (beatmap.sliders.empty()) return;
-        CurveBuffers buffers;
-        for (size_t i = 0; i < beatmap.sliders.size(); ++i) {
-            pppp::Slider& slider = beatmap.sliders[i];
-            calculate_slider_path_with_buffers(slider.control_points, slider.segments, slider.curve_type,
-                                               slider.expected_length, beatmap.format_version, slider.path,
-                                               slider.cumulative_lengths, slider.undecimated_path,
-                                               slider.undecimated_cumulative_lengths, buffers);
-        }
+    inline bool prepare_slider_path(const pppp::Slider& slider, int format_version,
+                                    std::vector<utils::Vector2>& path,
+                                    std::vector<double>& cumulative_lengths,
+                                    std::vector<utils::Vector2>& undecimated_path,
+                                    std::vector<double>& undecimated_cumulative_lengths,
+                                    CurveBuffers& buffers) {
+        calculate_slider_path_with_buffers(slider.control_points, slider.segments, slider.curve_type,
+                                           slider.expected_length, format_version, path, cumulative_lengths,
+                                           undecimated_path, undecimated_cumulative_lengths, buffers);
+        return !path.empty();
     }
 }} // namespace pppp::internal

@@ -83,7 +83,6 @@ def host_caption(results: list[BenchmarkResult]) -> str:
         _ = hosts.setdefault(result["host"]["label"], result["host"])
 
     lines = []
-    multiple = len(hosts) > 1
 
     for name, host in hosts.items():
         memory = host["memory_bytes"]
@@ -95,9 +94,7 @@ def host_caption(results: list[BenchmarkResult]) -> str:
             f"OS: {host['os']} | "
             f"kernel: {host['kernel']}"
         )
-        lines.append(
-            f"{name}: {details}" if multiple else f"CPU: {host['cpu']} | {details}"
-        )
+        lines.append(f"{name}: {details}")
 
     return "\n".join(lines)
 

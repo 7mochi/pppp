@@ -118,7 +118,7 @@ For installation, usage and tests, see each binding's README:
 
 ## Benchmarks
 
-These charts compare pp++ with rosu-pp and osu. Results were measured on an Intel i5-11400 running NixOS 27.05 and an Apple M3 running macOS 27.3. See [benchmarks/README.md](benchmarks/README.md) for the setup and commands.
+These charts compare pp++ with rosu-pp and osu. Results were measured on an Intel i5-11400 running NixOS 27.05. See [benchmarks/README.md](benchmarks/README.md) for the setup and commands.
 
 ![beatmap parsing](benchmarks/output/parse.png)
 ![difficulty calculation](benchmarks/output/difficulty.png)

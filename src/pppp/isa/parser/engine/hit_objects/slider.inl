@@ -1,38 +1,3 @@
-// fast path for slider lengths. at most 8 integer and 17 total digits, below
-// 2^53, the digits form an exact integer and 10^fraction is exact so one
-// division rounds
-inline const char* parse_short_decimal(const char* p, const char* end, double& out) {
-    static const pppp_uint64 POW10_U64[10] = {
-        static_cast<pppp_uint64>(1u),         static_cast<pppp_uint64>(10u),
-        static_cast<pppp_uint64>(100u),       static_cast<pppp_uint64>(1000u),
-        static_cast<pppp_uint64>(10000u),     static_cast<pppp_uint64>(100000u),
-        static_cast<pppp_uint64>(1000000u),   static_cast<pppp_uint64>(10000000u),
-        static_cast<pppp_uint64>(100000000u), static_cast<pppp_uint64>(1000000000u)};
-    static const double POW10_D[18] = {1e0, 1e1,  1e2,  1e3,  1e4,  1e5,  1e6,  1e7,  1e8,
-                                       1e9, 1e10, 1e11, 1e12, 1e13, 1e14, 1e15, 1e16, 1e17};
-    const bool negative = p < end && *p == '-';
-    if (negative) ++p;
-    const unsigned integer_digits = digit_run8(p, end);
-    if (!integer_digits || integer_digits > 8) return 0;
-    pppp_uint64 mantissa = swar_parse_u64(p, integer_digits, end);
-    p += integer_digits;
-    unsigned fraction_digits = 0;
-    if (p < end && *p == '.') {
-        ++p;
-        const unsigned first = digit_run8(p, end);
-        const unsigned second = first == 8 ? digit_run8(p + 8, end) : 0;
-        fraction_digits = first + second;
-        if (!first || integer_digits + fraction_digits > 17) return 0;
-        mantissa = mantissa * POW10_U64[first] + swar_parse_u64(p, first, end);
-        if (second) mantissa = mantissa * POW10_U64[second] + swar_parse_u64(p + 8, second, end);
-        p += fraction_digits;
-    }
-    if ((p < end && utils::is_digit(*p)) || mantissa > (static_cast<pppp_uint64>(1) << 53)) return 0;
-    const double magnitude = static_cast<double>(mantissa) / POW10_D[fraction_digits];
-    out = negative ? -magnitude : magnitude;
-    return p;
-}
-
 struct ParsedSliderPoint {
     utils::Vector2 point;
     const char* end;
@@ -89,6 +54,39 @@ struct SliderPointShuffleTable {
 };
 static const SliderPointShuffleTable SLIDER_POINT_SHUFFLE_TABLE;
 static const SliderPointShuffle (&SLIDER_POINT_SHUFFLES)[16] = SLIDER_POINT_SHUFFLE_TABLE.entries;
+
+// one entry per (x0, y0, x1, y1) digit counts of two adjacent points, 1..3 each
+struct PPPP_ALIGNED(16) SliderPairShuffle {
+    signed char bytes[16];
+};
+
+inline void make_slider_pair_shuffles(SliderPairShuffle* out) {
+    for (int x0 = 1; x0 <= 3; ++x0) {
+        for (int y0 = 1; y0 <= 3; ++y0) {
+            for (int x1 = 1; x1 <= 3; ++x1) {
+                for (int y1 = 1; y1 <= 3; ++y1) {
+                    SliderPairShuffle& s = out[(((x0 - 1) * 3 + (y0 - 1)) * 3 + (x1 - 1)) * 3 + (y1 - 1)];
+                    for (int i = 0; i < 16; ++i) s.bytes[i] = static_cast<signed char>(0x80);
+                    for (int i = 0; i < x0; ++i) s.bytes[4 - x0 + i] = static_cast<signed char>(1 + i);
+                    for (int i = 0; i < y0; ++i) s.bytes[8 - y0 + i] = static_cast<signed char>(x0 + 2 + i);
+                    const int first_end = x0 + y0 + 2;
+                    for (int i = 0; i < x1; ++i)
+                        s.bytes[12 - x1 + i] = static_cast<signed char>(first_end + 1 + i);
+                    const int second_colon = first_end + 1 + x1;
+                    for (int i = 0; i < y1; ++i)
+                        s.bytes[16 - y1 + i] = static_cast<signed char>(second_colon + 1 + i);
+                }
+            }
+        }
+    }
+}
+
+struct SliderPairShuffleTable {
+    SliderPairShuffle entries[81];
+    SliderPairShuffleTable() { make_slider_pair_shuffles(entries); }
+};
+static const SliderPairShuffleTable SLIDER_PAIR_SHUFFLE_TABLE;
+static const SliderPairShuffle (&SLIDER_PAIR_SHUFFLES)[81] = SLIDER_PAIR_SHUFFLE_TABLE.entries;
 
 #if defined(PPPP_ENGINE_AVX2) || defined(PPPP_ENGINE_SSSE3)
 inline __m128i load16(const char* p) { return _mm_loadu_si128(reinterpret_cast<const __m128i*>(p)); }
@@ -279,6 +277,36 @@ inline const char* parse_ordinary_slider_points(utils::Vector2* points, size_t& 
     const bool second =
         (((second_x_digits - 1) | (second_y_digits - 1)) <= 3) &
         static_cast<bool>((pipes >> first_end) & (colons >> second_colon) & (ends >> second_end) & 1);
+    if (second && first_x_digits <= 3 && first_y_digits <= 3 && second_x_digits <= 3 &&
+        second_y_digits <= 3 && second_end <= 16) {
+        const SliderPairShuffle& shuffle = SLIDER_PAIR_SHUFFLES
+            [(((first_x_digits - 1) * 3 + (first_y_digits - 1)) * 3 + (second_x_digits - 1)) * 3 +
+             (second_y_digits - 1)];
+#if defined(PPPP_ENGINE_AVX2) || defined(PPPP_ENGINE_SSSE3)
+#if defined(PPPP_ENGINE_AVX2)
+        const __m128i zero = _mm256_castsi256_si128(constants.zero);
+#else
+        const __m128i zero = constants.zero;
+#endif
+        const __m128i placed = _mm_shuffle_epi8(
+            _mm_sub_epi8(load16(p), zero), _mm_load_si128(reinterpret_cast<const __m128i*>(shuffle.bytes)));
+        const __m128i coordinates = _mm_madd_epi16(
+            _mm_maddubs_epi16(placed, _mm_setr_epi8(10, 1, 10, 1, 10, 1, 10, 1, 10, 1, 10, 1, 10, 1, 10, 1)),
+            _mm_setr_epi16(100, 1, 100, 1, 100, 1, 100, 1));
+        const __m128 positions = _mm_cvtepi32_ps(coordinates);
+        _mm_storeu_si128(reinterpret_cast<__m128i*>(points + count), _mm_castps_si128(positions));
+#else
+        const uint8x16_t placed = vqtbl1q_u8(vsubq_u8(load16(p), constants.zero),
+                                             vld1q_u8(reinterpret_cast<const unsigned char*>(shuffle.bytes)));
+        const uint32x4_t coordinates = decimal_groups(placed);
+        const float32x4_t positions = vcvtq_f32_u32(coordinates);
+        vst1q_f32(reinterpret_cast<float*>(points + count), positions);
+#endif
+        count += 2;
+        const unsigned list_end = trailing_zeros(commas);
+
+        return second_end == list_end ? p + list_end : p + second_end;
+    }
 #if defined(PPPP_ENGINE_SSSE3)
     const SliderPointShuffle& first_shuffle =
         SLIDER_POINT_SHUFFLES[(first_x_digits - 1) * 4 + first_y_digits - 1];
@@ -315,8 +343,10 @@ inline bool parse_slider_as(pppp::Beatmap& beatmap, pppp::HitObject& object, con
     if (p >= end) return false;
 
     std::vector<utils::Vector2> control_points;
+    control_points.reserve(4);
     control_points.push_back(object.position); // the head is point 0
     std::vector<pppp::SliderSegment> segments;
+    segments.reserve(1);
 
     const bool multi_segment = client == pppp::Client::LAZER;
     const float limit = coordinate_limit(client);
@@ -487,6 +517,7 @@ inline bool parse_slider_as(pppp::Beatmap& beatmap, pppp::HitObject& object, con
     }
 
     std::vector<unsigned> node_sounds;
+    node_sounds.reserve(static_cast<size_t>(std::max(1, slides) + 1));
     {
         const char* sounds = edge_sounds.data();
         const char* sounds_end = sounds + edge_sounds.size();

@@ -3,10 +3,10 @@
 
 #pragma once
 
-#include "pppp/beatmap.h"
 #include "pppp/utils/vector2.h"
 
 #include <cmath>
+#include <cstddef>
 #include <vector>
 
 namespace pppp {
@@ -53,10 +53,13 @@ namespace pppp {
         return result;
     }
 
-    inline utils::Vector2 slider_position_at_undecimated(const Slider& slider, double progress) {
-        if (!slider.undecimated_path.empty())
-            return slider_position_at(slider.undecimated_path, slider.undecimated_cumulative_lengths,
-                                      progress);
-        return slider_position_at(slider.path, slider.cumulative_lengths, progress);
+    inline utils::Vector2 slider_position_at_undecimated(
+        const std::vector<utils::Vector2>& path, const std::vector<double>& cumulative_lengths,
+        const std::vector<utils::Vector2>& undecimated_path,
+        const std::vector<double>& undecimated_cumulative_lengths, double progress) {
+        if (!undecimated_path.empty())
+            return slider_position_at(undecimated_path, undecimated_cumulative_lengths, progress);
+
+        return slider_position_at(path, cumulative_lengths, progress);
     }
 } // namespace pppp

@@ -5,7 +5,6 @@
 
 #include "pppp/config.h"
 #include "pppp/parse.h"
-#include "pppp/slider_event.h"
 #include "pppp/status.h"
 #include "pppp/timing.h"
 #include "pppp/utils/vector2.h"
@@ -14,6 +13,8 @@
 #include <vector>
 
 namespace pppp {
+    struct SliderCache;
+
     /// A representation of all top-level difficulty settings for a beatmap.
     struct BeatmapDifficulty {
         /// The drain rate of the associated beatmap.
@@ -79,13 +80,6 @@ namespace pppp {
         /// (no mid-list curve letter): the geometry applies the reference's
         /// repeated-control-point split to it. A pre-v128 slider always has one segment.
         std::vector<SliderSegment> segments;
-
-        std::vector<pppp::utils::Vector2> path;
-        std::vector<double> cumulative_lengths;
-        std::vector<pppp::utils::Vector2> undecimated_path;
-        std::vector<double> undecimated_cumulative_lengths;
-        std::vector<SliderEventDescriptor> events;
-        std::vector<SliderEventDescriptor> catch_events;
     };
 
     /// A HitObject describes an object in a Beatmap.
@@ -175,7 +169,16 @@ namespace pppp {
         /// Decodes `size` bytes of .osu text at `data`, replacing the current contents.
         Status load_buffer(const void* data, size_t size, Client::Value client = Client::LAZER);
 
+        /// Discards cached slider data. Call after editing the parsed fields.
+        void invalidate_cache();
+
+        /// Returns cached slider data, building it if needed.
+        Status ensure_slider_cache(const SliderCache*& out) const;
+
     private:
+        /// Parsed fields must not be edited while a calculation is in flight.
+        mutable SliderCache* cache;
+
         Beatmap(const Beatmap&);
         Beatmap& operator=(const Beatmap&);
     };

@@ -65,6 +65,8 @@ static const StringLookup<EventHandler, sizeof(EVENT_HANDLER_ENTRIES) / sizeof(E
 inline void parse_event_line(pppp::Beatmap& beatmap, const char* p, size_t len, int time_offset) {
     // storyboard commands are indented, skip them
     if (len == 0 || *p == ' ' || *p == '_') return;
+    // no modeled event type starts with any other byte
+    if (*p != '0' && *p != '1' && *p != '2' && *p != 'V' && *p != 'B') return;
     const char* end = p + len;
     const char* c1 = find_byte(',', p, end);
     if (c1 == end) return;
@@ -83,37 +85,44 @@ struct EventsSectionLine {
 };
 
 #if defined(PPPP_ENGINE_AVX2) || defined(PPPP_ENGINE_NEON)
+inline bool is_event_candidate(char c) {
+    return c == '[' || c == '0' || c == '1' || c == '2' || c == 'V' || c == 'B';
+}
+
 inline const char* parse_events_section_simd(pppp::Beatmap& beatmap, const char* p, const char* end,
                                              int time_offset, pppp::Client::Value client) {
-    while (p < end) {
-        const char c = *p;
-        if (c == '\r' || c == '\n') {
-            ++p;
-            continue;
-        }
-
-        const char* line = p;
-        const char* line_end;
-        if (static_cast<size_t>(end - p) >= 64) {
-            const Bytes32 a = load32(p);
-            const Bytes32 b = load32(p + 32);
-            const pppp_uint64 endings = static_cast<pppp_uint64>(line_end_mask32(a)) |
-                                        (static_cast<pppp_uint64>(line_end_mask32(b)) << 32);
-            line_end = endings ? p + trailing_zeros(endings) : find_line_end(p + 64, end);
-        } else {
-            line_end = find_line_end(p, end);
-        }
-
-        const char* next_line = after_line_ending(line_end, end);
-        if (c == '[' && section_header_line(line, line_end, client)) break;
-        p = next_line;
-
-        if (ignored_line(line, line_end)) continue;
-        if (c == ' ' || c == '_') continue;
-        parse_event_line(beatmap, line, static_cast<size_t>(line_end - line), time_offset);
+    if (p < end && is_event_candidate(*p)) {
+        const char* line_end = find_line_end(p, end);
+        if (*p == '[' && section_header_line(p, line_end, client)) return p;
+        if (*p != '[') parse_event_line(beatmap, p, static_cast<size_t>(line_end - p), time_offset);
     }
 
-    return p;
+    const char* scan = p;
+    while (scan < end) {
+        const Bytes32 a = load32(scan);
+        const Bytes32 b = load32(scan + 32);
+        pppp_uint64 endings = static_cast<pppp_uint64>(line_end_mask32(a)) |
+                              (static_cast<pppp_uint64>(line_end_mask32(b)) << 32);
+        while (endings) {
+            const unsigned bit = trailing_zeros(endings);
+            endings &= endings - 1;
+            const char* line_end = scan + bit;
+            if (line_end >= end) continue;
+            if (*line_end == '\n' && line_end > p && line_end[-1] == '\r') continue;
+
+            const char* next = line_end + 1;
+            if (*line_end == '\r' && next < end && *next == '\n') ++next;
+            if (next >= end || !is_event_candidate(*next)) continue;
+
+            const char* next_end = find_line_end(next, end);
+            if (*next == '[' && section_header_line(next, next_end, client)) return next;
+            if (*next != '[')
+                parse_event_line(beatmap, next, static_cast<size_t>(next_end - next), time_offset);
+        }
+        scan += 64;
+    }
+
+    return end;
 }
 #endif
 

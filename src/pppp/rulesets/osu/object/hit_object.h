@@ -4,6 +4,7 @@
 #pragma once
 
 #include "pppp/beatmap.h"
+#include "pppp/beatmap/slider/cache.h"
 #include "pppp/slider_event.h"
 #include "pppp/utils/math/difficulty_range.h"
 #include "pppp/utils/vector2.h"
@@ -89,15 +90,7 @@ namespace pppp { namespace osu { namespace internal {
         std::vector<double> cumulative_lengths;
         std::vector<pppp::SliderEventDescriptor> events;
 
-        // Difficulty calculations may borrow immutable slider geometry from the source beatmap.
-        // The source must outlive the playable beatmap; geometry-changing mods use owned copies.
-        // Borrowing is a wholesale, all-of-geometry contract: the `owns_geometry` flag states
-        // which mode this slider is in, so container emptiness never decides ownership.
-        const pppp::Slider* borrowed_geometry;
-
-        /// True when the owned vectors above hold this slider's geometry. Task 8's converter
-        /// sets it when it copies geometry or rebuilds a path for a mod, and leaves it false
-        /// when the geometry is borrowed wholesale from `borrowed_geometry`.
+        const pppp::internal::CachedSlider* borrowed_geometry;
         bool owns_geometry;
 
         PlayableSlider()
@@ -108,8 +101,6 @@ namespace pppp { namespace osu { namespace internal {
               borrowed_geometry(0),
               owns_geometry(false) {}
 
-        /// The accessors answer from the borrowed source slider only while the playable slider
-        /// borrows wholesale; once `owns_geometry` is set, the owned vectors win even if empty.
         bool borrows_geometry() const { return borrowed_geometry && !owns_geometry; }
 
         const std::vector<pppp::utils::Vector2>& path_vertices() const {
@@ -124,12 +115,8 @@ namespace pppp { namespace osu { namespace internal {
             return borrows_geometry() ? borrowed_geometry->events : events;
         }
 
-        const std::vector<pppp::SliderSegment>& slider_segments() const {
-            return borrows_geometry() ? borrowed_geometry->segments : segments;
-        }
+        const std::vector<pppp::SliderSegment>& slider_segments() const { return segments; }
 
-        pppp::SliderPathType slider_curve_type() const {
-            return borrows_geometry() ? borrowed_geometry->curve_type : curve_type;
-        }
+        pppp::SliderPathType slider_curve_type() const { return curve_type; }
     };
 }}} // namespace pppp::osu::internal

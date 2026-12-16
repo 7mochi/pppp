@@ -3,12 +3,17 @@
 
 #pragma once
 
-#include "pppp/beatmap.h"
+#include "pppp/beatmap/slider/path.h"
 #include "pppp/rulesets/fruits/object/hit_object.h"
-#include "pppp/slider_path.h"
+#include "pppp/slider_event.h"
 
 namespace pppp { namespace fruits { namespace internal {
-    inline void create_juice_stream(CatchHitObject& stream, const pppp::Slider& slider, double head_x,
+    inline void create_juice_stream(CatchHitObject& stream,
+                                    const std::vector<pppp::SliderEventDescriptor>& events,
+                                    const std::vector<pppp::utils::Vector2>& path,
+                                    const std::vector<double>& cumulative_lengths,
+                                    const std::vector<pppp::utils::Vector2>& undecimated_path,
+                                    const std::vector<double>& undecimated_cumulative_lengths, double head_x,
                                     double time, double end_time, int slider_index) {
         stream.kind = OBJECT_JUICE_STREAM;
         stream.time = time;
@@ -19,8 +24,6 @@ namespace pppp { namespace fruits { namespace internal {
         stream.hyper_dash = false;
         stream.slider_index = slider_index;
 
-        const std::vector<pppp::SliderEventDescriptor>& events =
-            slider.catch_events.empty() ? slider.events : slider.catch_events;
         bool have_last = false;
         double last_time = 0.0;
         double last_progress = 0.0;
@@ -45,7 +48,10 @@ namespace pppp { namespace fruits { namespace internal {
                         tiny.kind = OBJECT_TINY_DROPLET;
                         tiny.time = t + last_time;
                         tiny.end_time = tiny.time;
-                        tiny.original_x = head_x + pppp::slider_position_at_undecimated(slider, progress).x;
+                        tiny.original_x = head_x + pppp::slider_position_at_undecimated(
+                                                       path, cumulative_lengths, undecimated_path,
+                                                       undecimated_cumulative_lengths, progress)
+                                                       .x;
                         tiny.x_offset = 0.0;
                         tiny.distance_to_hyper_dash = 0.0;
                         tiny.hyper_dash = false;
@@ -68,7 +74,10 @@ namespace pppp { namespace fruits { namespace internal {
             object.kind = e.type == pppp::SLIDER_EVENT_TICK ? OBJECT_DROPLET : OBJECT_FRUIT;
             object.time = e.time;
             object.end_time = object.time;
-            object.original_x = head_x + pppp::slider_position_at_undecimated(slider, e.path_progress).x;
+            object.original_x =
+                head_x + pppp::slider_position_at_undecimated(path, cumulative_lengths, undecimated_path,
+                                                              undecimated_cumulative_lengths, e.path_progress)
+                             .x;
             object.x_offset = 0.0;
             object.distance_to_hyper_dash = 0.0;
             object.hyper_dash = false;

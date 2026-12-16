@@ -5,7 +5,6 @@
 
 #include "pppp/rulesets/taiko/difficulty/preprocessing/difficulty_hit_object.h"
 
-#include <algorithm>
 #include <vector>
 
 namespace pppp { namespace taiko { namespace internal {

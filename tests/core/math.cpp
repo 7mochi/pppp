@@ -1,5 +1,6 @@
 #include "pppp/isa/math/engine.h"
 #include "pppp/rulesets/shared/difficulty/incremental_logistic_sum.h"
+#include "pppp/rulesets/shared/difficulty/weighted_strain_sum.h"
 #include "pppp/utils/csharp/linq.h"
 #include "pppp/utils/math/difficulty_calculation_utils.h"
 
@@ -92,6 +93,8 @@ namespace pppp { namespace test {
     }
 
     TEST_CASE("the incremental logistic sum reuses a compatible prefix") {
+        const bool previous_reuse = pppp::isa::math::reuse_enabled();
+        pppp::isa::math::set_reuse_for_tests(true);
         std::vector<double> values;
         pppp::shared::IncrementalLogisticSum sum;
         for (size_t n = 0; n < 257; n++) {
@@ -109,5 +112,26 @@ namespace pppp { namespace test {
         CHECK(
             sum.calculate(values, 16.0, 1.15, 5.0, 0.9) ==
             pppp::isa::math::get_active_implementation()->logistic(values, 16.0, 1.15, 5.0, 0.9, 0, 0.0, 0));
+        pppp::isa::math::set_reuse_for_tests(previous_reuse);
+    }
+
+    TEST_CASE("the weighted strain sum matches the scalar sum across appends and maximum changes") {
+        std::vector<double> strains;
+        pppp::shared::WeightedStrainSum sum;
+        for (size_t n = 0; n < 129; n++) {
+            const double maximum = n < 80 ? 10.0 : 7.0;
+            double expected = 0.0;
+            for (size_t i = 0; i < strains.size(); i++)
+                expected += pppp::utils::logistic(strains[i] / maximum, 0.5, 12.0, 1.0);
+            const double actual = sum.calculate(strains, maximum);
+#if (defined(__i386__) && !defined(__SSE2__)) ||                                                             \
+    (defined(_M_IX86) && (!defined(_M_IX86_FP) || _M_IX86_FP < 2))
+            CHECK(std::fabs(actual - expected) <= 1e-12 * (1.0 + std::fabs(expected)));
+#else
+            CHECK(actual == expected);
+#endif
+            CHECK(sum.calculate(strains, maximum) == actual);
+            strains.push_back(static_cast<double>((n * 37) % 101) / 10.0);
+        }
     }
 }} // namespace pppp::test

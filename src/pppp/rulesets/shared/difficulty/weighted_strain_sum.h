@@ -3,7 +3,7 @@
 
 #pragma once
 
-#include "pppp/utils/math/difficulty_calculation_utils.h"
+#include "pppp/isa/math/engine.h"
 
 #include <vector>
 
@@ -27,12 +27,12 @@ namespace pppp { namespace shared {
                 count = 0;
             }
 
-            double result = sum;
-            for (size_t i = count; i < strains.size(); i++)
-                result += utils::logistic(strains[i] / maximum, 0.5, 12.0, 1.0);
+            if (count != strains.size()) {
+                const isa::math::Implementation& impl = *isa::math::get_active_implementation();
+                sum = impl.logistic(strains, maximum, 0.5, 12.0, 1.0, count, sum, 0);
+                count = strains.size();
+            }
 
-            sum = result;
-            count = strains.size();
             return sum;
         }
     };

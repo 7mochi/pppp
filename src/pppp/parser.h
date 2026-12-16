@@ -5,10 +5,7 @@
 
 #include "pppp/beatmap.h"
 #include "pppp/isa/parser/engine.h"
-#include "pppp/slider_events.h"
-#include "pppp/slider_geometry.h"
 #include "pppp/status.h"
-#include "pppp/utils/math/precision.h"
 
 #include <algorithm>
 #include <cstddef>
@@ -65,41 +62,6 @@ namespace pppp {
         }
     }
 
-    inline Status finalize_slider_paths(Beatmap& out) {
-        internal::set_slider_paths(out);
-        for (size_t i = 0; i < out.sliders.size(); ++i)
-            if (out.sliders[i].path.empty()) return Status(StatusCode::SLIDER_PATH);
-
-        return Status(StatusCode::OK);
-    }
-
-    inline Status finalize_slider_objects(Beatmap& out) {
-        if (!internal::set_slider_events(out)) return Status(StatusCode::ALLOCATION);
-
-        for (size_t index = 0; index < out.hit_objects.size(); ++index) {
-            HitObject& object = out.hit_objects[index];
-            if (object.slider < 0) continue;
-
-            object.duration = object.end_time - object.start_time;
-            Slider& slider = out.sliders[object.slider];
-            const double distance =
-                slider.cumulative_lengths.empty() ? 0.0 : slider.cumulative_lengths.back();
-            if (utils::almost_equals(distance, 0.0)) {
-                const int nodes = slider.slides + 1;
-                const unsigned first = slider.node_sounds.empty() ? object.hitsound : slider.node_sounds[0];
-                const unsigned last = static_cast<size_t>(nodes - 1) < slider.node_sounds.size()
-                                          ? slider.node_sounds[static_cast<size_t>(nodes - 1)]
-                                          : object.hitsound;
-                slider.slides = 1;
-                slider.node_sounds.clear();
-                slider.node_sounds.push_back(first);
-                slider.node_sounds.push_back(last);
-            }
-        }
-
-        return Status(StatusCode::OK);
-    }
-
     inline Status decode_buffer(const void* data, size_t size, Client::Value client, Beatmap& out) {
         if (!data) return Status(StatusCode::INVALID_ARGUMENT);
 
@@ -109,11 +71,8 @@ namespace pppp {
 
         if (client == Client::STABLE) finalize_stable_breaks(out);
         finalize_objects(out);
-        const Status paths = finalize_slider_paths(out);
 
-        if (!paths.ok()) return paths;
-
-        return finalize_slider_objects(out);
+        return Status(StatusCode::OK);
     }
 
     inline Status decode_file(const char* path, Client::Value client, Beatmap& out) {

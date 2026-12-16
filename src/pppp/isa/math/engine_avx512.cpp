@@ -18,7 +18,7 @@ namespace pppp { namespace isa { namespace math {
                                             &avx512_required_instruction_sets,
                                             &avx512_supported_by_runtime_system,
                                             &avx512::logistic_sum,
-                                            0,
+                                            &avx512::harmonic_sum,
                                             8};
         return impl;
     }

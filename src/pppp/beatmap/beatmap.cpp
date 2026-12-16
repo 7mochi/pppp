@@ -3,14 +3,19 @@
 
 #include "pppp/beatmap.h"
 
+#include "pppp/beatmap/slider/cache.h"
 #include "pppp/parser.h"
 
 namespace pppp {
-    Beatmap::Beatmap() { clear(); }
+    Beatmap::Beatmap()
+        : cache(0) {
+        clear();
+    }
 
-    Beatmap::~Beatmap() {}
+    Beatmap::~Beatmap() { internal::invalidate_slider_cache(cache); }
 
     void Beatmap::clear() {
+        internal::invalidate_slider_cache(cache);
         format_version = 14;
         countdown = 1;
         mode = 0;
@@ -50,5 +55,11 @@ namespace pppp {
 
     Status Beatmap::load_buffer(const void* data, size_t size, Client::Value client) {
         return decode_buffer(data, size, client, *this);
+    }
+
+    void Beatmap::invalidate_cache() { internal::invalidate_slider_cache(cache); }
+
+    Status Beatmap::ensure_slider_cache(const SliderCache*& out) const {
+        return internal::ensure_slider_cache(cache, *this, out);
     }
 } // namespace pppp

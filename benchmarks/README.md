@@ -32,7 +32,7 @@ The charts average every case in a mode. `cases.json` keeps each map separately.
 - `parse.png`, `difficulty.png`, `performance.png`, `summary.png`: osu, taiko, catch and mania are separate. Each chart averages all cases for the mode. Bars show the time compared with osu.
 - `star_ratings.png`: compares pp++ with rosu-pp and osu. pp++ calculates all ratings in one call. rosu-pp and osu calculate each mod combination separately.
 
-Figures show CPU, RAM, OS and kernel for every host. Labels use the host label or CPU name. NEON needs an arm64 or macOS machine.
+Figures show the host label, RAM, OS and kernel. NEON requires an arm64 machine.
 
 ## Run
 

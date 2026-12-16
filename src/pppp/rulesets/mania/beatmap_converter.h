@@ -7,6 +7,7 @@
 #include "pppp/beatmap/beatmap_converter.h"
 #include "pppp/beatmap/control_points/control_point_info.h"
 #include "pppp/beatmap/legacy_hit_object_type.h"
+#include "pppp/beatmap/slider/cache.h"
 #include "pppp/mods.h"
 #include "pppp/rulesets/mania/beatmap.h"
 #include "pppp/rulesets/mania/mods/mod_hold_off.h"
@@ -85,7 +86,7 @@ namespace pppp { namespace mania { namespace internal {
 
     inline double convert_slider_duration(const pppp::Beatmap& beatmap,
                                           const pppp::control_points::ControlPointInfo& info,
-                                          const pppp::HitObject& ho, const pppp::Slider& slider) {
+                                          const pppp::HitObject& ho, double distance, int slides) {
         const pppp::control_points::TimingControlPoint* timing_point = info.timing_point_at(ho.start_time);
         const pppp::control_points::DifficultyControlPoint* difficulty_point =
             info.difficulty_point_at(ho.start_time);
@@ -96,33 +97,31 @@ namespace pppp { namespace mania { namespace internal {
         double velocity = scoring_distance / (timing_point != 0 ? timing_point->beat_length()
                                                                 : pppp::control_points::DEFAULT_BEAT_LENGTH);
 
-        const std::vector<double>& cumulative_lengths = slider.undecimated_cumulative_lengths.empty()
-                                                            ? slider.cumulative_lengths
-                                                            : slider.undecimated_cumulative_lengths;
-        double distance = cumulative_lengths.empty() ? 0 : cumulative_lengths.back();
-        int span_count = distance <= 1e-7 ? 1 : (slider.slides > 0 ? slider.slides : 1);
+        int span_count = distance <= 1e-7 ? 1 : (slides > 0 ? slides : 1);
 
         return span_count * distance / velocity;
     }
 
     inline SourceObject source_of(const pppp::Beatmap& beatmap,
                                   const pppp::control_points::ControlPointInfo& info,
-                                  const pppp::HitObject& ho) {
+                                  const pppp::HitObject& ho, double slider_distance, int slider_slides,
+                                  const std::vector<unsigned>* slider_node_sounds) {
         SourceObject src;
         src.start_time = ho.start_time;
         src.duration = has_duration(ho) ? ho.duration : 0;
-        if (ho.slider >= 0 && static_cast<size_t>(ho.slider) < beatmap.sliders.size())
-            src.duration = convert_slider_duration(beatmap, info, ho, beatmap.sliders[ho.slider]);
+        const bool is_slider = ho.slider >= 0 && static_cast<size_t>(ho.slider) < beatmap.sliders.size();
+        if (is_slider)
+            src.duration = convert_slider_duration(beatmap, info, ho, slider_distance, slider_slides);
         src.position = ho.position;
         src.hitsound = ho.hitsound;
         src.has_duration = has_duration(ho);
-        src.has_path = ho.slider >= 0;
+        src.has_path = is_slider;
 
-        if (ho.slider >= 0 && static_cast<size_t>(ho.slider) < beatmap.sliders.size()) {
+        if (is_slider) {
             const pppp::Slider& slider = beatmap.sliders[ho.slider];
-            src.slides = slider.slides > 0 ? slider.slides : 1;
+            src.slides = slider_slides > 0 ? slider_slides : 1;
             src.expected_distance = slider.expected_length;
-            src.node_sounds = &slider.node_sounds;
+            src.node_sounds = slider_node_sounds;
         }
 
         return src;
@@ -191,7 +190,7 @@ namespace pppp { namespace mania { namespace internal {
         /// The total number of columns.
         int total_columns() const { return target_columns * (dual ? 2 : 1); }
 
-        void convert(ManiaBeatmap& pb) {
+        Status convert(ManiaBeatmap& pb) {
             pb = ManiaBeatmap();
             pb.is_for_current_ruleset = is_for_current_ruleset;
             pb.target_columns = target_columns;
@@ -200,6 +199,12 @@ namespace pppp { namespace mania { namespace internal {
             pppp::control_points::ControlPointInfo original;
             original.build(beatmap);
             const pppp::control_points::ControlPointInfo info = original.deep_clone();
+
+            const pppp::SliderCache* cache_ptr = 0;
+            const Status cache_status = beatmap.ensure_slider_cache(cache_ptr);
+            if (!cache_status.ok()) return cache_status;
+
+            const pppp::SliderCache& cache = *cache_ptr;
 
             const int columns = total_columns();
 
@@ -218,7 +223,21 @@ namespace pppp { namespace mania { namespace internal {
 
             for (size_t i = 0; i < beatmap.hit_objects.size(); i++) {
                 const pppp::HitObject& ho = beatmap.hit_objects[i];
-                SourceObject src = source_of(beatmap, info, ho);
+                double slider_distance = 0.0;
+                int slider_slides = 1;
+                const std::vector<unsigned>* slider_node_sounds = 0;
+                if (ho.slider >= 0 && static_cast<size_t>(ho.slider) < beatmap.sliders.size()) {
+                    const pppp::internal::CachedSlider& cached = cache.sliders[ho.slider];
+                    const std::vector<double>& chosen = cached.undecimated_cumulative_lengths.empty()
+                                                            ? cached.cumulative_lengths
+                                                            : cached.undecimated_cumulative_lengths;
+                    slider_distance = chosen.empty() ? 0.0 : chosen.back();
+                    slider_slides = cached.slides;
+                    slider_node_sounds = &pppp::internal::cached_slider_node_sounds(
+                        beatmap, static_cast<size_t>(ho.slider), cached);
+                }
+                SourceObject src =
+                    source_of(beatmap, info, ho, slider_distance, slider_slides, slider_node_sounds);
                 src.precomputed_conversion_difficulty = precomputed_conversion_difficulty;
                 const size_t first = pb.objects.size();
 
@@ -327,6 +346,8 @@ namespace pppp { namespace mania { namespace internal {
 
             pb.clock_rate =
                 pppp::mod_calculate_rate(playable_mods.empty() ? 0 : &playable_mods[0], playable_mods.size());
+
+            return StatusCode::OK;
         }
 
         /// The random number generator to use.
@@ -372,7 +393,6 @@ namespace pppp { namespace mania { namespace internal {
     inline Status build(ManiaBeatmap& pb, const pppp::Beatmap& beatmap, const pppp::Mod* mods,
                         size_t mod_count) {
         ManiaBeatmapConverter converter(beatmap, mods, mod_count);
-        converter.convert(pb);
-        return StatusCode::OK;
+        return converter.convert(pb);
     }
 }}} // namespace pppp::mania::internal

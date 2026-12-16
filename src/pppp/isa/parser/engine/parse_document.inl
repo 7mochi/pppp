@@ -1,6 +1,6 @@
 #include "pppp/beatmap.h"
+#include "pppp/beatmap/slider/geometry.h"
 #include "pppp/config.h"
-#include "pppp/slider_geometry.h"
 #include "pppp/status.h"
 #include "pppp/utils/csharp/math.h"
 #include "pppp/utils/csharp/parse.h"
@@ -200,7 +200,7 @@ namespace pppp { namespace isa { namespace parser { namespace PPPP_ENGINE_NS {
     // returns the next header or EOF, framing and scalar fallbacks stay inside
     // the section
     Status parse_sections(const char* data, const Preamble& preamble, const char* end, pppp::Beatmap& out,
-                          pppp::Client::Value client) {
+                          pppp::Client::Value client, bool defer_sliders, bool& retry) {
         // below v5 timestamps are 24 ms later
         const int time_offset = out.format_version < 5 ? 24 : 0;
         // v128+ lazer keeps unrounded coordinates, every other case truncates
@@ -235,10 +235,12 @@ namespace pppp { namespace isa { namespace parser { namespace PPPP_ENGINE_NS {
                 case Section::COLOURS: p = parse_colours_section(out, colour_slots, p, end, client); break;
                 case Section::HIT_OBJECTS:
                     p = parse_hitobjects_section(out, p, end, time_offset, lazer_format,
-                                                 preceding_was_spinner, client, &unloadable_line);
+                                                 preceding_was_spinner, client, &unloadable_line,
+                                                 defer_sliders, retry);
                     break;
                 default: p = skip_section(p, end, client); break;
             }
+            if (retry) return Status(StatusCode::OK);
             if (p >= end) break;
 
             const Line header = read_line(p, end);
@@ -269,15 +271,26 @@ namespace pppp { namespace isa { namespace parser { namespace PPPP_ENGINE_NS {
     }
 
     Status parse_document_as(const char* data, size_t size, pppp::Client::Value client, pppp::Beatmap& out) {
-        out.clear();
-        if (client == pppp::Client::STABLE) apply_stable_defaults(out);
-        else apply_lazer_defaults(out);
-
         const char* const end = data + size;
-        const Preamble preamble = parse_preamble(out, data, end, client);
-        if (!preamble.ok) return Status(StatusCode::PARSE);
+        for (int attempt = 0; attempt < 2; ++attempt) {
+            out.clear();
+            if (client == pppp::Client::STABLE) apply_stable_defaults(out);
+            else apply_lazer_defaults(out);
+            if (size) {
+                out.hit_objects.reserve(size / 20 + 1);
+                out.sliders.reserve(size / 96 + 1);
+                out.timing_points.reserve(size / 96 + 1);
+            }
 
-        return parse_sections(data, preamble, end, out, client);
+            const Preamble preamble = parse_preamble(out, data, end, client);
+            if (!preamble.ok) return Status(StatusCode::PARSE);
+
+            bool retry = false;
+            const Status status = parse_sections(data, preamble, end, out, client, attempt == 0, retry);
+            if (!retry) return status;
+        }
+
+        return Status(StatusCode::INTERNAL);
     }
 
     // compiled once per engine ISA, the client selects the parse
@@ -286,11 +299,18 @@ namespace pppp { namespace isa { namespace parser { namespace PPPP_ENGINE_NS {
         // the SIMD paths read up to 128 bytes past the input, so AVX2, SSSE3 and NEON
         // copy the document into a zero-padded buffer, scalar and SSE2 parse
         // the caller's buffer directly
+        const size_t padded_size = size + BUFFER_PADDING;
+        if (size && padded_size <= 64 * 1024) {
+            char local[64 * 1024];
+            std::memcpy(local, data, size);
+            std::memset(local + size, 0, BUFFER_PADDING);
+            return parse_document_as(local, size, client, out);
+        }
         std::vector<char> padded;
         if (size) {
             // assign + resize, not resize + memcpy, avoids a bogus -Wrestrict report
             padded.assign(data, data + size);
-            padded.resize(size + BUFFER_PADDING); // trailing zeros
+            padded.resize(padded_size); // trailing zeros
             data = &padded[0];
         }
 #endif

@@ -7,11 +7,12 @@
 #include "pppp/beatmap/beatmap_converter.h"
 #include "pppp/beatmap/control_points/control_point_info.h"
 #include "pppp/beatmap/legacy_hit_object_type.h"
+#include "pppp/beatmap/slider/geometry.h"
+#include "pppp/beatmap/slider/path.h"
 #include "pppp/mods.h"
 #include "pppp/rulesets/osu/object/hit_object.h"
 #include "pppp/rulesets/osu/object/playfield.h"
-#include "pppp/slider_geometry.h"
-#include "pppp/slider_path.h"
+#include "pppp/slider_event.h"
 #include "pppp/status.h"
 #include "pppp/utils/csharp/linq.h"
 #include "pppp/utils/vector2.h"
@@ -110,10 +111,6 @@ namespace pppp { namespace osu { namespace internal {
         if (slider_index >= pb.sliders.size()) return Status(StatusCode::INVALID_ARGUMENT);
 
         PlayableSlider& sl = pb.sliders[slider_index];
-
-        // A wholesale-borrowed slider has no owned control points or segments to rebuild
-        // from; its borrowed path is the decoded one. Geometry-changing mods convert to an
-        // owned copy first, so leave the borrow (and its shared events) untouched.
         if (sl.borrows_geometry()) return Status(StatusCode::OK);
 
         // The undecimated path only matters while decoding; the calculations sample the
@@ -147,6 +144,12 @@ namespace pppp { namespace osu { namespace internal {
         pb.overall_difficulty = beatmap.difficulty.overall_difficulty;
         pb.drain_rate = beatmap.difficulty.drain_rate;
 
+        const pppp::SliderCache* cache_ptr = 0;
+        const Status cache_status = beatmap.ensure_slider_cache(cache_ptr);
+        if (!cache_status.ok()) return cache_status;
+
+        const pppp::SliderCache& cache = *cache_ptr;
+
         pb.objects.resize(beatmap.hit_objects.size());
         for (size_t i = 0; i < beatmap.hit_objects.size(); i++) {
             const pppp::HitObject& ho = beatmap.hit_objects[i];
@@ -179,23 +182,27 @@ namespace pppp { namespace osu { namespace internal {
         }
 
         pb.sliders.resize(beatmap.sliders.size());
+
         for (size_t i = 0; i < beatmap.hit_objects.size(); i++) {
             const pppp::HitObject& ho = beatmap.hit_objects[i];
             if (!(ho.type & 2) || ho.slider < 0 || static_cast<size_t>(ho.slider) >= beatmap.sliders.size()) {
                 continue;
             }
             const pppp::Slider& src = beatmap.sliders[ho.slider];
+            const pppp::internal::CachedSlider& cached = cache.sliders[ho.slider];
             PlayableSlider& sl = pb.sliders[ho.slider];
             sl.owner_object = static_cast<unsigned>(i);
-            sl.slides = src.slides;
+            sl.slides = cached.timing.slides;
             sl.length = src.expected_length;
+            pb.objects[i].end_time = cached.timing.end_time;
+            pb.objects[i].duration = cached.timing.duration;
 
             if (borrow_slider_geometry) {
-                sl.borrowed_geometry = &src;
+                sl.borrowed_geometry = &cached;
                 continue;
             }
 
-            utils::Vector2 head = pb.objects[i].position;
+            const utils::Vector2 head = pb.objects[i].position;
             sl.control_points.resize(src.control_points.size());
             for (size_t k = 0; k < src.control_points.size(); k++) {
                 const utils::Vector2& p = src.control_points[k];
@@ -205,18 +212,9 @@ namespace pppp { namespace osu { namespace internal {
             sl.segments = src.segments;
             sl.curve_type = src.curve_type;
             sl.owns_geometry = true;
-            sl.path = src.path;
-            sl.cumulative_lengths = src.cumulative_lengths;
-            sl.events.resize(src.events.size());
-            for (size_t k = 0; k < src.events.size(); k++) {
-                const pppp::SliderEventDescriptor& e = src.events[k];
-                sl.events[k].type = e.type;
-                sl.events[k].time = e.time;
-                sl.events[k].span_index = e.span_index;
-                sl.events[k].span_start_time = e.span_start_time;
-                sl.events[k].path_progress = e.path_progress;
-                sl.events[k].position = e.position;
-            }
+            sl.path = cached.path;
+            sl.cumulative_lengths = cached.cumulative_lengths;
+            sl.events = cached.events;
         }
 
         pppp::control_points::ControlPointInfo original;

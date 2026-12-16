@@ -64,3 +64,46 @@ inline pppp_uint64 swar_parse_u64(const char* p, unsigned len, const char* end) 
     for (unsigned i = 0; i < len; i++) value = value * 10 + static_cast<unsigned>(p[i] - '0');
     return value;
 }
+
+// fast path for slider lengths. at most 8 integer and 17 total digits, below
+// 2^53, the digits form an exact integer and 10^fraction is exact so one
+// division rounds
+inline const char* parse_short_decimal(const char* p, const char* end, double& out) {
+    static const pppp_uint64 POW10_U64[10] = {
+        static_cast<pppp_uint64>(1u),         static_cast<pppp_uint64>(10u),
+        static_cast<pppp_uint64>(100u),       static_cast<pppp_uint64>(1000u),
+        static_cast<pppp_uint64>(10000u),     static_cast<pppp_uint64>(100000u),
+        static_cast<pppp_uint64>(1000000u),   static_cast<pppp_uint64>(10000000u),
+        static_cast<pppp_uint64>(100000000u), static_cast<pppp_uint64>(1000000000u)};
+    static const double POW10_D[18] = {1e0, 1e1,  1e2,  1e3,  1e4,  1e5,  1e6,  1e7,  1e8,
+                                       1e9, 1e10, 1e11, 1e12, 1e13, 1e14, 1e15, 1e16, 1e17};
+
+    const bool negative = p < end && *p == '-';
+    if (negative) ++p;
+
+    const unsigned integer_digits = digit_run8(p, end);
+    if (!integer_digits || integer_digits > 8) return 0;
+
+    pppp_uint64 mantissa = swar_parse_u64(p, integer_digits, end);
+    unsigned fraction_digits = 0;
+    p += integer_digits;
+    if (p < end && *p == '.') {
+        ++p;
+        const unsigned first = digit_run8(p, end);
+        const unsigned second = first == 8 ? digit_run8(p + 8, end) : 0;
+
+        fraction_digits = first + second;
+        if (!first || integer_digits + fraction_digits > 17) return 0;
+
+        mantissa = mantissa * POW10_U64[first] + swar_parse_u64(p, first, end);
+        if (second) mantissa = mantissa * POW10_U64[second] + swar_parse_u64(p + 8, second, end);
+
+        p += fraction_digits;
+    }
+
+    if ((p < end && utils::is_digit(*p)) || mantissa > (static_cast<pppp_uint64>(1) << 53)) return 0;
+    const double magnitude = static_cast<double>(mantissa) / POW10_D[fraction_digits];
+    out = negative ? -magnitude : magnitude;
+
+    return p;
+}

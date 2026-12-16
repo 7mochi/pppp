@@ -5,7 +5,6 @@
 
 #include "pppp/config.h"
 #include "pppp/parse.h"
-#include "pppp/slider_event.h"
 #include "pppp/status.h"
 #include "pppp/timing.h"
 #include "pppp/utils/vector2.h"

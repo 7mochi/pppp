@@ -3,10 +3,10 @@
 
 #pragma once
 
-#include "pppp/beatmap.h"
 #include "pppp/utils/vector2.h"
 
 #include <cmath>
+#include <cstddef>
 #include <vector>
 
 namespace pppp {

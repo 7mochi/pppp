@@ -6,6 +6,7 @@
 #include "pppp/beatmap.h"
 #include "pppp/beatmap/slider/path.h"
 #include "pppp/beatmap/slider/timing.h"
+#include "pppp/slider_event.h"
 #include "pppp/utils/csharp/math.h"
 
 #include <algorithm>

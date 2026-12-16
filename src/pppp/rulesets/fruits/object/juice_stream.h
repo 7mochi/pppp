@@ -3,9 +3,9 @@
 
 #pragma once
 
-#include "pppp/beatmap.h"
 #include "pppp/beatmap/slider/path.h"
 #include "pppp/rulesets/fruits/object/hit_object.h"
+#include "pppp/slider_event.h"
 
 namespace pppp { namespace fruits { namespace internal {
     inline void create_juice_stream(CatchHitObject& stream,

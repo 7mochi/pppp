@@ -14,6 +14,7 @@
 #include "pppp/rulesets/osu/object/hit_object.h"
 #include "pppp/rulesets/osu/performance/base_performance.h"
 #include "pppp/rulesets/osu/performance/legacy_score_simulator.h"
+#include "pppp/slider_event.h"
 #include "pppp/status.h"
 #include "pppp/utils/csharp/linq.h"
 #include "pppp/utils/csharp/math.h"

@@ -18,6 +18,7 @@
 #include "pppp/rulesets/taiko/difficulty.h"
 #include "pppp/rulesets/taiko/performance.h"
 #include "pppp/score.h"
+#include "pppp/slider_event.h"
 #include "pppp/status.h"
 #include "pppp/utils/vector2.h"
 // IWYU pragma: end_exports

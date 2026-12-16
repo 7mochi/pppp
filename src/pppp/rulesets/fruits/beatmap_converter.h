@@ -9,6 +9,7 @@
 #include "pppp/rulesets/fruits/beatmap.h"
 #include "pppp/rulesets/fruits/object/banana_shower.h"
 #include "pppp/rulesets/fruits/object/juice_stream.h"
+#include "pppp/slider_event.h"
 #include "pppp/status.h"
 #include "pppp/utils/csharp/math.h"
 

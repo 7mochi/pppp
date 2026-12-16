@@ -6,6 +6,7 @@
 #include "pppp/beatmap.h"
 #include "pppp/mods.h"
 #include "pppp/rulesets/osu/beatmap.h"
+#include "pppp/slider_event.h"
 #include "pppp/utils/csharp/linq.h"
 #include "pppp/utils/csharp/math.h"
 #include "pppp/utils/math/legacy_score.h"

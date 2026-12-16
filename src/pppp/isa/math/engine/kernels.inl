@@ -280,6 +280,69 @@ namespace pppp { namespace isa { namespace math { namespace PPPP_ENGINE_NS {
         }
         return sum;
     }
+
+    void harmonic_sum(const std::vector<double>& values, const std::vector<double>& weights,
+                      size_t summed_weights, double& difficulty, double& weight_sum) {
+        if (summed_weights == 0) {
+            __m128d sums = _mm_set_pd(weight_sum, 0.0);
+            size_t i = 0;
+            for (; values.size() - i >= 8; i += 8) {
+                const __m512d w = _mm512_loadu_pd(&weights[i]);
+                const __m512d weighted = _mm512_mul_pd(_mm512_loadu_pd(&values[i]), w);
+                const __m128d p0 = _mm512_castpd512_pd128(weighted);
+                const __m128d p1 = _mm512_extractf64x2_pd(weighted, 1);
+                const __m128d p2 = _mm512_extractf64x2_pd(weighted, 2);
+                const __m128d p3 = _mm512_extractf64x2_pd(weighted, 3);
+                const __m128d w0 = _mm512_castpd512_pd128(w);
+                const __m128d w1 = _mm512_extractf64x2_pd(w, 1);
+                const __m128d w2 = _mm512_extractf64x2_pd(w, 2);
+                const __m128d w3 = _mm512_extractf64x2_pd(w, 3);
+                sums = _mm_add_pd(sums, _mm_unpacklo_pd(p0, w0));
+                sums = _mm_add_pd(sums, _mm_unpackhi_pd(p0, w0));
+                sums = _mm_add_pd(sums, _mm_unpacklo_pd(p1, w1));
+                sums = _mm_add_pd(sums, _mm_unpackhi_pd(p1, w1));
+                sums = _mm_add_pd(sums, _mm_unpacklo_pd(p2, w2));
+                sums = _mm_add_pd(sums, _mm_unpackhi_pd(p2, w2));
+                sums = _mm_add_pd(sums, _mm_unpacklo_pd(p3, w3));
+                sums = _mm_add_pd(sums, _mm_unpackhi_pd(p3, w3));
+            }
+            for (; i < values.size(); i++) {
+                const __m128d w = _mm_load_sd(&weights[i]);
+                const __m128d weighted = _mm_mul_sd(_mm_load_sd(&values[i]), w);
+                sums = _mm_add_pd(sums, _mm_unpacklo_pd(weighted, w));
+            }
+            _mm_store_sd(&difficulty, sums);
+            _mm_storeh_pd(&weight_sum, sums);
+            _mm256_zeroupper();
+            return;
+        }
+
+        __m128d sum = _mm_setzero_pd();
+        size_t i = 0;
+        for (; values.size() - i >= 8; i += 8) {
+            const __m512d weighted = _mm512_mul_pd(_mm512_loadu_pd(&values[i]), _mm512_loadu_pd(&weights[i]));
+            const __m128d p0 = _mm512_castpd512_pd128(weighted);
+            const __m128d p1 = _mm512_extractf64x2_pd(weighted, 1);
+            const __m128d p2 = _mm512_extractf64x2_pd(weighted, 2);
+            const __m128d p3 = _mm512_extractf64x2_pd(weighted, 3);
+            sum = _mm_add_sd(sum, p0);
+            sum = _mm_add_sd(sum, _mm_unpackhi_pd(p0, p0));
+            sum = _mm_add_sd(sum, p1);
+            sum = _mm_add_sd(sum, _mm_unpackhi_pd(p1, p1));
+            sum = _mm_add_sd(sum, p2);
+            sum = _mm_add_sd(sum, _mm_unpackhi_pd(p2, p2));
+            sum = _mm_add_sd(sum, p3);
+            sum = _mm_add_sd(sum, _mm_unpackhi_pd(p3, p3));
+        }
+        for (; i < values.size(); i++)
+            sum = _mm_add_sd(sum, _mm_mul_sd(_mm_load_sd(&values[i]), _mm_load_sd(&weights[i])));
+        _mm_store_sd(&difficulty, sum);
+        __m128d weight = _mm_load_sd(&weight_sum);
+        for (size_t j = summed_weights; j < values.size(); j++)
+            weight = _mm_add_sd(weight, _mm_load_sd(&weights[j]));
+        _mm_store_sd(&weight_sum, weight);
+        _mm256_zeroupper();
+    }
 #elif defined(PPPP_ENGINE_NEON)
     double logistic_sum(const std::vector<double>& values, double normalization, double midpoint,
                         double multiplier, double max_value, size_t i, double sum, double* prefix_sum) {

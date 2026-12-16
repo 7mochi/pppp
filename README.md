@@ -102,7 +102,7 @@ Environment variables:
 | Variable | Default | What it does |
 | --- | --- | --- |
 | `PPPP_ISA` | auto | selects `auto`, `scalar`, `sse2`, `ssse3`, `avx`, `avx2`, `avx512` or `neon` |
-| `PPPP_LOGISTIC_REUSE` | 0 | set to `1` to reuse unchanged parts of logistic sums (not on x87) |
+| `PPPP_LOGISTIC_REUSE` | 1 | set to `0` to disable reuse of unchanged parts of logistic sums (always off on x87) |
 
 Parser order: AVX2, NEON, SSSE3, SSE2, scalar. Math uses the fastest available kernel. Unsupported requests fall back to the available kernels. The scalar setting leaves the compiler's CPU baseline unchanged. Results can differ between x87 and SSE2 or between compilers.
 

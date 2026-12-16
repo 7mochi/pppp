@@ -49,7 +49,7 @@ namespace pppp { namespace isa { namespace math {
                   reuse(false) {
 #ifdef PPPP_LOGISTIC_BINARY64
                 const char* reuse_request = std::getenv("PPPP_LOGISTIC_REUSE");
-                reuse = reuse_request && std::strcmp(reuse_request, "1") == 0;
+                reuse = !reuse_request || std::strcmp(reuse_request, "0") != 0;
 #endif
                 harmonic = choose_harmonic(base.active(), base.available());
             }

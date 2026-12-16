@@ -93,6 +93,8 @@ namespace pppp { namespace test {
     }
 
     TEST_CASE("the incremental logistic sum reuses a compatible prefix") {
+        const bool previous_reuse = pppp::isa::math::reuse_enabled();
+        pppp::isa::math::set_reuse_for_tests(true);
         std::vector<double> values;
         pppp::shared::IncrementalLogisticSum sum;
         for (size_t n = 0; n < 257; n++) {
@@ -110,6 +112,7 @@ namespace pppp { namespace test {
         CHECK(
             sum.calculate(values, 16.0, 1.15, 5.0, 0.9) ==
             pppp::isa::math::get_active_implementation()->logistic(values, 16.0, 1.15, 5.0, 0.9, 0, 0.0, 0));
+        pppp::isa::math::set_reuse_for_tests(previous_reuse);
     }
 
     TEST_CASE("the weighted strain sum matches the scalar sum across appends and maximum changes") {

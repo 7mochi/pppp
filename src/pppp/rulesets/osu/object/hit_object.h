@@ -4,6 +4,7 @@
 #pragma once
 
 #include "pppp/beatmap.h"
+#include "pppp/beatmap/slider/cache.h"
 #include "pppp/slider_event.h"
 #include "pppp/utils/math/difficulty_range.h"
 #include "pppp/utils/vector2.h"
@@ -89,17 +90,30 @@ namespace pppp { namespace osu { namespace internal {
         std::vector<double> cumulative_lengths;
         std::vector<pppp::SliderEventDescriptor> events;
 
+        const pppp::internal::CachedSlider* borrowed_geometry;
+        bool owns_geometry;
+
         PlayableSlider()
             : owner_object(0),
               slides(0),
               length(0.0),
-              curve_type(pppp::SLIDER_PATH_BEZIER) {}
+              curve_type(pppp::SLIDER_PATH_BEZIER),
+              borrowed_geometry(0),
+              owns_geometry(false) {}
 
-        const std::vector<pppp::utils::Vector2>& path_vertices() const { return path; }
+        bool borrows_geometry() const { return borrowed_geometry && !owns_geometry; }
 
-        const std::vector<double>& path_lengths() const { return cumulative_lengths; }
+        const std::vector<pppp::utils::Vector2>& path_vertices() const {
+            return borrows_geometry() ? borrowed_geometry->path : path;
+        }
 
-        const std::vector<pppp::SliderEventDescriptor>& slider_events() const { return events; }
+        const std::vector<double>& path_lengths() const {
+            return borrows_geometry() ? borrowed_geometry->cumulative_lengths : cumulative_lengths;
+        }
+
+        const std::vector<pppp::SliderEventDescriptor>& slider_events() const {
+            return borrows_geometry() ? borrowed_geometry->events : events;
+        }
 
         const std::vector<pppp::SliderSegment>& slider_segments() const { return segments; }
 

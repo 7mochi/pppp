@@ -14,6 +14,8 @@
 #include <vector>
 
 namespace pppp {
+    struct SliderCache;
+
     /// A representation of all top-level difficulty settings for a beatmap.
     struct BeatmapDifficulty {
         /// The drain rate of the associated beatmap.
@@ -168,7 +170,16 @@ namespace pppp {
         /// Decodes `size` bytes of .osu text at `data`, replacing the current contents.
         Status load_buffer(const void* data, size_t size, Client::Value client = Client::LAZER);
 
+        /// Discards cached slider data. Call after editing the parsed fields.
+        void invalidate_cache();
+
+        /// Returns cached slider data, building it if needed.
+        Status ensure_slider_cache(const SliderCache*& out) const;
+
     private:
+        /// Parsed fields must not be edited while a calculation is in flight.
+        mutable SliderCache* cache;
+
         Beatmap(const Beatmap&);
         Beatmap& operator=(const Beatmap&);
     };

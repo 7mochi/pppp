@@ -3,6 +3,7 @@
 #include "common.h"
 #include "maps.h"
 #include "pppp/difficulty.h"
+#include "pppp/beatmap/slider/cache.h"
 #include "pppp/beatmap/slider/events.h"
 #include "pppp/beatmap/slider/geometry.h"
 #include "pppp/beatmap/slider/timing.h"
@@ -395,6 +396,48 @@ namespace pppp { namespace test {
         CHECK_FALSE(
             pppp::internal::build_slider_events(object, timing, 10, path, lengths, 10, remaining, events));
         CHECK(remaining == 1);
+    }
+
+    TEST_CASE("reloading a beatmap discards the slider cache") {
+        pppp::Beatmap map;
+        pppp::test::load(map, PPPP_TEST_RESOURCES "/shared/2785319.osu");
+        const pppp::DifficultyAttributes first = pppp::test::calculate(pppp::RulesetId::OSU, map);
+
+        pppp::test::load(map, PPPP_TEST_RESOURCES "/shared/control-points-redundant-after-sorting.osu");
+        const pppp::DifficultyAttributes reloaded = pppp::test::calculate(pppp::RulesetId::OSU, map);
+
+        pppp::Beatmap fresh;
+        pppp::test::load(fresh, PPPP_TEST_RESOURCES "/shared/control-points-redundant-after-sorting.osu");
+        const pppp::DifficultyAttributes expected = pppp::test::calculate(pppp::RulesetId::OSU, fresh);
+
+        CHECK(first.star_rating() != reloaded.star_rating());
+        CHECK(reloaded.star_rating() == expected.star_rating());
+        CHECK(reloaded.max_combo() == expected.max_combo());
+    }
+
+    TEST_CASE("editing a beatmap after calculation requires invalidate_cache") {
+        static const char map[] = "osu file format v14\n"
+                                  "[Difficulty]\n"
+                                  "SliderMultiplier:1.4\n"
+                                  "SliderTickRate:1\n"
+                                  "[TimingPoints]\n"
+                                  "0,1000,4,1,0,100,1,0\n"
+                                  "[HitObjects]\n"
+                                  "0,0,0,2,0,L|100:0,1,100\n";
+
+        pppp::Beatmap beatmap;
+        REQUIRE(beatmap.load_buffer(map, sizeof(map) - 1).ok());
+
+        const pppp::SliderCache* cache = 0;
+        REQUIRE(beatmap.ensure_slider_cache(cache).ok());
+        REQUIRE(cache->sliders.size() == 1);
+        const double before = cache->sliders[0].timing.end_time;
+
+        beatmap.timing_points[0].beat_length = 2000;
+        beatmap.invalidate_cache();
+
+        REQUIRE(beatmap.ensure_slider_cache(cache).ok());
+        CHECK(cache->sliders[0].timing.end_time != before);
     }
 
     TEST_CASE("bad input is rejected") {

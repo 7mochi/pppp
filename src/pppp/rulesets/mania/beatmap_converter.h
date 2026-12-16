@@ -7,8 +7,7 @@
 #include "pppp/beatmap/beatmap_converter.h"
 #include "pppp/beatmap/control_points/control_point_info.h"
 #include "pppp/beatmap/legacy_hit_object_type.h"
-#include "pppp/beatmap/slider/geometry.h"
-#include "pppp/beatmap/slider/timing.h"
+#include "pppp/beatmap/slider/cache.h"
 #include "pppp/mods.h"
 #include "pppp/rulesets/mania/beatmap.h"
 #include "pppp/rulesets/mania/mods/mod_hold_off.h"
@@ -201,17 +200,17 @@ namespace pppp { namespace mania { namespace internal {
             original.build(beatmap);
             const pppp::control_points::ControlPointInfo info = original.deep_clone();
 
+            const pppp::SliderCache* cache_ptr = 0;
+            const Status cache_status = beatmap.ensure_slider_cache(cache_ptr);
+            if (!cache_status.ok()) return cache_status;
+
+            const pppp::SliderCache& cache = *cache_ptr;
+
             const int columns = total_columns();
 
             std::vector<Pattern> generated;
             generated.reserve(2);
             pb.objects.reserve(beatmap.hit_objects.size());
-
-            pppp::internal::CurveBuffers curve_buffers;
-            std::vector<utils::Vector2> slider_path;
-            std::vector<double> slider_lengths;
-            std::vector<utils::Vector2> undecimated_path;
-            std::vector<double> undecimated_lengths;
 
             const double* precomputed_conversion_difficulty = 0;
 #if defined(__SSE2__) || (defined(_M_X64) && !defined(_M_ARM64EC)) || (defined(_M_IX86_FP) && _M_IX86_FP >= 2)
@@ -227,21 +226,15 @@ namespace pppp { namespace mania { namespace internal {
                 double slider_distance = 0.0;
                 int slider_slides = 1;
                 const std::vector<unsigned>* slider_node_sounds = 0;
-                std::vector<unsigned> normalized_node_sounds;
                 if (ho.slider >= 0 && static_cast<size_t>(ho.slider) < beatmap.sliders.size()) {
-                    const pppp::Slider& slider = beatmap.sliders[ho.slider];
-                    if (!pppp::internal::prepare_slider_path(slider, beatmap.format_version, slider_path,
-                                                             slider_lengths, undecimated_path,
-                                                             undecimated_lengths, curve_buffers)) {
-                        return Status(StatusCode::SLIDER_PATH);
-                    }
-
-                    const double decimated_distance = slider_lengths.empty() ? 0.0 : slider_lengths.back();
-                    const std::vector<double>& chosen =
-                        undecimated_lengths.empty() ? slider_lengths : undecimated_lengths;
+                    const pppp::internal::CachedSlider& cached = cache.sliders[ho.slider];
+                    const std::vector<double>& chosen = cached.undecimated_cumulative_lengths.empty()
+                                                            ? cached.cumulative_lengths
+                                                            : cached.undecimated_cumulative_lengths;
                     slider_distance = chosen.empty() ? 0.0 : chosen.back();
-                    pppp::internal::prepared_slider_nodes(ho, slider, decimated_distance, slider_slides,
-                                                          slider_node_sounds, normalized_node_sounds);
+                    slider_slides = cached.slides;
+                    slider_node_sounds = &pppp::internal::cached_slider_node_sounds(
+                        beatmap, static_cast<size_t>(ho.slider), cached);
                 }
                 SourceObject src =
                     source_of(beatmap, info, ho, slider_distance, slider_slides, slider_node_sounds);

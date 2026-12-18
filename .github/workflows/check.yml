@@ -36,12 +36,7 @@ jobs:
           primary-key: nix-${{ runner.os }}-${{ hashFiles('**/flake.lock') }}
 
       - name: Build and test
-        run: |
-          if [ "${{ matrix.os }}" = "macos-latest" ]; then
-            nix develop -c just test-macos
-          else
-            nix develop -c just test debug ${{ matrix.isa }}
-          fi
+        run: nix develop -c just test debug ${{ matrix.isa }}
 
       - name: Test Go
         if: matrix.isa == 'auto'
@@ -51,7 +46,7 @@ jobs:
         if: matrix.isa == 'auto'
         run: |
           nix develop -c just venv
-          nix develop -c uv run --project python --no-sync python -m pytest python/tests -q
+          nix develop -c just test-python
           nix develop -c just check-python
 
       - name: Test C#

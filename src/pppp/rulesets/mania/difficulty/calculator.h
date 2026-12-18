@@ -13,7 +13,6 @@
 #include "pppp/status.h"
 
 #include <algorithm>
-#include <cmath>
 #include <cstddef>
 #include <vector>
 
@@ -234,8 +233,6 @@ namespace pppp { namespace mania { namespace internal {
         Status status = build(pb, beatmap, mods, mod_count);
         if (!status.ok()) return status;
 
-        const double section_length = 400;
-
         std::vector<const ManiaDifficultyHitObject*> column_history;
         std::vector<ManiaDifficultyHitObject> dho_list;
         std::vector<pppp::shared::DifficultyHitObject*> dho_ptrs;
@@ -246,17 +243,8 @@ namespace pppp { namespace mania { namespace internal {
         if (!pb.objects.empty())
             for (size_t i = 0; i < dho_list.size(); i++) strain.process(dho_list[i]);
 
-        if (!dho_list.empty()) {
-            out.start_time =
-                (std::ceil(dho_list[0].start_time / section_length) * section_length - section_length) *
-                pb.clock_rate;
-        }
-        out.section_length = section_length * pb.clock_rate;
-
-        const std::vector<pppp::shared::StrainPeak>& peaks = strain.get_current_strain_peaks();
-        out.strain.clear();
-        out.strain.reserve(peaks.size());
-        for (size_t i = 0; i < peaks.size(); i++) out.strain.push_back(peaks[i].value);
+        const std::vector<pppp::StrainPeak>& peaks = strain.get_current_strain_peaks();
+        out.strain.assign(peaks.begin(), peaks.end());
 
         return StatusCode::OK;
     }

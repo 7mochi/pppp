@@ -18,7 +18,7 @@ from pppp.attributes import (
 from pppp.attributes import TimedDifficultyAttributes
 from pppp.beatmap import Beatmap, require
 from pppp.errors import Error
-from pppp.native import check_status, read_doubles, read_star_ratings
+from pppp.native import check_status, read_star_ratings, read_strain_peaks
 from pppp.ruleset import Ruleset
 from pppp.strains import CatchStrains, ManiaStrains, OsuStrains, Strains, TaikoStrains
 
@@ -331,57 +331,55 @@ class Difficulty:
                     destroy(calculator.handle)
 
             native_id = _native.PpppInt32()
-            start = ctypes.c_double()
-            length = ctypes.c_double()
             check_status(
                 _native.Pppp_Strains_GetRuleset(result, ctypes.byref(native_id))
             )
-            check_status(_native.Pppp_Strains_GetStartTime(result, ctypes.byref(start)))
-            check_status(
-                _native.Pppp_Strains_GetSectionLength(result, ctypes.byref(length))
-            )
-            common = {
-                "start_time": float(start.value),
-                "section_length": float(length.value),
-            }
             if native_id.value == int(Ruleset.OSU):
                 return OsuStrains(
-                    **common,
-                    aim=read_doubles(_native.Pppp_Strains_GetOsuAim, result),
-                    aim_no_sliders=read_doubles(
+                    aim=read_strain_peaks(_native.Pppp_Strains_GetOsuAim, result),
+                    aim_no_sliders=read_strain_peaks(
                         _native.Pppp_Strains_GetOsuAimNoSliders, result
                     ),
-                    speed=read_doubles(_native.Pppp_Strains_GetOsuSpeed, result),
-                    reading=read_doubles(_native.Pppp_Strains_GetOsuReading, result),
-                    flashlight=read_doubles(
+                    speed=read_strain_peaks(_native.Pppp_Strains_GetOsuSpeed, result),
+                    reading=read_strain_peaks(
+                        _native.Pppp_Strains_GetOsuReading, result
+                    ),
+                    flashlight=read_strain_peaks(
                         _native.Pppp_Strains_GetOsuFlashlight, result
                     ),
                 )
 
             if native_id.value == int(Ruleset.TAIKO):
                 return TaikoStrains(
-                    **common,
-                    colour=read_doubles(_native.Pppp_Strains_GetTaikoColour, result),
-                    reading=read_doubles(_native.Pppp_Strains_GetTaikoReading, result),
-                    rhythm=read_doubles(_native.Pppp_Strains_GetTaikoRhythm, result),
-                    stamina=read_doubles(_native.Pppp_Strains_GetTaikoStamina, result),
-                    single_colour_stamina=read_doubles(
+                    colour=read_strain_peaks(
+                        _native.Pppp_Strains_GetTaikoColour, result
+                    ),
+                    reading=read_strain_peaks(
+                        _native.Pppp_Strains_GetTaikoReading, result
+                    ),
+                    rhythm=read_strain_peaks(
+                        _native.Pppp_Strains_GetTaikoRhythm, result
+                    ),
+                    stamina=read_strain_peaks(
+                        _native.Pppp_Strains_GetTaikoStamina, result
+                    ),
+                    single_colour_stamina=read_strain_peaks(
                         _native.Pppp_Strains_GetTaikoSingleColourStamina, result
                     ),
                 )
 
             if native_id.value == int(Ruleset.CATCH):
                 return CatchStrains(
-                    **common,
-                    movement=read_doubles(
+                    movement=read_strain_peaks(
                         _native.Pppp_Strains_GetCatchMovement, result
                     ),
                 )
 
             if native_id.value == int(Ruleset.MANIA):
                 return ManiaStrains(
-                    **common,
-                    strain=read_doubles(_native.Pppp_Strains_GetManiaStrain, result),
+                    strain=read_strain_peaks(
+                        _native.Pppp_Strains_GetManiaStrain, result
+                    )
                 )
 
             raise Error(f"unknown ruleset {native_id.value}")

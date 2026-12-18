@@ -196,8 +196,6 @@ namespace pppp { namespace fruits { namespace internal {
         Status status = build(pb, beatmap, mods, mod_count);
         if (!status.ok()) return status;
 
-        const double section_length = 750;
-
         std::vector<CatchDifficultyHitObject> dho_list;
         std::vector<pppp::shared::DifficultyHitObject*> dho_ptrs;
         std::vector<Flow> flows;
@@ -206,13 +204,6 @@ namespace pppp { namespace fruits { namespace internal {
         Movement movement(mods, mod_count, static_cast<double>(pb.circle_size));
         if (!pb.objects.empty())
             for (size_t i = 0; i < dho_list.size(); i++) movement.process(dho_list[i]);
-
-        if (!dho_list.empty()) {
-            out.start_time =
-                (std::ceil(dho_list[0].start_time / section_length) * section_length - section_length) *
-                pb.clock_rate;
-        }
-        out.section_length = section_length * pb.clock_rate;
 
         movement.get_current_strain_peaks(out.movement);
 

@@ -8,7 +8,8 @@ using Microsoft.Win32.SafeHandles;
 namespace Pppp {
     internal static unsafe partial class Native {
         internal delegate PpppErrorCode BeatmapStringGetter(PpppBeatmap* handle, sbyte* buffer, int* size);
-        internal delegate PpppErrorCode DoubleGetter(PpppStrains* handle, double* buffer, int* size);
+        internal delegate PpppErrorCode StrainPeakGetter(PpppStrains* handle, PpppStrainPeak* buffer,
+                                                         int* size);
 
         internal static byte[] Utf8(string value) {
             byte[] bytes = Encoding.UTF8.GetBytes(value);
@@ -146,23 +147,28 @@ namespace Pppp {
             return new ManiaDifficultyAttributes(value);
         }
 
-        internal static double[] ReadDoubles(DoubleGetter getter, PpppStrains* handle) {
+        internal static StrainPeak[] ReadStrainPeaks(StrainPeakGetter getter, PpppStrains* handle) {
             int size = 0;
             PpppErrorCode status = getter(handle, null, &size);
             if (status != PpppErrorCode.Pppp_BufferSizeQuery) {
                 Check(status);
             }
             if (size <= 0) {
-                return new double[0];
+                return new StrainPeak[0];
             }
 
-            double[] values = new double[size];
-            fixed (double* buffer = values) {
+            PpppStrainPeak[] native = new PpppStrainPeak[size];
+            fixed (PpppStrainPeak* buffer = native) {
                 status = getter(handle, buffer, &size);
             }
             Check(status);
 
-            return values;
+            StrainPeak[] peaks = new StrainPeak[size];
+            for (int i = 0; i < size; i++) {
+                peaks[i] = new StrainPeak(native[i].value, native[i].section_length);
+            }
+
+            return peaks;
         }
 
         internal static PpppNativeScoreInfo ScoreInfo(RulesetHandle ruleset, Beatmap beatmap, ModsHandle mods,

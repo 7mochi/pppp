@@ -120,10 +120,11 @@ namespace Pppp.Tests {
                 OsuStrains strains =
                     Assert.IsType<OsuStrains>(
                         new Difficulty { Mods = "HD,FL" }.CalculateStrains(beatmap));
-                Assert.Equal(800, strains.StartTime);
-                Assert.Equal(400, strains.SectionLength);
+                Assert.Equal(143, strains.Aim.Length);
                 Assert.Equal(254, strains.Flashlight.Length);
-                Assertions.Close(41.02690817661656, strains.Flashlight[18]);
+                Assertions.Close(565.9124611595682, strains.Aim[0].Value);
+                Assertions.Close(400, strains.Aim[0].SectionLength);
+                Assertions.Close(42.27047667030382, strains.Flashlight[18].Value);
             }
         }
 
@@ -145,7 +146,7 @@ namespace Pppp.Tests {
             }
         }
 
-        private static void AssertStrainSeries<T>(string map, Ruleset ruleset, Func<T, double[]> selector)
+        private static void AssertStrainSeries<T>(string map, Ruleset ruleset, Func<T, StrainPeak[]> selector)
             where T : Strains {
             using (Beatmap beatmap = Beatmap.FromFile(TestResources.MapPath(map))) {
                 Strains strains = new Difficulty { Ruleset = ruleset }.CalculateStrains(beatmap);

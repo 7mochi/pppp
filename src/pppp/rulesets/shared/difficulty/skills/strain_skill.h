@@ -3,6 +3,7 @@
 
 #pragma once
 
+#include "pppp/rulesets/shared/attributes.h"
 #include "pppp/rulesets/shared/difficulty/incremental_logistic_sum.h"
 #include "pppp/rulesets/shared/difficulty/skills/skill.h"
 
@@ -109,6 +110,24 @@ namespace pppp { namespace shared {
             out.reserve(strain_peaks.size() + 1);
             out.assign(strain_peaks.begin(), strain_peaks.end());
             out.push_back(current_section_peak);
+        }
+
+        /// Returns the peak strains for each `section_length` section of the beatmap, including the peak
+        /// of the current section.
+        void get_current_strain_peaks(std::vector<pppp::StrainPeak>& out) const {
+            const double length = static_cast<double>(section_length());
+            out.clear();
+            out.reserve(strain_peaks.size() + 1);
+            for (size_t i = 0; i < strain_peaks.size(); i++) {
+                pppp::StrainPeak peak;
+                peak.value = strain_peaks[i];
+                peak.section_length = length;
+                out.push_back(peak);
+            }
+            pppp::StrainPeak peak;
+            peak.value = current_section_peak;
+            peak.section_length = length;
+            out.push_back(peak);
         }
 
     private:

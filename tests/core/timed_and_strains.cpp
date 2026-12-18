@@ -115,31 +115,36 @@ namespace pppp { namespace test {
             pppp::test::strains(pppp::RulesetId::OSU, beatmap, pppp::test::parse_mods("HD,FL"));
         REQUIRE(strains.osu());
         const pppp::osu::Strains& osu = *strains.osu();
-        CHECK(strains.start_time() == 800.0);
-        CHECK(strains.section_length() == 400.0);
-        REQUIRE(osu.aim.size() == 254);
-        REQUIRE(osu.aim_no_sliders.size() == 254);
+        REQUIRE(osu.aim.size() == 143);
+        REQUIRE(osu.aim_no_sliders.size() == 149);
         REQUIRE(osu.speed.size() == 254);
         REQUIRE(osu.reading.size() == 254);
         REQUIRE(osu.flashlight.size() == 254);
-        CHECK(osu.aim[46] == pppp::test::difficulty_approx(522.4551066294925));
-        CHECK(osu.aim_no_sliders[46] == pppp::test::difficulty_approx(522.4551066294925));
-        CHECK(osu.speed[19] == pppp::test::difficulty_approx(62.17504943719141));
-        CHECK(osu.reading[46] == pppp::test::difficulty_approx(268.69741068992795));
-        CHECK(osu.reading[253] == pppp::test::difficulty_approx(12.417220542954208));
-        CHECK(osu.flashlight[18] == pppp::test::difficulty_approx(41.02690817661656));
+        CHECK(osu.aim[0].value == pppp::test::difficulty_approx(565.9124611595682));
+        CHECK(osu.aim[0].section_length == 400.0);
+        CHECK(osu.aim[1].value == pppp::test::difficulty_approx(565.4556990097651));
+        CHECK(osu.aim[32].section_length == 250.0);
+        CHECK(osu.aim_no_sliders[0].value == pppp::test::difficulty_approx(565.9124611595682));
+        CHECK(osu.speed[19].value == pppp::test::difficulty_approx(57.68341376408973));
+        CHECK(osu.speed[19].section_length == 400.0);
+        CHECK(osu.reading[46].value == pppp::test::difficulty_approx(193.40400673186255));
+        CHECK(osu.reading[253].value == pppp::test::difficulty_approx(12.417219091284982));
+        CHECK(osu.flashlight[18].value == pppp::test::difficulty_approx(42.27047667030382));
+        CHECK(osu.flashlight[18].section_length == 400.0);
 
         pppp::Beatmap rated;
         pppp::test::load(rated, PPPP_TEST_RESOURCES "/shared/2785319.osu");
         const pppp::Strains dt =
             pppp::test::strains(pppp::RulesetId::OSU, rated, pppp::test::parse_mods("DT"));
         REQUIRE(dt.osu());
-        CHECK(dt.start_time() == 2400.0);
-        CHECK(dt.section_length() == 600.0);
-        REQUIRE(dt.osu()->aim.size() == 189);
-        CHECK(dt.osu()->aim[161] == pppp::test::difficulty_approx(549.3785675344396));
-        CHECK(dt.osu()->aim[188] == pppp::test::difficulty_approx(360.47840960759805));
-        CHECK(dt.osu()->speed[130] == pppp::test::difficulty_approx(264.03121219093333));
+        REQUIRE(dt.osu()->aim.size() == 226);
+        REQUIRE(dt.osu()->speed.size() == 189);
+        REQUIRE(dt.osu()->reading.size() == 189);
+        CHECK(dt.osu()->aim[0].value == pppp::test::difficulty_approx(600.4044508785113));
+        CHECK(dt.osu()->aim[0].section_length == 400.0);
+        CHECK(dt.osu()->aim[1].value == pppp::test::difficulty_approx(566.6803658741256));
+        CHECK(dt.osu()->speed[130].value == pppp::test::difficulty_approx(249.85188496565226));
+        CHECK(dt.osu()->speed[130].section_length == 400.0);
         CHECK(dt.osu()->flashlight.empty());
     }
 
@@ -151,19 +156,19 @@ namespace pppp { namespace test {
             pppp::test::strains(pppp::RulesetId::TAIKO, beatmap, pppp::test::parse_mods("DT"));
         REQUIRE(strains.taiko());
         const pppp::taiko::Strains& taiko = *strains.taiko();
-        CHECK(strains.start_time() == 0.0);
-        CHECK(strains.section_length() == 600.0);
         REQUIRE(taiko.colour.size() == 89);
         REQUIRE(taiko.reading.size() == 89);
         REQUIRE(taiko.rhythm.size() == 89);
         REQUIRE(taiko.stamina.size() == 89);
         REQUIRE(taiko.single_colour_stamina.size() == 89);
-        CHECK(taiko.colour[29] == pppp::test::difficulty_approx(2.604853902561832));
-        CHECK(taiko.reading[32] == pppp::test::difficulty_approx(0.0001525556772378032));
-        CHECK(taiko.rhythm[40] == pppp::test::difficulty_approx(0.13536813853766497));
-        CHECK(taiko.stamina[32] == pppp::test::difficulty_approx(8.807433788330115));
-        CHECK(taiko.single_colour_stamina[6] == pppp::test::difficulty_approx(4.473586847131765));
-        CHECK(taiko.stamina[88] == pppp::test::difficulty_approx(1.324675633775491));
+        CHECK(taiko.colour[29].value == pppp::test::difficulty_approx(2.6337298882145888));
+        CHECK(taiko.colour[29].section_length == 400.0);
+        CHECK(taiko.reading[32].value == pppp::test::difficulty_approx(0.0001525556772378032));
+        CHECK(taiko.rhythm[40].value == pppp::test::difficulty_approx(0.1353227417658808));
+        CHECK(taiko.stamina[32].value == pppp::test::difficulty_approx(8.807433788330115));
+        CHECK(taiko.single_colour_stamina[6].value == pppp::test::difficulty_approx(4.473586847131765));
+        CHECK(taiko.stamina[88].value == pppp::test::difficulty_approx(1.324675633775491));
+        CHECK(taiko.stamina[88].section_length == 400.0);
     }
 
     TEST_CASE("the osu!catch strain graph matches upstream_ref --strain-graph") {
@@ -173,33 +178,38 @@ namespace pppp { namespace test {
         const pppp::Strains strains =
             pppp::test::strains(pppp::RulesetId::FRUITS, beatmap, pppp::test::parse_mods("DT"));
         REQUIRE(strains.fruits());
-        CHECK(strains.start_time() == 0.0);
-        CHECK(strains.section_length() == 1125.0);
         REQUIRE(strains.fruits()->movement.size() == 41);
-        CHECK(strains.fruits()->movement[11] == pppp::test::difficulty_approx(0.35301054964344125));
-        CHECK(strains.fruits()->movement[40] == pppp::test::difficulty_approx(0.028384444121763497));
+        CHECK(strains.fruits()->movement[11].value == pppp::test::difficulty_approx(0.23225420487286136));
+        CHECK(strains.fruits()->movement[11].section_length == 750.0);
+        CHECK(strains.fruits()->movement[40].value == pppp::test::difficulty_approx(0.017071215491849607));
     }
 
-    TEST_CASE("the osu!mania strain graph matches upstream_ref --strain-graph") {
+    TEST_CASE("the osu!mania strain peaks match VariableLengthStrainSkill") {
         pppp::Beatmap beatmap;
         pppp::test::load(beatmap, PPPP_TEST_RESOURCES "/shared/mania-diffcalc-test.osu");
 
         const pppp::Strains strains = pppp::test::strains(pppp::RulesetId::MANIA, beatmap);
         REQUIRE(strains.mania());
-        CHECK(strains.start_time() == 400.0);
-        CHECK(strains.section_length() == 400.0);
-        REQUIRE(strains.mania()->strain.size() == 76);
-        CHECK(strains.mania()->strain[70] == pppp::test::difficulty_approx(16.8859847732691));
-        CHECK(strains.mania()->strain[75] == pppp::test::difficulty_approx(16.363963256682354));
+        REQUIRE(strains.mania()->strain.size() == 145);
+        CHECK(strains.mania()->strain[0].value == pppp::test::difficulty_approx(16.8859847732691));
+        CHECK(strains.mania()->strain[0].section_length == 400.0);
+        CHECK(strains.mania()->strain[1].value == pppp::test::difficulty_approx(16.363963256682354));
+        CHECK(strains.mania()->strain[1].section_length == 400.0);
+        CHECK(strains.mania()->strain[144].value == pppp::test::difficulty_approx(0.31272419391577094));
+        CHECK(strains.mania()->strain[144].section_length == 100.0);
+        for (size_t i = 1; i < strains.mania()->strain.size(); i++)
+            CHECK(strains.mania()->strain[i - 1].value >= strains.mania()->strain[i].value);
 
         pppp::Beatmap convert;
         pppp::test::load(convert, PPPP_TEST_RESOURCES "/shared/2785319.osu");
         const pppp::Strains keys =
             pppp::test::strains(pppp::RulesetId::MANIA, convert, pppp::test::parse_mods("4K"));
         REQUIRE(keys.mania());
-        CHECK(keys.start_time() == 2800.0);
-        REQUIRE(keys.mania()->strain.size() == 282);
-        CHECK(keys.mania()->strain[195] == pppp::test::difficulty_approx(15.725755965531633));
+        REQUIRE(keys.mania()->strain.size() == 176);
+        CHECK(keys.mania()->strain[0].value == pppp::test::difficulty_approx(15.725755965531633));
+        CHECK(keys.mania()->strain[0].section_length == 400.0);
+        CHECK(keys.mania()->strain[88].value == pppp::test::difficulty_approx(12.824609256066545));
+        CHECK(keys.mania()->strain[88].section_length == 176.0);
     }
 
     TEST_CASE("a beatmap without hit objects has upstream's strain graph") {
@@ -207,12 +217,12 @@ namespace pppp { namespace test {
 
         const pppp::Strains osu = pppp::test::strains(pppp::RulesetId::OSU, empty);
         REQUIRE(osu.osu());
-        CHECK(osu.section_length() == 400.0);
         CHECK(osu.osu()->aim.empty());
 
         const pppp::Strains taiko = pppp::test::strains(pppp::RulesetId::TAIKO, empty);
         REQUIRE(taiko.taiko());
         REQUIRE(taiko.taiko()->colour.size() == 1);
-        CHECK(taiko.taiko()->colour[0] == 0.0);
+        CHECK(taiko.taiko()->colour[0].value == 0.0);
+        CHECK(taiko.taiko()->colour[0].section_length == 400.0);
     }
 }} // namespace pppp::test

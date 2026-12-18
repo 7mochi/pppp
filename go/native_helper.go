@@ -76,22 +76,26 @@ func readStringUnchecked(query func(buffer *C.char, size *C.PpppInt32) C.PpppErr
 	return C.GoString(&buffer[0])
 }
 
-func readDoublesUnchecked(query func(buffer *C.double, size *C.PpppInt32) C.PpppErrorCode) []float64 {
+func readStrainPeaksUnchecked(query func(buffer *C.PpppStrainPeak,
+	size *C.PpppInt32) C.PpppErrorCode) []StrainPeak {
 	var size C.PpppInt32
 	_ = query(nil, &size)
 	if size <= 0 {
-		return []float64{}
+		return []StrainPeak{}
 	}
 
-	buffer := make([]C.double, int(size))
+	buffer := make([]C.PpppStrainPeak, int(size))
 	_ = query(&buffer[0], &size)
 
-	values := make([]float64, len(buffer))
-	for i, value := range buffer {
-		values[i] = float64(value)
+	peaks := make([]StrainPeak, len(buffer))
+	for i, peak := range buffer {
+		peaks[i] = StrainPeak{
+			Value:         float64(peak.value),
+			SectionLength: float64(peak.section_length),
+		}
 	}
 
-	return values
+	return peaks
 }
 
 func readFixedDoublesUnchecked(count int, query func(buffer *C.double) C.PpppErrorCode) []float64 {

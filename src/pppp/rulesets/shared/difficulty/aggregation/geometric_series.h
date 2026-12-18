@@ -33,19 +33,19 @@ namespace pppp { namespace shared {
         }
 
         /// Continuous geometric series summation.
-        static double aggregate_strains(const std::vector<StrainPeak>& strains,
+        static double aggregate_strains(const std::vector<pppp::StrainPeak>& strains,
                                         double decay_weight = 0.9, int max_section_length = 400) {
             double difficulty = 0.0;
             double time = 0.0;
 
-            std::vector<StrainPeak> sorted;
+            std::vector<pppp::StrainPeak> sorted;
             sorted.reserve(strains.size());
             for (size_t i = 0; i < strains.size(); i++)
                 if (strains[i].value > 0.0) sorted.push_back(strains[i]);
 
             std::stable_sort(sorted.begin(), sorted.end(), strain_peak_greater);
             for (size_t i = 0; i < sorted.size(); i++) {
-                const StrainPeak& strain = sorted[i];
+                const pppp::StrainPeak& strain = sorted[i];
                 double start_time = time;
                 double end_time = time + strain.section_length / max_section_length;
 
@@ -59,7 +59,7 @@ namespace pppp { namespace shared {
         }
 
     private:
-        static bool strain_peak_greater(const StrainPeak& a, const StrainPeak& b) {
+        static bool strain_peak_greater(const pppp::StrainPeak& a, const pppp::StrainPeak& b) {
             return a.value > b.value;
         }
     };

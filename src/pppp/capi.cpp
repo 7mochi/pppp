@@ -630,13 +630,25 @@ namespace {
         return Pppp_Success;
     }
 
-    PpppErrorCode get_doubles(const std::vector<double>& values, double* buffer, PpppInt32* size) {
-        if (!size) {
-            set_error("a size is required");
+    PpppErrorCode get_strain_peaks(PpppStrains* result, int expected_ruleset,
+                                   const std::vector<pppp::StrainPeak>* peaks, PpppStrainPeak* buffer,
+                                   PpppInt32* size) {
+        if (!result || !size) {
+            set_error("a result and a size are required");
             return Pppp_InvalidArgument;
         }
 
-        const PpppInt32 count = static_cast<PpppInt32>(values.size());
+        if (result->ruleset != expected_ruleset) {
+            set_error("the result is for another ruleset");
+            return Pppp_UnexpectedRuleset;
+        }
+
+        if (!peaks) {
+            set_error("the result does not hold this strain series");
+            return Pppp_Internal;
+        }
+
+        const PpppInt32 count = static_cast<PpppInt32>(peaks->size());
 
         if (!buffer) {
             *size = count;
@@ -651,29 +663,12 @@ namespace {
         PpppInt32 copy = count;
         if (copy > *size) copy = *size;
 
-        for (PpppInt32 i = 0; i < copy; i++) buffer[i] = values[static_cast<size_t>(i)];
+        for (PpppInt32 i = 0; i < copy; i++) {
+            buffer[i].value = (*peaks)[static_cast<size_t>(i)].value;
+            buffer[i].section_length = (*peaks)[static_cast<size_t>(i)].section_length;
+        }
 
         return Pppp_Success;
-    }
-
-    PpppErrorCode get_strain_series(PpppStrains* result, int expected_ruleset,
-                                    const std::vector<double>* series, double* buffer, PpppInt32* size) {
-        if (!result || !size) {
-            set_error("a result and a size are required");
-            return Pppp_InvalidArgument;
-        }
-
-        if (result->ruleset != expected_ruleset) {
-            set_error("the result is for another ruleset");
-            return Pppp_UnexpectedRuleset;
-        }
-
-        if (!series) {
-            set_error("the result does not hold this strain series");
-            return Pppp_Internal;
-        }
-
-        return get_doubles(*series, buffer, size);
     }
 } // namespace
 
@@ -1623,31 +1618,7 @@ PpppErrorCode Pppp_Strains_GetRuleset(PpppStrains* strains, PpppInt32* out) {
     return Pppp_Success;
 }
 
-PpppErrorCode Pppp_Strains_GetStartTime(PpppStrains* strains, double* out) {
-    clear_error();
-
-    if (!strains || !out) {
-        set_error("strains and an output are required");
-        return Pppp_InvalidArgument;
-    }
-
-    *out = strains->strains.start_time();
-    return Pppp_Success;
-}
-
-PpppErrorCode Pppp_Strains_GetSectionLength(PpppStrains* strains, double* out) {
-    clear_error();
-
-    if (!strains || !out) {
-        set_error("strains and an output are required");
-        return Pppp_InvalidArgument;
-    }
-
-    *out = strains->strains.section_length();
-    return Pppp_Success;
-}
-
-PpppErrorCode Pppp_Strains_GetOsuAim(PpppStrains* strains, double* buffer, PpppInt32* size) {
+PpppErrorCode Pppp_Strains_GetOsuAim(PpppStrains* strains, PpppStrainPeak* buffer, PpppInt32* size) {
     clear_error();
 
     if (!strains) {
@@ -1666,10 +1637,10 @@ PpppErrorCode Pppp_Strains_GetOsuAim(PpppStrains* strains, double* buffer, PpppI
         return Pppp_Internal;
     }
 
-    return get_strain_series(strains, pppp::RulesetId::OSU, &series->aim, buffer, size);
+    return get_strain_peaks(strains, pppp::RulesetId::OSU, &series->aim, buffer, size);
 }
 
-PpppErrorCode Pppp_Strains_GetOsuAimNoSliders(PpppStrains* strains, double* buffer, PpppInt32* size) {
+PpppErrorCode Pppp_Strains_GetOsuAimNoSliders(PpppStrains* strains, PpppStrainPeak* buffer, PpppInt32* size) {
     clear_error();
 
     if (!strains) {
@@ -1688,10 +1659,10 @@ PpppErrorCode Pppp_Strains_GetOsuAimNoSliders(PpppStrains* strains, double* buff
         return Pppp_Internal;
     }
 
-    return get_strain_series(strains, pppp::RulesetId::OSU, &series->aim_no_sliders, buffer, size);
+    return get_strain_peaks(strains, pppp::RulesetId::OSU, &series->aim_no_sliders, buffer, size);
 }
 
-PpppErrorCode Pppp_Strains_GetOsuSpeed(PpppStrains* strains, double* buffer, PpppInt32* size) {
+PpppErrorCode Pppp_Strains_GetOsuSpeed(PpppStrains* strains, PpppStrainPeak* buffer, PpppInt32* size) {
     clear_error();
 
     if (!strains) {
@@ -1710,10 +1681,10 @@ PpppErrorCode Pppp_Strains_GetOsuSpeed(PpppStrains* strains, double* buffer, Ppp
         return Pppp_Internal;
     }
 
-    return get_strain_series(strains, pppp::RulesetId::OSU, &series->speed, buffer, size);
+    return get_strain_peaks(strains, pppp::RulesetId::OSU, &series->speed, buffer, size);
 }
 
-PpppErrorCode Pppp_Strains_GetOsuReading(PpppStrains* strains, double* buffer, PpppInt32* size) {
+PpppErrorCode Pppp_Strains_GetOsuReading(PpppStrains* strains, PpppStrainPeak* buffer, PpppInt32* size) {
     clear_error();
 
     if (!strains) {
@@ -1732,10 +1703,10 @@ PpppErrorCode Pppp_Strains_GetOsuReading(PpppStrains* strains, double* buffer, P
         return Pppp_Internal;
     }
 
-    return get_strain_series(strains, pppp::RulesetId::OSU, &series->reading, buffer, size);
+    return get_strain_peaks(strains, pppp::RulesetId::OSU, &series->reading, buffer, size);
 }
 
-PpppErrorCode Pppp_Strains_GetOsuFlashlight(PpppStrains* strains, double* buffer, PpppInt32* size) {
+PpppErrorCode Pppp_Strains_GetOsuFlashlight(PpppStrains* strains, PpppStrainPeak* buffer, PpppInt32* size) {
     clear_error();
 
     if (!strains) {
@@ -1754,10 +1725,10 @@ PpppErrorCode Pppp_Strains_GetOsuFlashlight(PpppStrains* strains, double* buffer
         return Pppp_Internal;
     }
 
-    return get_strain_series(strains, pppp::RulesetId::OSU, &series->flashlight, buffer, size);
+    return get_strain_peaks(strains, pppp::RulesetId::OSU, &series->flashlight, buffer, size);
 }
 
-PpppErrorCode Pppp_Strains_GetTaikoColour(PpppStrains* strains, double* buffer, PpppInt32* size) {
+PpppErrorCode Pppp_Strains_GetTaikoColour(PpppStrains* strains, PpppStrainPeak* buffer, PpppInt32* size) {
     clear_error();
 
     if (!strains) {
@@ -1776,10 +1747,10 @@ PpppErrorCode Pppp_Strains_GetTaikoColour(PpppStrains* strains, double* buffer, 
         return Pppp_Internal;
     }
 
-    return get_strain_series(strains, pppp::RulesetId::TAIKO, &series->colour, buffer, size);
+    return get_strain_peaks(strains, pppp::RulesetId::TAIKO, &series->colour, buffer, size);
 }
 
-PpppErrorCode Pppp_Strains_GetTaikoReading(PpppStrains* strains, double* buffer, PpppInt32* size) {
+PpppErrorCode Pppp_Strains_GetTaikoReading(PpppStrains* strains, PpppStrainPeak* buffer, PpppInt32* size) {
     clear_error();
 
     if (!strains) {
@@ -1798,10 +1769,10 @@ PpppErrorCode Pppp_Strains_GetTaikoReading(PpppStrains* strains, double* buffer,
         return Pppp_Internal;
     }
 
-    return get_strain_series(strains, pppp::RulesetId::TAIKO, &series->reading, buffer, size);
+    return get_strain_peaks(strains, pppp::RulesetId::TAIKO, &series->reading, buffer, size);
 }
 
-PpppErrorCode Pppp_Strains_GetTaikoRhythm(PpppStrains* strains, double* buffer, PpppInt32* size) {
+PpppErrorCode Pppp_Strains_GetTaikoRhythm(PpppStrains* strains, PpppStrainPeak* buffer, PpppInt32* size) {
     clear_error();
 
     if (!strains) {
@@ -1820,10 +1791,10 @@ PpppErrorCode Pppp_Strains_GetTaikoRhythm(PpppStrains* strains, double* buffer, 
         return Pppp_Internal;
     }
 
-    return get_strain_series(strains, pppp::RulesetId::TAIKO, &series->rhythm, buffer, size);
+    return get_strain_peaks(strains, pppp::RulesetId::TAIKO, &series->rhythm, buffer, size);
 }
 
-PpppErrorCode Pppp_Strains_GetTaikoStamina(PpppStrains* strains, double* buffer, PpppInt32* size) {
+PpppErrorCode Pppp_Strains_GetTaikoStamina(PpppStrains* strains, PpppStrainPeak* buffer, PpppInt32* size) {
     clear_error();
 
     if (!strains) {
@@ -1842,10 +1813,10 @@ PpppErrorCode Pppp_Strains_GetTaikoStamina(PpppStrains* strains, double* buffer,
         return Pppp_Internal;
     }
 
-    return get_strain_series(strains, pppp::RulesetId::TAIKO, &series->stamina, buffer, size);
+    return get_strain_peaks(strains, pppp::RulesetId::TAIKO, &series->stamina, buffer, size);
 }
 
-PpppErrorCode Pppp_Strains_GetTaikoSingleColourStamina(PpppStrains* strains, double* buffer,
+PpppErrorCode Pppp_Strains_GetTaikoSingleColourStamina(PpppStrains* strains, PpppStrainPeak* buffer,
                                                        PpppInt32* size) {
     clear_error();
 
@@ -1865,10 +1836,10 @@ PpppErrorCode Pppp_Strains_GetTaikoSingleColourStamina(PpppStrains* strains, dou
         return Pppp_Internal;
     }
 
-    return get_strain_series(strains, pppp::RulesetId::TAIKO, &series->single_colour_stamina, buffer, size);
+    return get_strain_peaks(strains, pppp::RulesetId::TAIKO, &series->single_colour_stamina, buffer, size);
 }
 
-PpppErrorCode Pppp_Strains_GetCatchMovement(PpppStrains* strains, double* buffer, PpppInt32* size) {
+PpppErrorCode Pppp_Strains_GetCatchMovement(PpppStrains* strains, PpppStrainPeak* buffer, PpppInt32* size) {
     clear_error();
 
     if (!strains) {
@@ -1887,10 +1858,10 @@ PpppErrorCode Pppp_Strains_GetCatchMovement(PpppStrains* strains, double* buffer
         return Pppp_Internal;
     }
 
-    return get_strain_series(strains, pppp::RulesetId::FRUITS, &series->movement, buffer, size);
+    return get_strain_peaks(strains, pppp::RulesetId::FRUITS, &series->movement, buffer, size);
 }
 
-PpppErrorCode Pppp_Strains_GetManiaStrain(PpppStrains* strains, double* buffer, PpppInt32* size) {
+PpppErrorCode Pppp_Strains_GetManiaStrain(PpppStrains* strains, PpppStrainPeak* buffer, PpppInt32* size) {
     clear_error();
 
     if (!strains) {
@@ -1909,7 +1880,7 @@ PpppErrorCode Pppp_Strains_GetManiaStrain(PpppStrains* strains, double* buffer, 
         return Pppp_Internal;
     }
 
-    return get_strain_series(strains, pppp::RulesetId::MANIA, &series->strain, buffer, size);
+    return get_strain_peaks(strains, pppp::RulesetId::MANIA, &series->strain, buffer, size);
 }
 
 void Pppp_Strains_Destroy(PpppStrains* strains) { delete strains; }

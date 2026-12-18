@@ -1,39 +1,41 @@
 namespace Pppp {
-    /// <summary>Strain series for one ruleset.</summary>
-    public abstract class Strains {
-        private readonly double startTime;
+    /// <summary>A strain peak produced by a skill.</summary>
+    public readonly struct StrainPeak {
+        private readonly double value;
         private readonly double sectionLength;
 
-        internal Strains(double startTime, double sectionLength) {
-            this.startTime = startTime;
+        internal StrainPeak(double value, double sectionLength) {
+            this.value = value;
             this.sectionLength = sectionLength;
         }
 
-        /// <summary>The ruleset these strains belong to.</summary>
-        public abstract Ruleset Ruleset { get; }
-
-        /// <summary>The start time of the strain series.</summary>
-        public double StartTime {
-            get { return startTime; }
+        /// <summary>The strain value of this peak.</summary>
+        public double Value {
+            get { return value; }
         }
 
-        /// <summary>Time between two strains in ms.</summary>
+        /// <summary>The length of the strain section in ms.</summary>
         public double SectionLength {
             get { return sectionLength; }
         }
     }
 
-    /// <summary>The result of calculating the strains on an osu! map. Suitable to plot the difficulty of a map over time.</summary>
-    public sealed class OsuStrains : Strains {
-        private readonly double[] aim;
-        private readonly double[] aimNoSliders;
-        private readonly double[] speed;
-        private readonly double[] reading;
-        private readonly double[] flashlight;
+    /// <summary>Strain series for one ruleset.</summary>
+    public abstract class Strains {
+        /// <summary>The ruleset these strains belong to.</summary>
+        public abstract Ruleset Ruleset { get; }
+    }
 
-        internal OsuStrains(double startTime, double sectionLength, double[] aim, double[] aimNoSliders,
-                            double[] speed, double[] reading, double[] flashlight)
-            : base(startTime, sectionLength) {
+    /// <summary>The result of calculating the strains on an osu! map.</summary>
+    public sealed class OsuStrains : Strains {
+        private readonly StrainPeak[] aim;
+        private readonly StrainPeak[] aimNoSliders;
+        private readonly StrainPeak[] speed;
+        private readonly StrainPeak[] reading;
+        private readonly StrainPeak[] flashlight;
+
+        internal OsuStrains(StrainPeak[] aim, StrainPeak[] aimNoSliders, StrainPeak[] speed,
+                            StrainPeak[] reading, StrainPeak[] flashlight) {
             this.aim = aim;
             this.aimNoSliders = aimNoSliders;
             this.speed = speed;
@@ -47,42 +49,41 @@ namespace Pppp {
         }
 
         /// <summary>Strain peaks of the aim skill.</summary>
-        public double[] Aim {
+        public StrainPeak[] Aim {
             get { return aim; }
         }
 
         /// <summary>Strain peaks of the aim skill without sliders.</summary>
-        public double[] AimNoSliders {
+        public StrainPeak[] AimNoSliders {
             get { return aimNoSliders; }
         }
 
         /// <summary>Strain peaks of the speed skill.</summary>
-        public double[] Speed {
+        public StrainPeak[] Speed {
             get { return speed; }
         }
 
         /// <summary>Strain peaks of the reading skill.</summary>
-        public double[] Reading {
+        public StrainPeak[] Reading {
             get { return reading; }
         }
 
         /// <summary>Strain peaks of the flashlight skill.</summary>
-        public double[] Flashlight {
+        public StrainPeak[] Flashlight {
             get { return flashlight; }
         }
     }
 
-    /// <summary>The result of calculating the strains on an osu!taiko map. Suitable to plot the difficulty of a map over time.</summary>
+    /// <summary>The result of calculating the strains on an osu!taiko map.</summary>
     public sealed class TaikoStrains : Strains {
-        private readonly double[] colour;
-        private readonly double[] reading;
-        private readonly double[] rhythm;
-        private readonly double[] stamina;
-        private readonly double[] singleColourStamina;
+        private readonly StrainPeak[] colour;
+        private readonly StrainPeak[] reading;
+        private readonly StrainPeak[] rhythm;
+        private readonly StrainPeak[] stamina;
+        private readonly StrainPeak[] singleColourStamina;
 
-        internal TaikoStrains(double startTime, double sectionLength, double[] colour, double[] reading,
-                              double[] rhythm, double[] stamina, double[] singleColourStamina)
-            : base(startTime, sectionLength) {
+        internal TaikoStrains(StrainPeak[] colour, StrainPeak[] reading, StrainPeak[] rhythm,
+                              StrainPeak[] stamina, StrainPeak[] singleColourStamina) {
             this.colour = colour;
             this.reading = reading;
             this.rhythm = rhythm;
@@ -96,37 +97,36 @@ namespace Pppp {
         }
 
         /// <summary>Strain peaks of the color skill.</summary>
-        public double[] Colour {
+        public StrainPeak[] Colour {
             get { return colour; }
         }
 
         /// <summary>Strain peaks of the reading skill.</summary>
-        public double[] Reading {
+        public StrainPeak[] Reading {
             get { return reading; }
         }
 
         /// <summary>Strain peaks of the rhythm skill.</summary>
-        public double[] Rhythm {
+        public StrainPeak[] Rhythm {
             get { return rhythm; }
         }
 
         /// <summary>Strain peaks of the stamina skill.</summary>
-        public double[] Stamina {
+        public StrainPeak[] Stamina {
             get { return stamina; }
         }
 
         /// <summary>Strain peaks of the single color stamina skill.</summary>
-        public double[] SingleColourStamina {
+        public StrainPeak[] SingleColourStamina {
             get { return singleColourStamina; }
         }
     }
 
-    /// <summary>The result of calculating the strains on an osu!catch map. Suitable to plot the difficulty of a map over time.</summary>
+    /// <summary>The result of calculating the strains on an osu!catch map.</summary>
     public sealed class CatchStrains : Strains {
-        private readonly double[] movement;
+        private readonly StrainPeak[] movement;
 
-        internal CatchStrains(double startTime, double sectionLength, double[] movement)
-            : base(startTime, sectionLength) {
+        internal CatchStrains(StrainPeak[] movement) {
             this.movement = movement;
         }
 
@@ -136,17 +136,16 @@ namespace Pppp {
         }
 
         /// <summary>Strain peaks of the movement skill.</summary>
-        public double[] Movement {
+        public StrainPeak[] Movement {
             get { return movement; }
         }
     }
 
-    /// <summary>The result of calculating the strains on an osu!mania map. Suitable to plot the difficulty of a map over time.</summary>
+    /// <summary>The result of calculating the strains on an osu!mania map.</summary>
     public sealed class ManiaStrains : Strains {
-        private readonly double[] strain;
+        private readonly StrainPeak[] strain;
 
-        internal ManiaStrains(double startTime, double sectionLength, double[] strain)
-            : base(startTime, sectionLength) {
+        internal ManiaStrains(StrainPeak[] strain) {
             this.strain = strain;
         }
 
@@ -156,7 +155,7 @@ namespace Pppp {
         }
 
         /// <summary>Strain peaks of the strain skill.</summary>
-        public double[] Strain {
+        public StrainPeak[] Strain {
             get { return strain; }
         }
     }

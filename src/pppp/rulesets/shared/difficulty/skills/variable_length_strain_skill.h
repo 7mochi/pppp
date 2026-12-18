@@ -3,6 +3,7 @@
 
 #pragma once
 
+#include "pppp/rulesets/shared/attributes.h"
 #include "pppp/rulesets/shared/difficulty/skills/skill.h"
 #include "pppp/utils/csharp/math.h"
 #include "pppp/utils/csharp/search.h"
@@ -12,15 +13,6 @@
 #include <vector>
 
 namespace pppp { namespace shared {
-    /// Used to store the difficulty of a section of a map.
-    struct StrainPeak {
-        double value;
-        double section_length;
-
-        // Reverse sort, highest is first.
-        int compare_to(const StrainPeak& other) const { return pppp::utils::compare_to(other.value, value); }
-    };
-
     struct QueuedStrain {
         double strain_value;
         double start_time;

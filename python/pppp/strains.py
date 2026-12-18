@@ -9,71 +9,73 @@ from pppp.ruleset import Ruleset
 
 
 @dataclass(frozen=True)
-class _StrainsBase:
-    start_time: float
-    """The start time of the strain series."""
+class StrainPeak:
+    """A strain peak produced by a skill."""
+
+    value: float
+    """The strain value of this peak."""
 
     section_length: float
-    """Time between two strains in ms."""
+    """The length of the strain section in ms."""
 
 
 @dataclass(frozen=True)
-class OsuStrains(_StrainsBase):
-    """The result of calculating the strains on an osu! map. Suitable to plot the difficulty of a map over time."""
+class OsuStrains:
+    """The result of calculating the strains on an osu! map."""
 
     ruleset: ClassVar[Ruleset] = Ruleset.OSU
-    aim: list[float]
+    aim: list[StrainPeak]
     """Strain peaks of the aim skill."""
 
-    aim_no_sliders: list[float]
+    aim_no_sliders: list[StrainPeak]
     """Strain peaks of the aim skill without sliders."""
 
-    speed: list[float]
+    speed: list[StrainPeak]
     """Strain peaks of the speed skill."""
 
-    reading: list[float]
+    reading: list[StrainPeak]
     """Strain peaks of the reading skill."""
 
-    flashlight: list[float]
+    flashlight: list[StrainPeak]
     """Strain peaks of the flashlight skill."""
 
 
 @dataclass(frozen=True)
-class TaikoStrains(_StrainsBase):
-    """The result of calculating the strains on an osu!taiko map. Suitable to plot the difficulty of a map over time."""
+class TaikoStrains:
+    """The result of calculating the strains on an osu!taiko map."""
 
     ruleset: ClassVar[Ruleset] = Ruleset.TAIKO
-    colour: list[float]
+    colour: list[StrainPeak]
     """Strain peaks of the color skill."""
 
-    reading: list[float]
+    reading: list[StrainPeak]
     """Strain peaks of the reading skill."""
 
-    rhythm: list[float]
+    rhythm: list[StrainPeak]
     """Strain peaks of the rhythm skill."""
 
-    stamina: list[float]
+    stamina: list[StrainPeak]
     """Strain peaks of the stamina skill."""
 
-    single_colour_stamina: list[float]
+    single_colour_stamina: list[StrainPeak]
     """Strain peaks of the single color stamina skill."""
 
 
 @dataclass(frozen=True)
-class CatchStrains(_StrainsBase):
-    """The result of calculating the strains on an osu!catch map. Suitable to plot the difficulty of a map over time."""
+class CatchStrains:
+    """The result of calculating the strains on an osu!catch map."""
 
     ruleset: ClassVar[Ruleset] = Ruleset.CATCH
-    movement: list[float]
+    movement: list[StrainPeak]
     """Strain peaks of the movement skill."""
 
 
 @dataclass(frozen=True)
-class ManiaStrains(_StrainsBase):
-    """The result of calculating the strains on an osu!mania map. Suitable to plot the difficulty of a map over time."""
+class ManiaStrains:
+    """The result of calculating the strains on an osu!mania map."""
 
     ruleset: ClassVar[Ruleset] = Ruleset.MANIA
-    strain: list[float]
+    strain: list[StrainPeak]
     """Strain peaks of the strain skill."""
 
 

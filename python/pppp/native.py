@@ -8,6 +8,7 @@ from typing import Any, cast
 
 from pppp._ctypes import _native
 from pppp.errors import Error
+from pppp.strains import StrainPeak
 
 
 def _message(status: int) -> str:
@@ -38,17 +39,23 @@ def read_string(getter: Callable[..., int], handle: Any) -> str:
     return buffer.raw[: max(size.value - 1, 0)].decode("utf-8", "replace")
 
 
-def read_doubles(getter: Callable[..., int], handle: Any) -> list[float]:
+def read_strain_peaks(getter: Callable[..., int], handle: Any) -> list[StrainPeak]:
     size = _native.PpppInt32(0)
     status = getter(handle, None, ctypes.byref(size))
     if status != _native.Pppp_BufferSizeQuery:
         check_status(status)
     if size.value <= 0:
         return []
-    buffer = (ctypes.c_double * size.value)()
+    buffer = (_native.PpppStrainPeak * size.value)()
     status = getter(handle, buffer, ctypes.byref(size))
     check_status(status)
-    return [float(buffer[index]) for index in range(size.value)]
+    return [
+        StrainPeak(
+            value=float(buffer[index].value),
+            section_length=float(buffer[index].section_length),
+        )
+        for index in range(size.value)
+    ]
 
 
 def read_star_ratings(

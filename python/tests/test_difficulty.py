@@ -131,10 +131,11 @@ def test_osu_strains():
         Beatmap.from_file(RESOURCES / "osu" / "diffcalc-test.osu")
     )
     assert isinstance(strains, OsuStrains)
-    assert strains.start_time == 800
-    assert strains.section_length == 400
+    assert len(strains.aim) == 143
     assert len(strains.flashlight) == 254
-    assert strains.flashlight[18] == pytest.approx(41.02690817661656)
+    assert strains.aim[0].value == pytest.approx(565.9124611595682)
+    assert strains.aim[0].section_length == 400
+    assert strains.flashlight[18].value == pytest.approx(42.27047667030382)
 
 
 @pytest.mark.parametrize(

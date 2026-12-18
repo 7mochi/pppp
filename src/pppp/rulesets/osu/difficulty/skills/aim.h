@@ -119,7 +119,7 @@ namespace pppp { namespace osu { namespace internal {
         }
 
         double difficulty_value() {
-            std::vector<pppp::shared::StrainPeak> reduced = get_reduced_strain_peaks();
+            std::vector<pppp::StrainPeak> reduced = get_reduced_strain_peaks();
             return pppp::shared::GeometricSeries::aggregate_strains(reduced, decay_weight,
                                                                     max_section_length);
         }
@@ -249,14 +249,14 @@ namespace pppp { namespace osu { namespace internal {
         }
 
         /// Returns a sorted vector of strain peaks with the highest values reduced.
-        std::vector<pppp::shared::StrainPeak> get_reduced_strain_peaks() {
+        std::vector<pppp::StrainPeak> get_reduced_strain_peaks() {
             const int reduced_section_time = 4000;
             const double reduced_strain_baseline = 0.727;
 
             // Sections with 0 strain are excluded to avoid worst-case time complexity of the following sort
             // (e.g. /b/2351871). These sections will not contribute to the difficulty.
-            const std::vector<pppp::shared::StrainPeak>& peaks = get_current_strain_peaks();
-            std::vector<pppp::shared::StrainPeak> strains;
+            const std::vector<pppp::StrainPeak>& peaks = get_current_strain_peaks();
+            std::vector<pppp::StrainPeak> strains;
             strains.reserve(peaks.size());
             for (size_t i = 0; i < peaks.size(); i++)
                 if (peaks[i].value > 0) strains.push_back(peaks[i]);
@@ -270,7 +270,7 @@ namespace pppp { namespace osu { namespace internal {
             // Strains are split into 20ms chunks to try to mitigate inconsistencies caused by reducing
             // strains
             while (static_cast<int>(strains.size()) > skip_count && red_time < reduced_section_time) {
-                pppp::shared::StrainPeak strain = strains[skip_count];
+                pppp::StrainPeak strain = strains[skip_count];
 
                 // NOLINTNEXTLINE(cert-flp30-c)
                 for (double added_time = 0.0; added_time < strain.section_length; added_time += chunk_size) {
@@ -278,7 +278,7 @@ namespace pppp { namespace osu { namespace internal {
                     t = utils::clamp(t, 0.0, 1.0);
                     double scale = std::log10(utils::lerp(1.0, 10.0, t));
 
-                    pppp::shared::StrainPeak new_peak;
+                    pppp::StrainPeak new_peak;
                     // intentionally add at end and sort afterwards, should be cheaper.
                     new_peak.value = strain.value * utils::lerp(reduced_strain_baseline, 1.0, scale);
                     new_peak.section_length =
@@ -295,15 +295,14 @@ namespace pppp { namespace osu { namespace internal {
             const size_t prefix = original_count > static_cast<size_t>(skip_count)
                                       ? original_count - static_cast<size_t>(skip_count)
                                       : 0;
-            std::vector<pppp::shared::StrainPeak>::iterator middle = strains.begin() + prefix;
+            std::vector<pppp::StrainPeak>::iterator middle = strains.begin() + prefix;
             std::stable_sort(middle, strains.end(), strain_peak_greater);
             if (middle != strains.begin() && middle != strains.end())
                 std::inplace_merge(strains.begin(), middle, strains.end(), strain_peak_greater);
             return strains;
         }
 
-        static bool strain_peak_greater(const pppp::shared::StrainPeak& a,
-                                        const pppp::shared::StrainPeak& b) {
+        static bool strain_peak_greater(const pppp::StrainPeak& a, const pppp::StrainPeak& b) {
             return a.compare_to(b) < 0;
         }
 

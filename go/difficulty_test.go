@@ -213,38 +213,37 @@ func TestDifficultyStrains(t *testing.T) {
 		if !ok {
 			t.Fatalf("strains type = %T", strains)
 		}
-		if osu.StartTime != 800 {
-			t.Errorf("StartTime = %v", osu.StartTime)
-		}
-		if osu.SectionLength != 400 {
-			t.Errorf("SectionLength = %v", osu.SectionLength)
+		if len(osu.Aim) != 143 {
+			t.Fatalf("len(Aim) = %d", len(osu.Aim))
 		}
 		if len(osu.Flashlight) != 254 {
 			t.Fatalf("len(Flashlight) = %d", len(osu.Flashlight))
 		}
-		requireApprox(t, "Flashlight[18]", osu.Flashlight[18], 41.02690817661656)
+		requireApprox(t, "Aim[0].Value", osu.Aim[0].Value, 565.9124611595682)
+		requireApprox(t, "Aim[0].SectionLength", osu.Aim[0].SectionLength, 400)
+		requireApprox(t, "Flashlight[18].Value", osu.Flashlight[18].Value, 42.27047667030382)
 	})
 
 	t.Run("rulesets", func(t *testing.T) {
 		tests := []struct {
 			mapPath string
 			ruleset RulesetID
-			series  func(Strains) []float64
+			count   func(Strains) int
 		}{
 			{
 				"taiko/diffcalc-test.osu",
 				RulesetTaiko,
-				func(strains Strains) []float64 { return strains.(*TaikoStrains).SingleColourStamina },
+				func(strains Strains) int { return len(strains.(*TaikoStrains).SingleColourStamina) },
 			},
 			{
 				"fruits/diffcalc-test.osu",
 				RulesetCatch,
-				func(strains Strains) []float64 { return strains.(*CatchStrains).Movement },
+				func(strains Strains) int { return len(strains.(*CatchStrains).Movement) },
 			},
 			{
 				"shared/mania-diffcalc-test.osu",
 				RulesetMania,
-				func(strains Strains) []float64 { return strains.(*ManiaStrains).Strain },
+				func(strains Strains) int { return len(strains.(*ManiaStrains).Strain) },
 			},
 		}
 
@@ -258,7 +257,7 @@ func TestDifficultyStrains(t *testing.T) {
 				if strains.Ruleset() != test.ruleset {
 					t.Errorf("Ruleset = %v", strains.Ruleset())
 				}
-				if len(test.series(strains)) == 0 {
+				if test.count(strains) == 0 {
 					t.Error("strain series is empty")
 				}
 			})

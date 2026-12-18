@@ -32,8 +32,14 @@ _check-clean:
     @test -z "$(git status --porcelain --untracked-files=no)" || { echo "error: tracked or staged changes must be committed first"; exit 1; }
 
 # Configure for the host
+[linux]
 configure mode="debug" isa="auto": (_check-mode mode) (_check-isa isa)
     @isa={{isa}}; if [ "$isa" = auto ]; then unset isa; fi; xmake f -y -c -p linux -a x86_64 --toolchain=gcc -m {{mode}} --pppp_warnings_as_errors=y ${isa:+--pppp_isa=$isa}
+
+[macos]
+configure mode="debug" isa="auto": (_check-mode mode) (_check-isa isa)
+    @command -v xcrun >/dev/null || { echo "Xcode command line tools not found, install them with: xcode-select --install"; exit 1; }
+    xmake f -y -c -p macosx -m {{mode}} --pppp_warnings_as_errors=y
 
 # Configure for Windows 2000 (32-bit)
 [group('legacy-windows')]
@@ -46,12 +52,6 @@ configure-windows-2k mode="debug": (_check-mode mode)
 configure-windows-xp-x64 mode="debug": (_check-mode mode)
     @command -v x86_64-w64-mingw32-gcc >/dev/null || { echo "x86_64-w64-mingw32-gcc not found; run: nix develop .#legacyWindows"; exit 1; }
     xmake f -y -c -p mingw -a x86_64 -m {{mode}} --pppp_warnings_as_errors=y --pppp_legacy_windows=y --mingw="$(dirname "$(dirname "$(command -v x86_64-w64-mingw32-gcc)")")"
-
-# Configure for macOS
-[group('macos')]
-configure-macos mode="debug": (_check-mode mode)
-    @command -v xcrun >/dev/null || { echo "Xcode command line tools not found; install them with: xcode-select --install"; exit 1; }
-    xmake f -y -c -p macosx -m {{mode}} --pppp_warnings_as_errors=y
 
 # Configure for aarch64 cross (NEON)
 [group('aarch64')]
@@ -71,11 +71,6 @@ build-windows-2k mode="debug": (configure-windows-2k mode)
 # Build for Windows XP x64 (64-bit)
 [group('legacy-windows')]
 build-windows-xp-x64 mode="debug": (configure-windows-xp-x64 mode)
-    xmake -y
-
-# Build for macOS
-[group('macos')]
-build-macos mode="debug": (configure-macos mode)
     xmake -y
 
 # Build the aarch64 test binary
@@ -103,12 +98,6 @@ test-windows-2k mode="debug": (build-windows-2k mode)
 test-windows-xp-x64 mode="debug": (build-windows-xp-x64 mode)
     xmake run pppp_tests
 
-# Test on macOS
-[group('macos')]
-test-macos mode="debug": (build-macos mode)
-    xmake run pppp_tests
-    xmake run pppp_capi_c_tests
-
 # Test on aarch64 under qemu-aarch64
 [group('aarch64')]
 test-aarch64 mode="debug": (build-aarch64 mode)
@@ -133,8 +122,10 @@ test-csharp mode="debug": (build mode)
 
 # Test the Go bindings
 [group('go')]
-test-go:
-    go -C go test ./...
+test-go mode="debug": (build mode)
+    @PPPP_LIB_DIR="$(dirname "$(find "$PWD/build" -type f -path '*{{mode}}/libpppp_c.*' ! -name '*.d' | head -1)")" \
+      CGO_CFLAGS="-I$PWD/include" CGO_LDFLAGS="-L$PPPP_LIB_DIR -Wl,-rpath,$PPPP_LIB_DIR" \
+      go -C go test ./...
 
 # Package the C# bindings
 [group('csharp')]

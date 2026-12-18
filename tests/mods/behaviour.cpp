@@ -61,7 +61,7 @@ namespace pppp { namespace test {
 
         const pppp::PerformanceAttributes actual =
             pppp::test::calculate(attributes, beatmap, score, from_bits);
-        CHECK(actual.osu()->total == pppp::test::pp_approx(298.5325815982227));
+        CHECK(actual.osu()->total == pppp::test::pp_approx(293.03278626136455));
 
         const pppp::PerformanceAttributes expected =
             pppp::test::calculate(attributes, beatmap, score, pppp::test::parse_mods("CL"));

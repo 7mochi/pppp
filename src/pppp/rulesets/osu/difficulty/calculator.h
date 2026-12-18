@@ -183,7 +183,6 @@ namespace pppp { namespace osu { namespace internal {
         std::vector<OsuDifficultyHitObject> dho_list;
         std::vector<pppp::shared::DifficultyHitObject*> dho_ptrs;
         create_hit_objects(dho_list, dho_ptrs, pb);
-        if (dho_list.empty()) return StatusCode::OK;
 
         bool has_flashlight =
             utils::from(mods, mod_count).any(utils::bind(&pppp::Mod::id, utils::_1) == pppp::MOD_FL);
@@ -236,7 +235,6 @@ namespace pppp { namespace osu { namespace internal {
             std::vector<OsuDifficultyHitObject> dho_list;
             std::vector<pppp::shared::DifficultyHitObject*> dho_ptrs;
             create_hit_objects(dho_list, dho_ptrs, pb);
-            if (dho_list.empty()) return StatusCode::OK;
 
             bool has_flashlight =
                 utils::from(mods, mod_count).any(utils::bind(&pppp::Mod::id, utils::_1) == pppp::MOD_FL);
@@ -308,8 +306,8 @@ namespace pppp { namespace osu { namespace internal {
 
         for (size_t i = 0; i < objects.size(); i++) {
             if (!objects[i].base_is_slider) {
-                objects[i].time_fade_in =
-                    pb.objects[i + 1].time_preempt * pppp::osu::internal::FADE_IN_DURATION_MULTIPLIER;
+                objects[i].time_fade_in = pb.objects[objects[i].pb_object_index].time_preempt *
+                                          pppp::osu::internal::FADE_IN_DURATION_MULTIPLIER;
             }
         }
         Reading hd(hidden.data(), hidden.size());
@@ -453,7 +451,8 @@ namespace pppp { namespace osu { namespace internal {
         size_t current = 0;
 
         for (size_t i = 0; i < pb.objects.size(); i++) {
-            while (current < dho_list.size() && pb.objects[current + 1].end_time <= pb.objects[i].end_time) {
+            while (current < dho_list.size() &&
+                   pb.objects[dho_list[current].pb_object_index].end_time <= pb.objects[i].end_time) {
                 aim_with_sliders.process(dho_list[current]);
                 aim_no_sliders.process(dho_list[current]);
                 speed.process(dho_list[current]);

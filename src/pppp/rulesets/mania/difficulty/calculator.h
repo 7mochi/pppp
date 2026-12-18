@@ -18,7 +18,7 @@
 #include <vector>
 
 namespace pppp { namespace mania { namespace internal {
-    const double DIFFICULTY_MULTIPLIER = 0.018;
+    const double DIFFICULTY_MULTIPLIER = 0.019;
 
     inline void create_difficulty_attributes(pppp::mania::DifficultyAttributes& out, const ManiaBeatmap& pb,
                                              Strain& strain) {
@@ -253,7 +253,10 @@ namespace pppp { namespace mania { namespace internal {
         }
         out.section_length = section_length * pb.clock_rate;
 
-        strain.get_current_strain_peaks(out.strain);
+        const std::vector<pppp::shared::StrainPeak>& peaks = strain.get_current_strain_peaks();
+        out.strain.clear();
+        out.strain.reserve(peaks.size());
+        for (size_t i = 0; i < peaks.size(); i++) out.strain.push_back(peaks[i].value);
 
         return StatusCode::OK;
     }

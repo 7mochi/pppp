@@ -22,7 +22,9 @@ namespace pppp { namespace osu { namespace internal {
               attributes(attributes_in) {}
 
         double calculate() const {
-            if (attributes.max_combo == 0 || !score.legacy_total_score.has_value()) return 0;
+            if (attributes.max_combo == 0 || !score.legacy_total_score.has_value() ||
+                score.legacy_total_score.value() == 0)
+                return 0;
 
             double score_v1_multiplier = attributes.legacy_score_base_multiplier *
                                          get_legacy_score_multiplier(score.mods.data(), score.mods.size());
@@ -95,9 +97,7 @@ namespace pppp { namespace osu { namespace internal {
 
             // Reverse the arithmetic progression to work out the amount of combo per object based on
             // the score.
-            unsigned int wrapped = static_cast<unsigned int>(attributes.max_combo - 2) *
-                                   static_cast<unsigned int>(attributes.max_combo);
-            double result = static_cast<int>(wrapped);
+            double result = static_cast<double>(attributes.max_combo - 2) * attributes.max_combo;
             result /= std::max(attributes.max_combo + 2 * (combo_score - 1), 1.0);
 
             return result;

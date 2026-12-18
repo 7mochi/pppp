@@ -26,6 +26,7 @@ namespace pppp { namespace osu { namespace internal {
     const double PREEMPT_MAX = 1800.0;
 
     const pppp::utils::DifficultyRange PREEMPT_RANGE(PREEMPT_MAX, PREEMPT_MID, PREEMPT_MIN);
+    const pppp::utils::DifficultyRange SPINNER_CLEAR_RPM_RANGE(90.0, 150.0, 225.0);
 
     struct OsuHitObject {
         unsigned type;
@@ -43,9 +44,18 @@ namespace pppp { namespace osu { namespace internal {
         double time_preempt;
         double time_fade_in;
         int slider;
+        int spins_required;
 
         static bool is_slider_type(unsigned type_in) { return (type_in & 2) != 0; }
         static bool is_spinner_type(unsigned type_in) { return (type_in & 8) != 0; }
+
+        int calculate_spinner_spins_required(double overall_difficulty) const {
+            const double min_rps =
+                utils::difficulty_range(overall_difficulty, SPINNER_CLEAR_RPM_RANGE) / 60.0;
+            const double seconds_duration = (end_time - time) / 1000.0;
+
+            return static_cast<int>(min_rps * seconds_duration + 0.0001);
+        }
 
         static double time_preempt_for_ar(double ar) {
             return utils::difficulty_range_int(static_cast<float>(ar), PREEMPT_RANGE);
@@ -81,6 +91,7 @@ namespace pppp { namespace osu { namespace internal {
         unsigned owner_object;
         int slides;
         double length;
+        double velocity;
         std::vector<pppp::utils::Vector2> control_points;
         std::vector<pppp::SliderSegment> segments;
         /// The whole-path curve type the geometry uses when `segments` is empty
@@ -97,11 +108,18 @@ namespace pppp { namespace osu { namespace internal {
             : owner_object(0),
               slides(0),
               length(0.0),
+              velocity(0.0),
               curve_type(pppp::SLIDER_PATH_BEZIER),
               borrowed_geometry(0),
               owns_geometry(false) {}
 
         bool borrows_geometry() const { return borrowed_geometry && !owns_geometry; }
+
+        /// The distance of the path after lengthening/shortening to account for the expected distance.
+        double path_distance() const {
+            const std::vector<double>& lengths = path_lengths();
+            return lengths.empty() ? 0.0 : lengths.back();
+        }
 
         const std::vector<pppp::utils::Vector2>& path_vertices() const {
             return borrows_geometry() ? borrowed_geometry->path : path;

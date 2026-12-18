@@ -8,7 +8,8 @@
 #include "pppp/rulesets/mania/difficulty/evaluators/individual_strain_evaluator.h"
 #endif
 #include "pppp/rulesets/mania/difficulty/evaluators/overall_strain_evaluator.h"
-#include "pppp/rulesets/shared/difficulty/skills/strain_decay_skill.h"
+#include "pppp/rulesets/shared/difficulty/aggregation/geometric_series.h"
+#include "pppp/rulesets/shared/difficulty/skills/variable_length_strain_skill.h"
 #include "pppp/utils/math/difficulty_calculation_utils.h"
 
 #include <algorithm>
@@ -22,19 +23,15 @@ namespace pppp { namespace mania { namespace internal {
         return value * utils::pow(decay_base, delta_time / 1000);
     }
 
-    class Strain : public pppp::shared::StrainDecaySkill {
-    protected:
-        double skill_multiplier() const { return 1; }
-        double strain_decay_base() const { return 1; }
-
+    class Strain : public pppp::shared::VariableLengthStrainSkill {
     public:
         Strain(const pppp::Mod* mods_in, size_t mod_count_in, int total_columns)
-            : pppp::shared::StrainDecaySkill(mods_in, mod_count_in),
+            : pppp::shared::VariableLengthStrainSkill(mods_in, mod_count_in),
               individual_strains(static_cast<size_t>(total_columns > 0 ? total_columns : 0), 0.0),
               highest_individual_strain(0.0),
               overall_strain(1.0) {}
 
-        double strain_value_of(const pppp::shared::DifficultyHitObject& base_current) {
+        double strain_value_at(const pppp::shared::DifficultyHitObject& base_current) {
             const ManiaDifficultyHitObject& current =
                 static_cast<const ManiaDifficultyHitObject&>(base_current);
             const size_t column = static_cast<size_t>(current.column);
@@ -64,15 +61,17 @@ namespace pppp { namespace mania { namespace internal {
             overall_strain += OverallStrainEvaluator::evaluate_difficulty_of(current);
 #endif
 
-            // By subtracting CurrentStrain, this skill effectively only considers the maximum strain of any one
-            // hitobject within each strain section.
-            return highest_individual_strain + overall_strain - current_strain;
+            return highest_individual_strain + overall_strain;
         }
 
         double calculate_initial_strain(double time, const pppp::shared::DifficultyHitObject& current) {
             return apply_decay(highest_individual_strain, time - current.previous(0)->start_time,
                                INDIVIDUAL_DECAY_BASE) +
                    apply_decay(overall_strain, time - current.previous(0)->start_time, OVERALL_DECAY_BASE);
+        }
+
+        double difficulty_value() {
+            return pppp::shared::GeometricSeries::aggregate_strains(get_current_strain_peaks());
         }
 
     private:

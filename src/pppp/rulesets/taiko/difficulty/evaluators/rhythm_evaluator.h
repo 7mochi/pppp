@@ -75,10 +75,10 @@ namespace pppp { namespace taiko { namespace internal {
             difficulty += terms / (1 + ratio);
 
             // Give bonus to near-1 ratios
-            difficulty += utils::bell_curve(ratio, 1, 0.5);
+            difficulty += utils::gaussian_curve(ratio, 1, 0.21);
 
             // Penalize ratios that are VERY near 1
-            difficulty -= utils::bell_curve(ratio, 1, 0.3);
+            difficulty -= utils::gaussian_curve(ratio, 1, 0.13);
 
             difficulty = std::max(difficulty, 0.0);
             difficulty /= std::sqrt(8.0);

@@ -54,16 +54,23 @@ namespace pppp { namespace osu { namespace internal {
     const pppp::SliderEventDescriptor* find_event(const PlayableSlider& slider, pppp::SliderEventType type);
 
     void compute_slider_cursor_position(const OsuBeatmap& pb, size_t ho_index, double slider_radius,
-                                        const PositionCtx& pos, utils::Vector2& lazy_end_out,
-                                        double& lazy_travel_distance_out, double& lazy_travel_time_out);
+                                        const PositionCtx& pos, double clock_rate,
+                                        utils::Vector2& lazy_end_out, double& lazy_travel_distance_out,
+                                        double& lazy_travel_time_out, double& raw_lazy_travel_time_out);
 
     double raw_hit_window_great(const OsuHitObject& object, const OsuBeatmap& pb);
 
     struct OsuDifficultyHitObject : pppp::shared::DifficultyHitObject {
+        size_t pb_object_index;
+        size_t last_pb_object_index;
+
         pppp::utils::Vector2 base_stacked_position;
         pppp::utils::Vector2 base_stacked_end_position;
         bool base_is_slider;
         bool base_is_spinner;
+
+        double spinner_duration;
+        int spins_required;
 
         pppp::utils::Vector2 last_stacked_position;
         bool last_is_slider;
@@ -94,19 +101,26 @@ namespace pppp { namespace osu { namespace internal {
         double lazy_jump_distance;
 
         /// Normalised shortest distance to consider for a jump between the previous object and this
-        /// object. This is bounded from above by lazy_jump_distance, and is smaller than the former
-        /// if a more natural path is able to be taken through the previous object.
+        /// object.
+        ///
+        /// This is bounded from above by lazy_jump_distance, and is smaller than the former if a more
+        /// natural path is able to be taken through the previous object.
+        ///
+        /// Suppose a linear slider - circle pattern.
+        ///
+        /// Following the slider lazily (see: lazy_jump_distance) will result in underestimating the
+        /// true end position of the slider as being closer towards the start position.
+        /// As a result, lazy_jump_distance overestimates the jump distance because the player is able
+        /// to take a more natural path by following through the slider to its end, such that the jump
+        /// is felt as only starting from the slider's true end position.
+        ///
+        /// Now consider a slider - circle pattern where the circle is stacked along the path inside
+        /// the slider. In this case, the lazy end position correctly estimates the true end position
+        /// of the slider and provides the more natural movement path.
         double minimum_jump_distance;
 
         /// The time taken to travel through minimum_jump_distance, with a minimum value of 25ms.
         double minimum_jump_time;
-
-        /// Normalised distance between the start and end position of this object.
-        double travel_distance;
-
-        /// The time taken to travel through travel_distance, with a minimum value of 25ms for
-        /// sliders.
-        double travel_time;
 
         /// The position of the cursor at the point of completion of this object if it is a slider
         /// and was hit with as few movements as possible.
@@ -120,6 +134,9 @@ namespace pppp { namespace osu { namespace internal {
         /// with as few movements as possible.
         double lazy_travel_time;
 
+        /// Unscaled raw lazy travel time, kept for clock-rate updates.
+        double raw_lazy_travel_time;
+
         /// Angle the player has to take to hit this object.
         /// Calculated as the angle between the circles (current-2, current-1, current).
         nonstd::optional<double> angle;
@@ -132,10 +149,13 @@ namespace pppp { namespace osu { namespace internal {
         double small_circle_bonus;
 
         /// Object's immediate OverallDifficulty value calculated from the raw hitwindow.
+        /// This is NOT safe to use for spinners.
         double overall_difficulty;
 
         double circle_size;
         int repeat_count;
+        double slider_velocity;
+        double slider_path_distance;
 
 #if defined(__SSE2__) || (defined(_M_X64) && !defined(_M_ARM64EC)) || (defined(_M_IX86_FP) && _M_IX86_FP >= 2)
         /// Invariant distance factors reused by neighbouring reading evaluations.
@@ -147,11 +167,16 @@ namespace pppp { namespace osu { namespace internal {
 
         OsuDifficultyHitObject(const OsuHitObject& object, const OsuHitObject& last, double rate,
                                const std::vector<pppp::shared::DifficultyHitObject*>& objects,
-                               int object_index, const OsuBeatmap& pb, const PositionCtx& pos)
+                               int object_index, const OsuBeatmap& pb, const PositionCtx& pos,
+                               size_t pb_object_index_in, size_t last_pb_object_index_in)
             : pppp::shared::DifficultyHitObject(object.time, object.end_time, last.time, rate,
                                                 raw_hit_window_great(object, pb), objects, object_index),
+              pb_object_index(pb_object_index_in),
+              last_pb_object_index(last_pb_object_index_in),
               base_is_slider(false),
               base_is_spinner(false),
+              spinner_duration(0.0),
+              spins_required(0),
               last_is_slider(false),
               adjusted_delta_time(0.0),
               last_object_end_delta_time(0.0),
@@ -162,55 +187,61 @@ namespace pppp { namespace osu { namespace internal {
               lazy_jump_distance(0.0),
               minimum_jump_distance(0.0),
               minimum_jump_time(0.0),
-              travel_distance(0.0),
-              travel_time(0.0),
               lazy_end_position(),
               lazy_travel_distance(0.0),
               lazy_travel_time(0.0),
+              raw_lazy_travel_time(0.0),
               angle(),
               normalised_vector_angle(),
               small_circle_bonus(0.0),
               overall_difficulty(0.0),
               circle_size(0.0),
-              repeat_count(0) {
+              repeat_count(0),
+              slider_velocity(0.0),
+              slider_path_distance(0.0) {
             base_stacked_position = utils::vec2(0.0f, 0.0f);
             base_stacked_end_position = utils::vec2(0.0f, 0.0f);
             last_stacked_position = utils::vec2(0.0f, 0.0f);
 
             double cs = pb.circle_size;
-            size_t i = static_cast<size_t>(object_index) + 1;
 
-            base_stacked_position = pos.stacked[i];
-            base_stacked_end_position = pos.stacked[i];
+            base_stacked_position = pos.stacked[pb_object_index_in];
+            base_stacked_end_position = pos.stacked[pb_object_index_in];
             if (object.slider >= 0) {
                 const pppp::SliderEventDescriptor* tail =
                     find_event(pb.sliders[object.slider], pppp::SLIDER_EVENT_TAIL);
-                if (tail) base_stacked_end_position = pos.nested(i, tail->position);
+                if (tail) base_stacked_end_position = pos.nested(pb_object_index_in, tail->position);
             }
             base_is_slider = (object.type & 2) != 0;
             base_is_spinner = (object.type & 8) != 0;
 
-            last_stacked_position = pos.stacked[i - 1];
+            spinner_duration = object.end_time - object.time;
+            spins_required = base_is_spinner ? object.spins_required : 0;
+
+            last_stacked_position = pos.stacked[last_pb_object_index_in];
             last_is_slider = (last.type & 2) != 0;
 
+            // Capped to 25ms to prevent difficulty calculation breaking from simultaneous objects.
             adjusted_delta_time = std::max(delta_time, MIN_DELTA_TIME);
 
-            if (object_index >= 1)
-                last_object_end_delta_time = std::max(start_time - last.end_time / rate, MIN_DELTA_TIME);
-            else last_object_end_delta_time = adjusted_delta_time;
+            if (object_index >= 1) {
+                const pppp::shared::DifficultyHitObject* prev = previous(0);
+                last_object_end_delta_time = std::max(start_time - prev->end_time, MIN_DELTA_TIME);
+            } else {
+                last_object_end_delta_time = adjusted_delta_time;
+            }
 
             preempt = object.time_preempt / rate;
             time_fade_in = object.time_fade_in;
             base_time_preempt = object.time_preempt;
-            small_circle_bonus = std::max(1.0, 1.0 + (30.0 - OsuHitObject::calculate_radius(cs)) / 70.0);
+            small_circle_bonus = std::max(0.0, (30.0 - OsuHitObject::calculate_radius(cs)) / 70.0);
             overall_difficulty = (79.5 - hit_window_great / 2.0) / 6.0;
             circle_size = cs;
 
             lazy_end_position.reset();
             lazy_travel_distance = 0.0;
             lazy_travel_time = 0.0;
-            travel_distance = 0.0;
-            travel_time = 0.0;
+            raw_lazy_travel_time = 0.0;
             jump_distance = 0.0;
             lazy_jump_distance = 0.0;
             minimum_jump_distance = 0.0;
@@ -218,16 +249,24 @@ namespace pppp { namespace osu { namespace internal {
             angle.reset();
             normalised_vector_angle.reset();
             repeat_count = (object.slider >= 0) ? pb.sliders[object.slider].slides - 1 : 0;
+            slider_velocity = 0.0;
+            slider_path_distance = 0.0;
+            if (object.slider >= 0) {
+                const PlayableSlider& slider = pb.sliders[object.slider];
+                slider_velocity = slider.velocity;
+                slider_path_distance = slider.path_distance();
+            }
 
             if (object.slider >= 0) {
                 utils::Vector2 lazy_end;
-                double ltd, ltt;
-                compute_slider_cursor_position(pb, i, OsuHitObject::calculate_radius(cs), pos, lazy_end, ltd,
-                                               ltt);
+                double ltd, ltt, raw_ltt;
+                compute_slider_cursor_position(pb, pb_object_index_in, OsuHitObject::calculate_radius(cs),
+                                               pos, rate, lazy_end, ltd, ltt, raw_ltt);
 
                 lazy_end_position = lazy_end;
                 lazy_travel_distance = ltd;
                 lazy_travel_time = ltt;
+                raw_lazy_travel_time = raw_ltt;
             }
 
             if (object_index >= 1) {
@@ -241,7 +280,7 @@ namespace pppp { namespace osu { namespace internal {
                 }
             }
 
-            set_distances(*this, pb, pos, rate, cs);
+            set_distances(*this, pb, pos, cs);
 
 #if defined(__SSE2__) || (defined(_M_X64) && !defined(_M_ARM64EC)) || (defined(_M_IX86_FP) && _M_IX86_FP >= 2)
             reading_distance_influence =
@@ -282,32 +321,20 @@ namespace pppp { namespace osu { namespace internal {
         }
 
         static void set_distances(OsuDifficultyHitObject& dho, const OsuBeatmap& pb, const PositionCtx& pos,
-                                  double clock_rate, double cs) {
-            const OsuHitObject& ho = pb.objects[dho.index + 1];
-            const OsuHitObject& last_ho = pb.objects[dho.index];
+                                  double cs) {
+            const OsuHitObject& ho = pb.objects[dho.pb_object_index];
+            const OsuHitObject& last_ho = pb.objects[dho.last_pb_object_index];
 
             double radius = OsuHitObject::calculate_radius(cs);
 
-            if (ho.slider >= 0) {
-                // Bonus for repeat sliders until a better per nested object strain system can be achieved.
-                dho.travel_distance =
-                    dho.lazy_travel_distance *
-                    std::max(1.0, utils::pow(static_cast<double>(pb.sliders[ho.slider].slides - 1), 0.3));
-                dho.travel_time = std::max(dho.lazy_travel_time / clock_rate, MIN_DELTA_TIME);
-            }
-
             dho.minimum_jump_time = dho.adjusted_delta_time;
-
-            // We don't need to calculate either angle or distance when one of the last->curr objects is a
-            // spinner
-            if ((ho.type & 8) || (last_ho.type & 8)) return;
 
             // We will scale distances by this factor, so we can assume a uniform CircleSize among beatmaps.
             float scaling_factor = static_cast<float>(NORMALISED_RADIUS / static_cast<float>(radius));
 
             utils::Vector2 last_cursor_pos = dho.last_stacked_position;
 
-            utils::Vector2 last_raw_pos = pos.stacked[dho.index];
+            utils::Vector2 last_raw_pos = pos.stacked[dho.last_pb_object_index];
 
             utils::Vector2 base_pos = dho.base_stacked_position;
 
@@ -318,16 +345,21 @@ namespace pppp { namespace osu { namespace internal {
             if (dho.last_is_slider && dho.index > 0) {
                 const OsuDifficultyHitObject* prev_dho =
                     static_cast<const OsuDifficultyHitObject*>(dho.previous(0));
-                double last_travel_time_raw = prev_dho ? prev_dho->lazy_travel_time : 0.0;
-                double last_travel_time = std::max(last_travel_time_raw / clock_rate, MIN_DELTA_TIME);
+                double last_travel_time =
+                    std::max(prev_dho ? prev_dho->lazy_travel_time : 0.0, MIN_DELTA_TIME);
                 dho.minimum_jump_time = std::max(dho.adjusted_delta_time - last_travel_time, MIN_DELTA_TIME);
 
+                utils::Vector2 tail_pos = last_raw_pos;
+                if (last_ho.slider >= 0) {
+                    const pppp::SliderEventDescriptor* tail =
+                        find_event(pb.sliders[last_ho.slider], pppp::SLIDER_EVENT_TAIL);
+                    if (tail) tail_pos = pos.nested(dho.last_pb_object_index, tail->position);
+                }
+
                 //
-                // There are two types of slider-to-object patterns to consider in order to better approximate
-                // the real movement a player will take to jump between the hitobjects.
+                // There are two types of slider-to-object patterns to consider in order to better approximate the real movement a player will take to jump between the hitobjects.
                 //
-                // 1. The anti-flow pattern, where players cut the slider short in order to move to the next
-                // hitobject.
+                // 1. The anti-flow pattern, where players cut the slider short in order to move to the next hitobject.
                 //
                 //      <======o==>  ← slider
                 //             |     ← most natural jump path
@@ -335,25 +367,17 @@ namespace pppp { namespace osu { namespace internal {
                 //
                 // In this case the most natural jump path is approximated by LazyJumpDistance.
                 //
-                // 2. The flow pattern, where players follow through the slider to its visual extent into the
-                // next hitobject.
+                // 2. The flow pattern, where players follow through the slider to its visual extent into the next hitobject.
                 //
                 //      <======o==>---o
                 //                  ↑
                 //        most natural jump path
                 //
-                // In this case the most natural jump path is better approximated by a new distance called
-                // "tailJumpDistance" - the distance between the slider's tail and the next hitobject.
+                // In this case the most natural jump path is better approximated by a new distance called "tailJumpDistance" - the distance between the slider's tail and the next hitobject.
                 //
                 // Thus, the player is assumed to jump the minimum of these two distances in all cases.
                 //
 
-                utils::Vector2 tail_pos = last_raw_pos;
-                if (last_ho.slider >= 0) {
-                    const pppp::SliderEventDescriptor* tail =
-                        find_event(pb.sliders[last_ho.slider], pppp::SLIDER_EVENT_TAIL);
-                    if (tail) tail_pos = pos.nested(dho.index, tail->position);
-                }
                 float tail_jump_dist = length(tail_pos - base_pos) * scaling_factor;
 
                 dho.minimum_jump_distance = std::max(
@@ -364,24 +388,23 @@ namespace pppp { namespace osu { namespace internal {
             {
                 const OsuDifficultyHitObject* prev2_dho =
                     static_cast<const OsuDifficultyHitObject*>(dho.previous(1));
-                bool prev2_not_spinner = prev2_dho && !prev2_dho->base_is_spinner;
 
-                if (prev2_not_spinner) {
+                if (prev2_dho != 0) {
                     utils::Vector2 last_last_pos;
                     if (prev2_dho->lazy_end_position.has_value()) {
                         last_last_pos.x = static_cast<float>(prev2_dho->lazy_end_position.value().x);
                         last_last_pos.y = static_cast<float>(prev2_dho->lazy_end_position.value().y);
                     } else {
-                        last_last_pos = pos.stacked[dho.index - 1];
+                        last_last_pos = prev2_dho->base_stacked_position;
                     }
 
                     utils::Vector2 angle_cursor_pos = last_cursor_pos;
                     utils::Vector2 slider_angle_last_last_pos = last_last_pos;
 
-                    if (dho.last_is_slider && dho.index >= 1) {
+                    if (dho.last_is_slider) {
                         const OsuDifficultyHitObject* prev_dho =
                             static_cast<const OsuDifficultyHitObject*>(dho.previous(0));
-                        if (prev_dho->travel_distance > 0) {
+                        if (prev_dho && prev_dho->lazy_travel_distance > 0) {
                             angle_cursor_pos = last_raw_pos;
 
                             if (last_ho.slider >= 0) {
@@ -397,8 +420,8 @@ namespace pppp { namespace osu { namespace internal {
                                     }
                                 }
                                 if (last_non_tail_idx >= 0) {
-                                    slider_angle_last_last_pos =
-                                        pos.nested(dho.index, events[last_non_tail_idx].position);
+                                    slider_angle_last_last_pos = pos.nested(
+                                        dho.last_pb_object_index, events[last_non_tail_idx].position);
                                 }
                             }
                         }
@@ -418,21 +441,38 @@ namespace pppp { namespace osu { namespace internal {
 
 #if defined(__SSE2__) || (defined(_M_X64) && !defined(_M_ARM64EC)) || (defined(_M_IX86_FP) && _M_IX86_FP >= 2)
         void update_clock_rate(const OsuBeatmap& pb) {
-            const OsuHitObject& object = pb.objects[index + 1];
-            const OsuHitObject& last = pb.objects[index];
+            const OsuHitObject& object = pb.objects[pb_object_index];
+            const OsuHitObject& last = pb.objects[last_pb_object_index];
             clock_rate = pb.clock_rate;
             delta_time = (object.time - last.time) / clock_rate;
             start_time = object.time / clock_rate;
             end_time = object.end_time / clock_rate;
             hit_window_great = 2 * raw_hit_window_great(object, pb) / clock_rate;
             adjusted_delta_time = std::max(delta_time, MIN_DELTA_TIME);
-            last_object_end_delta_time =
-                index >= 1 ? std::max(start_time - last.end_time / clock_rate, MIN_DELTA_TIME)
-                           : adjusted_delta_time;
+            if (index >= 1) {
+                const pppp::shared::DifficultyHitObject* prev = previous(0);
+                last_object_end_delta_time = std::max(start_time - prev->end_time, MIN_DELTA_TIME);
+            } else {
+                last_object_end_delta_time = adjusted_delta_time;
+            }
             preempt = object.time_preempt / clock_rate;
             time_fade_in = object.time_fade_in;
             overall_difficulty = (79.5 - hit_window_great / 2.0) / 6.0;
-            if (object.slider >= 0) travel_time = std::max(lazy_travel_time / clock_rate, MIN_DELTA_TIME);
+            if (object.slider >= 0)
+                lazy_travel_time = std::max(raw_lazy_travel_time / clock_rate, MIN_DELTA_TIME);
+            if (last_is_slider && index > 0) {
+                const OsuDifficultyHitObject* prev = static_cast<const OsuDifficultyHitObject*>(previous(0));
+                double last_travel_time = std::max(prev->lazy_travel_time, MIN_DELTA_TIME);
+                minimum_jump_time = std::max(adjusted_delta_time - last_travel_time, MIN_DELTA_TIME);
+            } else {
+                minimum_jump_time = adjusted_delta_time;
+            }
+            if (index >= 1) {
+                const OsuDifficultyHitObject* prev = static_cast<const OsuDifficultyHitObject*>(previous(0));
+                previous_double_tap_feasibility = prev->calculate_double_tap_feasibility(this);
+            } else {
+                previous_double_tap_feasibility = 0.0;
+            }
         }
 #endif
 
@@ -493,9 +533,10 @@ namespace pppp { namespace osu { namespace internal {
     }
 
     inline void compute_slider_cursor_position(const OsuBeatmap& pb, size_t ho_index, double slider_radius,
-                                               const PositionCtx& pos, utils::Vector2& lazy_end_out,
-                                               double& lazy_travel_distance_out,
-                                               double& lazy_travel_time_out) {
+                                               const PositionCtx& pos, double clock_rate,
+                                               utils::Vector2& lazy_end_out, double& lazy_travel_distance_out,
+                                               double& lazy_travel_time_out,
+                                               double& raw_lazy_travel_time_out) {
         const OsuHitObject& ho = pb.objects[ho_index];
         const PlayableSlider& slider = pb.sliders[ho.slider];
         utils::Vector2 stacked_pos = pos.stacked[ho_index];
@@ -540,10 +581,10 @@ namespace pppp { namespace osu { namespace internal {
             nested.push_back(last_real_tick);
         }
 
-        double lazy_travel_time = tracking_end_time - ho.time;
+        double travel_time = tracking_end_time - ho.time;
 
         double span_duration = duration / slider.slides;
-        double end_time_min = lazy_travel_time / span_duration;
+        double end_time_min = travel_time / span_duration;
         if (fmod(end_time_min, 2.0) >= 1.0) end_time_min = 1.0 - fmod(end_time_min, 1.0);
         else end_time_min = fmod(end_time_min, 1.0);
 
@@ -598,7 +639,8 @@ namespace pppp { namespace osu { namespace internal {
 
         lazy_end_out = curr_cursor;
         lazy_travel_distance_out = lazy_travel_distance;
-        lazy_travel_time_out = lazy_travel_time;
+        lazy_travel_time_out = std::max(travel_time / clock_rate, MIN_DELTA_TIME);
+        raw_lazy_travel_time_out = travel_time;
     }
 
     inline double raw_hit_window_great(const OsuHitObject& object, const OsuBeatmap& pb) {
@@ -635,13 +677,28 @@ namespace pppp { namespace osu { namespace internal {
             }
         }
 
-        out.reserve(pb.objects.size() - 1);
-        object_ptrs.reserve(pb.objects.size() - 1);
+        out.reserve(pb.objects.size());
+        object_ptrs.reserve(pb.objects.size());
+
+        int previous_index = -1;
+        const OsuHitObject& first = pb.objects[0];
+        if (!OsuHitObject::is_spinner_type(first.type) || first.spins_required > 0) previous_index = 0;
 
         for (size_t i = 1; i < pb.objects.size(); i++) {
-            out.push_back(OsuDifficultyHitObject(pb.objects[i], pb.objects[i - 1], pb.clock_rate, object_ptrs,
-                                                 static_cast<int>(out.size()), pb, pos));
-            object_ptrs.push_back(&out.back());
+            const OsuHitObject& current = pb.objects[i];
+
+            // Skip instant spinners since they don't affect the difficulty in any way
+            if (OsuHitObject::is_spinner_type(current.type) && current.spins_required <= 0) continue;
+
+            if (previous_index >= 0) {
+                int object_index = static_cast<int>(out.size());
+                out.push_back(OsuDifficultyHitObject(current, pb.objects[static_cast<size_t>(previous_index)],
+                                                     pb.clock_rate, object_ptrs, object_index, pb, pos, i,
+                                                     static_cast<size_t>(previous_index)));
+                object_ptrs.push_back(&out.back());
+            }
+
+            previous_index = static_cast<int>(i);
         }
     }
 }}} // namespace pppp::osu::internal

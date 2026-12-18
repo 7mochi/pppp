@@ -56,7 +56,7 @@ namespace pppp { namespace osu { namespace internal {
 
             const int history_time_max = 5 * 1000; // 5 seconds
             const int history_objects_max = 32;
-            const double rhythm_overall_multiplier = 0.95;
+            const double rhythm_overall_multiplier = 1.5;
 
             double rhythm_complexity_sum = 0.0;
             double delta_difference_epsilon = current.hit_window_great * 0.3;
@@ -132,8 +132,7 @@ namespace pppp { namespace osu { namespace internal {
                     double window_penalty = utils::clamp(
                         (delta_difference - delta_difference_epsilon) / delta_difference_epsilon, 0.0, 1.0);
 
-                    effective_difficulty = get_effective_difficulty(delta_difference_ratio) * window_penalty *
-                                           difference_multiplier;
+                    effective_difficulty = get_effective_difficulty(delta_difference_ratio);
 
                     // if previous object is a slider it might be easier to tap since you don't have to do a
                     // whole tapping motion while a full deltatime might end up some weird ratio the
@@ -155,6 +154,8 @@ namespace pppp { namespace osu { namespace internal {
                                      get_effective_difficulty(slider_real_delta_difference_ratio));
                         effective_difficulty = std::min(slider_effective_difficulty, effective_difficulty);
                     }
+
+                    effective_difficulty *= window_penalty * difference_multiplier;
                 }
 
                 if (delta_difference < delta_difference_epsilon) {
@@ -271,7 +272,7 @@ namespace pppp { namespace osu { namespace internal {
 
     private:
         static double get_effective_difficulty(double delta_difference_ratio) {
-            const double rhythm_ratio_difficulty_multiplier = 26.0;
+            const double rhythm_ratio_difficulty_multiplier = 20.0;
 
             // Take only the fractional part of the value since we're only interested in punishing
             // multiples

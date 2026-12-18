@@ -3,9 +3,12 @@
 
 #pragma once
 
+#include "pppp/rulesets/shared/difficulty/aggregation/geometric_series.h"
 #include "pppp/rulesets/shared/difficulty/skills/strain_decay_skill.h"
 #include "pppp/rulesets/taiko/difficulty/evaluators/reading_evaluator.h"
 #include "pppp/utils/math/difficulty_calculation_utils.h"
+
+#include <vector>
 
 namespace pppp { namespace taiko { namespace internal {
     /// Calculates the reading coefficient of taiko difficulty.
@@ -35,6 +38,13 @@ namespace pppp { namespace taiko { namespace internal {
             current_strain += ReadingEvaluator::evaluate_difficulty_of(current) * skill_multiplier();
 
             return current_strain;
+        }
+
+        double difficulty_value() {
+            std::vector<double> peaks;
+            get_current_strain_peaks(peaks);
+
+            return pppp::shared::GeometricSeries::aggregate(peaks);
         }
 
     private:

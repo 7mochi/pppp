@@ -49,18 +49,18 @@ namespace pppp { namespace test {
 
     TEST_CASE("the timed attributes match upstream's CalculateTimed") {
         static const pppp::test::TimedRow rows[] = {
-            {PPPP_TEST_RESOURCES "/osu/diffcalc-test.osu", "NM", 0, 124, 18000, 5.727266936277771, 63, 103000,
-             6.524323005451468, 239},
+            {PPPP_TEST_RESOURCES "/osu/diffcalc-test.osu", "NM", 0, 124, 18000, 5.776183164996486, 63, 103000,
+             6.599955495251316, 239},
             {PPPP_TEST_RESOURCES "/shared/2785319.osu", "HD,DT", 0, 601, 61309.235290751734,
-             8.272126401328721, 433, 115486.23529075173, 8.898179651893287, 909},
-            {PPPP_TEST_RESOURCES "/taiko/diffcalc-test.osu", "DT", 1, 238, 21624, 4.397186455763557, 118,
-             53000, 4.455142137225538, 200},
-            {PPPP_TEST_RESOURCES "/fruits/diffcalc-test.osu", "DT", 2, 93, 14500, 4.27412411307246, 47, 45250,
-             5.152717389780087, 127},
-            {PPPP_TEST_RESOURCES "/shared/mania-diffcalc-test.osu", "NM", 3, 137, 16250, 1.8228476946125378,
-             69, 30500, 2.3493769750220914, 242},
-            {PPPP_TEST_RESOURCES "/shared/2785319.osu", "4K", 3, 838, 61662, 2.5718820820666117, 530, 115486,
-             2.653795415351293, 1072},
+             8.239255825060747, 433, 115486.23529075173, 8.946095010545896, 909},
+            {PPPP_TEST_RESOURCES "/taiko/diffcalc-test.osu", "DT", 1, 238, 21624, 4.403686852094672, 118,
+             53000, 4.462215604030145, 200},
+            {PPPP_TEST_RESOURCES "/fruits/diffcalc-test.osu", "DT", 2, 93, 14500, 3.752716630072178, 47,
+             45250, 4.321788135879728, 127},
+            {PPPP_TEST_RESOURCES "/shared/mania-diffcalc-test.osu", "NM", 3, 137, 16250, 1.7720522511313885,
+             69, 30500, 2.2828159411139572, 242},
+            {PPPP_TEST_RESOURCES "/shared/2785319.osu", "4K", 3, 838, 61662, 2.5692749270333657, 530, 115486,
+             2.6543882979138886, 1072},
         };
 
         for (size_t r = 0; r < sizeof(rows) / sizeof(rows[0]); r++) {

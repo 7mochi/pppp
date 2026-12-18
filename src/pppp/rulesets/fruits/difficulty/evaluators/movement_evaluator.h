@@ -105,14 +105,19 @@ namespace pppp { namespace fruits { namespace internal {
                     std::fabs(static_cast<double>(prev_flow->distance_moved) / prev_flow->strain_time);
 
                 double relative_difference = std::fabs(last_spacing / prev_spacing - 1);
-                relative_difference =
-                    std::max(0.0, relative_difference - full_repetitive_spacing_penalty_cutoff); // Handle inaccuracies in repetitive patterns.
+                relative_difference = std::max(
+                    0.0,
+                    relative_difference -
+                        full_repetitive_spacing_penalty_cutoff); // Handle inaccuracies in repetitive patterns.
 
                 // Scaling by time relative time difference: additional penalty for maintaining the rhythm.
                 double relative_time_difference =
                     std::fabs(last_flow.strain_time / prev_flow->strain_time - 1);
                 relative_time_difference =
-                    5.0 * utils::clamp(relative_time_difference, 0.0, repetitive_timing_cutoff); // We apply only 50% of the penalty for different time interval than the current one.
+                    5.0 *
+                    utils::clamp(
+                        relative_time_difference, 0.0,
+                        repetitive_timing_cutoff); // We apply only 50% of the penalty for different time interval than the current one.
 
                 if (relative_difference > repetitive_spacing_cutoff) continue;
 
@@ -164,10 +169,13 @@ namespace pppp { namespace fruits { namespace internal {
             // Precision value (time window to hit the note) is lower for higher CS assuming the distance to the hyperdash is fixed.
             double edge_dash_multiplier = 2.9 + 0.1 * utils::pow(circle_size, 0.8);
 
-            if (last != 0 && last->last_hyper_dash) edge_dash_multiplier *= 1.3; // Edge dashes are harder when they appear right after a hyperdash.
+            if (last != 0 && last->last_hyper_dash)
+                edge_dash_multiplier *=
+                    1.3; // Edge dashes are harder when they appear right after a hyperdash.
 
             if (last != 0 && current.movement_direction == last->movement_direction)
-                edge_dash_multiplier *= 0.75; // Edge dashes in the middle of the streams are easier for both precision and positioning.
+                edge_dash_multiplier *=
+                    0.75; // Edge dashes in the middle of the streams are easier for both precision and positioning.
 
             return 1 + edge_dash_multiplier *
                            static_cast<double>(30.0f - current.last_distance_to_hyper_dash) / 30;

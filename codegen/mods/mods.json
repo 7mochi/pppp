@@ -436,13 +436,16 @@
       "AP",
       "AS",
       "CN",
+      "DP",
       "MF",
       "MG",
+      "RF",
       "RP",
       "RX",
       "SG",
       "SO",
-      "TD"
+      "TD",
+      "WG"
     ],
     "settings": [],
     "legacy": [
@@ -620,6 +623,7 @@
       "MG",
       "NF",
       "PF",
+      "RF",
       "RP",
       "RX",
       "SD",
@@ -831,6 +835,7 @@
       "osu"
     ],
     "incompatible": [
+      "AT",
       "DF",
       "FR",
       "GR",
@@ -1512,6 +1517,25 @@
     ]
   },
   {
+    "acronym": "RF",
+    "name": "Rotten Fruits",
+    "type": "Conversion",
+    "rulesets": [
+      "catch"
+    ],
+    "incompatible": [
+      "AT",
+      "CN"
+    ],
+    "settings": [],
+    "legacy": [
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  {
     "acronym": "RP",
     "name": "Repel",
     "type": "Fun",
@@ -1563,7 +1587,12 @@
       "MG",
       "SG"
     ],
-    "settings": [],
+    "settings": [
+      {
+        "key": "perfect_timing",
+        "type": "boolean"
+      }
+    ],
     "legacy": [
       128,
       128,
@@ -1927,6 +1956,7 @@
       "osu"
     ],
     "incompatible": [
+      "AT",
       "DP",
       "MG",
       "RP",

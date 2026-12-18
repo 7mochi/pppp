@@ -412,6 +412,8 @@ namespace pppp { namespace test {
         CHECK(mods.parse("DA:circle_size=5:extended_limits=true").ok());
         CHECK(mods.parse("MR:reflection=Vertical").ok());
         CHECK(mods.parse("NS:hidden_combo_count=10").ok());
+        CHECK(mods.parse("RX:perfect_timing=true").ok());
+        CHECK(mods.parse("RF").ok());
         CHECK_FALSE(mods.parse("DT:not_a_setting=1").ok());
     }
 }} // namespace pppp::test

@@ -96,6 +96,7 @@ namespace pppp {
                 mod_scale(*out).start_scale = 2.0f;
                 break;
             case MOD_HD: out->settings = HiddenSettings(); break;
+            case MOD_RX: out->settings = RelaxSettings(); break;
             case MOD_CL:
                 out->settings = ClassicSettings();
                 mod_classic(*out).no_slider_head_accuracy = true;

@@ -87,6 +87,7 @@ namespace pppp {
         MOD_NR, // osu!mania
         MOD_CO, // osu!mania
         MOD_FI, // osu!mania
+        MOD_RF, // osu!catch
         MOD_COUNT
     };
 
@@ -168,6 +169,13 @@ namespace pppp {
             : only_fade_approach_circles(false) {}
     };
 
+    struct RelaxSettings {
+        bool perfect_timing;
+
+        RelaxSettings()
+            : perfect_timing(false) {}
+    };
+
     struct ClassicSettings {
         bool no_slider_head_accuracy;
 
@@ -215,7 +223,7 @@ namespace pppp {
     struct NoSettings {};
 
     typedef nonstd::variant<NoSettings, RateSettings, VariableRateSettings, RandomSettings, TargetSettings,
-                            MagnetisedSettings, ScaleSettings, HiddenSettings, ClassicSettings,
+                            MagnetisedSettings, ScaleSettings, HiddenSettings, RelaxSettings, ClassicSettings,
                             MirrorSettings, SimplifiedRhythmSettings, DifficultyAdjustSettings>
         ModSettings;
 
@@ -268,6 +276,10 @@ namespace pppp {
     inline const HiddenSettings& mod_hidden(const Mod& mod) {
         return nonstd::get<HiddenSettings>(mod.settings);
     }
+
+    inline RelaxSettings& mod_relax(Mod& mod) { return nonstd::get<RelaxSettings>(mod.settings); }
+
+    inline const RelaxSettings& mod_relax(const Mod& mod) { return nonstd::get<RelaxSettings>(mod.settings); }
 
     inline ClassicSettings& mod_classic(Mod& mod) { return nonstd::get<ClassicSettings>(mod.settings); }
 

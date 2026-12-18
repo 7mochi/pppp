@@ -36,7 +36,7 @@ FAMILY = {
     "DT": "rate", "NC": "rate", "HT": "rate", "DC": "rate",
     "WU": "variable_rate", "WD": "variable_rate", "AS": "variable_rate",
     "RD": "random", "TP": "target", "MG": "magnetised", "GR": "scale", "DF": "scale",
-    "HD": "hidden", "CL": "classic", "MR": "mirror", "SR": "simplified_rhythm",
+    "HD": "hidden", "RX": "relax", "CL": "classic", "MR": "mirror", "SR": "simplified_rhythm",
     "DA": "difficulty_adjust",
 }
 
@@ -83,6 +83,7 @@ STORED = {
     "GR": {"start_scale": ("start_scale", "float")},
     "DF": {"start_scale": ("start_scale", "float")},
     "HD": {"only_fade_approach_circles": ("only_fade_approach_circles", "bool")},
+    "RX": {"perfect_timing": ("perfect_timing", "bool")},
     "CL": {"no_slider_head_accuracy": ("no_slider_head_accuracy", "bool")},
     "MR": {"reflection": ("axes", "reflection")},
     "SR": {

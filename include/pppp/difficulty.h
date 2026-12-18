@@ -140,24 +140,6 @@ namespace pppp {
         const fruits::Strains* fruits() const { return nonstd::get_if<fruits::Strains>(&value); }
         const mania::Strains* mania() const { return nonstd::get_if<mania::Strains>(&value); }
 
-        double start_time() const {
-            if (const osu::Strains* v = osu()) return v->start_time;
-            if (const taiko::Strains* v = taiko()) return v->start_time;
-            if (const fruits::Strains* v = fruits()) return v->start_time;
-            if (const mania::Strains* v = mania()) return v->start_time;
-
-            return 0.0;
-        }
-
-        double section_length() const {
-            if (const osu::Strains* v = osu()) return v->section_length;
-            if (const taiko::Strains* v = taiko()) return v->section_length;
-            if (const fruits::Strains* v = fruits()) return v->section_length;
-            if (const mania::Strains* v = mania()) return v->section_length;
-
-            return 0.0;
-        }
-
     private:
         nonstd::variant<osu::Strains, taiko::Strains, fruits::Strains, mania::Strains> value;
     };

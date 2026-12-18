@@ -475,8 +475,6 @@ namespace pppp { namespace taiko { namespace internal {
         Status status = build(pb, beatmap, mods, mod_count);
         if (!status.ok()) return status;
 
-        const double section_length = 400;
-
         std::vector<TaikoDifficultyHitObject> dhos;
         std::vector<pppp::shared::DifficultyHitObject*> dho_ptrs;
         std::vector<TaikoDifficultyHitObject*> centre_objects;
@@ -508,13 +506,6 @@ namespace pppp { namespace taiko { namespace internal {
                 single_colour_stamina.process(dhos[i]);
             }
         }
-
-        if (!dhos.empty()) {
-            out.start_time =
-                (std::ceil(dhos[0].start_time / section_length) * section_length - section_length) *
-                pb.clock_rate;
-        }
-        out.section_length = section_length * pb.clock_rate;
 
         colour.get_current_strain_peaks(out.colour);
         reading.get_current_strain_peaks(out.reading);

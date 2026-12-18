@@ -8,10 +8,10 @@ func TestDifficultyValues(t *testing.T) {
 		stars   float64
 		combo   int32
 	}{
-		{"shared/2785319.osu", 6.004027372552197, 909},
-		{"shared/1028484.osu", 2.9144215641617333, 289},
-		{"shared/2118524.osu", 3.2340182503279706, 730},
-		{"shared/1638954.osu", 3.358304846842773, 956},
+		{"shared/2785319.osu", 5.95257299780345, 909},
+		{"shared/1028484.osu", 2.9189442537987063, 289},
+		{"shared/2118524.osu", 3.313489905012827, 730},
+		{"shared/1638954.osu", 3.361466137439337, 956},
 	}
 
 	for _, test := range tests {
@@ -64,13 +64,13 @@ func TestDifficultyMods(t *testing.T) {
 			"specification",
 			"shared/2118524.osu",
 			func(t *testing.T) *Mods { return mustParseMods(t, "HR") },
-			4.308291009137178,
+			4.703679363073733,
 		},
 		{
 			"legacy bits",
 			"shared/2118524.osu",
 			func(t *testing.T) *Mods { return mustLegacyMods(t, 16) },
-			4.308291009137178,
+			4.703679363073733,
 		},
 	}
 
@@ -97,7 +97,7 @@ func TestDifficultyRuleset(t *testing.T) {
 	if attributes.Ruleset() != RulesetTaiko {
 		t.Errorf("Ruleset = %v", attributes.Ruleset())
 	}
-	requireApprox(t, "StarRating", baseOf(t, attributes).StarRating, 4.752572620626138)
+	requireApprox(t, "StarRating", baseOf(t, attributes).StarRating, 4.762363905178261)
 }
 
 func TestDifficultyClockRate(t *testing.T) {
@@ -108,7 +108,7 @@ func TestDifficultyClockRate(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		requireApprox(t, "StarRating", baseOf(t, attributes).StarRating, 9.467769487798352)
+		requireApprox(t, "StarRating", baseOf(t, attributes).StarRating, 9.149226448082619)
 	})
 
 	t.Run("custom", func(t *testing.T) {
@@ -117,7 +117,7 @@ func TestDifficultyClockRate(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		requireApprox(t, "StarRating", baseOf(t, attributes).StarRating, 12.120899066435245)
+		requireApprox(t, "StarRating", baseOf(t, attributes).StarRating, 12.035671460037344)
 	})
 }
 
@@ -171,7 +171,7 @@ func TestDifficultyTimed(t *testing.T) {
 		if timed[62].Time != 18000 {
 			t.Errorf("time = %v", timed[62].Time)
 		}
-		requireApprox(t, "StarRating", baseOf(t, timed[62].Attributes).StarRating, 5.727266936277771)
+		requireApprox(t, "StarRating", baseOf(t, timed[62].Attributes).StarRating, 5.776183164996486)
 		if baseOf(t, timed[62].Attributes).MaxCombo != 63 {
 			t.Errorf("MaxCombo = %d", baseOf(t, timed[62].Attributes).MaxCombo)
 		}
@@ -213,38 +213,37 @@ func TestDifficultyStrains(t *testing.T) {
 		if !ok {
 			t.Fatalf("strains type = %T", strains)
 		}
-		if osu.StartTime != 800 {
-			t.Errorf("StartTime = %v", osu.StartTime)
-		}
-		if osu.SectionLength != 400 {
-			t.Errorf("SectionLength = %v", osu.SectionLength)
+		if len(osu.Aim) != 143 {
+			t.Fatalf("len(Aim) = %d", len(osu.Aim))
 		}
 		if len(osu.Flashlight) != 254 {
 			t.Fatalf("len(Flashlight) = %d", len(osu.Flashlight))
 		}
-		requireApprox(t, "Flashlight[18]", osu.Flashlight[18], 41.02690817661656)
+		requireApprox(t, "Aim[0].Value", osu.Aim[0].Value, 565.9124611595682)
+		requireApprox(t, "Aim[0].SectionLength", osu.Aim[0].SectionLength, 400)
+		requireApprox(t, "Flashlight[18].Value", osu.Flashlight[18].Value, 42.27047667030382)
 	})
 
 	t.Run("rulesets", func(t *testing.T) {
 		tests := []struct {
 			mapPath string
 			ruleset RulesetID
-			series  func(Strains) []float64
+			count   func(Strains) int
 		}{
 			{
 				"taiko/diffcalc-test.osu",
 				RulesetTaiko,
-				func(strains Strains) []float64 { return strains.(*TaikoStrains).SingleColourStamina },
+				func(strains Strains) int { return len(strains.(*TaikoStrains).SingleColourStamina) },
 			},
 			{
 				"fruits/diffcalc-test.osu",
 				RulesetCatch,
-				func(strains Strains) []float64 { return strains.(*CatchStrains).Movement },
+				func(strains Strains) int { return len(strains.(*CatchStrains).Movement) },
 			},
 			{
 				"shared/mania-diffcalc-test.osu",
 				RulesetMania,
-				func(strains Strains) []float64 { return strains.(*ManiaStrains).Strain },
+				func(strains Strains) int { return len(strains.(*ManiaStrains).Strain) },
 			},
 		}
 
@@ -258,7 +257,7 @@ func TestDifficultyStrains(t *testing.T) {
 				if strains.Ruleset() != test.ruleset {
 					t.Errorf("Ruleset = %v", strains.Ruleset())
 				}
-				if len(test.series(strains)) == 0 {
+				if test.count(strains) == 0 {
 					t.Error("strain series is empty")
 				}
 			})
@@ -292,10 +291,10 @@ func TestOsuVisibilityStarRatings(t *testing.T) {
 		t.Fatal(err)
 	}
 	requireApproxSlice(t, "StarRating", stars, []float64{
-		6.004027372552197,
-		6.308336834596954,
-		7.036258413665859,
-		7.47402836368438,
+		5.95257299780345,
+		6.272409425483769,
+		6.985258413177837,
+		7.437156290703704,
 	})
 }
 
@@ -307,9 +306,9 @@ func TestOsuRateVisibilityStarRatings(t *testing.T) {
 	if len(stars) != 12 {
 		t.Fatalf("len = %d", len(stars))
 	}
-	requireApprox(t, "stars[0]", stars[0], 6.004027372552197)
-	requireApprox(t, "stars[4]", stars[4], 8.762958976840826)
-	requireApprox(t, "stars[8]", stars[8], 4.698100146276796)
+	requireApprox(t, "stars[0]", stars[0], 5.95257299780345)
+	requireApprox(t, "stars[4]", stars[4], 8.79882844631428)
+	requireApprox(t, "stars[8]", stars[8], 4.662334106587767)
 }
 
 func TestManiaRateStarRatings(t *testing.T) {
@@ -318,9 +317,9 @@ func TestManiaRateStarRatings(t *testing.T) {
 		t.Fatal(err)
 	}
 	requireApproxSlice(t, "StarRating", stars, []float64{
-		3.358304846842773,
-		4.6072892053157295,
-		2.704055491145084,
+		3.361466137439337,
+		4.619659202779308,
+		2.707905995613052,
 	})
 }
 
@@ -333,9 +332,9 @@ func TestTaikoModGroupStarRatings(t *testing.T) {
 		t.Fatalf("len = %d", len(stars))
 	}
 	requireApproxSlice(t, "StarRating", stars[:3], []float64{
-		2.9144215641617333,
-		4.051329399964723,
-		2.3460829873688636,
+		2.9189442537987063,
+		4.05460631438147,
+		2.350053535960731,
 	})
 }
 
@@ -348,8 +347,8 @@ func TestCatchModGroupStarRatings(t *testing.T) {
 		t.Fatalf("len = %d", len(stars))
 	}
 	requireApproxSlice(t, "StarRating", stars[:3], []float64{
-		3.2340182503279706,
-		4.6192881825873275,
-		2.5302148320272413,
+		3.313489905012827,
+		4.535268751066578,
+		2.681390722378241,
 	})
 }

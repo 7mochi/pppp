@@ -8,6 +8,7 @@
 #include "pppp/rulesets/fruits/beatmap.h"
 #include "pppp/rulesets/fruits/difficulty.h"
 #include "pppp/rulesets/fruits/difficulty/preprocessing/difficulty_hit_object.h"
+#include "pppp/rulesets/fruits/difficulty/preprocessing/flow.h"
 #include "pppp/rulesets/fruits/difficulty/skills/movement.h"
 #include "pppp/status.h"
 
@@ -17,7 +18,7 @@
 #include <vector>
 
 namespace pppp { namespace fruits { namespace internal {
-    const double DIFFICULTY_MULTIPLIER = 4.59;
+    const double DIFFICULTY_MULTIPLIER = 5.94;
 
     inline void flatten(std::vector<CatchHitObject*>& out, CatchHitObject& object) {
         out.push_back(&object);
@@ -44,9 +45,10 @@ namespace pppp { namespace fruits { namespace internal {
 
         std::vector<CatchDifficultyHitObject> dho_list;
         std::vector<pppp::shared::DifficultyHitObject*> dho_ptrs;
-        create_hit_objects(dho_list, dho_ptrs, pb);
+        std::vector<Flow> flows;
+        create_hit_objects(dho_list, dho_ptrs, pb, flows);
 
-        Movement movement(mods, mod_count);
+        Movement movement(mods, mod_count, static_cast<double>(pb.circle_size));
         for (size_t i = 0; i < dho_list.size(); i++) movement.process(dho_list[i]);
 
         create_difficulty_attributes(out, pb, movement);
@@ -81,6 +83,7 @@ namespace pppp { namespace fruits { namespace internal {
 
         std::vector<CatchDifficultyHitObject> dhos;
         std::vector<pppp::shared::DifficultyHitObject*> dho_ptrs;
+        std::vector<Flow> flows;
         for (size_t d = 0; d < 3; d++) {
             const pppp::Mods difficulty_mods = pppp::Mods::from_legacy(settings[d], pppp::RulesetId::FRUITS);
             const ModdedDifficulty modded =
@@ -90,7 +93,7 @@ namespace pppp { namespace fruits { namespace internal {
             pb.clock_rate = difficulty_mods.clock_rate();
             if (d == 1) initialise_hyper_dash(pb);
             else if (d == 2) apply_position_offsets(pb, beatmap, true);
-            create_hit_objects(dhos, dho_ptrs, pb);
+            create_hit_objects(dhos, dho_ptrs, pb, flows);
 
             for (size_t r = 0; r < 3; r++) {
                 const pppp::Mods mods =
@@ -106,8 +109,9 @@ namespace pppp { namespace fruits { namespace internal {
                         object.clock_rate = rate;
                         object.strain_time = std::max(40.0, object.delta_time);
                     }
+                    for (size_t i = 0; i < flows.size(); i++) flows[i].update_properties();
                 }
-                Movement movement(mods.data(), mods.size());
+                Movement movement(mods.data(), mods.size(), static_cast<double>(pb.circle_size));
                 for (size_t i = 0; i < dhos.size(); i++) movement.process(dhos[i]);
                 stars[d * 3 + r] = std::sqrt(movement.difficulty_value()) * DIFFICULTY_MULTIPLIER;
             }
@@ -144,7 +148,7 @@ namespace pppp { namespace fruits { namespace internal {
 
         if (pb.objects.empty()) return StatusCode::OK;
 
-        Movement movement(mods, mod_count);
+        Movement movement(mods, mod_count, static_cast<double>(pb.circle_size));
 
         CatchBeatmap progressive = pb;
         progressive.objects.clear();
@@ -152,7 +156,8 @@ namespace pppp { namespace fruits { namespace internal {
 
         std::vector<CatchDifficultyHitObject> dho_list;
         std::vector<pppp::shared::DifficultyHitObject*> dho_ptrs;
-        create_hit_objects(dho_list, dho_ptrs, pb);
+        std::vector<Flow> flows;
+        create_hit_objects(dho_list, dho_ptrs, pb, flows);
 
         std::vector<CatchHitObject*> palpable;
         palpable_objects(palpable, pb);
@@ -191,22 +196,14 @@ namespace pppp { namespace fruits { namespace internal {
         Status status = build(pb, beatmap, mods, mod_count);
         if (!status.ok()) return status;
 
-        const double section_length = 750;
-
         std::vector<CatchDifficultyHitObject> dho_list;
         std::vector<pppp::shared::DifficultyHitObject*> dho_ptrs;
-        create_hit_objects(dho_list, dho_ptrs, pb);
+        std::vector<Flow> flows;
+        create_hit_objects(dho_list, dho_ptrs, pb, flows);
 
-        Movement movement(mods, mod_count);
+        Movement movement(mods, mod_count, static_cast<double>(pb.circle_size));
         if (!pb.objects.empty())
             for (size_t i = 0; i < dho_list.size(); i++) movement.process(dho_list[i]);
-
-        if (!dho_list.empty()) {
-            out.start_time =
-                (std::ceil(dho_list[0].start_time / section_length) * section_length - section_length) *
-                pb.clock_rate;
-        }
-        out.section_length = section_length * pb.clock_rate;
 
         movement.get_current_strain_peaks(out.movement);
 

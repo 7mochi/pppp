@@ -24,7 +24,14 @@ from pppp.difficulty import Difficulty, DifficultySummary
 from pppp.hit_result import HitResult
 from pppp.performance import Performance
 from pppp.ruleset import Ruleset
-from pppp.strains import CatchStrains, ManiaStrains, OsuStrains, Strains, TaikoStrains
+from pppp.strains import (
+    CatchStrains,
+    ManiaStrains,
+    OsuStrains,
+    StrainPeak,
+    Strains,
+    TaikoStrains,
+)
 from pppp.backend import __version__, math_backend, parser_backend
 from pppp.errors import Error, ModsError, ParseError
 
@@ -48,6 +55,7 @@ __all__ = [
     "Performance",
     "PerformanceAttributes",
     "Ruleset",
+    "StrainPeak",
     "Strains",
     "TaikoDifficultyAttributes",
     "TaikoPerformanceAttributes",

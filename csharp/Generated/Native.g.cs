@@ -135,6 +135,13 @@ namespace Pppp
         public double value;
     }
 
+    internal partial struct PpppStrainPeak
+    {
+        public double value;
+
+        public double section_length;
+    }
+
     internal unsafe partial struct PpppNativeScoreInfo
     {
         public PpppRuleset* ruleset;
@@ -649,46 +656,40 @@ namespace Pppp
         public static extern PpppErrorCode Pppp_Strains_GetRuleset(PpppStrains* strains, [NativeTypeName("PpppInt32 *")] int* @out);
 
         [DllImport("pppp_c", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
-        public static extern PpppErrorCode Pppp_Strains_GetStartTime(PpppStrains* strains, double* @out);
+        public static extern PpppErrorCode Pppp_Strains_GetOsuAim(PpppStrains* strains, PpppStrainPeak* buffer, [NativeTypeName("PpppInt32 *")] int* size);
 
         [DllImport("pppp_c", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
-        public static extern PpppErrorCode Pppp_Strains_GetSectionLength(PpppStrains* strains, double* @out);
+        public static extern PpppErrorCode Pppp_Strains_GetOsuAimNoSliders(PpppStrains* strains, PpppStrainPeak* buffer, [NativeTypeName("PpppInt32 *")] int* size);
 
         [DllImport("pppp_c", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
-        public static extern PpppErrorCode Pppp_Strains_GetOsuAim(PpppStrains* strains, double* buffer, [NativeTypeName("PpppInt32 *")] int* size);
+        public static extern PpppErrorCode Pppp_Strains_GetOsuSpeed(PpppStrains* strains, PpppStrainPeak* buffer, [NativeTypeName("PpppInt32 *")] int* size);
 
         [DllImport("pppp_c", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
-        public static extern PpppErrorCode Pppp_Strains_GetOsuAimNoSliders(PpppStrains* strains, double* buffer, [NativeTypeName("PpppInt32 *")] int* size);
+        public static extern PpppErrorCode Pppp_Strains_GetOsuReading(PpppStrains* strains, PpppStrainPeak* buffer, [NativeTypeName("PpppInt32 *")] int* size);
 
         [DllImport("pppp_c", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
-        public static extern PpppErrorCode Pppp_Strains_GetOsuSpeed(PpppStrains* strains, double* buffer, [NativeTypeName("PpppInt32 *")] int* size);
+        public static extern PpppErrorCode Pppp_Strains_GetOsuFlashlight(PpppStrains* strains, PpppStrainPeak* buffer, [NativeTypeName("PpppInt32 *")] int* size);
 
         [DllImport("pppp_c", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
-        public static extern PpppErrorCode Pppp_Strains_GetOsuReading(PpppStrains* strains, double* buffer, [NativeTypeName("PpppInt32 *")] int* size);
+        public static extern PpppErrorCode Pppp_Strains_GetTaikoColour(PpppStrains* strains, PpppStrainPeak* buffer, [NativeTypeName("PpppInt32 *")] int* size);
 
         [DllImport("pppp_c", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
-        public static extern PpppErrorCode Pppp_Strains_GetOsuFlashlight(PpppStrains* strains, double* buffer, [NativeTypeName("PpppInt32 *")] int* size);
+        public static extern PpppErrorCode Pppp_Strains_GetTaikoReading(PpppStrains* strains, PpppStrainPeak* buffer, [NativeTypeName("PpppInt32 *")] int* size);
 
         [DllImport("pppp_c", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
-        public static extern PpppErrorCode Pppp_Strains_GetTaikoColour(PpppStrains* strains, double* buffer, [NativeTypeName("PpppInt32 *")] int* size);
+        public static extern PpppErrorCode Pppp_Strains_GetTaikoRhythm(PpppStrains* strains, PpppStrainPeak* buffer, [NativeTypeName("PpppInt32 *")] int* size);
 
         [DllImport("pppp_c", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
-        public static extern PpppErrorCode Pppp_Strains_GetTaikoReading(PpppStrains* strains, double* buffer, [NativeTypeName("PpppInt32 *")] int* size);
+        public static extern PpppErrorCode Pppp_Strains_GetTaikoStamina(PpppStrains* strains, PpppStrainPeak* buffer, [NativeTypeName("PpppInt32 *")] int* size);
 
         [DllImport("pppp_c", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
-        public static extern PpppErrorCode Pppp_Strains_GetTaikoRhythm(PpppStrains* strains, double* buffer, [NativeTypeName("PpppInt32 *")] int* size);
+        public static extern PpppErrorCode Pppp_Strains_GetTaikoSingleColourStamina(PpppStrains* strains, PpppStrainPeak* buffer, [NativeTypeName("PpppInt32 *")] int* size);
 
         [DllImport("pppp_c", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
-        public static extern PpppErrorCode Pppp_Strains_GetTaikoStamina(PpppStrains* strains, double* buffer, [NativeTypeName("PpppInt32 *")] int* size);
+        public static extern PpppErrorCode Pppp_Strains_GetCatchMovement(PpppStrains* strains, PpppStrainPeak* buffer, [NativeTypeName("PpppInt32 *")] int* size);
 
         [DllImport("pppp_c", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
-        public static extern PpppErrorCode Pppp_Strains_GetTaikoSingleColourStamina(PpppStrains* strains, double* buffer, [NativeTypeName("PpppInt32 *")] int* size);
-
-        [DllImport("pppp_c", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
-        public static extern PpppErrorCode Pppp_Strains_GetCatchMovement(PpppStrains* strains, double* buffer, [NativeTypeName("PpppInt32 *")] int* size);
-
-        [DllImport("pppp_c", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
-        public static extern PpppErrorCode Pppp_Strains_GetManiaStrain(PpppStrains* strains, double* buffer, [NativeTypeName("PpppInt32 *")] int* size);
+        public static extern PpppErrorCode Pppp_Strains_GetManiaStrain(PpppStrains* strains, PpppStrainPeak* buffer, [NativeTypeName("PpppInt32 *")] int* size);
 
         [DllImport("pppp_c", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         public static extern void Pppp_Strains_Destroy(PpppStrains* strains);

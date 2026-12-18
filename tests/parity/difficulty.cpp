@@ -42,8 +42,11 @@ namespace pppp { namespace test {
                   pppp::test::difficulty_approx(expected.number("aim_difficult_slider_count")));
             CHECK(a->speed_difficulty == pppp::test::difficulty_approx(expected.number("speed_difficulty")));
             CHECK(a->speed_note_count == pppp::test::difficulty_approx(expected.number("speed_note_count")));
-            CHECK(a->flashlight_difficulty ==
-                  pppp::test::difficulty_approx(expected.number("flashlight_difficulty")));
+            if (pppp::test::absent(expected.number("flashlight_difficulty")))
+                CHECK(a->flashlight_difficulty == 0.0);
+            else
+                CHECK(a->flashlight_difficulty ==
+                      pppp::test::difficulty_approx(expected.number("flashlight_difficulty")));
             CHECK(a->reading_difficulty ==
                   pppp::test::difficulty_approx(expected.number("reading_difficulty")));
             CHECK(a->slider_factor == pppp::test::difficulty_approx(expected.number("slider_factor")));

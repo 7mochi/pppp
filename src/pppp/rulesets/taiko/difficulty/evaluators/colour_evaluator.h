@@ -7,6 +7,7 @@
 #include "pppp/utils/csharp/linq.h"
 #include "pppp/utils/math/difficulty_calculation_utils.h"
 
+#include <algorithm>
 #include <cmath>
 
 namespace pppp { namespace taiko { namespace internal {
@@ -62,7 +63,7 @@ namespace pppp { namespace taiko { namespace internal {
 
             for (int i = 0; i < max_objects_to_check; i++) {
                 // Break if there is no valid previous object
-                if (current->index <= 1) break;
+                if (previous_hit_object == 0) break;
 
                 double current_ratio = current->rhythm.ratio;
                 double previous_ratio = previous_hit_object->rhythm.ratio;
@@ -82,7 +83,7 @@ namespace pppp { namespace taiko { namespace internal {
 
             // Ensure no division by zero
             if (consistent_ratio_count > 0)
-                return 1 - total_ratio_count / (consistent_ratio_count + 1) * 0.80;
+                return std::max(1 - total_ratio_count / (consistent_ratio_count + 1) * 0.80, 0.0);
 
             if (ratio_count <= 1) return 1.0;
 

@@ -19,6 +19,11 @@
 
 namespace pppp { namespace osu { namespace internal {
     class Reading : public pppp::shared::HarmonicSkill {
+    protected:
+        double harmonic_scale() const { return 1.0; }
+        double decay_exponent() const { return 0.9; }
+        size_t transformed_prefix_length() const { return 0; }
+
     public:
         Reading(const pppp::Mod* mods_in, size_t mod_count_in)
             : pppp::shared::HarmonicSkill(mods_in, mod_count_in),
@@ -29,8 +34,7 @@ namespace pppp { namespace osu { namespace internal {
               has_ap_mod(false),
               magnetised_strength(0.0f),
               current_strain(0.0),
-              reduced_note_count(0.0),
-              reduced_duration() {
+              first_object_start_time() {
             has_hidden_mod = has_hidden_body_fade(mods, mod_count);
             has_td_mod =
                 utils::from(mods, mod_count).any(utils::bind(&pppp::Mod::id, utils::_1) == pppp::MOD_TD);
@@ -51,22 +55,19 @@ namespace pppp { namespace osu { namespace internal {
         double object_difficulty_of(const pppp::shared::DifficultyHitObject& base_current) {
             const OsuDifficultyHitObject& current = static_cast<const OsuDifficultyHitObject&>(base_current);
             const double skill_multiplier = 2.5;
-            const double reduced_difficulty_duration = 60.0 * 1000.0;
+            const double reduced_difficulty_duration = 40.0 * 1000.0;
 
             double decay = strain_decay(current.delta_time);
 
+            double current_object_strain =
+                calculate_adjusted_difficulty(current) * (1.0 - decay) * skill_multiplier;
+
+            current_object_strain =
+                apply_reduced_difficulty(current_object_strain, current.start_time, first_object_start_time,
+                                         reduced_difficulty_duration);
+
             current_strain *= decay;
-            current_strain += calculate_adjusted_difficulty(current) * (1.0 - decay) * skill_multiplier;
-
-            // This operates under the assumption that the object difficulty is calculated once per object and
-            // in order. Under that assumption, the current object's start time refers to the start time of
-            // the first object while the reduced duration is yet to be set.
-            if (!reduced_duration.has_value())
-                reduced_duration = current.start_time + reduced_difficulty_duration;
-
-            // This relies on the same assumption, as calling in order means that we can safely increase the
-            // note count until we reach the first object after the reduced duration.
-            if (current.start_time <= reduced_duration.value()) reduced_note_count++;
+            current_strain += current_object_strain;
 
             return current_strain;
         }
@@ -80,36 +81,24 @@ namespace pppp { namespace osu { namespace internal {
             double od_factor = 0.825 + utils::pow(od, 2.2) / 1125.0;
             base_value *= od_factor;
             hidden_value *= od_factor;
+
+            double base_object_strain = base_value * (1.0 - decay) * 2.5;
+            double hidden_object_strain = hidden_value * (1.0 - decay) * 2.5;
+
+            base_object_strain = apply_reduced_difficulty(base_object_strain, current.start_time,
+                                                          first_object_start_time, 40.0 * 1000.0);
+            hidden_object_strain = apply_reduced_difficulty(hidden_object_strain, current.start_time,
+                                                            hidden.first_object_start_time, 40.0 * 1000.0);
+
             current_strain *= decay;
-            current_strain += base_value * (1.0 - decay) * 2.5;
+            current_strain += base_object_strain;
             hidden.current_strain *= decay;
-            hidden.current_strain += hidden_value * (1.0 - decay) * 2.5;
-            if (!reduced_duration.has_value()) reduced_duration = current.start_time + 60.0 * 1000.0;
-            if (!hidden.reduced_duration.has_value())
-                hidden.reduced_duration = current.start_time + 60.0 * 1000.0;
-            if (current.start_time <= reduced_duration.value()) reduced_note_count++;
-            if (current.start_time <= hidden.reduced_duration.value()) hidden.reduced_note_count++;
+            hidden.current_strain += hidden_object_strain;
+
             object_difficulties.push_back(current_strain);
             hidden.object_difficulties.push_back(hidden.current_strain);
         }
 #endif
-
-        std::vector<double> get_transformed_difficulties(const std::vector<double>& difficulties) const {
-            std::vector<double> result = utils::from(difficulties).where(utils::_1 > 0).to_list();
-
-            const double reduced_difficulty_base_line =
-                0.0; // Assume the first seconds are completely memorised
-
-            int count = static_cast<int>(std::min(result.size(), static_cast<size_t>(reduced_note_count)));
-            for (int i = 0; i < count; i++) {
-                double t = utils::clamp(static_cast<double>(i) / reduced_note_count,
-                                        reduced_difficulty_base_line, 1.0);
-                double scale = std::log10(1.0 + 9.0 * t);
-                result[i] *= scale;
-            }
-
-            return result;
-        }
 
         double count_top_weighted_object_difficulties(double difficulty_value) {
             if (object_difficulties.empty()) return 0.0;
@@ -126,8 +115,6 @@ namespace pppp { namespace osu { namespace internal {
         }
 
     private:
-        size_t transformed_prefix_length() const { return static_cast<size_t>(reduced_note_count); }
-
         bool has_hidden_mod;
         bool has_td_mod;
         bool has_mg_mod;
@@ -135,10 +122,27 @@ namespace pppp { namespace osu { namespace internal {
         bool has_ap_mod;
         float magnetised_strength;
         double current_strain;
-        double reduced_note_count;
-        nonstd::optional<double> reduced_duration;
+        nonstd::optional<double> first_object_start_time;
 
         double strain_decay(double ms) const { return utils::pow(0.8, ms / 1000.0); }
+
+        static double apply_reduced_difficulty(double current_object_strain, double current_start_time,
+                                               nonstd::optional<double>& first_start_time,
+                                               double reduced_difficulty_duration) {
+            const double reduced_difficulty_base_line = 0.2;
+
+            if (!first_start_time.has_value()) first_start_time = current_start_time;
+
+            if (current_start_time <= first_start_time.value() + reduced_difficulty_duration) {
+                double t = utils::clamp(
+                    (current_start_time - first_start_time.value()) / reduced_difficulty_duration, 0.0, 1.0);
+                double scale = std::log10(utils::lerp(1.0, 10.0, t));
+                current_object_strain *= utils::lerp(reduced_difficulty_base_line, 1.0, scale);
+            }
+
+            return current_object_strain;
+        }
+
         double calculate_adjusted_difficulty(const OsuDifficultyHitObject& current) {
             double difficulty = ReadingEvaluator::evaluate_difficulty_of(current, has_hidden_mod);
 

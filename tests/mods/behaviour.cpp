@@ -61,7 +61,7 @@ namespace pppp { namespace test {
 
         const pppp::PerformanceAttributes actual =
             pppp::test::calculate(attributes, beatmap, score, from_bits);
-        CHECK(actual.osu()->total == pppp::test::pp_approx(298.5325815982227));
+        CHECK(actual.osu()->total == pppp::test::pp_approx(293.03278626136455));
 
         const pppp::PerformanceAttributes expected =
             pppp::test::calculate(attributes, beatmap, score, pppp::test::parse_mods("CL"));
@@ -412,6 +412,8 @@ namespace pppp { namespace test {
         CHECK(mods.parse("DA:circle_size=5:extended_limits=true").ok());
         CHECK(mods.parse("MR:reflection=Vertical").ok());
         CHECK(mods.parse("NS:hidden_combo_count=10").ok());
+        CHECK(mods.parse("RX:perfect_timing=true").ok());
+        CHECK(mods.parse("RF").ok());
         CHECK_FALSE(mods.parse("DT:not_a_setting=1").ok());
     }
 }} // namespace pppp::test

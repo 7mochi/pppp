@@ -625,51 +625,28 @@ namespace Pppp {
         }
 
         private static OsuStrains OsuStrainsFrom(PpppStrains* result) {
-            double startTime;
-            double sectionLength;
-            Native.Check(Native.Pppp_Strains_GetStartTime(result, &startTime));
-            Native.Check(Native.Pppp_Strains_GetSectionLength(result, &sectionLength));
-
-            return new OsuStrains(startTime, sectionLength,
-                                  Native.ReadDoubles(Native.Pppp_Strains_GetOsuAim, result),
-                                  Native.ReadDoubles(Native.Pppp_Strains_GetOsuAimNoSliders, result),
-                                  Native.ReadDoubles(Native.Pppp_Strains_GetOsuSpeed, result),
-                                  Native.ReadDoubles(Native.Pppp_Strains_GetOsuReading, result),
-                                  Native.ReadDoubles(Native.Pppp_Strains_GetOsuFlashlight, result));
+            return new OsuStrains(Native.ReadStrainPeaks(Native.Pppp_Strains_GetOsuAim, result),
+                                  Native.ReadStrainPeaks(Native.Pppp_Strains_GetOsuAimNoSliders, result),
+                                  Native.ReadStrainPeaks(Native.Pppp_Strains_GetOsuSpeed, result),
+                                  Native.ReadStrainPeaks(Native.Pppp_Strains_GetOsuReading, result),
+                                  Native.ReadStrainPeaks(Native.Pppp_Strains_GetOsuFlashlight, result));
         }
 
         private static TaikoStrains TaikoStrainsFrom(PpppStrains* result) {
-            double startTime;
-            double sectionLength;
-            Native.Check(Native.Pppp_Strains_GetStartTime(result, &startTime));
-            Native.Check(Native.Pppp_Strains_GetSectionLength(result, &sectionLength));
-
-            return new TaikoStrains(startTime, sectionLength,
-                                    Native.ReadDoubles(Native.Pppp_Strains_GetTaikoColour, result),
-                                    Native.ReadDoubles(Native.Pppp_Strains_GetTaikoReading, result),
-                                    Native.ReadDoubles(Native.Pppp_Strains_GetTaikoRhythm, result),
-                                    Native.ReadDoubles(Native.Pppp_Strains_GetTaikoStamina, result),
-                                    Native.ReadDoubles(Native.Pppp_Strains_GetTaikoSingleColourStamina, result));
+            return new TaikoStrains(Native.ReadStrainPeaks(Native.Pppp_Strains_GetTaikoColour, result),
+                                    Native.ReadStrainPeaks(Native.Pppp_Strains_GetTaikoReading, result),
+                                    Native.ReadStrainPeaks(Native.Pppp_Strains_GetTaikoRhythm, result),
+                                    Native.ReadStrainPeaks(Native.Pppp_Strains_GetTaikoStamina, result),
+                                    Native.ReadStrainPeaks(Native.Pppp_Strains_GetTaikoSingleColourStamina,
+                                                           result));
         }
 
         private static CatchStrains CatchStrainsFrom(PpppStrains* result) {
-            double startTime;
-            double sectionLength;
-            Native.Check(Native.Pppp_Strains_GetStartTime(result, &startTime));
-            Native.Check(Native.Pppp_Strains_GetSectionLength(result, &sectionLength));
-
-            return new CatchStrains(startTime, sectionLength,
-                                    Native.ReadDoubles(Native.Pppp_Strains_GetCatchMovement, result));
+            return new CatchStrains(Native.ReadStrainPeaks(Native.Pppp_Strains_GetCatchMovement, result));
         }
 
         private static ManiaStrains ManiaStrainsFrom(PpppStrains* result) {
-            double startTime;
-            double sectionLength;
-            Native.Check(Native.Pppp_Strains_GetStartTime(result, &startTime));
-            Native.Check(Native.Pppp_Strains_GetSectionLength(result, &sectionLength));
-
-            return new ManiaStrains(startTime, sectionLength,
-                                    Native.ReadDoubles(Native.Pppp_Strains_GetManiaStrain, result));
+            return new ManiaStrains(Native.ReadStrainPeaks(Native.Pppp_Strains_GetManiaStrain, result));
         }
 
     }

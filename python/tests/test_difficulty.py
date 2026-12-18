@@ -22,10 +22,10 @@ def test_invalid_mods():
 @pytest.mark.parametrize(
     ("name", "stars", "combo"),
     [
-        ("shared/2785319.osu", 6.004027372552197, 909),
-        ("shared/1028484.osu", 2.9144215641617333, 289),
-        ("shared/2118524.osu", 3.2340182503279706, 730),
-        ("shared/1638954.osu", 3.358304846842773, 956),
+        ("shared/2785319.osu", 5.95257299780345, 909),
+        ("shared/1028484.osu", 2.9189442537987063, 289),
+        ("shared/2118524.osu", 3.313489905012827, 730),
+        ("shared/1638954.osu", 3.361466137439337, 956),
     ],
 )
 def test_difficulty_values(name: str, stars: float, combo: int):
@@ -48,7 +48,7 @@ def test_mods_change_difficulty():
     attributes = Difficulty(mods="HR").calculate(
         Beatmap.from_file(RESOURCES / "shared" / "2118524.osu")
     )
-    assert attributes.star_rating == pytest.approx(4.308291009137178)
+    assert attributes.star_rating == pytest.approx(4.703679363073733)
 
 
 def test_stable_mod_bits():
@@ -63,15 +63,15 @@ def test_forced_ruleset():
         Beatmap.from_file(RESOURCES / "shared" / "2785319.osu")
     )
     assert attributes.ruleset is Ruleset.TAIKO
-    assert attributes.star_rating == pytest.approx(4.752572620626138)
+    assert attributes.star_rating == pytest.approx(4.762363905178261)
 
 
 def test_clock_rate():
     beatmap = Beatmap.from_file(RESOURCES / "osu" / "diffcalc-test.osu")
     normal = Difficulty(mods="DT").calculate(beatmap)
     faster = Difficulty(mods="DT", clock_rate=2.0).calculate(beatmap)
-    assert normal.star_rating == pytest.approx(9.467769487798352)
-    assert faster.star_rating == pytest.approx(12.120899066435245)
+    assert normal.star_rating == pytest.approx(9.149226448082619)
+    assert faster.star_rating == pytest.approx(12.035671460037344)
 
 
 def test_unknown_mods():
@@ -106,7 +106,7 @@ def test_timed_values():
     )
     assert len(timed) == 124
     assert timed[62].time == 18000
-    assert timed[62].attributes.star_rating == pytest.approx(5.727266936277771)
+    assert timed[62].attributes.star_rating == pytest.approx(5.776183164996486)
     assert timed[62].attributes.max_combo == 63
     assert timed[-1].time == 103000
     assert timed[-1].attributes.max_combo == 239
@@ -131,10 +131,11 @@ def test_osu_strains():
         Beatmap.from_file(RESOURCES / "osu" / "diffcalc-test.osu")
     )
     assert isinstance(strains, OsuStrains)
-    assert strains.start_time == 800
-    assert strains.section_length == 400
+    assert len(strains.aim) == 143
     assert len(strains.flashlight) == 254
-    assert strains.flashlight[18] == pytest.approx(41.02690817661656)
+    assert strains.aim[0].value == pytest.approx(565.9124611595682)
+    assert strains.aim[0].section_length == 400
+    assert strains.flashlight[18].value == pytest.approx(42.27047667030382)
 
 
 @pytest.mark.parametrize(

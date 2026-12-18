@@ -3,7 +3,8 @@
 
 #pragma once
 
-#include "pppp/rulesets/fruits/beatmap.h"
+#include "pppp/rulesets/fruits/difficulty/preprocessing/direction.h"
+#include "pppp/rulesets/fruits/object/hit_object.h"
 #include "pppp/rulesets/shared/difficulty/preprocessing/difficulty_hit_object.h"
 #include "pppp/utils/csharp/math.h"
 
@@ -11,9 +12,10 @@
 #include <vector>
 
 namespace pppp { namespace fruits { namespace internal {
-
     const float ABSOLUTE_PLAYER_POSITIONING_ERROR = 16.0f;
     const float NORMALIZED_HALF_CATCHER_WIDTH = 41.0f;
+
+    struct Flow;
 
     struct CatchDifficultyHitObject : pppp::shared::DifficultyHitObject {
         /// Normalized position of the base object.
@@ -34,15 +36,22 @@ namespace pppp { namespace fruits { namespace internal {
         /// positive is right.
         float distance_moved;
 
-        /// Normalized distance the player has to move from the last player position in order to catch
-        /// the base object at its normalized position.
-        /// The sign of the value indicates the direction of the movement: negative is left and
-        /// positive is right.
-        float exact_distance_moved;
+        /// Normalized distance between the last normalized position and the current normalized
+        /// position.
+        float distance;
 
         /// Milliseconds elapsed since the start time of the previous difficulty hit object, with a
         /// minimum of 40ms.
         double strain_time;
+
+        /// The direction of player movement between previous and current difficulty hit object.
+        Direction movement_direction;
+
+        /// Subsequence of consecutive objects facing the same movement direction that the current
+        /// difficulty hit object is part of. If movement_direction is DIRECTION_NONE, it is added
+        /// to the previous flow instead of making a new flow. The last difficulty hit object of
+        /// each flow is a direction change.
+        Flow* flow;
 
         float last_distance_to_hyper_dash;
         bool last_hyper_dash;
@@ -58,8 +67,10 @@ namespace pppp { namespace fruits { namespace internal {
               player_position(0.0),
               last_player_position(0.0),
               distance_moved(0.0),
-              exact_distance_moved(0.0),
+              distance(0.0),
               strain_time(0.0),
+              movement_direction(DIRECTION_NONE),
+              flow(0),
               last_distance_to_hyper_dash(0.0f),
               last_hyper_dash(false) {
             // We will scale everything by this factor, so we can assume a uniform CircleSize among beatmaps.
@@ -79,60 +90,24 @@ namespace pppp { namespace fruits { namespace internal {
         }
 
         void set_movement_state() {
-            last_player_position =
-                index == 0 ? last_normalized_position
-                           : static_cast<const CatchDifficultyHitObject*>(previous(0))->player_position;
+            const CatchDifficultyHitObject* previous_obj =
+                static_cast<const CatchDifficultyHitObject*>(previous(0));
 
-            player_position = static_cast<float>(utils::clamp(
+            last_player_position =
+                previous_obj != 0 ? previous_obj->player_position : last_normalized_position;
+
+            player_position = utils::clamp(
                 last_player_position,
                 normalized_position - (NORMALIZED_HALF_CATCHER_WIDTH - ABSOLUTE_PLAYER_POSITIONING_ERROR),
-                normalized_position + (NORMALIZED_HALF_CATCHER_WIDTH - ABSOLUTE_PLAYER_POSITIONING_ERROR)));
+                normalized_position + (NORMALIZED_HALF_CATCHER_WIDTH - ABSOLUTE_PLAYER_POSITIONING_ERROR));
 
             distance_moved = player_position - last_player_position;
-
-            // For the exact position we consider that the catcher is in the correct position for both objects
-            exact_distance_moved = normalized_position - last_player_position;
+            distance = normalized_position - last_normalized_position;
 
             // After a hyperdash we ARE in the correct position. Always!
             if (last_hyper_dash) player_position = normalized_position;
+
+            movement_direction = static_cast<Direction>(utils::sign(distance_moved));
         }
     };
-
-    inline void create_hit_objects(std::vector<CatchDifficultyHitObject>& out,
-                                   std::vector<pppp::shared::DifficultyHitObject*>& object_ptrs,
-                                   CatchBeatmap& pb) {
-        out.clear();
-        object_ptrs.clear();
-
-        float half_catcher_width =
-            static_cast<float>(CatchHitObject::calculate_catch_width(pb.circle_size)) * 0.5f;
-
-        // For circle sizes above 5.5, reduce the catcher width further to simulate imperfect gameplay.
-        half_catcher_width *= 1 - (std::max(0.0f, static_cast<float>(pb.circle_size) - 5.5f) * 0.0625f);
-
-        std::vector<CatchHitObject*> palpable;
-
-        // In 2B beatmaps, it is possible that a normal Fruit is placed in the middle of a JuiceStream.
-        palpable_objects(palpable, pb);
-
-        out.reserve(palpable.size());
-        object_ptrs.reserve(palpable.size());
-
-        const CatchHitObject* last_object = 0;
-        for (size_t i = 0; i < palpable.size(); i++) {
-            const CatchHitObject& hit_object = *palpable[i];
-
-            // We want to only consider fruits that contribute to the combo.
-            if (hit_object.kind == OBJECT_BANANA || hit_object.kind == OBJECT_TINY_DROPLET) continue;
-
-            if (last_object != 0) {
-                out.push_back(CatchDifficultyHitObject(hit_object, *last_object, pb.clock_rate,
-                                                       half_catcher_width, object_ptrs,
-                                                       static_cast<int>(out.size())));
-                object_ptrs.push_back(&out.back());
-            }
-
-            last_object = &hit_object;
-        }
-    }
 }}} // namespace pppp::fruits::internal

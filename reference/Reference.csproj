@@ -1,19 +1,21 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <OutputType>Exe</OutputType>
-    <TargetFramework>net8.0</TargetFramework>
+    <TargetFramework>net10.0</TargetFramework>
     <Nullable>disable</Nullable>
     <LangVersion>12</LangVersion>
     <InvariantGlobalization>true</InvariantGlobalization>
     <AssemblyName>Reference</AssemblyName>
     <RootNamespace>Pppp.Reference</RootNamespace>
+    <UpstreamCommit>279e5bf01659a32c9878c9c3df4e9a19b927a713</UpstreamCommit>
+    <DefaultItemExcludes>$(DefaultItemExcludes);upstream/**</DefaultItemExcludes>
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="ppy.osu.Game" Version="2026.730.0" />
-    <PackageReference Include="ppy.osu.Game.Rulesets.Osu" Version="2026.730.0" />
-    <PackageReference Include="ppy.osu.Game.Rulesets.Taiko" Version="2026.730.0" />
-    <PackageReference Include="ppy.osu.Game.Rulesets.Catch" Version="2026.730.0" />
-    <PackageReference Include="ppy.osu.Game.Rulesets.Mania" Version="2026.730.0" />
+    <ProjectReference Include="upstream/osu.Game/osu.Game.csproj" />
+    <ProjectReference Include="upstream/osu.Game.Rulesets.Osu/osu.Game.Rulesets.Osu.csproj" />
+    <ProjectReference Include="upstream/osu.Game.Rulesets.Taiko/osu.Game.Rulesets.Taiko.csproj" />
+    <ProjectReference Include="upstream/osu.Game.Rulesets.Catch/osu.Game.Rulesets.Catch.csproj" />
+    <ProjectReference Include="upstream/osu.Game.Rulesets.Mania/osu.Game.Rulesets.Mania.csproj" />
   </ItemGroup>
 </Project>

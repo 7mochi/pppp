@@ -130,14 +130,23 @@ namespace pppp { namespace fruits { namespace internal {
         pb.circle_size = modded.circle_size;
         pb.approach_rate = modded.approach_rate;
 
+        bool has_rotten_fruits = false;
         bool hard_rock_offsets = false;
         for (size_t i = 0; i < mod_count; i++) {
             if (mods[i].id == pppp::MOD_HR) hard_rock_offsets = true;
+            if (mods[i].id == pppp::MOD_RF) has_rotten_fruits = true;
             if (mods[i].id == pppp::MOD_DA)
                 hard_rock_offsets = pppp::mod_difficulty_adjust(mods[i]).hard_rock_offsets;
         }
 
         apply_position_offsets(pb, beatmap, hard_rock_offsets);
+
+        if (has_rotten_fruits) {
+            for (size_t i = 0; i < pb.all_objects.size(); i++) {
+                pb.all_objects[i]->hyper_dash = false;
+                pb.all_objects[i]->distance_to_hyper_dash = 206.0;
+            }
+        }
 
         std::vector<pppp::Mod> playable_mods(mods, mods + mod_count);
         for (size_t i = 0; i < playable_mods.size(); i++) {

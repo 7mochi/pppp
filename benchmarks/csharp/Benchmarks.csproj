@@ -10,10 +10,10 @@
 
   <ItemGroup>
     <PackageReference Include="BenchmarkDotNet" Version="0.15.8" />
-    <PackageReference Include="ppy.osu.Game" Version="2026.730.0" />
-    <PackageReference Include="ppy.osu.Game.Rulesets.Osu" Version="2026.730.0" />
-    <PackageReference Include="ppy.osu.Game.Rulesets.Taiko" Version="2026.730.0" />
-    <PackageReference Include="ppy.osu.Game.Rulesets.Catch" Version="2026.730.0" />
-    <PackageReference Include="ppy.osu.Game.Rulesets.Mania" Version="2026.730.0" />
+    <ProjectReference Include="../../reference/upstream/osu.Game/osu.Game.csproj" />
+    <ProjectReference Include="../../reference/upstream/osu.Game.Rulesets.Osu/osu.Game.Rulesets.Osu.csproj" />
+    <ProjectReference Include="../../reference/upstream/osu.Game.Rulesets.Taiko/osu.Game.Rulesets.Taiko.csproj" />
+    <ProjectReference Include="../../reference/upstream/osu.Game.Rulesets.Catch/osu.Game.Rulesets.Catch.csproj" />
+    <ProjectReference Include="../../reference/upstream/osu.Game.Rulesets.Mania/osu.Game.Rulesets.Mania.csproj" />
   </ItemGroup>
 </Project>

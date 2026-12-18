@@ -3,10 +3,13 @@
 
 #pragma once
 
+#include "pppp/rulesets/shared/difficulty/aggregation/geometric_series.h"
 #include "pppp/rulesets/shared/difficulty/skills/strain_decay_skill.h"
 #include "pppp/rulesets/taiko/difficulty/evaluators/rhythm_evaluator.h"
 #include "pppp/rulesets/taiko/difficulty/evaluators/stamina_evaluator.h"
 #include "pppp/utils/math/difficulty_calculation_utils.h"
+
+#include <vector>
 
 namespace pppp { namespace taiko { namespace internal {
     /// Calculates the rhythm coefficient of taiko difficulty.
@@ -31,6 +34,13 @@ namespace pppp { namespace taiko { namespace internal {
             difficulty *= utils::logistic(stamina_difficulty, 1.0 / 15.0, 50.0);
 
             return difficulty;
+        }
+
+        double difficulty_value() {
+            std::vector<double> peaks;
+            get_current_strain_peaks(peaks);
+
+            return pppp::shared::GeometricSeries::aggregate(peaks);
         }
     };
 }}} // namespace pppp::taiko::internal

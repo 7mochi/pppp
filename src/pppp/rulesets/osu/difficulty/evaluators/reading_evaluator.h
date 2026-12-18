@@ -14,12 +14,12 @@
 namespace pppp { namespace osu { namespace internal {
     struct ReadingEvaluator {
         static double evaluate_difficulty_of(const OsuDifficultyHitObject& current, bool hidden) {
-            if (current.base_is_spinner || current.index == 0) return 0.0;
+            if (current.base_is_spinner) return 0.0;
 
             const OsuDifficultyHitObject* next_obj =
                 static_cast<const OsuDifficultyHitObject*>(current.next(0));
 
-            double velocity = std::max(1.0, current.lazy_jump_distance /
+            double velocity = std::max(1.0, current.jump_distance /
                                                 current.adjusted_delta_time); // Only allow velocity to buff
 
             double current_visible_object_density = retrieve_current_visible_object_density(current);
@@ -52,7 +52,7 @@ namespace pppp { namespace osu { namespace internal {
 #if defined(__SSE2__) || (defined(_M_X64) && !defined(_M_ARM64EC)) || (defined(_M_IX86_FP) && _M_IX86_FP >= 2)
         static void evaluate_visibility_pair(const OsuDifficultyHitObject& current, double& base,
                                              double& hidden) {
-            if (current.base_is_spinner || current.index == 0) {
+            if (current.base_is_spinner) {
                 base = hidden = 0.0;
                 return;
             }
@@ -60,7 +60,7 @@ namespace pppp { namespace osu { namespace internal {
             const OsuDifficultyHitObject* next_obj =
                 static_cast<const OsuDifficultyHitObject*>(current.next(0));
 
-            double velocity = std::max(1.0, current.lazy_jump_distance / current.adjusted_delta_time);
+            double velocity = std::max(1.0, current.jump_distance / current.adjusted_delta_time);
             double current_visible_object_density = retrieve_current_visible_object_density(current);
             double past_object_difficulty_influence = get_past_object_difficulty_influence(current);
             double constant_angle_nerf_factor = get_constant_angle_nerf_factor(current);
@@ -347,22 +347,20 @@ namespace pppp { namespace osu { namespace internal {
             double hidden_difficulty =
                 (preempt_factor + density_factor) * constant_angle_nerf_factor * velocity * 0.01;
 
-            hidden_difficulty = utils::pow(hidden_difficulty, 0.4) * hidden_multiplier;
-
             const OsuDifficultyHitObject* previous_obj =
                 static_cast<const OsuDifficultyHitObject*>(curr_obj.previous(0));
 
             // Buff perfect stacks only if current note is completely invisible at the time you click the
             // previous note.
-            if (curr_obj.lazy_jump_distance == 0 &&
+            if (curr_obj.lazy_jump_distance == 0 && previous_obj != 0 &&
                 curr_obj.opacity_at(previous_obj->base_object_start_time, true) == 0 &&
                 previous_obj->start_time > curr_obj.start_time - curr_obj.preempt) {
-                hidden_difficulty += hidden_multiplier * 2500.0 /
-                                     utils::pow(curr_obj.adjusted_delta_time,
-                                                1.5); // Perfect stacks are harder the less time between notes
+                hidden_difficulty +=
+                    1000000.0 / utils::pow(curr_obj.adjusted_delta_time,
+                                           2); // Perfect stacks are harder the less time between notes
             }
 
-            return hidden_difficulty;
+            return utils::pow(hidden_difficulty, 0.4) * hidden_multiplier;
         }
     };
 }}} // namespace pppp::osu::internal

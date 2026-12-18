@@ -94,26 +94,16 @@ namespace pppp { namespace osu {
     };
 
     /// The result of calculating the strains on an osu! map.
-    ///
-    /// Suitable to plot the difficulty of a map over time.
     struct Strains {
-        /// The start time of the strain series.
-        double start_time;
-        /// Time between two strains in ms.
-        double section_length;
         /// Strain peaks of the aim skill.
-        std::vector<double> aim;
+        std::vector<pppp::StrainPeak> aim;
         /// Strain peaks of the aim skill without sliders.
-        std::vector<double> aim_no_sliders;
+        std::vector<pppp::StrainPeak> aim_no_sliders;
         /// Strain peaks of the speed skill.
-        std::vector<double> speed;
+        std::vector<pppp::StrainPeak> speed;
         /// Strain peaks of the reading skill.
-        std::vector<double> reading;
+        std::vector<pppp::StrainPeak> reading;
         /// Strain peaks of the flashlight skill.
-        std::vector<double> flashlight;
-
-        Strains()
-            : start_time(0.0),
-              section_length(0.0) {}
+        std::vector<pppp::StrainPeak> flashlight;
     };
 }} // namespace pppp::osu

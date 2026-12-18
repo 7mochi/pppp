@@ -46,26 +46,16 @@ namespace pppp { namespace taiko {
     };
 
     /// The result of calculating the strains on an osu!taiko map.
-    ///
-    /// Suitable to plot the difficulty of a map over time.
     struct Strains {
-        /// The start time of the strain series.
-        double start_time;
-        /// Time between two strains in ms.
-        double section_length;
         /// Strain peaks of the color skill.
-        std::vector<double> colour;
+        std::vector<pppp::StrainPeak> colour;
         /// Strain peaks of the reading skill.
-        std::vector<double> reading;
+        std::vector<pppp::StrainPeak> reading;
         /// Strain peaks of the rhythm skill.
-        std::vector<double> rhythm;
+        std::vector<pppp::StrainPeak> rhythm;
         /// Strain peaks of the stamina skill.
-        std::vector<double> stamina;
+        std::vector<pppp::StrainPeak> stamina;
         /// Strain peaks of the single color stamina skill.
-        std::vector<double> single_colour_stamina;
-
-        Strains()
-            : start_time(0.0),
-              section_length(0.0) {}
+        std::vector<pppp::StrainPeak> single_colour_stamina;
     };
 }} // namespace pppp::taiko

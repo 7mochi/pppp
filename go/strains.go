@@ -6,69 +6,61 @@ type Strains interface {
 	Ruleset() RulesetID
 }
 
-// StrainsBase has the common strain fields.
-type StrainsBase struct {
-	// StartTime is the start time of the strain series.
-	StartTime float64
-	// SectionLength is the time between two strains in ms.
+// StrainPeak is a strain peak produced by a skill.
+type StrainPeak struct {
+	// Value is the strain value of this peak.
+	Value float64
+	// SectionLength is the length of the strain section in ms.
 	SectionLength float64
 }
 
 // OsuStrains is the result of calculating the strains on an osu! map.
-// Suitable to plot the difficulty of a map over time.
 type OsuStrains struct {
-	StrainsBase
 	// Aim contains strain peaks of the aim skill.
-	Aim []float64
+	Aim []StrainPeak
 	// AimNoSliders contains strain peaks of the aim skill without sliders.
-	AimNoSliders []float64
+	AimNoSliders []StrainPeak
 	// Speed contains strain peaks of the speed skill.
-	Speed []float64
+	Speed []StrainPeak
 	// Reading contains strain peaks of the reading skill.
-	Reading []float64
+	Reading []StrainPeak
 	// Flashlight contains strain peaks of the flashlight skill.
-	Flashlight []float64
+	Flashlight []StrainPeak
 }
 
 // Ruleset returns RulesetOsu.
 func (*OsuStrains) Ruleset() RulesetID { return RulesetOsu }
 
 // TaikoStrains is the result of calculating the strains on an osu!taiko map.
-// Suitable to plot the difficulty of a map over time.
 type TaikoStrains struct {
-	StrainsBase
 	// Colour contains strain peaks of the color skill.
-	Colour []float64
+	Colour []StrainPeak
 	// Reading contains strain peaks of the reading skill.
-	Reading []float64
+	Reading []StrainPeak
 	// Rhythm contains strain peaks of the rhythm skill.
-	Rhythm []float64
+	Rhythm []StrainPeak
 	// Stamina contains strain peaks of the stamina skill.
-	Stamina []float64
+	Stamina []StrainPeak
 	// SingleColourStamina contains strain peaks of the single color stamina skill.
-	SingleColourStamina []float64
+	SingleColourStamina []StrainPeak
 }
 
 // Ruleset returns RulesetTaiko.
 func (*TaikoStrains) Ruleset() RulesetID { return RulesetTaiko }
 
 // CatchStrains is the result of calculating the strains on an osu!catch map.
-// Suitable to plot the difficulty of a map over time.
 type CatchStrains struct {
-	StrainsBase
 	// Movement contains strain peaks of the movement skill.
-	Movement []float64
+	Movement []StrainPeak
 }
 
 // Ruleset returns RulesetCatch.
 func (*CatchStrains) Ruleset() RulesetID { return RulesetCatch }
 
 // ManiaStrains is the result of calculating the strains on an osu!mania map.
-// Suitable to plot the difficulty of a map over time.
 type ManiaStrains struct {
-	StrainsBase
 	// Strain contains strain peaks of the strain skill.
-	Strain []float64
+	Strain []StrainPeak
 }
 
 // Ruleset returns RulesetMania.

@@ -10,15 +10,18 @@
 #include <vector>
 
 namespace pppp { namespace test {
-    void check_strain_series(PpppErrorCode (*getter)(PpppStrains*, double*, PpppInt32*), PpppStrains* result,
-                             const std::vector<double>& expected) {
+    void check_strain_peaks(PpppErrorCode (*getter)(PpppStrains*, PpppStrainPeak*, PpppInt32*),
+                            PpppStrains* result, const std::vector<pppp::StrainPeak>& expected) {
         PpppInt32 size = 0;
         CHECK(getter(result, 0, &size) == Pppp_BufferSizeQuery);
         CHECK(static_cast<size_t>(size) == expected.size());
         if (!expected.empty()) {
-            std::vector<double> values(size);
-            CHECK(getter(result, &values[0], &size) == Pppp_Success);
-            CHECK(values == expected);
+            std::vector<PpppStrainPeak> peaks(size);
+            CHECK(getter(result, &peaks[0], &size) == Pppp_Success);
+            for (size_t i = 0; i < expected.size(); i++) {
+                CHECK(peaks[i].value == expected[i].value);
+                CHECK(peaks[i].section_length == expected[i].section_length);
+            }
         }
     }
 
@@ -1031,25 +1034,20 @@ namespace pppp { namespace test {
         PpppInt32 ruleset_id = -1;
         CHECK(Pppp_Strains_GetRuleset(result, &ruleset_id) == Pppp_Success);
         CHECK(ruleset_id == 0);
-        double start = 0.0;
-        double section = 0.0;
-        CHECK(Pppp_Strains_GetStartTime(result, &start) == Pppp_Success);
-        CHECK(Pppp_Strains_GetSectionLength(result, &section) == Pppp_Success);
-        CHECK(start == expected.start_time());
-        CHECK(section == expected.section_length());
 
-        pppp::test::check_strain_series(Pppp_Strains_GetOsuAim, result, expected.osu()->aim);
-        pppp::test::check_strain_series(Pppp_Strains_GetOsuAimNoSliders, result,
-                                        expected.osu()->aim_no_sliders);
-        pppp::test::check_strain_series(Pppp_Strains_GetOsuSpeed, result, expected.osu()->speed);
-        pppp::test::check_strain_series(Pppp_Strains_GetOsuReading, result, expected.osu()->reading);
-        pppp::test::check_strain_series(Pppp_Strains_GetOsuFlashlight, result, expected.osu()->flashlight);
+        pppp::test::check_strain_peaks(Pppp_Strains_GetOsuAim, result, expected.osu()->aim);
+        pppp::test::check_strain_peaks(Pppp_Strains_GetOsuAimNoSliders, result,
+                                       expected.osu()->aim_no_sliders);
+        pppp::test::check_strain_peaks(Pppp_Strains_GetOsuSpeed, result, expected.osu()->speed);
+        pppp::test::check_strain_peaks(Pppp_Strains_GetOsuReading, result, expected.osu()->reading);
+        pppp::test::check_strain_peaks(Pppp_Strains_GetOsuFlashlight, result, expected.osu()->flashlight);
 
         REQUIRE(!expected.osu()->aim.empty());
-        double truncated = 0.0;
+        PpppStrainPeak truncated;
         PpppInt32 truncated_size = 1;
         CHECK(Pppp_Strains_GetOsuAim(result, &truncated, &truncated_size) == Pppp_Success);
-        CHECK(truncated == expected.osu()->aim[0]);
+        CHECK(truncated.value == expected.osu()->aim[0].value);
+        CHECK(truncated.section_length == expected.osu()->aim[0].section_length);
 
         PpppInt32 negative_size = -1;
         CHECK(Pppp_Strains_GetOsuAim(result, &truncated, &negative_size) == Pppp_InvalidArgument);
@@ -1124,12 +1122,12 @@ namespace pppp { namespace test {
             PpppInt32 ruleset_id = -1;
             CHECK(Pppp_Strains_GetRuleset(result, &ruleset_id) == Pppp_Success);
             CHECK(ruleset_id == 1);
-            pppp::test::check_strain_series(Pppp_Strains_GetTaikoColour, result, expected.taiko()->colour);
-            pppp::test::check_strain_series(Pppp_Strains_GetTaikoReading, result, expected.taiko()->reading);
-            pppp::test::check_strain_series(Pppp_Strains_GetTaikoRhythm, result, expected.taiko()->rhythm);
-            pppp::test::check_strain_series(Pppp_Strains_GetTaikoStamina, result, expected.taiko()->stamina);
-            pppp::test::check_strain_series(Pppp_Strains_GetTaikoSingleColourStamina, result,
-                                            expected.taiko()->single_colour_stamina);
+            pppp::test::check_strain_peaks(Pppp_Strains_GetTaikoColour, result, expected.taiko()->colour);
+            pppp::test::check_strain_peaks(Pppp_Strains_GetTaikoReading, result, expected.taiko()->reading);
+            pppp::test::check_strain_peaks(Pppp_Strains_GetTaikoRhythm, result, expected.taiko()->rhythm);
+            pppp::test::check_strain_peaks(Pppp_Strains_GetTaikoStamina, result, expected.taiko()->stamina);
+            pppp::test::check_strain_peaks(Pppp_Strains_GetTaikoSingleColourStamina, result,
+                                           expected.taiko()->single_colour_stamina);
 
             PpppInt32 size = 0;
             CHECK(Pppp_Strains_GetOsuAim(result, 0, &size) == Pppp_UnexpectedRuleset);
@@ -1166,8 +1164,8 @@ namespace pppp { namespace test {
             PpppInt32 ruleset_id = -1;
             CHECK(Pppp_Strains_GetRuleset(result, &ruleset_id) == Pppp_Success);
             CHECK(ruleset_id == 2);
-            pppp::test::check_strain_series(Pppp_Strains_GetCatchMovement, result,
-                                            expected.fruits()->movement);
+            pppp::test::check_strain_peaks(Pppp_Strains_GetCatchMovement, result,
+                                           expected.fruits()->movement);
 
             PpppInt32 size = 0;
             CHECK(Pppp_Strains_GetTaikoColour(result, 0, &size) == Pppp_UnexpectedRuleset);
@@ -1199,7 +1197,7 @@ namespace pppp { namespace test {
             PpppInt32 ruleset_id = -1;
             CHECK(Pppp_Strains_GetRuleset(result, &ruleset_id) == Pppp_Success);
             CHECK(ruleset_id == 3);
-            pppp::test::check_strain_series(Pppp_Strains_GetManiaStrain, result, expected.mania()->strain);
+            pppp::test::check_strain_peaks(Pppp_Strains_GetManiaStrain, result, expected.mania()->strain);
 
             PpppInt32 size = 0;
             CHECK(Pppp_Strains_GetCatchMovement(result, 0, &size) == Pppp_UnexpectedRuleset);

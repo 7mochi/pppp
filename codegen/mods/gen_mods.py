@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import re
+import xml.etree.ElementTree as ElementTree
 from pathlib import Path
 
 from jinja2 import Environment, FileSystemLoader, StrictUndefined
@@ -158,12 +159,16 @@ def mod_order_from_header():
 
 
 def reference_pin():
-    text = REFERENCE_CSPROJ.read_text(encoding="utf-8")
-    match = re.search(r'Include="ppy\.osu\.Game" Version="([^"]+)"', text)
-    if not match:
-        raise SystemExit("could not find the ppy.osu.Game pin in %s" % REFERENCE_CSPROJ)
+    root = ElementTree.parse(REFERENCE_CSPROJ).getroot()
+    node = root.find(".//UpstreamCommit")
+    if node is not None and node.text and node.text.strip():
+        return node.text.strip()
 
-    return match.group(1)
+    pins = {package.get("Include"): package.get("Version")
+            for package in root.iter("PackageReference")}
+    if not pins or len(set(pins.values())) != 1:
+        raise SystemExit("Reference.csproj doesn't pin one version: %r" % pins)
+    return next(iter(pins.values()))
 
 
 def build_model(mods_json):

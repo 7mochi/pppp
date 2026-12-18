@@ -60,7 +60,7 @@ internal sealed class ValuesResult
     [JsonPropertyName("schema_version")] public int SchemaVersion { get; set; } = 1;
     [JsonPropertyName("library")] public string Library { get; set; } = "osu";
     [JsonPropertyName("language")] public string Language { get; set; } = "csharp";
-    [JsonPropertyName("version")] public string Version { get; set; } = "2026.730.0";
+    [JsonPropertyName("version")] public string Version { get; set; } = "279e5bf01659a32c9878c9c3df4e9a19b927a713";
     [JsonPropertyName("cases")] public List<Values> Cases { get; set; } = new();
 }
 

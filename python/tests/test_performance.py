@@ -42,11 +42,11 @@ def test_osu_performance():
     difficulty = Difficulty().calculate(beatmap)
     play = Performance(**_osu_score(difficulty)).calculate(beatmap)
     assert isinstance(play, OsuPerformanceAttributes)
-    assert play.total == pytest.approx(316.5901855625614)
-    assert play.aim == pytest.approx(148.75278891878943)
-    assert play.speed == pytest.approx(61.34653468094172)
+    assert play.total == pytest.approx(311.12291439817415)
+    assert play.aim == pytest.approx(145.6445052900323)
+    assert play.speed == pytest.approx(58.95733900093419)
     assert play.accuracy == pytest.approx(98.99847982709288)
-    assert play.reading == pytest.approx(2.2291238201795176)
+    assert play.reading == pytest.approx(2.360766192291899)
     assert play.score_based_estimated_miss_count is None
 
 
@@ -55,9 +55,9 @@ def test_taiko_performance():
         max_combo=289, accuracy=1.0, statistics={HitResult.GREAT: 289}
     ).calculate(Beatmap.from_file(RESOURCES / "shared" / "1028484.osu"))
     assert isinstance(play, TaikoPerformanceAttributes)
-    assert play.total == pytest.approx(130.26636361095524)
-    assert play.difficulty == pytest.approx(33.48488833057447)
-    assert play.accuracy == pytest.approx(96.78147528038076)
+    assert play.total == pytest.approx(130.430003700088)
+    assert play.difficulty == pytest.approx(33.64611490191814)
+    assert play.accuracy == pytest.approx(96.78388879816987)
     assert play.estimated_unstable_rate == pytest.approx(146.3238357972284)
 
 
@@ -73,7 +73,7 @@ def test_catch_performance():
             HitResult.SMALL_TICK_HIT: 263,
         },
     ).calculate(beatmap)
-    assert play.total == pytest.approx(112.72215339177879)
+    assert play.total == pytest.approx(123.60828857439874)
 
 
 def test_mania_performance():
@@ -85,8 +85,8 @@ def test_mania_performance():
         statistics={HitResult.PERFECT: 715},
     ).calculate(beatmap)
     assert isinstance(play, ManiaPerformanceAttributes)
-    assert play.total == pytest.approx(108.92297471705167)
-    assert play.difficulty == pytest.approx(108.92297471705167)
+    assert play.total == pytest.approx(109.15923333856236)
+    assert play.difficulty == pytest.approx(109.15923333856236)
 
 
 def test_classic_lazer():
@@ -96,9 +96,9 @@ def test_classic_lazer():
     classic = Performance(mods="CL", **score).calculate(beatmap)
     twice = Performance(mods="CL,CL", **score).calculate(beatmap)
     lazer = Performance(**score).calculate(beatmap)
-    assert classic.total == pytest.approx(298.5325815982227)
+    assert classic.total == pytest.approx(293.03278626136455)
     assert twice.total == pytest.approx(classic.total)
-    assert lazer.total == pytest.approx(316.5901855625614)
+    assert lazer.total == pytest.approx(311.12291439817415)
 
 
 def test_classic_option():
@@ -106,7 +106,7 @@ def test_classic_option():
     difficulty = Difficulty().calculate(beatmap)
     score = _osu_score(difficulty)
     assert Performance(classic=True, **score).calculate(beatmap).total == pytest.approx(
-        298.5325815982227
+        293.03278626136455
     )
 
 

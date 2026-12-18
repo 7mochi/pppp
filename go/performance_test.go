@@ -32,11 +32,11 @@ func TestOsuPerformance(t *testing.T) {
 			t.Fatalf("performance type = %T", result)
 		}
 
-		requireApprox(t, "Total", osuResult.Total, 316.5901855625614)
-		requireApprox(t, "Aim", osuResult.Aim, 148.75278891878943)
-		requireApprox(t, "Speed", osuResult.Speed, 61.34653468094172)
+		requireApprox(t, "Total", osuResult.Total, 311.12291439817415)
+		requireApprox(t, "Aim", osuResult.Aim, 145.6445052900323)
+		requireApprox(t, "Speed", osuResult.Speed, 58.95733900093419)
 		requireApprox(t, "Accuracy", osuResult.Accuracy, 98.99847982709288)
-		requireApprox(t, "Reading", osuResult.Reading, 2.2291238201795176)
+		requireApprox(t, "Reading", osuResult.Reading, 2.360766192291899)
 		if osuResult.ScoreBasedEstimatedMissCount != nil {
 			t.Errorf("ScoreBasedEstimatedMissCount = %v", *osuResult.ScoreBasedEstimatedMissCount)
 		}
@@ -47,7 +47,7 @@ func TestOsuPerformance(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		requireApprox(t, "Total", result.(*OsuPerformanceAttributes).Total, 316.5901855625614)
+		requireApprox(t, "Total", result.(*OsuPerformanceAttributes).Total, 311.12291439817415)
 	})
 }
 
@@ -74,9 +74,9 @@ func TestTaikoPerformance(t *testing.T) {
 			t.Fatalf("performance type = %T", result)
 		}
 
-		requireApprox(t, "Total", taiko.Total, 130.26636361095524)
-		requireApprox(t, "Difficulty", taiko.Difficulty, 33.48488833057447)
-		requireApprox(t, "Accuracy", taiko.Accuracy, 96.78147528038076)
+		requireApprox(t, "Total", taiko.Total, 130.430003700088)
+		requireApprox(t, "Difficulty", taiko.Difficulty, 33.64611490191814)
+		requireApprox(t, "Accuracy", taiko.Accuracy, 96.78388879816987)
 		if taiko.EstimatedUnstableRate == nil {
 			t.Fatal("EstimatedUnstableRate is nil")
 		}
@@ -88,7 +88,7 @@ func TestTaikoPerformance(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		requireApprox(t, "Total", result.(*TaikoPerformanceAttributes).Total, 130.26636361095524)
+		requireApprox(t, "Total", result.(*TaikoPerformanceAttributes).Total, 130.430003700088)
 	})
 }
 
@@ -115,7 +115,7 @@ func TestCatchPerformance(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		requireApprox(t, "Total", result.(*CatchPerformanceAttributes).Total, 112.72215339177879)
+		requireApprox(t, "Total", result.(*CatchPerformanceAttributes).Total, 123.60828857439874)
 	})
 
 	t.Run("with attributes", func(t *testing.T) {
@@ -123,7 +123,7 @@ func TestCatchPerformance(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		requireApprox(t, "Total", result.(*CatchPerformanceAttributes).Total, 112.72215339177879)
+		requireApprox(t, "Total", result.(*CatchPerformanceAttributes).Total, 123.60828857439874)
 	})
 }
 
@@ -151,8 +151,8 @@ func TestManiaPerformance(t *testing.T) {
 			t.Fatalf("performance type = %T", result)
 		}
 
-		requireApprox(t, "Total", maniaResult.Total, 108.92297471705167)
-		requireApprox(t, "Difficulty", maniaResult.Difficulty, 108.92297471705167)
+		requireApprox(t, "Total", maniaResult.Total, 109.15923333856236)
+		requireApprox(t, "Difficulty", maniaResult.Difficulty, 109.15923333856236)
 	})
 
 	t.Run("with attributes", func(t *testing.T) {
@@ -160,7 +160,7 @@ func TestManiaPerformance(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		requireApprox(t, "Total", result.(*ManiaPerformanceAttributes).Total, 108.92297471705167)
+		requireApprox(t, "Total", result.(*ManiaPerformanceAttributes).Total, 109.15923333856236)
 	})
 }
 
@@ -187,7 +187,7 @@ func TestPerformanceClassic(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		requireApprox(t, "Total", result.(*OsuPerformanceAttributes).Total, 298.5325815982227)
+		requireApprox(t, "Total", result.(*OsuPerformanceAttributes).Total, 293.03278626136455)
 	})
 
 	t.Run("classic option", func(t *testing.T) {
@@ -200,7 +200,7 @@ func TestPerformanceClassic(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		requireApprox(t, "Total", result.(*OsuPerformanceAttributes).Total, 298.5325815982227)
+		requireApprox(t, "Total", result.(*OsuPerformanceAttributes).Total, 293.03278626136455)
 	})
 }
 

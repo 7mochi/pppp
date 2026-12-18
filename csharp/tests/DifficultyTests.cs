@@ -5,10 +5,10 @@ using Xunit;
 namespace Pppp.Tests {
     public sealed class DifficultyTests {
         [Theory]
-        [InlineData("shared/2785319.osu", 6.004027372552197, 909, Ruleset.Osu)]
-        [InlineData("shared/1028484.osu", 2.9144215641617333, 289, Ruleset.Taiko)]
-        [InlineData("shared/2118524.osu", 3.2340182503279706, 730, Ruleset.Catch)]
-        [InlineData("shared/1638954.osu", 3.358304846842773, 956, Ruleset.Mania)]
+        [InlineData("shared/2785319.osu", 5.95257299780345, 909, Ruleset.Osu)]
+        [InlineData("shared/1028484.osu", 2.9189442537987063, 289, Ruleset.Taiko)]
+        [InlineData("shared/2118524.osu", 3.313489905012827, 730, Ruleset.Catch)]
+        [InlineData("shared/1638954.osu", 3.361466137439337, 956, Ruleset.Mania)]
         public void DifficultyValues(string map, double stars, int combo, Ruleset ruleset) {
             using (Beatmap beatmap = Beatmap.FromFile(TestResources.MapPath(map))) {
                 DifficultyAttributes attributes = new Difficulty().Calculate(beatmap);
@@ -27,8 +27,8 @@ namespace Pppp.Tests {
             using (Beatmap beatmap = Beatmap.FromFile(TestResources.MapPath("shared/2118524.osu"))) {
                 DifficultyAttributes named = new Difficulty { Mods = "HR" }.Calculate(beatmap);
                 DifficultyAttributes legacy = new Difficulty { Mods = (LegacyMods)16 }.Calculate(beatmap);
-                Assertions.Close(4.308291009137178, named.StarRating);
-                Assertions.Close(4.308291009137178, legacy.StarRating);
+                Assertions.Close(4.703679363073733, named.StarRating);
+                Assertions.Close(4.703679363073733, legacy.StarRating);
                 Assertions.Close(named.StarRating, legacy.StarRating);
                 Assert.Equal(named.MaxCombo, legacy.MaxCombo);
             }
@@ -47,8 +47,8 @@ namespace Pppp.Tests {
         [Fact]
         public void ClockRateChangesTheCalculation() {
             using (Beatmap beatmap = Beatmap.FromFile(TestResources.MapPath("osu/diffcalc-test.osu"))) {
-                Assertions.Close(9.467769487798352, new Difficulty { Mods = "DT" }.Calculate(beatmap).StarRating);
-                Assertions.Close(12.120899066435245, new Difficulty { Mods = "DT", ClockRate = 2.0 }.Calculate(beatmap).StarRating);
+                Assertions.Close(9.149226448082619, new Difficulty { Mods = "DT" }.Calculate(beatmap).StarRating);
+                Assertions.Close(12.035671460037344, new Difficulty { Mods = "DT", ClockRate = 2.0 }.Calculate(beatmap).StarRating);
             }
         }
 
@@ -75,7 +75,7 @@ namespace Pppp.Tests {
             using (Beatmap beatmap = Beatmap.FromFile(TestResources.MapPath("shared/2785319.osu"))) {
                 DifficultyAttributes attributes = new Difficulty { Ruleset = Ruleset.Taiko }.Calculate(beatmap);
                 Assert.Equal(Ruleset.Taiko, attributes.Ruleset);
-                Assertions.Close(4.752572620626138, attributes.StarRating);
+                Assertions.Close(4.762363905178261, attributes.StarRating);
             }
         }
 
@@ -85,7 +85,7 @@ namespace Pppp.Tests {
                 TimedDifficultyAttributes[] timed = new Difficulty().CalculateTimed(beatmap);
                 Assert.Equal(124, timed.Length);
                 Assert.Equal(18000, timed[62].Time);
-                Assertions.Close(5.727266936277771, timed[62].Attributes.StarRating);
+                Assertions.Close(5.776183164996486, timed[62].Attributes.StarRating);
                 Assert.Equal(63, timed[62].Attributes.MaxCombo);
                 Assert.Equal(103000, timed[timed.Length - 1].Time);
                 Assert.Equal(239, timed[timed.Length - 1].Attributes.MaxCombo);

@@ -168,12 +168,19 @@ namespace pppp {
         char* pieces[64];
         size_t n = 0;
         bool too_many = false;
-        for (char* tok = std::strtok(buf, ","); tok; tok = std::strtok(0, ",")) {
+        char* cursor = buf;
+        while (*cursor) {
+            while (*cursor == ',') cursor++;
+            if (!*cursor) break;
             if (n >= sizeof(pieces) / sizeof(pieces[0])) {
                 too_many = true;
                 break;
             }
-            pieces[n++] = tok;
+
+            char* token = cursor;
+            while (*cursor && *cursor != ',') cursor++;
+            if (*cursor) *cursor++ = 0;
+            pieces[n++] = token;
         }
 
         if (too_many || n > max_count) return -1;

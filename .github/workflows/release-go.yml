@@ -10,7 +10,6 @@ on:
       - "xmake.lua"
       - "version.lua"
       - "utils.lua"
-      - ".github/workflows/release-go.yml"
   pull_request:
     branches: [master]
     paths: *paths

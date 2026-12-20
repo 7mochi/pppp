@@ -90,14 +90,15 @@ namespace pppp { namespace utils {
         return pow(s, 1.0 / p);
     }
 
-    /// Calculates a Gaussian-based bell curve function (https://en.wikipedia.org/wiki/Gaussian_function)
+    /// Calculates a Gaussian-based bell curve function (https://en.wikipedia.org/wiki/Gaussian_function).
+    /// Note that this is *not* the normal distribution, which normalizes the height to 1/(width * sqrt(2pi)).
     /// @param x Value to calculate the function for
     /// @param mean The mean (center) of the bell curve
     /// @param width The width (spread) of the curve
-    /// @param multiplier Multiplier to adjust the curve's height
+    /// @param height Multiplier to adjust the curve's height
     /// @returns The output of the bell curve function of `x`
-    inline double bell_curve(double x, double mean, double width, double multiplier = 1.0) {
-        return multiplier * std::exp(E_D * -(pow(x - mean, 2) / pow(width, 2)));
+    inline double gaussian_curve(double x, double mean, double width, double height = 1.0) {
+        return height * std::exp(-0.5 * (pow(x - mean, 2) / pow(width, 2)));
     }
 
     /// Smoothstep function (https://en.wikipedia.org/wiki/Smoothstep)
@@ -161,6 +162,9 @@ namespace pppp { namespace utils {
         double result = 1.0 - tau * std::exp(-x * x);
         return x >= 0.0 ? result : -result;
     }
+
+    /// Finds the P(-z < X < +z) for a normal distribution X with a mean of zero and standard deviation sigma.
+    inline double probability_normal(double z, double sigma) { return erf(z / (sigma * SQRT2)); }
 
     /// Inverse error function (https://en.wikipedia.org/wiki/Error_function)
     /// @param x Value to calculate the function for

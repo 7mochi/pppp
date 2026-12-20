@@ -3,9 +3,12 @@
 
 #pragma once
 
+#include "pppp/rulesets/shared/difficulty/aggregation/geometric_series.h"
 #include "pppp/rulesets/shared/difficulty/skills/strain_skill.h"
 #include "pppp/rulesets/taiko/difficulty/evaluators/stamina_evaluator.h"
 #include "pppp/utils/math/difficulty_calculation_utils.h"
+
+#include <vector>
 
 namespace pppp { namespace taiko { namespace internal {
     const double SKILL_MULTIPLIER = 1.1;
@@ -57,6 +60,13 @@ namespace pppp { namespace taiko { namespace internal {
             return single_colour_stamina
                        ? 0
                        : current_strain * strain_decay(time - base_current.previous(0)->start_time);
+        }
+
+        double difficulty_value() {
+            std::vector<double> peaks;
+            get_current_strain_peaks(peaks);
+
+            return pppp::shared::GeometricSeries::aggregate(peaks);
         }
 
     private:

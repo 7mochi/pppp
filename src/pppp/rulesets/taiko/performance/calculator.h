@@ -138,8 +138,8 @@ namespace pppp { namespace taiko { namespace internal {
             double mono_acc_scaling_exponent = 2.0 + attributes.mono_stamina_factor;
             double mono_acc_scaling_shift = 500.0 - 100.0 * (attributes.mono_stamina_factor * 3.0);
 
-            return difficulty_value * utils::pow(utils::erf(mono_acc_scaling_shift /
-                                                            (utils::SQRT2 * estimated_unstable_rate.value())),
+            return difficulty_value * utils::pow(utils::probability_normal(mono_acc_scaling_shift,
+                                                                           estimated_unstable_rate.value()),
                                                  mono_acc_scaling_exponent);
         }
 

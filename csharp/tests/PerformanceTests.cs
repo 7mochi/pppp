@@ -30,11 +30,11 @@ namespace Pppp.Tests {
                     Assert.IsType<OsuDifficultyAttributes>(new Difficulty().Calculate(beatmap));
                 OsuPerformanceAttributes play = Assert.IsType<OsuPerformanceAttributes>(
                     CreateOsuScore(difficulty).Calculate(beatmap));
-                Assertions.Close(316.5901855625614, play.Total);
-                Assertions.Close(148.75278891878943, play.Aim);
-                Assertions.Close(61.34653468094172, play.Speed);
+                Assertions.Close(311.12291439817415, play.Total);
+                Assertions.Close(145.6445052900323, play.Aim);
+                Assertions.Close(58.95733900093419, play.Speed);
                 Assertions.Close(98.99847982709288, play.Accuracy);
-                Assertions.Close(2.2291238201795176, play.Reading);
+                Assertions.Close(2.360766192291899, play.Reading);
                 Assert.Null(play.ScoreBasedEstimatedMissCount);
             }
         }
@@ -48,9 +48,9 @@ namespace Pppp.Tests {
                         Accuracy = 1.0,
                         Statistics = { { HitResult.Great, 289 } },
                     }.Calculate(beatmap));
-                Assertions.Close(130.26636361095524, play.Total);
-                Assertions.Close(33.48488833057447, play.Difficulty);
-                Assertions.Close(96.78147528038076, play.Accuracy);
+                Assertions.Close(130.430003700088, play.Total);
+                Assertions.Close(33.64611490191814, play.Difficulty);
+                Assertions.Close(96.78388879816987, play.Accuracy);
                 Assert.True(play.EstimatedUnstableRate.HasValue);
                 Assertions.Close(146.3238357972284, play.EstimatedUnstableRate.Value);
             }
@@ -71,7 +71,7 @@ namespace Pppp.Tests {
                             { HitResult.SmallTickHit, 263 }
                         },
                     }.Calculate(beatmap));
-                Assertions.Close(112.72215339177879, play.Total);
+                Assertions.Close(123.60828857439874, play.Total);
             }
         }
 
@@ -86,8 +86,8 @@ namespace Pppp.Tests {
                         Accuracy = 1.0,
                         Statistics = { { HitResult.Perfect, 715 } },
                     }.Calculate(beatmap));
-                Assertions.Close(108.92297471705167, play.Total);
-                Assertions.Close(108.92297471705167, play.Difficulty);
+                Assertions.Close(109.15923333856236, play.Total);
+                Assertions.Close(109.15923333856236, play.Difficulty);
             }
         }
 
@@ -108,7 +108,7 @@ namespace Pppp.Tests {
                 double classicTotal = classic.Calculate(beatmap).Total;
                 double fromStringTotal = fromString.Calculate(beatmap).Total;
                 double twiceTotal = twice.Calculate(beatmap).Total;
-                Assertions.Close(298.5325815982227, classicTotal);
+                Assertions.Close(293.03278626136455, classicTotal);
                 Assertions.Close(classicTotal, fromStringTotal);
                 Assertions.Close(fromStringTotal, twiceTotal);
                 Assertions.Close(score.Calculate(beatmap, difficulty).Total, score.Calculate(beatmap).Total);

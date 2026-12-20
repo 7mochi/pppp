@@ -10,7 +10,7 @@ import xml.etree.ElementTree as ElementTree
 HERE = os.path.dirname(os.path.abspath(__file__))
 PROJECT = os.path.dirname(os.path.dirname(HERE))
 REFERENCE = os.path.join(PROJECT, "reference")
-REFERENCE_DLL = os.path.join(REFERENCE, "bin", "Release", "net8.0", "Reference.dll")
+REFERENCE_DLL = os.path.join(REFERENCE, "bin", "Release", "net10.0", "Reference.dll")
 REFERENCE_CSPROJ = os.path.join(REFERENCE, "Reference.csproj")
 
 PARITY_JSON = os.path.join(HERE, "parity.json")
@@ -37,11 +37,26 @@ _built = False
 
 def reference_version():
     root = ElementTree.parse(REFERENCE_CSPROJ).getroot()
-    pins = {package.get("Include"): package.get("Version")
-            for package in root.iter("PackageReference")}
-    if len(set(pins.values())) != 1:
-        raise SystemExit("Reference.csproj doesn't pin one version: %r" % pins)
-    return next(iter(pins.values()))
+    node = root.find(".//UpstreamCommit")
+    if node is None or not node.text:
+        raise SystemExit("Reference.csproj doesn't pin UpstreamCommit")
+    pin = node.text.strip()
+    osu = os.path.join(REFERENCE, "upstream")
+    try:
+        actual = subprocess.run(
+            ["git", "-C", osu, "rev-parse", "HEAD"],
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            universal_newlines=True,
+            check=True,
+        ).stdout.strip()
+    except (OSError, subprocess.CalledProcessError) as error:
+        raise SystemExit(
+            "cannot read the commit of %s; check out ppy/osu pp-dev %s" % (osu, pin)
+        ) from error
+    if actual != pin:
+        raise SystemExit("%s is at %s, expected pp-dev %s" % (osu, actual, pin))
+    return pin
 
 
 def dotnet(arguments):

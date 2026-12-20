@@ -6,6 +6,7 @@
 #include "pppp/mods.h"
 #include "pppp/rulesets/osu/difficulty/evaluators/speed/rhythm_evaluator.h"
 #include "pppp/rulesets/osu/difficulty/evaluators/speed/speed_evaluator.h"
+#include "pppp/rulesets/osu/difficulty/evaluators/speed/stamina_evaluator.h"
 #include "pppp/rulesets/osu/difficulty/preprocessing/difficulty_hit_object.h"
 #include "pppp/rulesets/shared/difficulty/incremental_logistic_sum.h"
 #include "pppp/rulesets/shared/difficulty/skills/harmonic_skill.h"
@@ -29,7 +30,9 @@ namespace pppp { namespace osu { namespace internal {
             : pppp::shared::HarmonicSkill(mods_in, mod_count_in),
               has_rx_mod(false),
               has_ap_mod(false),
-              current_strain(0.0),
+              current_burst_strain(0.0),
+              current_stamina_strain(0.0),
+              current_rhythm(0.0),
               max_strain(0.0) {
             has_rx_mod =
                 utils::from(mods, mod_count).any(utils::bind(&pppp::Mod::id, utils::_1) == pppp::MOD_RX);
@@ -39,26 +42,33 @@ namespace pppp { namespace osu { namespace internal {
 
         double object_difficulty_of(const pppp::shared::DifficultyHitObject& base_current) {
             const OsuDifficultyHitObject& current = static_cast<const OsuDifficultyHitObject&>(base_current);
-            const double skill_multiplier = 1.16;
+            const double total_multiplier = 1.0;
+            const double burst_multiplier = 0.985;
+            const double stamina_multiplier = 0.043;
 
             if (has_rx_mod) return 0;
 
-            double decay = strain_decay(current.adjusted_delta_time);
+            double burst_difficulty = adjust_difficulty(SpeedEvaluator::evaluate_difficulty_of(current));
+            double stamina_difficulty = adjust_difficulty(StaminaEvaluator::evaluate_difficulty_of(current));
+            double rhythm_difficulty = RhythmEvaluator::evaluate_difficulty_of(current);
 
-            current_strain *= decay;
-            current_strain +=
-                calculate_adjusted_difficulty(current, decay) * (1.0 - decay) * skill_multiplier;
+            current_rhythm = rhythm_difficulty;
 
-            double current_rhythm = RhythmEvaluator::evaluate_difficulty_of(current);
+            current_burst_strain *= strain_decay_burst(current.adjusted_delta_time);
+            current_burst_strain += burst_difficulty * burst_multiplier;
 
-            double total_strain = current_strain * current_rhythm;
+            current_stamina_strain *= strain_decay_stamina(current.adjusted_delta_time);
+            current_stamina_strain += stamina_difficulty * stamina_multiplier;
 
-            if (current.base_is_slider) slider_strains.push_back(total_strain);
+            double total_value =
+                (current_burst_strain * current_rhythm + current_stamina_strain) * total_multiplier;
 
-            if (object_difficulties.empty() || max_strain != max_strain || total_strain > max_strain)
-                max_strain = total_strain;
+            if (current.base_is_slider) slider_strains.push_back(total_value);
 
-            return total_strain;
+            if (object_difficulties.empty() || max_strain != max_strain || total_value > max_strain)
+                max_strain = total_value;
+
+            return total_value;
         }
 
         double relevant_object_count() {
@@ -86,23 +96,22 @@ namespace pppp { namespace osu { namespace internal {
     private:
         bool has_rx_mod;
         bool has_ap_mod;
-        double current_strain;
+        double current_burst_strain;
+        double current_stamina_strain;
+        double current_rhythm;
         double max_strain;
         pppp::shared::WeightedStrainSum relevant_object_sum;
         std::vector<double> slider_strains;
         shared::IncrementalLogisticSum weighted_slider_sum;
 
-        double strain_decay(double ms) const { return utils::pow(0.3, ms / 1000.0); }
-        double calculate_adjusted_difficulty(const OsuDifficultyHitObject& current, double decay) {
-#if defined(__SSE2__) || (defined(_M_X64) && !defined(_M_ARM64EC)) || (defined(_M_IX86_FP) && _M_IX86_FP >= 2)
-            double difficulty = SpeedEvaluator::evaluate_difficulty_of(current, &decay);
-#else
-            (void)decay;
-            double difficulty = SpeedEvaluator::evaluate_difficulty_of(current);
-#endif
+        double strain_decay_burst(double ms) const { return utils::pow(0.3, ms / 1000.0); }
 
+        double strain_decay_stamina(double ms) const {
+            return utils::pow(0.1, utils::pow(ms / 1000.0, 2.5) * 2.75);
+        }
+
+        double adjust_difficulty(double difficulty) const {
             if (has_ap_mod) difficulty *= 0.5;
-
             return difficulty;
         }
     };

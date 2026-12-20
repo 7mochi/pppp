@@ -18,6 +18,8 @@
 #include <cmath>
 
 namespace pppp { namespace fruits { namespace internal {
+    const double PERFORMANCE_MULTIPLIER = 1.01;
+
     struct CatchPerformanceCalculator {
         const ScoreInfo& score;
         const pppp::fruits::DifficultyAttributes& attributes;
@@ -66,15 +68,7 @@ namespace pppp { namespace fruits { namespace internal {
         double score_max_combo = utils::clamp(score.max_combo, 0, attributes.max_combo);
 
         // We are heavily relying on aim in catch the beat
-        double value = utils::pow(5.0 * std::max(1.0, attributes.star_rating / 0.0049) - 4.0, 2.0) / 100000.0;
-
-        // Longer maps are worth more. "Longer" means how many hits there are which can contribute to
-        // combo
-        int num_total_hits = c.total_combo_hits();
-
-        double length_bonus = 0.95 + 0.3 * std::min(1.0, num_total_hits / 2500.0) +
-                              (num_total_hits > 2500 ? std::log10(num_total_hits / 2500.0) * 0.475 : 0.0);
-        value *= length_bonus;
+        double value = utils::pow(5.0 * std::max(1.0, attributes.star_rating / 0.0049) - 4.0, 2.1) / 210000.0;
 
         value *= utils::pow(0.97, c.num_miss);
 
@@ -114,9 +108,14 @@ namespace pppp { namespace fruits { namespace internal {
             }
         }
 
+        // Longer maps are worth more when Flashlight is applied. "Longer" means how many notes there are which can contribute to combo
         if (utils::from(score.mods.data(), score.mods.size())
                 .any(utils::bind(&pppp::Mod::id, utils::_1) == pppp::MOD_FL)) {
-            value *= 1.35 * length_bonus;
+            int total_combo = c.total_combo_hits();
+            double flashlight_length_bonus =
+                1.35 * (0.95 + 0.3 * std::min(1.0, total_combo / 2500.0) +
+                        (total_combo > 2500 ? std::log10(total_combo / 2500.0) * 0.475 : 0.0));
+            value *= flashlight_length_bonus;
         }
 
         value *= utils::pow(c.accuracy(), 5.5);
@@ -125,6 +124,8 @@ namespace pppp { namespace fruits { namespace internal {
                 .any(utils::bind(&pppp::Mod::id, utils::_1) == pppp::MOD_NF)) {
             value *= std::max(0.90, 1.0 - 0.02 * c.num_miss);
         }
+
+        value *= PERFORMANCE_MULTIPLIER;
 
         out.total = value;
 

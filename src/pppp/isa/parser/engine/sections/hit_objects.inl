@@ -32,11 +32,9 @@ inline bool parse_hitobject_prefix(const char* p, const char* line_end, bool laz
     next = utils::parse_osu_int(p, line_end, hitsound);
     if (next == p || (next < line_end && *next != ',')) return false;
 
-    if (client == pppp::Client::STABLE) {
-        time = ::trunc(time);
-        x = utils::clamp(x, 0.0f, 512.0f);
-        y = utils::clamp(y, 0.0f, 512.0f);
-    }
+    x = utils::clamp(x, 0.0f, 512.0f);
+    y = utils::clamp(y, 0.0f, 512.0f);
+    if (client == pppp::Client::STABLE) time = ::trunc(time);
 
     if (!lazer_format) {
         x = static_cast<float>(static_cast<int>(x));
@@ -330,8 +328,7 @@ inline const char* parse_hitobjects_fixed_time(
             _mm256_setr_epi16(1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 100, 1, 100, 1));
         const __m128i time_groups = _mm256_extracti128_si256(values, 1);
         __m128i field_values = _mm_add_epi32(_mm256_castsi256_si128(values), _mm_slli_si128(time_groups, 12));
-        if (client == pppp::Client::STABLE)
-            field_values = _mm_min_epu32(field_values, _mm_setr_epi32(512, 512, -1, -1));
+        field_values = _mm_min_epu32(field_values, _mm_setr_epi32(512, 512, -1, -1));
         _mm_storeu_si128(reinterpret_cast<__m128i*>(fields), field_values);
         const unsigned time_high = static_cast<unsigned>(_mm_cvtsi128_si32(_mm_srli_si128(time_groups, 8)));
         const unsigned time_low = static_cast<unsigned>(_mm_cvtsi128_si32(_mm_srli_si128(time_groups, 12)));
@@ -368,12 +365,8 @@ inline const char* parse_hitobjects_fixed_time(
         const unsigned first_ending = first_line_end32(ascii);
         const char* line_end = first_ending < 32 ? p + first_ending : find_line_end(p + 32, file_end);
 
-#if !defined(PPPP_ENGINE_AVX2)
-        if (client == pppp::Client::STABLE) {
-            fields[0] = fields[0] > 512u ? 512u : fields[0];
-            fields[1] = fields[1] > 512u ? 512u : fields[1];
-        }
-#endif
+        if (fields[0] > 512u) fields[0] = 512u;
+        if (fields[1] > 512u) fields[1] = 512u;
 
         pppp::HitObject object;
         object.position.x = static_cast<float>(fields[0]);

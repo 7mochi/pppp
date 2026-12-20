@@ -15,7 +15,7 @@ HERE = Path(__file__).resolve().parent
 PROJECT = HERE.parent.parent
 REFERENCE = PROJECT / "reference"
 REFERENCE_CSPROJ = REFERENCE / "Reference.csproj"
-REFERENCE_DLL = REFERENCE / "bin" / "Release" / "net8.0" / "Reference.dll"
+REFERENCE_DLL = REFERENCE / "bin" / "Release" / "net10.0" / "Reference.dll"
 OUT = HERE / "mods.json"
 
 

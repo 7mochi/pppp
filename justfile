@@ -237,6 +237,16 @@ docs: docs-cpp docs-python docs-csharp docs-go
 fetch-mods:
     uv run --project python --no-sync python codegen/mods/fetch_mods.py
 
+# Prepare the pinned ppy/osu pp-dev checkout used by the local reference
+[group('codegen')]
+fetch-local-osu-reference:
+    @pin="$(sed -n 's|.*<UpstreamCommit>\([^<]*\)<.*|\1|p' reference/Reference.csproj)"; \
+      upstream="reference/upstream"; \
+      test -d "$upstream/.git" || git clone --filter=blob:none --no-checkout https://github.com/ppy/osu.git "$upstream" && \
+      git -C "$upstream" fetch origin "$pin" && \
+      git -C "$upstream" sparse-checkout set --cone osu.Game osu.Game.Rulesets.Osu osu.Game.Rulesets.Taiko osu.Game.Rulesets.Catch osu.Game.Rulesets.Mania CodeAnalysis && \
+      git -C "$upstream" checkout "$pin"
+
 # Regenerate the mods tables
 [group('codegen')]
 generate-mods:

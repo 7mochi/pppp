@@ -522,64 +522,66 @@ func readStrainsUnchecked(result *C.PpppStrains) (Strains, error) {
 	var id C.PpppInt32
 	_ = C.Pppp_Strains_GetRuleset(result, &id)
 
-	var start, sectionLength C.double
-	_ = C.Pppp_Strains_GetStartTime(result, &start)
-	_ = C.Pppp_Strains_GetSectionLength(result, &sectionLength)
-
-	base := StrainsBase{StartTime: float64(start), SectionLength: float64(sectionLength)}
 	switch RulesetID(id) {
 	case RulesetOsu:
 		return &OsuStrains{
-			StrainsBase: base,
-			Aim: readDoublesUnchecked(func(buffer *C.double, size *C.PpppInt32) C.PpppErrorCode {
+			Aim: readStrainPeaksUnchecked(func(buffer *C.PpppStrainPeak, size *C.PpppInt32) C.PpppErrorCode {
 				return C.Pppp_Strains_GetOsuAim(result, buffer, size)
 			}),
-			AimNoSliders: readDoublesUnchecked(func(buffer *C.double, size *C.PpppInt32) C.PpppErrorCode {
+			AimNoSliders: readStrainPeaksUnchecked(func(buffer *C.PpppStrainPeak,
+				size *C.PpppInt32) C.PpppErrorCode {
 				return C.Pppp_Strains_GetOsuAimNoSliders(result, buffer, size)
 			}),
-			Speed: readDoublesUnchecked(func(buffer *C.double, size *C.PpppInt32) C.PpppErrorCode {
+			Speed: readStrainPeaksUnchecked(func(buffer *C.PpppStrainPeak,
+				size *C.PpppInt32) C.PpppErrorCode {
 				return C.Pppp_Strains_GetOsuSpeed(result, buffer, size)
 			}),
-			Reading: readDoublesUnchecked(func(buffer *C.double, size *C.PpppInt32) C.PpppErrorCode {
+			Reading: readStrainPeaksUnchecked(func(buffer *C.PpppStrainPeak,
+				size *C.PpppInt32) C.PpppErrorCode {
 				return C.Pppp_Strains_GetOsuReading(result, buffer, size)
 			}),
-			Flashlight: readDoublesUnchecked(func(buffer *C.double, size *C.PpppInt32) C.PpppErrorCode {
+			Flashlight: readStrainPeaksUnchecked(func(buffer *C.PpppStrainPeak,
+				size *C.PpppInt32) C.PpppErrorCode {
 				return C.Pppp_Strains_GetOsuFlashlight(result, buffer, size)
 			}),
 		}, nil
 
 	case RulesetTaiko:
 		return &TaikoStrains{
-			StrainsBase: base,
-			Colour: readDoublesUnchecked(func(buffer *C.double, size *C.PpppInt32) C.PpppErrorCode {
+			Colour: readStrainPeaksUnchecked(func(buffer *C.PpppStrainPeak,
+				size *C.PpppInt32) C.PpppErrorCode {
 				return C.Pppp_Strains_GetTaikoColour(result, buffer, size)
 			}),
-			Reading: readDoublesUnchecked(func(buffer *C.double, size *C.PpppInt32) C.PpppErrorCode {
+			Reading: readStrainPeaksUnchecked(func(buffer *C.PpppStrainPeak,
+				size *C.PpppInt32) C.PpppErrorCode {
 				return C.Pppp_Strains_GetTaikoReading(result, buffer, size)
 			}),
-			Rhythm: readDoublesUnchecked(func(buffer *C.double, size *C.PpppInt32) C.PpppErrorCode {
+			Rhythm: readStrainPeaksUnchecked(func(buffer *C.PpppStrainPeak,
+				size *C.PpppInt32) C.PpppErrorCode {
 				return C.Pppp_Strains_GetTaikoRhythm(result, buffer, size)
 			}),
-			Stamina: readDoublesUnchecked(func(buffer *C.double, size *C.PpppInt32) C.PpppErrorCode {
+			Stamina: readStrainPeaksUnchecked(func(buffer *C.PpppStrainPeak,
+				size *C.PpppInt32) C.PpppErrorCode {
 				return C.Pppp_Strains_GetTaikoStamina(result, buffer, size)
 			}),
-			SingleColourStamina: readDoublesUnchecked(func(buffer *C.double, size *C.PpppInt32) C.PpppErrorCode {
+			SingleColourStamina: readStrainPeaksUnchecked(func(buffer *C.PpppStrainPeak,
+				size *C.PpppInt32) C.PpppErrorCode {
 				return C.Pppp_Strains_GetTaikoSingleColourStamina(result, buffer, size)
 			}),
 		}, nil
 
 	case RulesetCatch:
 		return &CatchStrains{
-			StrainsBase: base,
-			Movement: readDoublesUnchecked(func(buffer *C.double, size *C.PpppInt32) C.PpppErrorCode {
+			Movement: readStrainPeaksUnchecked(func(buffer *C.PpppStrainPeak,
+				size *C.PpppInt32) C.PpppErrorCode {
 				return C.Pppp_Strains_GetCatchMovement(result, buffer, size)
 			}),
 		}, nil
 
 	case RulesetMania:
 		return &ManiaStrains{
-			StrainsBase: base,
-			Strain: readDoublesUnchecked(func(buffer *C.double, size *C.PpppInt32) C.PpppErrorCode {
+			Strain: readStrainPeaksUnchecked(func(buffer *C.PpppStrainPeak,
+				size *C.PpppInt32) C.PpppErrorCode {
 				return C.Pppp_Strains_GetManiaStrain(result, buffer, size)
 			}),
 		}, nil

@@ -176,6 +176,7 @@ namespace pppp { namespace osu { namespace internal {
             o.time_preempt = 0.0;
             o.time_fade_in = 0.0;
             o.slider = (ho.type & 2) ? ho.slider : -1;
+            o.spins_required = 0;
 
             if (object_converted.invoke != 0)
                 object_converted.invoke(i, &pb.objects[i], 1, object_converted.context);
@@ -194,6 +195,7 @@ namespace pppp { namespace osu { namespace internal {
             sl.owner_object = static_cast<unsigned>(i);
             sl.slides = cached.timing.slides;
             sl.length = src.expected_length;
+            sl.velocity = cached.timing.timing.velocity;
             pb.objects[i].end_time = cached.timing.end_time;
             pb.objects[i].duration = cached.timing.duration;
 
@@ -242,6 +244,8 @@ namespace pppp { namespace osu { namespace internal {
             o.time_preempt = preempt;
             o.time_fade_in = OsuHitObject::time_fade_in_for_preempt(preempt);
             o.kiai = kiai_at(pb, o.time + 1.0);
+            if (OsuHitObject::is_spinner_type(o.type))
+                o.spins_required = o.calculate_spinner_spins_required(pb.overall_difficulty);
         }
     }
 

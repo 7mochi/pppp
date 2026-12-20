@@ -4,59 +4,51 @@
 #pragma once
 
 #include "pppp/rulesets/osu/difficulty/preprocessing/difficulty_hit_object.h"
-#include "pppp/utils/csharp/math.h"
 #include "pppp/utils/math/difficulty_calculation_utils.h"
 
 namespace pppp { namespace osu { namespace internal {
     struct SpeedEvaluator {
         /// Evaluates the difficulty of tapping the current object, based on:
-        /// - time between pressing the previous and current object
-        /// - and how easily they can be cheesed
+        /// - time between pressing the previous and current object,
+        /// - and how easily they can be cheesed.
         static double evaluate_difficulty_of(const OsuDifficultyHitObject& current) {
-            return evaluate_difficulty_of(current, 0);
-        }
-
-        static double evaluate_difficulty_of(const OsuDifficultyHitObject& current, const double* decay) {
-            if (current.base_is_spinner) return 0.0;
-
-            const double min_speed_bonus = 200; // 200 BPM 1/4th
-            const double speed_balancing_factor = 40;
-
-            double strain_time = current.adjusted_delta_time;
-
             const OsuDifficultyHitObject* next = static_cast<const OsuDifficultyHitObject*>(current.next(0));
+
+            double delta_time = current.adjusted_delta_time;
+
+            if (next != 0) {
+                const double next_delta_influence_on_doubletaps = 0.4;
+
+                // If the current and next object are a doubletappable double then we want to partially combine their delta times to treat it as a single press
 #if defined(__SSE2__) || (defined(_M_X64) && !defined(_M_ARM64EC)) || (defined(_M_IX86_FP) && _M_IX86_FP >= 2)
-            double double_tap_feasibility = 1.0 - (next ? next->previous_double_tap_feasibility : 0.0);
+                double double_tap_feasibility = next->previous_double_tap_feasibility;
 #else
-            double double_tap_feasibility = 1.0 - current.calculate_double_tap_feasibility(next);
+                double double_tap_feasibility = current.calculate_double_tap_feasibility(next);
 #endif
 
-            // Cap deltatime to the OD 300 hitwindow.
-            // 0.93 is derived from making sure 260bpm OD8 streams aren't nerfed harshly, whilst 0.92 limits
-            // the effect of the cap.
-            strain_time /= utils::clamp((strain_time / current.hit_window_great) / 0.93, 0.92, 1.0);
+                delta_time +=
+                    next->adjusted_delta_time * double_tap_feasibility * next_delta_influence_on_doubletaps;
+            }
+
+            double speed_difficulty = calculate_speed_bonus(delta_time);
+
+            return speed_difficulty;
+        }
+
+    private:
+        static double calculate_speed_bonus(double delta_time) {
+            const double min_speed_bonus = 200; // 200 BPM 1/4th
+            const double speed_balancing_factor = 44;
 
             // speedBonus will be 0.0 for BPM < 200
             double speed_bonus = 0.0;
 
             // Add additional scaling bonus for streams/bursts higher than 200bpm
-            if (utils::milliseconds_to_bpm(strain_time) > min_speed_bonus) {
-                speed_bonus = 0.75 * utils::pow((utils::bpm_to_milliseconds(min_speed_bonus) - strain_time) /
-                                                    speed_balancing_factor,
-                                                2);
-            }
+            if (utils::milliseconds_to_bpm(delta_time) > min_speed_bonus)
+                speed_bonus = utils::pow(
+                    (utils::bpm_to_milliseconds(min_speed_bonus) - delta_time) / speed_balancing_factor, 2.1);
 
-            // Base difficulty with all bonuses
-            double speed_difficulty = (1.0 + speed_bonus) * 1000.0 / strain_time;
-
-            speed_difficulty *=
-                decay ? 1.0 / (1.0 - *decay) : high_bpm_bonus_speed(current.adjusted_delta_time);
-
-            // Apply penalty if there's doubletappable doubles
-            return speed_difficulty * double_tap_feasibility;
+            return (1 + speed_bonus) * 1000.0 / delta_time;
         }
-
-    private:
-        static double high_bpm_bonus_speed(double ms) { return 1.0 / (1.0 - utils::pow(0.3, ms / 1000.0)); }
     };
 }}} // namespace pppp::osu::internal

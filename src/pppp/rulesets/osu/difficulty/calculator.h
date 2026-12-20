@@ -140,7 +140,7 @@ namespace pppp { namespace osu { namespace internal {
 
     const double STRAIN_SECTION_LENGTH = 400;
 
-    inline void build_strain_series(std::vector<double>& out, const std::vector<double>& values,
+    inline void build_strain_series(std::vector<pppp::StrainPeak>& out, const std::vector<double>& values,
                                     const std::vector<OsuDifficultyHitObject>& objects, double start_time) {
         out.clear();
         if (objects.empty() || values.empty()) return;
@@ -148,14 +148,16 @@ namespace pppp { namespace osu { namespace internal {
         int length = std::max(1, static_cast<int>(std::floor((objects.back().start_time - start_time) /
                                                              STRAIN_SECTION_LENGTH)) +
                                      1);
-        out.assign(static_cast<size_t>(length), 0.0);
+        out.assign(static_cast<size_t>(length), pppp::StrainPeak());
+        for (size_t i = 0; i < out.size(); i++) out[i].section_length = STRAIN_SECTION_LENGTH;
 
         for (size_t i = 0; i < objects.size(); i++) {
             int section =
                 static_cast<int>(std::floor((objects[i].start_time - start_time) / STRAIN_SECTION_LENGTH));
 
             if (section >= 0 && section < length) {
-                out[static_cast<size_t>(section)] = std::max(out[static_cast<size_t>(section)], values[i]);
+                pppp::StrainPeak& peak = out[static_cast<size_t>(section)];
+                if (values[i] > peak.value) peak.value = values[i];
             }
         }
     }
@@ -183,7 +185,6 @@ namespace pppp { namespace osu { namespace internal {
         std::vector<OsuDifficultyHitObject> dho_list;
         std::vector<pppp::shared::DifficultyHitObject*> dho_ptrs;
         create_hit_objects(dho_list, dho_ptrs, pb);
-        if (dho_list.empty()) return StatusCode::OK;
 
         bool has_flashlight =
             utils::from(mods, mod_count).any(utils::bind(&pppp::Mod::id, utils::_1) == pppp::MOD_FL);
@@ -236,7 +237,6 @@ namespace pppp { namespace osu { namespace internal {
             std::vector<OsuDifficultyHitObject> dho_list;
             std::vector<pppp::shared::DifficultyHitObject*> dho_ptrs;
             create_hit_objects(dho_list, dho_ptrs, pb);
-            if (dho_list.empty()) return StatusCode::OK;
 
             bool has_flashlight =
                 utils::from(mods, mod_count).any(utils::bind(&pppp::Mod::id, utils::_1) == pppp::MOD_FL);
@@ -308,8 +308,8 @@ namespace pppp { namespace osu { namespace internal {
 
         for (size_t i = 0; i < objects.size(); i++) {
             if (!objects[i].base_is_slider) {
-                objects[i].time_fade_in =
-                    pb.objects[i + 1].time_preempt * pppp::osu::internal::FADE_IN_DURATION_MULTIPLIER;
+                objects[i].time_fade_in = pb.objects[objects[i].pb_object_index].time_preempt *
+                                          pppp::osu::internal::FADE_IN_DURATION_MULTIPLIER;
             }
         }
         Reading hd(hidden.data(), hidden.size());
@@ -453,7 +453,8 @@ namespace pppp { namespace osu { namespace internal {
         size_t current = 0;
 
         for (size_t i = 0; i < pb.objects.size(); i++) {
-            while (current < dho_list.size() && pb.objects[current + 1].end_time <= pb.objects[i].end_time) {
+            while (current < dho_list.size() &&
+                   pb.objects[dho_list[current].pb_object_index].end_time <= pb.objects[i].end_time) {
                 aim_with_sliders.process(dho_list[current]);
                 aim_no_sliders.process(dho_list[current]);
                 speed.process(dho_list[current]);
@@ -486,8 +487,6 @@ namespace pppp { namespace osu { namespace internal {
         Status rc = build_for_difficulty(pb, beatmap, mods, mod_count);
         if (!rc.ok()) return rc;
 
-        out.section_length = STRAIN_SECTION_LENGTH * pb.clock_rate;
-
         if (pb.objects.size() < 2) return StatusCode::OK;
 
         std::vector<OsuDifficultyHitObject> dho_list;
@@ -516,16 +515,12 @@ namespace pppp { namespace osu { namespace internal {
         double start_time =
             std::ceil(dho_list[0].start_time / STRAIN_SECTION_LENGTH) * STRAIN_SECTION_LENGTH -
             STRAIN_SECTION_LENGTH;
-        out.start_time = start_time * pb.clock_rate;
 
-        build_strain_series(out.aim, aim_with_sliders.get_object_difficulties(), dho_list, start_time);
-        build_strain_series(out.aim_no_sliders, aim_no_sliders.get_object_difficulties(), dho_list,
-                            start_time);
+        out.aim = aim_with_sliders.get_current_strain_peaks();
+        out.aim_no_sliders = aim_no_sliders.get_current_strain_peaks();
         build_strain_series(out.speed, speed.get_object_difficulties(), dho_list, start_time);
         build_strain_series(out.reading, reading.get_object_difficulties(), dho_list, start_time);
-        if (has_flashlight) {
-            build_strain_series(out.flashlight, flashlight.get_object_difficulties(), dho_list, start_time);
-        }
+        if (has_flashlight) flashlight.get_current_strain_peaks(out.flashlight);
 
         return StatusCode::OK;
     }

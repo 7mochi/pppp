@@ -7,7 +7,9 @@
 #include "pppp/rulesets/osu/difficulty/evaluators/aim/agility_evaluator.h"
 #include "pppp/rulesets/osu/difficulty/evaluators/aim/flow_aim_evaluator.h"
 #include "pppp/rulesets/osu/difficulty/evaluators/aim/snap_aim_evaluator.h"
+#include "pppp/rulesets/osu/difficulty/evaluators/aim/spinner_evaluator.h"
 #include "pppp/rulesets/osu/difficulty/preprocessing/difficulty_hit_object.h"
+#include "pppp/rulesets/shared/difficulty/aggregation/geometric_series.h"
 #include "pppp/rulesets/shared/difficulty/incremental_logistic_sum.h"
 #include "pppp/rulesets/shared/difficulty/skills/variable_length_strain_skill.h"
 #include "pppp/rulesets/shared/difficulty/weighted_strain_sum.h"
@@ -111,46 +113,15 @@ namespace pppp { namespace osu { namespace internal {
 
             return current_strain;
         }
+
         double calculate_initial_strain(double time, const pppp::shared::DifficultyHitObject& base_current) {
             return current_strain * strain_decay(time - base_current.previous(0)->start_time);
         }
+
         double difficulty_value() {
-            double difficulty = 0.0;
-            double time = 0.0;
-            double start_weight = 1.0;
-
-            const std::vector<pppp::shared::StrainPeak>& reduced = get_reduced_strain_peaks();
-
-            // Difficulty is a continuous weighted sum of the sorted strains
-            for (size_t i = 0; i < reduced.size(); i++) {
-                // Weighting function can be thought of as:
-                //      b
-                //      ∫ DecayWeight^x dx
-                //      a
-                //  where a = startTime and b = endTime
-                //
-                //  Technically, the function below has been slightly modified from the equation above.
-                //  The real function would be
-                //      double weight = pow(decay_weight, start_time) - pow(decay_weight, end_time);
-                //      ...
-                //      return difficulty / log(1 / decay_weight);
-                //  E.g. for a decay weight of 0.9, we're multiplying by 10 instead of 9.49122...
-                //
-                // This change makes it so that a map composed solely of MaxSectionLength chunks will have the
-                // exact same value when summed in this class and StrainSkill. Doing this ensures the
-                // relationship between strain values and difficulty values remains the same between the two
-                // classes.
-                double end_time = time + reduced[i].section_length / max_section_length;
-
-                double end_weight = utils::pow(decay_weight, end_time);
-                double weight = start_weight - end_weight;
-
-                difficulty += reduced[i].value * weight;
-                time = end_time;
-                start_weight = end_weight;
-            }
-
-            return difficulty / (1.0 - decay_weight);
+            std::vector<pppp::StrainPeak> reduced = get_reduced_strain_peaks();
+            return pppp::shared::GeometricSeries::aggregate_strains(reduced, decay_weight,
+                                                                    max_section_length);
         }
 
         double get_difficult_sliders() {
@@ -195,9 +166,19 @@ namespace pppp { namespace osu { namespace internal {
             if (reuse_adjusted_difficulty) return last_adjusted_difficulty;
 #endif
 
-            const double skill_multiplier_snap = 70.9;
-            const double skill_multiplier_agility = 2.35;
-            const double skill_multiplier_flow = 242.0;
+            const double skill_multiplier_snap = 78.3;
+            const double skill_multiplier_agility = 32.5;
+            const double skill_multiplier_flow = 260.0;
+            const double skill_multiplier_spinner = 30.0;
+
+            if (current.base_is_spinner) {
+                double spinner_difficulty =
+                    SpinnerEvaluator::evaluate_difficulty_of(current) * skill_multiplier_spinner;
+#if defined(__SSE2__) || (defined(_M_X64) && !defined(_M_ARM64EC)) || (defined(_M_IX86_FP) && _M_IX86_FP >= 2)
+                last_adjusted_difficulty = spinner_difficulty;
+#endif
+                return spinner_difficulty;
+            }
 
             double snap_difficulty = 0.0;
             double agility_difficulty = 0.0;
@@ -210,7 +191,7 @@ namespace pppp { namespace osu { namespace internal {
                 agility_difficulty = last_agility_difficulty;
             } else {
                 agility_difficulty =
-                    AgilityEvaluator::evaluate_difficulty_of(current, &decay) * skill_multiplier_agility;
+                    AgilityEvaluator::evaluate_difficulty_of(current) * skill_multiplier_agility;
                 last_agility_difficulty = agility_difficulty;
             }
 #else
@@ -235,8 +216,8 @@ namespace pppp { namespace osu { namespace internal {
         }
         double calculate_total_value(double snap_difficulty, double agility_difficulty,
                                      double flow_difficulty) {
-            const double skill_multiplier_total = 1.12;
-            const double combined_snap_norm_exponent = 1.2;
+            const double skill_multiplier_total = 1.18;
+            const double combined_snap_norm_exponent = 1.5;
 
             // We compare flow to combined snap and agility because snap by itself doesn't have enough
             // difficulty to be above flow on streams Agility on the other hand is supposed to measure the
@@ -249,8 +230,8 @@ namespace pppp { namespace osu { namespace internal {
             double p_flow = 1.0 - p_snap;
 
             if (has_td_mod) {
-                // we don't adjust agility here since agility represents TD difficulty in a decent enough way
-                snap_difficulty = utils::pow(snap_difficulty, 0.89);
+                agility_difficulty = utils::pow(agility_difficulty, 0.89);
+                snap_difficulty = utils::pow(snap_difficulty, 0.93);
                 combined_snap_difficulty =
                     utils::norm(combined_snap_norm_exponent, snap_difficulty, agility_difficulty);
             }
@@ -268,14 +249,14 @@ namespace pppp { namespace osu { namespace internal {
         }
 
         /// Returns a sorted vector of strain peaks with the highest values reduced.
-        std::vector<pppp::shared::StrainPeak> get_reduced_strain_peaks() {
+        std::vector<pppp::StrainPeak> get_reduced_strain_peaks() {
             const int reduced_section_time = 4000;
             const double reduced_strain_baseline = 0.727;
 
             // Sections with 0 strain are excluded to avoid worst-case time complexity of the following sort
             // (e.g. /b/2351871). These sections will not contribute to the difficulty.
-            const std::vector<pppp::shared::StrainPeak>& peaks = get_current_strain_peaks();
-            std::vector<pppp::shared::StrainPeak> strains;
+            const std::vector<pppp::StrainPeak>& peaks = get_current_strain_peaks();
+            std::vector<pppp::StrainPeak> strains;
             strains.reserve(peaks.size());
             for (size_t i = 0; i < peaks.size(); i++)
                 if (peaks[i].value > 0) strains.push_back(peaks[i]);
@@ -289,7 +270,7 @@ namespace pppp { namespace osu { namespace internal {
             // Strains are split into 20ms chunks to try to mitigate inconsistencies caused by reducing
             // strains
             while (static_cast<int>(strains.size()) > skip_count && red_time < reduced_section_time) {
-                pppp::shared::StrainPeak strain = strains[skip_count];
+                pppp::StrainPeak strain = strains[skip_count];
 
                 // NOLINTNEXTLINE(cert-flp30-c)
                 for (double added_time = 0.0; added_time < strain.section_length; added_time += chunk_size) {
@@ -297,7 +278,7 @@ namespace pppp { namespace osu { namespace internal {
                     t = utils::clamp(t, 0.0, 1.0);
                     double scale = std::log10(utils::lerp(1.0, 10.0, t));
 
-                    pppp::shared::StrainPeak new_peak;
+                    pppp::StrainPeak new_peak;
                     // intentionally add at end and sort afterwards, should be cheaper.
                     new_peak.value = strain.value * utils::lerp(reduced_strain_baseline, 1.0, scale);
                     new_peak.section_length =
@@ -314,15 +295,14 @@ namespace pppp { namespace osu { namespace internal {
             const size_t prefix = original_count > static_cast<size_t>(skip_count)
                                       ? original_count - static_cast<size_t>(skip_count)
                                       : 0;
-            std::vector<pppp::shared::StrainPeak>::iterator middle = strains.begin() + prefix;
+            std::vector<pppp::StrainPeak>::iterator middle = strains.begin() + prefix;
             std::stable_sort(middle, strains.end(), strain_peak_greater);
             if (middle != strains.begin() && middle != strains.end())
                 std::inplace_merge(strains.begin(), middle, strains.end(), strain_peak_greater);
             return strains;
         }
 
-        static bool strain_peak_greater(const pppp::shared::StrainPeak& a,
-                                        const pppp::shared::StrainPeak& b) {
+        static bool strain_peak_greater(const pppp::StrainPeak& a, const pppp::StrainPeak& b) {
             return a.compare_to(b) < 0;
         }
 

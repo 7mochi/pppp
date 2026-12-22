@@ -117,14 +117,12 @@ namespace pppp { namespace fruits { namespace internal {
 #include "pppp/rulesets/fruits/mods/mod_mirror.h"
 
 namespace pppp { namespace fruits { namespace internal {
-    inline Status build(CatchBeatmap& pb, const pppp::Beatmap& beatmap, const pppp::Mod* mods,
-                        size_t mod_count,
-                        const pppp::ObjectConverted<CatchHitObject>& object_converted =
-                            pppp::ObjectConverted<CatchHitObject>()) {
+    inline static Status build_internal(CatchBeatmap& pb, const pppp::Beatmap& beatmap, const pppp::Mod* mods,
+                                        size_t mod_count,
+                                        const pppp::ObjectConverted<CatchHitObject>& object_converted,
+                                        bool palpable_only) {
         pb = CatchBeatmap();
         pb.is_convert = beatmap.mode == 0;
-
-        convert(pb, beatmap, object_converted);
 
         ModdedDifficulty modded = modded_difficulty(beatmap, mods, mod_count);
         pb.circle_size = modded.circle_size;
@@ -137,22 +135,51 @@ namespace pppp { namespace fruits { namespace internal {
                 hard_rock_offsets = pppp::mod_difficulty_adjust(mods[i]).hard_rock_offsets;
         }
 
-        apply_position_offsets(pb, beatmap, hard_rock_offsets);
+        bool any_top_level = false;
+        double first_top_level_time = 0.0;
+        double last_top_level_end_time = 0.0;
+
+        if (palpable_only) {
+            const Status status = convert_palpable(pb, beatmap, hard_rock_offsets, any_top_level,
+                                                   first_top_level_time, last_top_level_end_time);
+            if (!status.ok()) return status;
+        } else {
+            convert(pb, beatmap, object_converted);
+            apply_position_offsets(pb, beatmap, hard_rock_offsets);
+
+            if (!pb.objects.empty()) {
+                any_top_level = true;
+                first_top_level_time = pb.objects[0].time;
+                last_top_level_end_time =
+                    utils::from(pb.objects).max(utils::bind(&CatchHitObject::end_time, utils::_1));
+            }
+        }
 
         std::vector<pppp::Mod> playable_mods(mods, mods + mod_count);
         for (size_t i = 0; i < playable_mods.size(); i++) {
             if (playable_mods[i].id == pppp::MOD_MR) apply_mirror(pb);
             if (playable_mods[i].id == pppp::MOD_WU || playable_mods[i].id == pppp::MOD_WD) {
-                pppp::mod_time_ramp_apply_to_beatmap(
-                    &playable_mods[i], !pb.objects.empty(), pb.objects.empty() ? 0.0 : pb.objects[0].time,
-                    pb.objects.empty()
-                        ? 0.0
-                        : utils::from(pb.objects).max(utils::bind(&CatchHitObject::end_time, utils::_1)));
+                pppp::mod_time_ramp_apply_to_beatmap(&playable_mods[i], any_top_level,
+                                                     any_top_level ? first_top_level_time : 0.0,
+                                                     any_top_level ? last_top_level_end_time : 0.0);
             }
         }
 
         pb.clock_rate =
             pppp::mod_calculate_rate(playable_mods.empty() ? 0 : &playable_mods[0], playable_mods.size());
+
         return StatusCode::OK;
+    }
+
+    inline Status build(CatchBeatmap& pb, const pppp::Beatmap& beatmap, const pppp::Mod* mods,
+                        size_t mod_count,
+                        const pppp::ObjectConverted<CatchHitObject>& object_converted =
+                            pppp::ObjectConverted<CatchHitObject>()) {
+        return build_internal(pb, beatmap, mods, mod_count, object_converted, false);
+    }
+
+    inline Status build_for_difficulty(CatchBeatmap& pb, const pppp::Beatmap& beatmap, const pppp::Mod* mods,
+                                       size_t mod_count) {
+        return build_internal(pb, beatmap, mods, mod_count, pppp::ObjectConverted<CatchHitObject>(), true);
     }
 }}} // namespace pppp::fruits::internal

@@ -98,22 +98,18 @@ namespace pppp { namespace fruits { namespace internal {
         }
     };
 
-    inline void create_hit_objects(std::vector<CatchDifficultyHitObject>& out,
-                                   std::vector<pppp::shared::DifficultyHitObject*>& object_ptrs,
-                                   CatchBeatmap& pb) {
+    inline void create_hit_objects_from_palpable(std::vector<CatchDifficultyHitObject>& out,
+                                                 std::vector<pppp::shared::DifficultyHitObject*>& object_ptrs,
+                                                 const std::vector<CatchHitObject*>& palpable,
+                                                 double clock_rate, float circle_size) {
         out.clear();
         object_ptrs.clear();
 
         float half_catcher_width =
-            static_cast<float>(CatchHitObject::calculate_catch_width(pb.circle_size)) * 0.5f;
+            static_cast<float>(CatchHitObject::calculate_catch_width(circle_size)) * 0.5f;
 
         // For circle sizes above 5.5, reduce the catcher width further to simulate imperfect gameplay.
-        half_catcher_width *= 1 - (std::max(0.0f, static_cast<float>(pb.circle_size) - 5.5f) * 0.0625f);
-
-        std::vector<CatchHitObject*> palpable;
-
-        // In 2B beatmaps, it is possible that a normal Fruit is placed in the middle of a JuiceStream.
-        palpable_objects(palpable, pb);
+        half_catcher_width *= 1 - (std::max(0.0f, static_cast<float>(circle_size) - 5.5f) * 0.0625f);
 
         out.reserve(palpable.size());
         object_ptrs.reserve(palpable.size());
@@ -126,7 +122,7 @@ namespace pppp { namespace fruits { namespace internal {
             if (hit_object.kind == OBJECT_BANANA || hit_object.kind == OBJECT_TINY_DROPLET) continue;
 
             if (last_object != 0) {
-                out.push_back(CatchDifficultyHitObject(hit_object, *last_object, pb.clock_rate,
+                out.push_back(CatchDifficultyHitObject(hit_object, *last_object, clock_rate,
                                                        half_catcher_width, object_ptrs,
                                                        static_cast<int>(out.size())));
                 object_ptrs.push_back(&out.back());
@@ -134,5 +130,16 @@ namespace pppp { namespace fruits { namespace internal {
 
             last_object = &hit_object;
         }
+    }
+
+    inline void create_hit_objects(std::vector<CatchDifficultyHitObject>& out,
+                                   std::vector<pppp::shared::DifficultyHitObject*>& object_ptrs,
+                                   CatchBeatmap& pb) {
+        std::vector<CatchHitObject*> palpable;
+
+        // In 2B beatmaps, it is possible that a normal Fruit is placed in the middle of a JuiceStream.
+        palpable_objects(palpable, pb);
+
+        create_hit_objects_from_palpable(out, object_ptrs, palpable, pb.clock_rate, pb.circle_size);
     }
 }}} // namespace pppp::fruits::internal

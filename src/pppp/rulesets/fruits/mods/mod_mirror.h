@@ -26,6 +26,7 @@ namespace pppp { namespace fruits { namespace internal {
     inline void apply_to_hit_object(CatchHitObject& object) {
         switch (object.kind) {
             case OBJECT_FRUIT:
+            case OBJECT_DROPLET:
             case OBJECT_JUICE_STREAM: mirror_effective_x(object); break;
 
             case OBJECT_BANANA_SHOWER: mirror_banana_shower(object); break;

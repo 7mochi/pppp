@@ -94,16 +94,9 @@ namespace pppp { namespace fruits { namespace internal {
         last_start_time = start_time;
     }
 
-    inline void initialise_hyper_dash(CatchBeatmap& pb) {
-        std::vector<CatchHitObject*> all_palpable_objects;
-        palpable_objects(all_palpable_objects, pb);
-        const std::vector<CatchHitObject*> palpable =
-            utils::from(all_palpable_objects)
-                .where(utils::bind(&CatchHitObject::kind, utils::_1) == OBJECT_FRUIT ||
-                       utils::bind(&CatchHitObject::kind, utils::_1) == OBJECT_DROPLET)
-                .to_list();
-
-        double half_catcher_width = CatchHitObject::calculate_catch_width(pb.circle_size) / 2;
+    inline void initialise_hyper_dash_objects(const std::vector<CatchHitObject*>& palpable,
+                                              double circle_size) {
+        double half_catcher_width = CatchHitObject::calculate_catch_width(circle_size) / 2;
 
         // Todo: This is wrong. osu!stable calculated hyperdashes using the full catcher size, excluding the
         // margins. This should theoretically cause impossible scenarios, but practically, likely due to the
@@ -144,6 +137,19 @@ namespace pppp { namespace fruits { namespace internal {
 
             last_direction = this_direction;
         }
+    }
+
+    inline void initialise_hyper_dash(CatchBeatmap& pb) {
+        std::vector<CatchHitObject*> all_palpable_objects;
+        palpable_objects(all_palpable_objects, pb);
+
+        const std::vector<CatchHitObject*> palpable =
+            utils::from(all_palpable_objects)
+                .where(utils::bind(&CatchHitObject::kind, utils::_1) == OBJECT_FRUIT ||
+                       utils::bind(&CatchHitObject::kind, utils::_1) == OBJECT_DROPLET)
+                .to_list();
+
+        initialise_hyper_dash_objects(palpable, pb.circle_size);
     }
 
     inline void apply_position_offsets(CatchBeatmap& pb, const pppp::Beatmap& beatmap,
@@ -207,5 +213,104 @@ namespace pppp { namespace fruits { namespace internal {
         }
 
         initialise_hyper_dash(pb);
+    }
+
+    inline bool compare_catch_hit_object_time(const CatchHitObject* a, const CatchHitObject* b) {
+        return utils::compare_to(a->time, b->time) < 0;
+    }
+
+    inline Status convert_palpable(CatchBeatmap& pb, const pppp::Beatmap& beatmap, bool hard_rock_offsets,
+                                   bool& any_top_level, double& first_top_level_time,
+                                   double& last_top_level_end_time) {
+        const pppp::SliderCache* cache_ptr = 0;
+        const Status cache_status = beatmap.ensure_slider_cache(cache_ptr);
+        if (!cache_status.ok()) return cache_status;
+
+        const pppp::SliderCache& cache = *cache_ptr;
+
+        pb.objects.reserve(beatmap.hit_objects.size());
+
+        utils::LegacyRandom rng(RNG_SEED);
+        bool has_last = false;
+        float last_position = 0.0f;
+        double last_start_time = 0.0;
+        bool have_top_level_end = false;
+        CatchHitObject stream;
+
+        for (size_t i = 0; i < beatmap.hit_objects.size(); i++) {
+            const pppp::HitObject& ho = beatmap.hit_objects[i];
+            double top_level_end_time = ho.start_time;
+
+            if (ho.slider >= 0 && static_cast<size_t>(ho.slider) < beatmap.sliders.size()) {
+                const pppp::Slider& slider = beatmap.sliders[ho.slider];
+                const pppp::internal::CachedSlider& cached = cache.sliders[ho.slider];
+                const std::vector<pppp::SliderEventDescriptor>& events =
+                    cached.catch_events.empty() ? cached.events : cached.catch_events;
+
+                const double head_x = utils::clamp(static_cast<double>(ho.position.x), 0.0, PLAYFIELD_WIDTH);
+
+                create_juice_stream(stream, events, cached.path, cached.cumulative_lengths,
+                                    cached.undecimated_path, cached.undecimated_cumulative_lengths, head_x,
+                                    ho.start_time, cached.timing.end_time, static_cast<int>(ho.slider),
+                                    &pb.objects, &rng);
+
+                top_level_end_time = cached.timing.end_time;
+
+                if (!slider.control_points.empty()) {
+                    has_last = true;
+                    last_position =
+                        static_cast<float>(slider.control_points[slider.control_points.size() - 1].x);
+                }
+                last_start_time = ho.start_time;
+            } else if ((ho.type & (pppp::SPINNER | pppp::HOLD)) != 0) {
+                const int banana_count = banana_shower_count(ho.start_time, ho.end_time);
+                for (int k = 0; k < banana_count; k++) {
+                    (void)rng.next_double();
+                    (void)rng.next();
+                    (void)rng.next();
+                    (void)rng.next();
+                }
+
+                top_level_end_time = ho.end_time;
+            } else {
+                CatchHitObject fruit;
+                fruit.kind = OBJECT_FRUIT;
+                fruit.time = ho.start_time;
+                fruit.end_time = fruit.time;
+                fruit.original_x = ho.position.x;
+                fruit.x_offset = 0.0;
+                fruit.distance_to_hyper_dash = 0.0;
+                fruit.hyper_dash = false;
+                fruit.slider_index = -1;
+
+                if (hard_rock_offsets)
+                    apply_hard_rock_offset(fruit, has_last, last_position, last_start_time, rng);
+
+                pb.objects.push_back(fruit);
+                top_level_end_time = fruit.end_time;
+            }
+
+            if (!any_top_level) {
+                any_top_level = true;
+                first_top_level_time = ho.start_time;
+            }
+
+            if (!have_top_level_end) {
+                last_top_level_end_time = top_level_end_time;
+                have_top_level_end = true;
+            } else if (last_top_level_end_time != last_top_level_end_time) {
+                if (top_level_end_time == top_level_end_time) last_top_level_end_time = top_level_end_time;
+            } else if (top_level_end_time > last_top_level_end_time) {
+                last_top_level_end_time = top_level_end_time;
+            }
+        }
+
+        pb.all_objects.reserve(pb.objects.size());
+        for (size_t i = 0; i < pb.objects.size(); i++) pb.all_objects.push_back(&pb.objects[i]);
+
+        std::stable_sort(pb.all_objects.begin(), pb.all_objects.end(), compare_catch_hit_object_time);
+        initialise_hyper_dash_objects(pb.all_objects, pb.circle_size);
+
+        return StatusCode::OK;
     }
 }}} // namespace pppp::fruits::internal

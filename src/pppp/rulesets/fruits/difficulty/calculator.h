@@ -35,7 +35,7 @@ namespace pppp { namespace fruits { namespace internal {
         if (!mods && mod_count) return StatusCode::INVALID_ARGUMENT;
 
         CatchBeatmap pb;
-        Status status = build(pb, beatmap, mods, mod_count);
+        Status status = build_for_difficulty(pb, beatmap, mods, mod_count);
         if (!status.ok()) return status;
 
         out = pppp::fruits::DifficultyAttributes();
@@ -44,7 +44,7 @@ namespace pppp { namespace fruits { namespace internal {
 
         std::vector<CatchDifficultyHitObject> dho_list;
         std::vector<pppp::shared::DifficultyHitObject*> dho_ptrs;
-        create_hit_objects(dho_list, dho_ptrs, pb);
+        create_hit_objects_from_palpable(dho_list, dho_ptrs, pb.all_objects, pb.clock_rate, pb.circle_size);
 
         Movement movement(mods, mod_count);
         for (size_t i = 0; i < dho_list.size(); i++) movement.process(dho_list[i]);
@@ -188,14 +188,14 @@ namespace pppp { namespace fruits { namespace internal {
         if (!mods && mod_count) return StatusCode::INVALID_ARGUMENT;
 
         CatchBeatmap pb;
-        Status status = build(pb, beatmap, mods, mod_count);
+        Status status = build_for_difficulty(pb, beatmap, mods, mod_count);
         if (!status.ok()) return status;
 
         const double section_length = 750;
 
         std::vector<CatchDifficultyHitObject> dho_list;
         std::vector<pppp::shared::DifficultyHitObject*> dho_ptrs;
-        create_hit_objects(dho_list, dho_ptrs, pb);
+        create_hit_objects_from_palpable(dho_list, dho_ptrs, pb.all_objects, pb.clock_rate, pb.circle_size);
 
         Movement movement(mods, mod_count);
         if (!pb.objects.empty())

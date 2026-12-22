@@ -6,6 +6,7 @@
 #include "pppp/beatmap/slider/path.h"
 #include "pppp/rulesets/fruits/object/hit_object.h"
 #include "pppp/slider_event.h"
+#include "pppp/utils/osu/random.h"
 
 namespace pppp { namespace fruits { namespace internal {
     inline void create_juice_stream(CatchHitObject& stream,
@@ -14,7 +15,9 @@ namespace pppp { namespace fruits { namespace internal {
                                     const std::vector<double>& cumulative_lengths,
                                     const std::vector<pppp::utils::Vector2>& undecimated_path,
                                     const std::vector<double>& undecimated_cumulative_lengths, double head_x,
-                                    double time, double end_time, int slider_index) {
+                                    double time, double end_time, int slider_index,
+                                    std::vector<CatchHitObject>* palpable_out = 0,
+                                    utils::LegacyRandom* rng = 0) {
         stream.kind = OBJECT_JUICE_STREAM;
         stream.time = time;
         stream.end_time = end_time;
@@ -41,6 +44,11 @@ namespace pppp { namespace fruits { namespace internal {
 
                     // NOLINTNEXTLINE(cert-flp30-c)
                     for (double t = time_between_tiny; t < since_last_tick; t += time_between_tiny) {
+                        if (palpable_out) {
+                            if (rng) (void)rng->next(-20, 20);
+                            continue;
+                        }
+
                         double progress =
                             last_progress + (t / since_last_tick) * (e.path_progress - last_progress);
 
@@ -82,7 +90,13 @@ namespace pppp { namespace fruits { namespace internal {
             object.distance_to_hyper_dash = 0.0;
             object.hyper_dash = false;
             object.slider_index = -1;
-            stream.nested.push_back(object);
+
+            if (palpable_out) {
+                if (object.kind == OBJECT_DROPLET && rng) (void)rng->next();
+                palpable_out->push_back(object);
+            } else {
+                stream.nested.push_back(object);
+            }
         }
     }
 }}} // namespace pppp::fruits::internal

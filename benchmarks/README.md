@@ -1,6 +1,6 @@
 # Benchmarks
 
-Compares pp++ with [rosu-pp](https://github.com/MaxOhn/rosu-pp) and [ppy/osu](https://github.com/ppy/osu) on 20 maps per mode. The maps, mods and scores are in `cases.json`.
+Compares pp++ with [rosu-pp](https://github.com/osuAkatsuki/akatsuki-pp-rs/tree/vanilla) and [ppy/osu](https://github.com/ppy/osu) on 20 maps per mode. The maps, mods and scores are in `cases.json`.
 
 ## Tests
 

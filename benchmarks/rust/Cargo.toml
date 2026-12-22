@@ -4,7 +4,7 @@ version = "0.0.0"
 edition = "2024"
 
 [dependencies]
-rosu-pp = { git = "https://github.com/MaxOhn/rosu-pp", branch = "pp-update" }
+rosu-pp = { git = "https://github.com/osuAkatsuki/akatsuki-pp-rs", rev = "20f15643fae704f046ebe563192234fb11f8a911" }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 divan = "0.1.21"

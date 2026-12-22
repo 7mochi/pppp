@@ -160,9 +160,8 @@ checksum = "cc58d42f8f2308b4b241de147827af84179d0a318de250495c7c5e47cb701cd9"
 [[package]]
 name = "rosu-pp"
 version = "4.0.1"
-source = "git+https://github.com/MaxOhn/rosu-pp?branch=pp-update#072ed255fa043aba495212c441030dc7a5e61469"
+source = "git+https://github.com/osuAkatsuki/akatsuki-pp-rs?rev=20f15643fae704f046ebe563192234fb11f8a911#20f15643fae704f046ebe563192234fb11f8a911"
 dependencies = [
- "divan",
  "rosu-map",
  "rosu-mods",
 ]

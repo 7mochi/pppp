@@ -214,7 +214,7 @@ def _rust() -> None:
         library="rosu-pp",
         language="rust",
         version=values_document["version"],
-        variant="rosu-pp/pp-update",
+        variant="akatsuki-pp-rs/vanilla",
         isa="native",
         parser_backend="native",
         math_backend="native",

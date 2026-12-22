@@ -35,6 +35,7 @@ namespace pppp { namespace osu { namespace internal {
                 utils::from(mods, mod_count).any(utils::bind(&pppp::Mod::id, utils::_1) == pppp::MOD_RX);
             has_ap_mod =
                 utils::from(mods, mod_count).any(utils::bind(&pppp::Mod::id, utils::_1) == pppp::MOD_AP);
+            slider_strains.reserve(64);
         }
 
         double object_difficulty_of(const pppp::shared::DifficultyHitObject& base_current) {

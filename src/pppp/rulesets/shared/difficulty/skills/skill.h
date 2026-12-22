@@ -25,7 +25,9 @@ namespace pppp { namespace shared {
     public:
         Skill(const pppp::Mod* mods_in, size_t mod_count_in)
             : mods(mods_in),
-              mod_count(mod_count_in) {}
+              mod_count(mod_count_in) {
+            object_difficulties.reserve(256);
+        }
 
         virtual ~Skill() {}
         virtual double process_internal(const DifficultyHitObject& current) = 0;

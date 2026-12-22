@@ -77,7 +77,10 @@ namespace pppp { namespace shared {
               current_section_end(0.0),
               max_stored_length(11 / (1 - decay_weight)),
               total_length(0.0),
-              final_peak(0) {}
+              final_peak(0) {
+            strain_peaks.reserve(256);
+            queued_strains.reserve(256);
+        }
 
         /// Returns the strain value at DifficultyHitObject. This value is calculated with or without respect
         /// to previous objects.

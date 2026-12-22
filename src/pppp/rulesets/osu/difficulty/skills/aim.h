@@ -54,6 +54,7 @@ namespace pppp { namespace osu { namespace internal {
                                              .first(utils::bind(&pppp::Mod::id, utils::_1) == pppp::MOD_MG))
                         .strength;
             }
+            slider_strains.reserve(64);
         }
 
         void process_pair(Aim& aim_no_sliders, const pppp::shared::DifficultyHitObject& base_current) {

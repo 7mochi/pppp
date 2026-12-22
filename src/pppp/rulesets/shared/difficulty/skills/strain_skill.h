@@ -33,7 +33,9 @@ namespace pppp { namespace shared {
         StrainSkill(const pppp::Mod* mods_in, size_t mod_count_in)
             : Skill(mods_in, mod_count_in),
               current_section_peak(0.0),
-              current_section_end(0.0) {}
+              current_section_end(0.0) {
+            strain_peaks.reserve(256);
+        }
 
         /// Returns the strain value at DifficultyHitObject. This value is calculated with or without respect
         /// to previous objects.
